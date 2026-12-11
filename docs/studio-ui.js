@@ -333,24 +333,24 @@ for(const s of [-1,1]){
  for(let i=-1;i<=1;i++){J('Toe'+k+i,'Foot'+k,[i*.057,-.01,.07],[0,i*17,0]);B('Toe'+k+i,[0,-.018,.063],[.061,.065,.16],'#9c8276');B('Toe'+k+i,[0,-.025,.155],[.043,.045,.07],'#5b5055');}
  B('Foot'+k,[0,-.025,-.10],[.075,.055,.13],'#8c736c');
 }
-J('Tail','Body',[0,-.20,-.22],[-54,0,0]);
+J('Tail','Body',[0,-.20,-.22],[54,0,0]);
 for(let i=-2;i<=2;i++)feather('TailFeather'+(i+2),'Tail',[i*.093,0,-Math.abs(i)*.015],[0,0,i*8],.99-Math.abs(i)*.10,.21,ink,white);
 for(let i=-1;i<=1;i++)feather('TailCovert'+(i+1),'Tail',[i*.11,-.04,.07],[0,0,i*10],.55,.17,blue,navy);
 // Staff is rigidly attached to the left palm; socket is the actual crystal centre.
-J('Staff','HandL',[0,0,.065]);B('Staff',[0,-.34,0],[.105,1.42,.105],wood);B('Staff',[.013,-.33,.047],[.028,1.34,.026],'#99735a');
-for(let y of [-.90,-.35,.20,.49])B('Staff',[0,y,0],[.15,.095,.15],metal);
-J('ForkL','Staff',[-.04,.40,0],[0,0,-26]);B('ForkL',[0,.18,0],[.105,.42,.12],wood);
-J('ForkR','Staff',[.045,.40,0],[0,0,26]);B('ForkR',[0,.18,0],[.105,.42,.12],wood);
-J('Crystal','Staff',[0,.79,0],[0,0,45]);
+J('Staff','HandL',[0,0,.065]);B('Staff',[0,-.13,0],[.105,1.84,.105],wood);B('Staff',[.013,-.13,.047],[.028,1.76,.026],'#99735a');
+for(let y of [-.90,-.35,.20,.72])B('Staff',[0,y,0],[.15,.095,.15],metal);
+J('ForkL','Staff',[-.04,.78,0],[0,0,-26]);B('ForkL',[0,.18,0],[.105,.42,.12],wood);
+J('ForkR','Staff',[.045,.78,0],[0,0,26]);B('ForkR',[0,.18,0],[.105,.42,.12],wood);
+J('Crystal','Staff',[0,1.17,0],[0,0,45]);
 for(let [y,w,h] of [[-.20,.095,.09],[-.12,.19,.09],[0,.265,.17],[.12,.19,.09],[.20,.095,.09]])B('Crystal',[0,y,0],[w,h,w],gem,[1,3],.85);
 B('Crystal',[.035,.035,.13],[.045,.18,.018],mint,[1,3],.85);
-for(let s of [-1,1]){J('Crown'+s,'Staff',[s*.20,.78,0],[0,0,s*26]);B('Crown'+s,[0,.15,0],[.095,.26,.095],metal,[2,3]);B('Crown'+s,[0,.31,0],[.10,.12,.10],gem,[3,3],.75);}
+for(let s of [-1,1]){J('Crown'+s,'Staff',[s*.20,1.16,0],[0,0,s*26]);B('Crown'+s,[0,.15,0],[.095,.26,.095],metal,[2,3]);B('Crown'+s,[0,.31,0],[.10,.12,.10],gem,[3,3],.75);}
 J('Diadem','Head',[0,.26,.30]);B('Diadem',[0,0,0],[.25,.065,.07],metal,[2,3]);B('Diadem',[0,.052,.025],[.09,.12,.06],gem,[2,3],.6);B('Diadem',[0,.14,.015],[.065,.10,.06],mint,[3,3],.8);
 for(let s of [-1,1]){B('Body',[s*.28,.38,.28],[.15,.13,.09],metal,[3,3]);B('Body',[s*.28,.38,.34],[.083,.076,.035],gem,[3,3],.65);}
 const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Смарагдовий оберіг',qt:'Посох спрямовує цілющий потік до найпораненішого союзника. Лікування 150/270/486; ★2 — 2 цілі, ★3 — 3 цілі та короткий захисний оберіг.',p:'Турботлива зграя',pt:'Після Q союзники в радіусі 1.5 клітини отримують регенерацію на 3 с. Візуальний тест показує зелену ауру навколо цілі.',e2:'Друга ціль; посилені крила, срібна оправа.',e3:'Третя ціль і щит; діадема, подвійна оправа, бірюзові махові пера.',notes:'V1 · авторська механіка для погодження. Три варіанти атаки, анатомічні ноги, прив’язка посоха до кисті, детерміновані траєкторії, зелений VFX лікування. Студійна демонстрація, не повна бойова симуляція.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192520"/><text x="320" y="175" fill="#aafbd0" text-anchor="middle" font-size="28">Сорока-білобока</text></svg>');
 info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'emerald_charm',heal:[150,270,486],targets:[1,2,3],shieldAtStar:3},p:{id:'flock_care',radiusCells:1.5,duration:3}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
-const D=()=>({idle:3.2,walk:1.02,attack:1.25,cast:3.75,hit:.56,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
+const D=()=>({idle:3.2,walk:1.02,attack:1.25,cast:4.75,hit:.56,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?3.6:training.preset==='near'?2.4:training.preset==='far'?7:training.distance;
 const E=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){let [a,b]=keys[i-1],[c,d]=keys[i],f=E((u-a)/(c-a));return Array.isArray(b)?b.map((x,j)=>x+(d[j]-x)*f):b+(d-b)*f;}return keys.at(-1)[1];}
@@ -393,7 +393,7 @@ function pose(t,initial=false){
  if(C==='jump'||C==='victory'){let f=C==='jump'?Math.sin(Math.PI*u):Math.sin(2*Math.PI*u)**2;root=[0,.40*f,0];body=[-8*f,0,0];R=[.52+.24*f,-.08+.42*f,.17];L=[-.61-.13*f,-.02+.14*f,.16];staff=[0,0,-8-17*f];r('Head',-12*f,0,0);}
  if(C==='death'){let f=K(u,[[0,0],[.22,.08],[.76,1],[1,1]]);r('Root',0,0,-83*f);root=[.13*f,.10*f,0];body=[12*f,0,0];dead=true;L=[-.61,-.20,.05];R=[.58,-.16,.08];staff=[0,0,-8];}
  tr('Root',...root);r('Body',...body);
- let tail=walk?8*Math.sin(a-.6):idle?3*s:-12*wind+10*send;r('Tail',-54+tail,walk?7*Math.sin(a-.3):3*s,0);
+ let tail=walk?8*Math.sin(a-.6):idle?3*s:-12*wind+10*send;r('Tail',54+tail,walk?7*Math.sin(a-.3):3*s,0);
  r('Vial',walk?12*Math.sin(a-.7):5*s+10*send,0,-12+5*s);
  for(let f of feathers){if(!/Covert|Primary|Royal|CrownWing/.test(f.n))continue;let k=f.n.includes('L')?-1:1,flutter=(walk?5*Math.sin(a-.7):idle?1.5*s:0)+10*send;r(f.n,f.rot[0]+flutter,f.rot[1],f.rot[2]+k*(4*wind+8*send));}
  let blink=idle?Math.max(0,1-Math.abs(u-.69)/.022):0;for(let k of ['L','R']){tr('Eye'+k,0,-.055*blink,-.08*blink);r('Brow'+k,0,k==='L'?-18:18,(k==='L'?1:-1)*(13+8*wind));}
@@ -412,7 +412,7 @@ function socket(){
 }
 function targets(){const z=dist(),n=clip==='cast'?star:1;return Array.from({length:n},(_,i)=>[i===0?0:i===1?1.5:-1.5,1.19,z-(i? .48:0)]);}
 function flight(){return clamp(dist()*.115,.31,.88);}
-function contact(){return training.enabled&&['attack','cast'].includes(clip)&&dist()<=5.2?{time:release()+flight(),point:targets()[0]}:null;}
+function contact(){return training.enabled&&['attack','cast'].includes(clip)&&dist()<=5.2?{time:release()+flight(),point:targets()[0].map((x,i)=>i===2?x-.26:x)}:null;}
 function ring(p,rad,y,w,c,n=18){if(w<.009)return;for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;fxLine([p[0]+rad*Math.cos(a),y,p[2]+rad*Math.sin(a)],[p[0]+rad*Math.cos(b),y,p[2]+rad*Math.sin(b)],w,c,.55);}}
 function cross(p,size,col){vfxP(p,size,col,.72,[size*.32,size, size*.24]);vfxP(p,size,col,.72,[size,size*.32,size*.24]);}
 function path(a,b,u,side,q){return a.map((v,k)=>v+(b[k]-v)*u+(k===1?Math.sin(Math.PI*u)*(q?.60:.23):k===0?Math.sin(Math.PI*u)*side*.28:0));}
@@ -422,12 +422,12 @@ function fx(){
  const start=release(),dt=flight(),age=t-start,green=q?gem:'#a8c9ff',light=q?mint:'#e3ecff';
  if(t<start&&t>start-.55){let f=E((t-start+.55)/.55),p=vfxPoint(W[I.Crystal],0,0,0);for(let i=0;i<9;i++){let a=t*7+i*2.39996,r=.35*(1-f)+.07;vfxP([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a*1.4),p[2]+r*Math.sin(a)],.045*f,green,.65);}if(q)ring([0,0,0],.55+.18*f,.055,.024*f,gem,16);}
  let dests=targets(),o=socket();
- for(let j=0;j<dests.length;j++){let end=dests[j],lag=q?j*.08:0,u=(age-lag)/dt;
+ for(let j=0;j<dests.length;j++){let end=dests[j].slice();end[2]=Math.min(end[2]-.26,5.2);let lag=q?j*.08:0,u=(age-lag)/dt;
   if(u>=0&&u<=1){let p=path(o,end,u,j===1?1:j===2?-1:0,q);let n=q?8:6;for(let i=0;i<n;i++){let f=Math.max(0,u-i*.043),g=Math.max(0,u-(i+1)*.043);fxLine(path(o,end,g,j===1?1:j===2?-1:0,q),path(o,end,f,j===1?1:j===2?-1:0,q),(.075-i*.007)*(q?1:.65),i%2?green:light,.72);}vfxP(p,q?.18:.12,light,.8,[q?.17:.11,q?.22:.14,q?.17:.11],mvQeuler(0,0,u*260));if(q)cross([p[0],p[1]+.17,p[2]],.14,mint);}
-  if(u>1&&dist()<=5.2){let b=age-lag-dt,duration=q?2.45:.27,f=1-b/duration;if(f<=0)continue;
+  if(u>1&&dist()<=5.2){let b=age-lag-dt,duration=q?3:.27,f=1-b/duration;if(f<=0)continue;
    if(q){let pulse=1-b/.42;if(pulse>0){ring(end,.18+1.00*E(b/.42),.075,.052*pulse,gem,20);ring(end,.13+.74*E(b/.42),.11,.035*pulse,mint,16);}
-    let fade=Math.min(1,b/.10,f*3);ring(end,.63+.05*Math.sin(b*5),.055,.022*fade,gem,18);
-    for(let i=0;i<6;i++){let a=i*2.39996+b*.8,y=.30+((b*.65+i*.23)%1)*1.48,p=[end[0]+.47*Math.cos(a),y,end[2]+.47*Math.sin(a)];vfxP(p,.045*fade,i%2?gem:mint,.55);}
+    let fade=Math.min(1,b/.10,f*3);ring(end,.63+.05*Math.sin(b*5),.055,.022*fade,gem,14);
+    for(let i=0;i<5;i++){let a=i*2.39996+b*.8,y=.30+((b*.65+i*.23)%1)*1.48,p=[end[0]+.47*Math.cos(a),y,end[2]+.47*Math.sin(a)];vfxP(p,.045*fade,i%2?gem:mint,.55);}
     for(let i=0;i<2;i++){let phase=(b*.75+i*.5)%1;cross([end[0]+(i?-.22:.22),1.62+phase*.62,end[2]+.16],.16*Math.sin(Math.PI*phase)*fade,mint);}
     if(star===3){for(let i=0;i<6;i++){let a=i*Math.PI/3+b*.42;vfxP([end[0]+.60*Math.cos(a),1.35+.09*Math.sin(b*3+i),end[2]+.60*Math.sin(a)],.09*fade,'#e2cc83',.55,[.06,.20,.07],mvQeuler(0,-a*57,0));}}
    }else{for(let i=0;i<8;i++){let a=i*2.39996,r=.11+.30*(1-f);vfxP([end[0]+r*Math.cos(a),end[1]+r*Math.sin(a),end[2]+.13*(1-f)],.065*f,i%2?green:light,.65);}}
@@ -450,9 +450,9 @@ const prevEffects=effects;effects=function(dt){if(id===H)fx();else prevEffects(d
 const prevDur=clipDuration;clipDuration=function(){return id===H?D():prevDur();};
 const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist();};
 const prevContact=trainingContact;trainingContact=function(){if(id===H){training.contact=contact();return training.contact;}return prevContact();};
-const prevScene=sceneParticles;sceneParticles=function(){if(id!==H)return prevScene();let out=particles.slice();if(!training.enabled||!['cast','attack'].includes(clip))return out;let q=clip==='cast',hit=contact();for(let [i,p] of targets().entries()){let t=clock-(hit?.time??Infinity)-i*.08,active=t>=0&&t<(q?2.45:.23);for(let b of [{c:[0,.09,0],s:[.86,.18,.82],col:'#3e4843',base:true},{c:[0,.51,0],s:[.19,.72,.20],col:'#795238'},{c:[0,1.17,0],s:[.78,.91,.53],col:'#9a8465',hit:true},{c:[0,1.82,0],s:[.42,.38,.36],col:'#b6a48a',hit:true}])out.push({p:[p[0]+b.c[0],b.c[1],p[2]],s:Math.max(...b.s),scale:b.s,col:active&&b.hit?(q?'#82bb94':'#d6b486'):b.col,em:active&&b.hit?.12:0});}return out;};
-const prevCamera=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect(),fit=training.enabled&&['attack','cast'].includes(clip),z=dist();viewer.target=[0,1.27,fit?z*.40:0];viewer.dist=(fit?6.0+z*.70:5.7)*Math.max(1,.90/(rect.width/Math.max(1,rect.height)));}return prevCamera(dt);};
-const prevSync=syncTraining;syncTraining=function(){if(id!==H)return prevSync();$('#dummyDistance').min='2.4';for(let name of ['mouseLab','mashaPoisonLab','sirkoGuardTest']){let e=document.getElementById(name);if(e)e.hidden=true;}let h=contact(),active=h&&clock>=h.time;$('#trainingStatus').textContent=!training.enabled?'Манекен вимкнено':clip==='cast'?(active?'ЛІКУВАННЯ · '+star+' ціл. · +'+data.hp.map((x,i)=>[150,270,486][i])[star-1]:'Очікування цілющого потоку'):clip==='attack'?(active?'ВЛУЧАННЯ':h?'Очікування контакту':'Поза дальністю'):'Готово до тесту';};
+const prevScene=sceneParticles;sceneParticles=function(){if(id!==H)return prevScene();let out=particles.slice();if(!training.enabled||!['cast','attack'].includes(clip))return out;let q=clip==='cast',hit=contact();for(let [i,p] of targets().entries()){let t=clock-(hit?.time??Infinity)-i*.08,active=t>=0&&t<(q?3:.23);for(let b of [{c:[0,.09,0],s:[.86,.18,.82],col:'#3e4843',base:true},{c:[0,.51,0],s:[.19,.72,.20],col:'#795238'},{c:[0,1.17,0],s:[.78,.91,.53],col:'#9a8465',hit:true},{c:[0,1.82,0],s:[.42,.38,.36],col:'#b6a48a',hit:true}])out.push({p:[p[0]+b.c[0],b.c[1],p[2]],s:Math.max(...b.s),scale:b.s,col:active&&b.hit?(q?'#82bb94':'#d6b486'):b.col,em:active&&b.hit?.12:0});}return out;};
+const prevCamera=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect(),fit=training.enabled&&['attack','cast'].includes(clip),z=dist();viewer.target=[0,1.27,fit?z*.40:0];viewer.dist=(fit?6.5+z*.70:6.25)*Math.max(1,.90/(rect.width/Math.max(1,rect.height)));}return prevCamera(dt);};
+const prevSync=syncTraining;syncTraining=function(){if(id!==H)return prevSync();$('#dummyDistance').min='2.4';for(let name of ['mouseLab','mashaPoisonLab','sirkoGuardTest']){let e=document.getElementById(name);if(e)e.hidden=true;}let h=contact(),active=h&&clock>=h.time,z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(1)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));let msg=!training.enabled?'Манекен вимкнено':clip==='cast'?(active?'ЛІКУВАННЯ · '+star+' ціл. · +'+[150,270,486][star-1]:h?'Очікування цілющого потоку':'Поза дальністю'):clip==='attack'?(active?'ВЛУЧАННЯ':h?'Очікування контакту':'Поза дальністю'):'Готово до тесту';if(el.textContent!==msg)el.textContent=msg;el.hidden=!training.enabled;el.style.color=active?'#9ed3a2':'#e4b96c';};
 const prevInfo=renderInfo;renderInfo=function(){prevInfo();if(id!==H)return;let src=reference();$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Три ракурси поточної моделі, вибрана зірка. Авторський концепт цілительки.';};
 const prevLoad=load;load=function(n){prevLoad(n);if(n===H){viewer._forgeCamera=null;state.yaw=28;state.pitch=13;cache=null;}};
 const prevClip=setClip;setClip=function(c){if(id===H){cache=null;if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=48;viewer._forgeCamera=null;}}prevClip(c);};
