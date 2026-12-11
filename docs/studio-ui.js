@@ -1624,7 +1624,7 @@ if(id===H)load(H);
 })();
 
 
-/* MAVKA_NATIVE_V6 */
+/* MAVKA_NATIVE_V7 */
 (function installMavka(){
 'use strict';
 const H='mavka',joints=[],parts=[],baseEuler={},hair=[],skirts=[];
@@ -1652,31 +1652,31 @@ function flower(n,p,at,rot,sc,st=[1,3]){
  for(let i=0;i<5;i++){let a=i*2*Math.PI/5;for(let k=0;k<2;k++){let rr=(.076+k*.057)*sc;B(n,[Math.cos(a)*rr,Math.sin(a)*rr,.025+k*.012],[(k?.085:.102)*sc,(k?.085:.102)*sc,.065*sc],k?ivory:pale,st);}}
  B(n,[0,0,.10],[.055*sc,.055*sc,.025*sc],'#fff4aa',st,.32);
 }
-J('Root',null,[0,0,0]);J('Pelvis','Root',[0,1.19,0]);J('Chest','Pelvis',[0,.25,0]);J('Neck','Chest',[0,.27,0]);J('Head','Neck',[0,.18,.02]);
+J('Root',null,[0,0,0]);J('Pelvis','Root',[0,1.19,0]);J('Chest','Pelvis',[0,.25,0]);J('Neck','Chest',[0,.245,0]);J('Head','Neck',[0,.105,.018]);
 shell('Pelvis',[0,.02,0],[.245,.19,.175],7,7,(x,y,f,a,b)=>a%3===0?deep:leaf);
-shell('Chest',[0,.09,0],[.265,.245,.173],8,8,(x,y,f,a,b)=>y>.09?skin:b%3===0?deep:leaf);
-for(let sg of [-1,1]){blade('BodiceCup'+sg,'Chest',[sg*.115,.15,.166],[4,sg*12,sg*17],.25,.245,leaf,deep);blade('BodiceSeam'+sg,'Chest',[sg*.13,.09,.181],[5,sg*15,-sg*11],.27,.085,lime,deep);blade('WaistLeaf'+sg,'Pelvis',[sg*.13,.16,.173],[5,sg*15,sg*14],.25,.17,leaf,deep);}
-B('Neck',[0,.055,0],[.16,.22,.16],skin);
+shell('Chest',[0,.09,0],[.265,.245,.173],8,8,(x,y,f,a,b)=>y>.145?skin:b%3===0?deep:leaf);
+for(let sg of [-1,1]){blade('BodiceCup'+sg,'Chest',[sg*.105,.195,.155],[5,sg*10,sg*12],.27,.225,leaf,deep);blade('BodiceCover'+sg,'Chest',[sg*.066,.211,.164],[7,sg*7,sg*11],.19,.135,deep,lime);blade('BodiceSeam'+sg,'Chest',[sg*.13,.09,.181],[5,sg*15,-sg*11],.27,.085,lime,deep);blade('WaistLeaf'+sg,'Pelvis',[sg*.13,.16,.173],[5,sg*15,sg*14],.25,.17,leaf,deep);}
+B('Neck',[0,.035,0],[.164,.145,.16],skin);B('Neck',[0,-.013,.018],[.19,.065,.154],skin);
 // Sculpted face with independent cheek/chin profile and recessed eye sockets.
 const faceSkin='#efbd91',faceLight='#f7cca2',faceShade='#d8a47c',faceRose='#e4a181';
-const headRows=[[.005,.092,.13,.06],[.050,.15,.205,.07],[.095,.203,.248,.085],[.140,.245,.270,.11],[.185,.279,.283,.14],[.230,.300,.280,.17],[.275,.307,.268,.185],[.320,.310,.256,.195],[.365,.310,.265,.20],[.410,.305,.275,.205],[.455,.29,.269,.20],[.500,.265,.246,.18],[.545,.213,.195,.15],[.590,.135,.125,.09]];
+const headRows=[[.005,.104,.147,.072],[.050,.158,.218,.088],[.095,.207,.256,.107],[.140,.245,.277,.138],[.185,.275,.284,.162],[.230,.294,.278,.183],[.275,.300,.269,.195],[.320,.303,.260,.202],[.365,.304,.267,.207],[.410,.302,.272,.207],[.455,.287,.265,.20],[.500,.262,.241,.18],[.545,.213,.191,.15],[.590,.135,.125,.09]];
 for(let [yy,rx,front,back] of headRows){
  const n=11,dx=2*rx/n;
  for(let j=0;j<n;j++){
   const xx=-rx+(j+.5)*dx,u=Math.abs(xx/rx),edge=Math.sqrt(Math.max(.04,1-u*u));
   let z=front*(.76+.24*edge)-.11*u*u;
   if(yy>.255&&yy<.365&&u>.20&&u<.79)z-=.023;
-  let c=yy<.10?faceShade:u>.84?faceShade:yy>.40?faceLight:faceSkin;
-  if(yy>.13&&yy<.23&&u>.55&&u<.83)c=faceRose;
-  const bz=-back*edge;B('Head',[xx,yy,(z+bz)/2],[dx+.0006,.0455,z-bz],c);
+  let c=(yy<.045||u>.89)?faceShade:faceSkin;
+  if(yy>.13&&yy<.19&&u>.65&&u<.82)c='#e9b38e';
+  const bz=-back*edge;B('Head',[xx,yy,(z+bz)/2],[dx+.0012,.047,z-bz],c);
  }
 }
-B('Head',[0,.211,.277],[.047,.091,.042],faceSkin);
-B('Head',[0,.173,.307],[.064,.047,.046],faceLight);
-B('Head',[0,.155,.302],[.054,.020,.030],faceShade);
-J('Smile','Head',[0,.100,.258]);
-for(let j=-2;j<=2;j++){let v=Math.abs(j);B('Smile',[j*.021,.003*v*v,0],[.022,.013,.019],'#94523d');}
-B('Smile',[0,-.013,.002],[.066,.010,.018],'#d58a70');
+B('Head',[0,.211,.279],[.045,.082,.024],faceSkin);
+B('Head',[0,.179,.295],[.062,.037,.034],faceLight);
+B('Head',[0,.158,.290],[.045,.014,.021],faceShade);
+J('Smile','Head',[0,.106,.258]);
+for(let j=-2;j<=2;j++){let v=Math.abs(j);B('Smile',[j*.017,.0018*v*v,-.002*v],[.0175,.009,.014],'#9c624a');}
+B('Smile',[0,-.009,.001],[.045,.008,.013],'#d99a7c');
 // Face, articulated hands, bare feet and leaf bracelets.
 for(let sg of [-1,1]){
  const k=sg<0?'L':'R';
@@ -1684,26 +1684,26 @@ for(let sg of [-1,1]){
  B('Ear'+k,[sg*.025,.020,0],[.100,.139,.086],faceSkin);
  B('Ear'+k,[sg*.054,.073,-.005],[.069,.070,.075],faceLight);
  B('Ear'+k,[sg*.035,.024,.044],[.055,.084,.013],faceShade);
- J('Eye'+k,'Head',[sg*.133,.294,.237],[0,sg*13,0]);
- const rows=[[-.053,.090],[-.030,.135],[-.006,.155],[.018,.151],[.042,.125],[.062,.081]];
+ J('Eye'+k,'Head',[sg*.131,.288,.242],[0,sg*13,sg*2]);
+ const rows=[[-.045,.084],[-.026,.127],[-.005,.148],[.015,.145],[.036,.119],[.051,.075]];
  for(let [yy,ww] of rows){
-  B('Eye'+k,[0,yy,.010],[ww+.014,.025,.026],'#403128');
-  B('Eye'+k,[0,yy-.002,.027],[ww-.008,.021,.014],'#f4eed7');
+  B('Eye'+k,[0,yy,.010],[ww+.008,.022,.023],yy>.01?'#46382a':'#ae8061');
+  B('Eye'+k,[0,yy-.002,.026],[ww-.006,.019,.012],'#f5eedb');
  }
  J('Iris'+k,'Eye'+k,[-sg*.008,0,.039]);
- for(let [yy,ww] of [[-.043,.053],[-.024,.083],[0,.089],[.025,.082],[.047,.050]]){
-  B('Iris'+k,[0,yy,0],[ww,.025,.014],yy<-.01?'#86a842':'#557e2d');
-  if(Math.abs(yy)<.043)B('Iris'+k,[0,yy,.010],[.036,.025,.011],'#263d23');
+ for(let [yy,ww] of [[-.036,.050],[-.020,.076],[0,.085],[.020,.076],[.038,.047]]){
+  B('Iris'+k,[0,yy,0],[ww,.020,.014],yy<-.01?'#86a842':'#557e2d');
+  if(Math.abs(yy)<.037)B('Iris'+k,[0,yy,.010],[.032,.021,.011],'#263d23');
  }
- B('Iris'+k,[-.021,.031,.019],[.026,.028,.009],'#fff9e6');
- B('Iris'+k,[.019,-.020,.018],[.012,.013,.009],'#d7ef9b');
- for(let j=0;j<5;j++)B('Eye'+k,[(j-2)*.031,.056-.007*Math.abs(j-2),.037],[.035,.023,.025],'#3e2d24');
- B('Eye'+k,[sg*.082,.025,.031],[.025,.024,.020],'#3e2d24');
- J('Brow'+k,'Head',[sg*.133,.402,.253],[0,sg*13,sg*5]);
- for(let j=0;j<5;j++)B('Brow'+k,[(j-2)*.033,.013*(1-Math.abs(j-2)/2),0],[.035,.027,.030],dark);
+ B('Iris'+k,[-.018,.024,.019],[.019,.021,.009],'#fff9e6');
+ B('Iris'+k,[.017,-.018,.018],[.009,.010,.009],'#d7ef9b');
+ for(let j=0;j<5;j++)B('Eye'+k,[(j-2)*.029,.052-.007*Math.abs(j-2),.035],[.031,.013,.017],'#403429');
+ B('Eye'+k,[sg*.077,.026,.031],[.015,.014,.014],'#403429');
+ J('Brow'+k,'Head',[sg*.131,.379,.252],[0,sg*13,sg*3]);
+ for(let j=0;j<5;j++)B('Brow'+k,[(j-2)*.030,.008*(1-Math.abs(j-2)/2),0],[.031,.019,.023],'#435031');
  J('Lid'+k,'Eye'+k,[0,.155,-.095]);
  for(let [yy,ww] of rows)B('Lid'+k,[0,yy,0],[ww+.019,.026,.016],faceSkin);
- for(let [dx,dy,sz] of [[.000,0,.032],[.034,.022,.023],[.025,-.031,.020]])B('Head',[sg*(.203+dx),.200+dy,.248-dx*.35],[sz,sz*.85,.010],dy>0?lime:leaf);
+ if(sg===-1)for(let [dx,dy,sz] of [[0,0,.022],[.027,.020,.016],[.019,-.023,.014]])B('Head',[sg*(.205+dx),.200+dy,.220-dx*.62],[sz,sz*.86,.011],dy>0?'#849e51':'#6d853d');
  J('Arm'+k,'Chest',[sg*.267,.205,0],[0,0,sg*16]);J('Elbow'+k,'Arm'+k,[0,-.355,0]);J('Hand'+k,'Elbow'+k,[0,-.33,0]);J('Palm'+k,'Hand'+k,[0,-.06,.02]);
  for(let [j,w,l,d] of [['Arm'+k,.17,.375,.18],['Elbow'+k,.14,.35,.155]])shell(j,[0,-l*.46,0],[w*.58,l*.54,d*.55],5,5,(x,y,f)=>f>0?skin:tan);
  B('Hand'+k,[0,-.034,.015],[.145,.15,.09],skin);
@@ -1725,18 +1725,44 @@ function strand(n,p,at,curve,radii,col1,col2,rows=18){
   let u=(i+.5)/rows,pt=curve(u),prev=curve(i/rows),next=curve((i+1)/rows),d=next.map((x,k)=>Math.abs(x-prev[k])),r=radii(u);
   B(n,pt,[r[0]*1.25+d[0],r[1]*1.22+d[1],r[2]*1.30+d[2]],col1);
   B(n,[pt[0],pt[1],pt[2]+r[2]*.43],[r[0]*.78+d[0],r[1]+d[1],r[2]*.50+d[2]],col2);
-  if(i%3===0)B(n,[pt[0]-r[0]*.35,pt[1]+.008,pt[2]+r[2]*.48],[r[0]*.27+d[0],r[1]*.83+d[1],r[2]*.40+d[2]],leaf);
+  if(i%4===0&&!/^(Sweep|FrontTemple|FrontCurl)/.test(n))B(n,[pt[0]-r[0]*.35,pt[1]+.008,pt[2]+r[2]*.48],[r[0]*.27+d[0],r[1]*.83+d[1],r[2]*.40+d[2]],leaf);
  }
 }
-shell('Head',[0,.40,-.095],[.335,.32,.245],7,7,(x,y,f,a,b)=>(a+b)%5===0?deep:dark);
-for(let i=0;i<7;i++){
- let n='Sweep'+i,sg=i<5?-1:1,offset=(i%5)*.024;
- strand(n,'Head',[sg*.025,.65-offset,.14+i*.005],u=>[sg*(.32*u+.055*Math.sin(u*Math.PI)),-.060*u-.105*u*u,.035+.10*Math.sin(Math.PI*u)],u=>[.075*(1-.55*u),.031,.076*(1-.35*u)],deep,i%3===0?leaf:dark,12);
+// Hairline: sculpted scalp wraps around the forehead. Asymmetric, broad swept
+// front locks flow into temple curls; the hairline does not resemble a thin headband.
+shell('Head',[0,.411,-.062],[.355,.309,.276],11,11,(x,y,f,a,b)=>(a+b)%7===0?deep:dark);
+function fore(n,at,curve,radii,col1,col2,rows){strand(n,'Head',at,curve,radii,col1,col2,rows);}
+for(let i=0;i<4;i++){
+ let off=i*.032;
+ fore('SweepLeft'+i,[.085+off*.18,.635-off*.75,.180+off*.25],
+ u=>[-(.38+off*.25)*u,.014*Math.sin(Math.PI*u)-(.25+off*.30)*u*u,.100*Math.sin(Math.PI*u*.89)+.075*u],
+ u=>[.105*(1-.42*u),.054,.083*(1-.30*u)],i%2?dark:deep,i===1?'#596b36':deep,14);
+}
+for(let i=0;i<3;i++){
+ let off=i*.039;
+ fore('SweepRight'+i,[.118+off*.45,.628-off*.65,.179-off*.25],
+ u=>[(.22+off*.25)*u,.012*Math.sin(Math.PI*u)-(.25+off*.28)*u*u,.112*Math.sin(Math.PI*u*.94)+.055*u],
+ u=>[.103*(1-.40*u),.048,.078*(1-.25*u)],i===0?deep:dark,i===2?'#596b36':deep,12);
+}
+// Separate side fringe and long curls sitting in front of the ear, outside the eyes.
+for(let sg of [-1,1]){
+ for(let i=0;i<3;i++){
+  let n='FrontTemple'+sg+'_'+i;
+  fore(n,[sg*(.281+i*.027),.455-i*.026,.167-i*.045],
+   u=>[sg*(.045+.065*Math.sin(Math.PI*u*.9)+.024*u),-(.47+i*.09)*u,.062*Math.sin(u*Math.PI)-.043*u],
+   u=>[.108*(1-.46*u),.04,.086*(1-.42*u)],i%2?deep:dark,i===1?'#596b36':deep,13);
+ }
+ // Shoulder-length front locks, tapering away from the casting arm.
+ for(let i=0;i<2;i++){
+  fore('FrontCurl'+sg+'_'+i,[sg*(.330+i*.03),.232-i*.055,.12-i*.065],
+   u=>[sg*(.055+.065*Math.sin(u*Math.PI*1.35)+.025*u),-(.70+i*.16)*u,-.02-.20*u+.045*Math.sin(u*6)],
+   u=>[.105*(1-.59*u),.038,.078*(1-.48*u)],dark,i?deep:'#596b36',15);
+ }
 }
 for(let i=0;i<10;i++){
- let a=(i-4.5)*.29,sg=a<0?-1:1,x=Math.sin(a)*.32,z=-.075-Math.cos(a)*.23,spread=.09+.11*Math.abs(Math.sin(a)),len=1.37+.18*(i%3)+.09*Math.sin(i*2.2);
+ let a=(i-4.5)*.29,sg=a<0?-1:1,x=Math.sin(a)*.30,z=-.090-Math.cos(a)*.22,spread=.065+.085*Math.abs(Math.sin(a)),len=1.37+.18*(i%3)+.09*Math.sin(i*2.2);
  strand('Wave'+i,'Head',[x,.32,z],u=>[sg*(spread*Math.sin(Math.PI*u)+.13*Math.sin(u*2.7*Math.PI)),-len*u,-.13*Math.sin(u*Math.PI)-.05*u],u=>[.125*(1-.60*u),.035,.115*(1-.50*u)],i%3===0?deep:dark,i%3===0?leaf:deep,18);
- strand('Wave'+i+'Outer','Head',[x*1.1,.16,z-.10],u=>[sg*(.26*Math.sin(Math.PI*u)+.16*Math.sin(u*2.4*Math.PI+.4)),-1.40*u,-.22*Math.sin(u*Math.PI)-.12*u],u=>[.11*(1-.65*u),.036,.095*(1-.6*u)],deep,i%2?dark:leaf,16);
+ strand('Wave'+i+'Outer','Head',[x*1.1,.16,z-.10],u=>[sg*(.26*Math.sin(Math.PI*u)+.16*Math.sin(u*2.4*Math.PI+.4)),-1.40*u,-.14*Math.sin(u*Math.PI)-.08*u],u=>[.11*(1-.65*u),.036,.095*(1-.6*u)],deep,i%2?dark:leaf,16);
 }
 // Radial local axes: rotate yaw at the parent, then pitch the leaf outward.
 function radial(n,at,az,tilt,len,w,col,tip,st=[1,3]){
@@ -1762,7 +1788,7 @@ for(let i=0;i<14;i++){
 }
 for(let sg of [-1,1])for(let i=0;i<6;i++){let u=i/5;B('Pelvis',[sg*(.03+.19*u),.09+.085*u,.205-.025*u],[.055,.052,.045],i%2?bark:'#a17848');}
 for(let sg of [-1,1])for(let i=0;i<4;i++)blade('CollarLeaf'+sg+'_'+i,'Chest',[sg*(.08+.053*i),.20-.025*i,.12],[24,sg*23,sg*(37+8*i)],.17,.105,leaf,lime,[2,3]);
-flower('TempleFlower','Head',[-.28,.45,.22],[0,-30,-12],1.0);flower('TempleFlower2','Head',[-.22,.55,.16],[0,-20,-12],.8,[2,3]);
+flower('TempleFlower','Head',[-.365,.445,.255],[0,-24,-12],.85);flower('TempleFlower2','Head',[-.305,.57,.229],[0,-20,-12],.91,[2,3]);for(let i=0;i<3;i++)blade('HairLeaf'+i,'Head',[-.36,.45+i*.07,.18],[8,-35,-100-i*19],.17,.085,leaf,lime,i===0?[1,3]:[2,3]);
 flower('ChestFlower','Chest',[.03,.22,.22],[0,0,0],.72,[2,3]);flower('BeltFlower','Pelvis',[-.12,.12,.25],[0,0,0],.95,[2,3]);
 for(let i=0;i<5;i++)flower('DressBloom'+i,'Pelvis',[Math.sin(i*1.25)*.35,-.18-(i%3)*.14,Math.cos(i*1.25)*.29],[0,i*72,0],.72,[3,3]);
 for(let sg of [-1,1]){
@@ -1804,8 +1830,8 @@ function compact(axis){
  parts.splice(0,parts.length,...out);
 }
 for(let axis of [2,0,1])compact(axis);
-const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V6 · нове обличчя, плавні цикли, довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
-const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'6.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
+const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V7 · витончений образ за референсом, коротша шия, об’ємна зачіска спереду, природна міміка, довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
+const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'7.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
 const duration=()=>({idle:3.8,walk:1.12,attack:1.45,cast:5.3,hit:.72,stun:1.8,knock:1.18,jump:1.12,victory:3.2,death:2.2})[clip]||1.2;
 const variant=()=>((attackIndex-1)%3+3)%3,release=()=>[.43,.54,.48][variant()];
 let tier=0,mult=1,cache=new Map(),refCache=new Map();
@@ -1820,7 +1846,7 @@ function pose(t,initial=false){
  const cl=initial?'idle':clip,u=C(t/(initial?3.8:duration())),a=u*Math.PI*2,I=viewer.jidx,P=viewer.pose;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];},w=Math.sin(a);
- let root=[0,-.024,0],pitch=1.6*w,yaw=4*w,roll=2*w,head=-2*w,arms=[[-5,0,-19],[-14,-8,40]],elbows=[[-13,0,-7],[-18,0,98]],hands=[[0,0,-6],[-15,45,-8]],force=0,dead=0;
+ let root=[0,-.024,0],pitch=1.6*w,yaw=4*w,roll=2*w,head=-2*w,arms=[[-5,0,-19],[-14,-8,40]],elbows=[[-13,0,-7],[-26,0,88]],hands=[[0,0,-6],[-12,39,-6]],force=0,dead=0;
  if(cl==='walk'){root[1]-=.033*(1-Math.cos(2*a));pitch=5;yaw=7*w;roll=3*w;arms=[[24*w,0,-14],[-24*w,0,14]];elbows=[[-22,0,0],[-22,0,0]];}
  if(cl==='attack'){
   let f=release(),v=variant(),b=K(t,[[0,0],[f-.15,1],[f,0],[1.45,0]]),k=K(t,[[0,0],[f-.15,0],[f,1],[f+.16,.65],[1.45,0]]),j=v===1?0:1,sg=j===0?-1:1;
@@ -1838,10 +1864,10 @@ function pose(t,initial=false){
  tr('Root',...root);r('Pelvis',pitch*.28,-yaw*.3,-roll*.4);r('Chest',pitch,yaw,roll);r('Head',head,-yaw*.45,-roll*.35);
  for(let i=0;i<2;i++){
   let k=i?'R':'L';r('Arm'+k,...arms[i]);r('Elbow'+k,...elbows[i]);r('Hand'+k,...hands[i]);
-  let blink=cl==='idle'?E(1-Math.abs(u-.73)/.037):cl==='cast'?E(1-Math.abs(t-.45)/.15):0;tr('Lid'+k,0,-.155*blink,.164*E(blink*2));tr('Iris'+k,.007*Math.sin(a),.004*Math.sin(a+.7),0);
+  let blink=cl==='idle'?E(1-Math.abs(u-.73)/.045):cl==='cast'?E(1-Math.abs(t-.45)/.17):0;tr('Lid'+k,0,-.155*blink,.164*E((blink-.10)/.32));tr('Iris'+k,.0028*Math.sin(a),.0014*Math.sin(a+.7),0);
   for(let j=0;j<4;j++)r('Finger'+k+j,cl==='idle'&&k==='R'?-3: -8-force*11,0,(j-1.5)*(cl==='idle'&&k==='R'?8:4));
  }
- hair.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.54);r(n,b[0]+(n.startsWith('Sweep')?1:3)*v+force*5,b[1]+v*2,b[2]+v*2);});
+ hair.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.54);r(n,b[0]+(/^(Sweep|FrontTemple)/.test(n)?0.55:n.startsWith('FrontCurl')?1.5:3)*v+force*(/^(Sweep|FrontTemple)/.test(n)?0.6:2.5),b[1]+v*(/^(Sweep|FrontTemple)/.test(n)?.35:1.6),b[2]+v*(/^(Sweep|FrontTemple)/.test(n)?.35:1.6));});
  skirts.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.48);r(n,b[0]+v*(cl==='walk'?7:2)-force*3,b[1],b[2]+v*3);});
  viewer._fk(0);
  if(!dead)for(let i=0;i<2;i++){
