@@ -4,4 +4,31 @@ let browser;try{browser=await chromium.launch({headless:true,args:['--no-sandbox
 for(const [w,h] of [[1440,900],[1024,768],[390,844],[360,640]]){const page=await browser.newPage({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900,deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(url+'/?hero=masha',{waitUntil:'domcontentloaded'});await page.waitForSelector('body[data-forge-ui="2"]');await page.waitForSelector('#name');assert.equal(await page.locator('#name').textContent(),'Маша');
 const geom=await page.evaluate(()=>({vw:innerWidth,sw:document.documentElement.scrollWidth,height:document.querySelector('.viewport').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflowY}));assert(geom.sw<=geom.vw+2,'horizontal overflow '+w+' '+JSON.stringify(geom));assert(geom.height>=275,'viewport collapsed '+w);if(w<900){assert.notEqual(geom.overflow,'hidden');await page.locator('[data-tab=roster]').click();await page.locator('#search').fill('Лисичка');assert.equal(await page.locator('#catalog .unit:visible').count(),1);await page.locator('#catalog .unit:visible').click();assert.equal(await page.locator('body').getAttribute('data-mobile-tab'),'viewer');await page.locator('[data-tab=stats]').click();assert(await page.locator('#stats').isVisible());await page.locator('[data-tab=reference]').click();assert(await page.locator('#ref').isVisible());await page.locator('[data-tab=viewer]').click();}
 await page.locator('#stars [data-star="3"]').click();assert(await page.locator('#stars [data-star="3"]').evaluate(e=>e.classList.contains('active')));await page.locator('.forge-full').click();assert(await page.locator('body').evaluate(e=>e.classList.contains('forge-expanded')));await page.keyboard.press('Escape');assert(!(await page.locator('body').evaluate(e=>e.classList.contains('forge-expanded'))));assert.equal(errors.length,0,errors.join('\n'));console.log('PASS',w+'x'+h,JSON.stringify(geom));await page.close();}
+// Targeted regression: the active runtime-patched hedgehog is outside the old export catalog.
+const hedge=await browser.newPage({viewport:{width:1440,height:900}});const hedgeErrors=[];
+hedge.on('pageerror',e=>hedgeErrors.push(String(e)));
+await hedge.goto(url+'/?hero=hedgehog',{waitUntil:'domcontentloaded'});
+await hedge.waitForSelector('body[data-forge-ui="2"]');
+assert.equal(await hedge.locator('#name').textContent(),'Їжачок-хитрячок');
+for(const rank of [1,2,3]){
+ await hedge.locator('#stars [data-star="'+rank+'"]').click();
+ const geometry=await hedge.evaluate(()=>{
+  const m=MODELS.hedgehog, result={version:m.meta.version,legs:[],poses:true};
+  for(const k of ['L','R']){
+   const ps=m.parts.filter(p=>p.j==='Foot'+k);
+   result.legs.push({hip:m.parts.filter(p=>p.j==='Hip'+k).length,shin:m.parts.filter(p=>p.j==='Knee'+k).length,paw:ps.length,bottom:Math.min(...ps.map(p=>p.c[1]-p.s[1]/2))});
+  }
+  for(const c of ['idle','walk','attack','cast']){
+   setClip(c);forgeRawPose(.24);
+   for(const k of ['L','R'])for(const j of ['Hip','Knee','Foot']){
+    const a=viewer.W[viewer.jidx[j+k]];result.poses=result.poses&&!!a&&Array.from(a).every(Number.isFinite);
+   }
+  }
+  return result;
+ });
+ assert.equal(geometry.version,'1.7.0');
+ for(const leg of geometry.legs){assert(leg.hip>=12&&leg.shin>=15&&leg.paw>=21,JSON.stringify(leg));assert(leg.bottom>=-.071&&leg.bottom<=-.060,JSON.stringify(leg));}
+ assert(geometry.poses,'Invalid hedgehog leg transforms');
+}
+assert.equal(hedgeErrors.length,0,hedgeErrors.join('\n'));await hedge.close();console.log('PASS hedgehog articulated legs, all stars and four poses');
 }finally{await browser?.close();server.close()}

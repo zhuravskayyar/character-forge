@@ -1,4 +1,4 @@
-/* HEDGEHOG_NATIVE_V8 — compact athletic hedgehog, tapered muzzle, close-set swept spines */
+/* HEDGEHOG_NATIVE_V9 — compact athletic hedgehog, tapered muzzle, close-set swept spines */
 (function installHedgehog(){
 'use strict';
 const H='hedgehog',joints=[],parts=[],baseEuler={},quills=[];
@@ -40,7 +40,40 @@ for(const side of [-1,1]){
  J('Eye'+k,'Head',[side*.211,.116,.292],[0,side*15,0]);B('Eye'+k,[0,0,0],[.167,.165,.052],'#f6dfb4');B('Eye'+k,[-side*.015,-.009,.033],[.09,.125,.035],'#30221d');B('Eye'+k,[-side*.032,.028,.052],[.027,.028,.012],'#fff4d8');J('Brow'+k,'Head',[side*.21,.218,.292],[0,side*15,side*13]);B('Brow'+k,[0,0,0],[.19,.055,.058],dark);
  J('Arm'+k,'Body',[side*.465,.19,.225]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
  B('Arm'+k,[0,-.155,0],[.275,.39,.29],fur);B('Elbow'+k,[0,-.155,0],[.285,.36,.29],tan);B('Elbow'+k,[0,-.19,0],[.29,.125,.31],brown);B('Fist'+k,[0,0,.015],[.31,.26,.33],tan);for(let n=0;n<3;n++)B('Fist'+k,[(n-1)*.091,.033,.183],[.069,.12,.064],cream);B('Fist'+k,[-side*.133,-.035,.07],[.10,.145,.16],fur);
- J('Hip'+k,'Root',[side*.30,.55,.03]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);B('Hip'+k,[0,-.11,.018],[.28,.30,.27],brown);B('Knee'+k,[0,-.12,.012],[.245,.28,.255],fur);B('Foot'+k,[0,.035,.085],[.30,.18,.40],dark);B('Foot'+k,[0,.075,.15],[.27,.14,.25],brown);for(let n=0;n<3;n++)B('Foot'+k,[(n-1)*.085,.025,.29],[.062,.065,.05],'#b88d64');
+ J('Hip'+k,'Root',[side*.30,.55,.03]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);
+ // Articulated, stepped animal paws: oval cross-sections instead of two solid cubes.
+ // Keep IK pivots and bone lengths unchanged. Adjacent slices touch and taper.
+ function legSlice(j,y,w,h,d,z,main,edge){
+  B(j,[0,y,z],[w*.56,h,d],main);
+  for(const sign of [-1,1])B(j,[sign*w*.39,y,z+.012],[w*.22,h,d*.72],edge);
+ }
+ const hip='Hip'+k,shin='Knee'+k,paw='Foot'+k;
+ for(const [y,w,h,d,z,c,e] of [
+  [-.035,.304,.15,.278,-.014,'#9b6946','#805337'],
+  [-.157,.273,.103,.257,.008,fur,'#9a6544'],
+  [-.251,.225,.087,.216,.036,fur,'#a46e47'],
+  [-.310,.185,.054,.184,.023,'#b67e50','#98643f']
+ ])legSlice(hip,y,w,h,d,z,c,e);
+ // Patella blends into the thigh; shin narrows into a compact hock.
+ for(const [y,w,h,d,z,c,e] of [
+  [.008,.214,.102,.218,.048,tan,fur],
+  [-.077,.205,.076,.201,.015,fur,'#a06b44'],
+  [-.153,.173,.076,.174,-.008,fur,'#98643f'],
+  [-.225,.148,.068,.151,-.014,'#ad754b','#95623e'],
+  [-.277,.143,.036,.142,.004,'#97603e','#805337']
+ ])legSlice(shin,y,w,h,d,z,c,e);
+ // Heel, instep, and three independently shaped digits with short dark claws.
+ legSlice(paw,-.024,.244,.086,.246,.060,'#81543a','#704731');
+ legSlice(paw,.036,.225,.052,.224,.056,fur,'#9c6743');
+ legSlice(paw,.086,.170,.054,.157,.020,fur,'#9a6340');
+ for(let n=0;n<3;n++){
+  const x=(n-1)*.081,mid=n===1,front=mid?.246:.224;
+  B(paw,[x,-.027,front-.038],[.078,.076,.119],fur);
+  B(paw,[x,.020,front-.043],[.066,.026,.094],tan);
+  B(paw,[x,-.025,front+.029],[.048,.052,.050],'#79543a');
+  B(paw,[x,-.035,front+.059],[.032,.034,.027],dark);
+ }
+
  B('Arm'+k,[0,-.055,-.015],[.30,.115,.31],'#88624a',[2,3]);B('Arm'+k,[0,-.055,-.015],[.325,.065,.335],'#b49a7d',[3,3]);B('Elbow'+k,[0,-.18,.01],[.31,.09,.33],'#c38b4e',[3,3]);
 }
 for(const d of [-1,1]){B('Head',[d*.205,-.105,.245],[.16,.19,.135],cream);B('Fist'+(d<0?'L':'R'),[0,-.10,.07],[.24,.07,.22],fur);}
@@ -67,9 +100,9 @@ for(let row=0;row<6;row++){const y=[-.16,-.015,.13,.27,.40,.52][row],p=bodyProfi
 }
 // Small rear crown patch joins the silhouette of the head and back without a collar.
 for(let i=0;i<5;i++){let x=(i-2)*.125,y=.26-.045*Math.abs(i-2),z=-.14-.035*Math.abs(i-2);quill([x,y,z],vfxNorm([x*.92,.66,-.83]),.14+.025*vfxRand(i+500),.086,5,'Head');}
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.6.1',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.7.0',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
-info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V8.1 · стрункий силует, компактна спина, нерівномірні спрямовані голки, клиноподібна морда й менші лапи. Баланс не змінено.'};
+info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V9 · сегментовані стегна, коліна та гомілки, округлені стопи з трьома пальцями й кігтями; компактна спина і спрямовані голки. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?2.8:1.55):training.preset==='near'?1.55:training.preset==='far'?6:training.distance;
 const E=x=>forgeEase(x);
