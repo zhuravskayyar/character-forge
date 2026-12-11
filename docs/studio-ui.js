@@ -1651,3 +1651,91 @@ const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',()=>{if(
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* HARE_GLITCH_AFTERIMAGE_V1 — frozen takeoff silhouette, separate from smooth particle migration. */
+(function hareGlitchAfterimage(){
+'use strict';
+const H='hare',start=.23,sample=.229;
+let overlay=null,mask=null,tint=null,snapshot=null;
+const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
+function timing(t,rank){let age=t-start,duration=rank===3?1.20:.78;return {age,duration,alpha:age<0||age>=duration?0:(.85+.15*ease(age/.055))*(1-ease((age-duration*.38)/(duration*.62)))};}
+function frozen(){
+ const z=training.enabled?trainingDistance():4.5;
+ if(snapshot?.owner===viewer&&snapshot.rank===star&&snapshot.z===z)return snapshot.parts;
+ const oldPose=viewer.pose,oldW=viewer.W,oldAmb=viewer.amb,parts=[];
+ try{
+  viewer.pose=viewer._emptyPose();viewer.W=[];harePose(sample);
+  for(const p of viewer.parts){
+   if(p.st&&(star<p.st[0]||star>p.st[1]))continue;
+   const joint=viewer.W[p.ji];if(!joint)continue;
+   const m=mvMul(joint,p.mat),corners=[];
+   for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1])corners.push(vfxPoint(m,x*p.s[0]/2,y*p.s[1]/2,z*p.s[2]/2));
+   parts.push(corners);
+  }
+ }finally{viewer.pose=oldPose;viewer.W=oldW;viewer.amb=oldAmb;}
+ snapshot={owner:viewer,rank:star,z,parts};return parts;
+}
+function hull(points){
+ const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],hi=[];
+ for(const a of p){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),a)<=0)lo.pop();lo.push(a);}
+ for(const a of p.slice().reverse()){while(hi.length>1&&cross(hi.at(-2),hi.at(-1),a)<=0)hi.pop();hi.push(a);}
+ return lo.slice(0,-1).concat(hi.slice(0,-1));
+}
+function ensure(){
+ if(overlay)return;
+ const parent=document.getElementById('viewport');if(!parent)return;
+ overlay=document.createElement('canvas');overlay.id='hareGlitchAfterimage';overlay.setAttribute('aria-hidden','true');
+ Object.assign(overlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'1',display:'none'});
+ parent.insertBefore(overlay,parent.querySelector('.overlay')||null);
+ mask=document.createElement('canvas');tint=document.createElement('canvas');
+}
+function draw(T,camera,renderer){
+ if(id!==H||clip!=='cast'||!viewer||(training.enabled?trainingDistance():4.5)>9){if(overlay)overlay.style.display='none';return;}
+ const t=timing(clock,star);if(t.alpha<=.005){if(overlay)overlay.style.display='none';return;}
+ ensure();if(!overlay)return;
+ const base=renderer?.domElement||document.getElementById('cv'),w=base.width,h=base.height;if(!w||!h)return;
+ if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}
+ const ctx=overlay.getContext('2d');if(!ctx)return;
+ let project;
+ if(T&&camera){camera.updateMatrixWorld(true);const v=new T.Vector3();project=p=>{v.set(...p).project(camera);return v.z>=-1&&v.z<=1?[(v.x+1)*w/2,(1-v.y)*h/2]:null;};}
+ else{const ya=viewer.yaw*Math.PI/180,pi=viewer.pitch*Math.PI/180,d=viewer.dist/viewer.zoom,a=viewer.target,eye=[a[0]+d*Math.cos(pi)*Math.sin(ya),a[1]+d*Math.sin(pi),a[2]+d*Math.cos(pi)*Math.cos(ya)],view=mvLookAt(eye,a,[0,1,0]),f=h/(2*Math.tan(.62/2));project=p=>{const v=vfxPoint(view,...p),depth=-v[2];return depth>.12?[w/2+v[0]*f/depth,h/2-v[1]*f/depth]:null;};}
+ const polys=[];let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const part of frozen()){const ps=part.map(project);if(ps.some(p=>!p))continue;const poly=hull(ps);if(poly.length<3)continue;polys.push(poly);for(const p of poly){minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1]);}}
+ ctx.clearRect(0,0,w,h);
+ if(!polys.length||maxX<0||maxY<0||minX>w||minY>h){overlay.style.display='none';return;}
+ const pad=Math.max(8,Math.round(h*.025)),x0=Math.floor(Math.max(-pad,minX-pad)),y0=Math.floor(Math.max(-pad,minY-pad)),mw=Math.ceil(Math.min(w+pad,maxX+pad)-x0),mh=Math.ceil(Math.min(h+pad,maxY+pad)-y0);
+ if(mw<2||mh<2)return;
+ overlay.style.display='block';
+ for(const c of [mask,tint]){if(c.width!==mw)c.width=mw;if(c.height!==mh)c.height=mh;}
+ const m=mask.getContext('2d'),g=tint.getContext('2d');m.clearRect(0,0,mw,mh);m.fillStyle='#fff';
+ for(const poly of polys){m.beginPath();m.moveTo(poly[0][0]-x0,poly[0][1]-y0);for(const p of poly.slice(1))m.lineTo(p[0]-x0,p[1]-y0);m.closePath();m.fill();}
+ const col=star===3?'#79f5db':star===2?'#c5ed97':'#f5d8a2',life=t.age/t.duration,step=Math.floor(t.age*30),unit=Math.max(1,mh/190);
+ function colorize(color){g.globalCompositeOperation='source-over';g.clearRect(0,0,mw,mh);g.drawImage(mask,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,mw,mh);g.globalCompositeOperation='source-over';}
+ ctx.save();ctx.globalCompositeOperation='source-over';
+ // The base is the union of the actual model's projected geometry, not a cloud of cubes.
+ colorize(col);ctx.globalAlpha=t.alpha*.24;ctx.shadowColor=col;ctx.shadowBlur=6*unit;ctx.drawImage(tint,x0,y0);ctx.shadowBlur=0;
+ const band=Math.max(2,Math.round(4.5*unit)),jitter=(.32+.68*ease(life))*Math.max(3,Math.min(18,mw*.10));
+ // Deterministic horizontal digital tears; the ears, head, scarf and blades keep their real shape.
+ for(let y=0,i=0;y<mh;y+=band,i++){
+  const n=vfxRand(i*17+step*23+31),cut=vfxRand(i*7+step*13+5),height=Math.min(band,mh-y);
+  if(life>.62&&cut<.12+(.38*ease((life-.62)/.38)))continue;
+  const dx=n>.75?(n-.5)*jitter*2:n<.19?-jitter*(.4+n):0;
+  ctx.globalAlpha=t.alpha*(i%3===0?.73:.51)*(dx? .79:1);
+  ctx.drawImage(tint,0,y,mw,height,x0+dx,y0+y,mw,height);
+ }
+ // Split-color echoes occur only in a few scan bands, not over the entire silhouette.
+ colorize(star===3?'#b8fff0':'#fff2d6');
+ for(let y=0,i=0;y<mh;y+=band,i++)if(vfxRand(i*19+step*37+9)>.88){
+  const height=Math.min(Math.max(1,Math.round(unit)),mh-y);
+  ctx.globalAlpha=t.alpha*.77;ctx.drawImage(tint,0,y,mw,height,x0+jitter*.46,y0+y,mw,height);
+ }
+ ctx.restore();
+ window.hareGlitchAudit={rank:star,age:t.age,alpha:t.alpha,parts:polys.length,source:'frozen-pose',boxEffects:0};
+}
+// Remove the old ghost descriptors only; the leap trail, landing and damage VFX remain intact.
+const oldGhost=hareGhost;hareGhost=function(...args){if(id===H&&clip==='cast')return;return oldGhost.apply(this,args);};
+const native=window.magpieNativeDraw;window.magpieNativeDraw=function(T,scene,camera,renderer){const r=native?.(T,scene,camera,renderer);draw(T,camera,renderer);return r;};
+for(const C of [DomViewer,SoftViewer]){const old=C.prototype.render;C.prototype.render=function(){const r=old.apply(this,arguments);if(backend!=='three')draw();return r;};}
+window.hareGlitchQA={timing,freeze:()=>id===H&&clip==='cast'?frozen():[],audit:()=>window.hareGlitchAudit};
+})();
