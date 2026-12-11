@@ -156,7 +156,7 @@ for(let rank of [1,2,3]){
   training.preset='far';let miss=q.sample().hit;training.preset='auto';setClip('cast');paused=true;let ev=q.events(3.6);q.pose(.65);buried=Math.max(...viewer.W.map(m=>m[13]));
   let times=ev.filter(e=>e.type==='hit').map(e=>e.time);return {rank:star,bad,hits,miss,buried,times,poison:ev.filter(e=>e.type==='poison').length,pulses:ev.filter(e=>e.type==='epicenter').length};
  });
- assert(r.bad===0&&r.hits.every(s=>s==='Fan')&&r.miss===null&&r.buried<0&&r.times.length===3&&r.times.every((t,i)=>!i||t>r.times[i-1])&&r.poison===3&&r.pulses===(rank===3?3:0),JSON.stringify(r));
+ assert(r.bad===0&&r.hits.join(',')==='ClawL,ClawR,Fan'&&r.miss===null&&r.buried<0&&r.times.length===3&&r.times.every((t,i)=>!i||t>r.times[i-1])&&r.poison===3&&r.pulses===(rank===3?3:0),JSON.stringify(r));
  for(let [c,t] of [['idle',0],['attack',.54],['cast',.65],['cast',1.25]]){await sand.evaluate(([c,t])=>{setClip(c);seekTo(t)},[c,t]);await sand.waitForTimeout(100);await sand.locator('.viewport').screenshot({path:'qa-screenshots/crayfish-sandking-'+rank+'-'+c+'-'+t+'.png'});}
 }
 await sand.locator('#crayPoisonDeath').click();await sand.evaluate(()=>seekTo(1.45));const poison=await sand.evaluate(()=>window.craySandQA.events(clock).filter(e=>e.type==='poison_death_burst'));assert.equal(poison.length,1);assert.equal(poison[0].recursive,false);
