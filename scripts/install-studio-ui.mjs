@@ -12,4 +12,18 @@ if(!h.includes('MAGPIE_NATIVE_VFX_HOOK_V1')){
  if(h.split(from).length!==2)throw Error('Three.js render hook anchor mismatch');
  h=h.replace(from,"renderer.toneMappingExposure=id==='duckhealer'?.86:1.1;/* MAGPIE_NATIVE_VFX_HOOK_V1 */ window.magpieNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);");
 }
+
+// MAVKA_INSTANCED_V1: dense botanical meshes use the existing instance batch.
+if(!h.includes('MAVKA_INSTANCED_V1')){
+ const from="if(id==='ramrider'){items=[];ramBatch=makeRamBatch();}else items=viewer.parts.map";
+ if(h.split(from).length!==2)throw Error('Mavka batching anchor mismatch');
+ h=h.replace(from,"/* MAVKA_INSTANCED_V1 */ if(id==='ramrider'||id==='mavka'){items=[];ramBatch=makeRamBatch();}else items=viewer.parts.map");
+ const glow="emissive:0xd9a054,emissiveIntensity:.42,roughness:.80";
+ if(h.split(glow).length!==2)throw Error('Mavka glow anchor mismatch');
+ h=h.replace(glow,"emissive:id==='mavka'?0x71ba45:0xd9a054,emissiveIntensity:id==='mavka'?.22:.42,roughness:.80");
+ const stat="if(id==='ramrider')viewer._ramDrawStats=";
+ if(h.split(stat).length!==2)throw Error('Mavka stats anchor mismatch');
+ h=h.replace(stat,"if(id==='ramrider'||id==='mavka')viewer._ramDrawStats=");
+}
+
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');

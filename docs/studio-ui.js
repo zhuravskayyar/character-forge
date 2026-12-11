@@ -1624,7 +1624,7 @@ if(id===H)load(H);
 })();
 
 
-/* MAVKA_NATIVE_V5 */
+/* MAVKA_NATIVE_V6 */
 (function installMavka(){
 'use strict';
 const H='mavka',joints=[],parts=[],baseEuler={},hair=[],skirts=[];
@@ -1657,21 +1657,53 @@ shell('Pelvis',[0,.02,0],[.245,.19,.175],7,7,(x,y,f,a,b)=>a%3===0?deep:leaf);
 shell('Chest',[0,.09,0],[.265,.245,.173],8,8,(x,y,f,a,b)=>y>.09?skin:b%3===0?deep:leaf);
 for(let sg of [-1,1]){blade('BodiceCup'+sg,'Chest',[sg*.115,.15,.166],[4,sg*12,sg*17],.25,.245,leaf,deep);blade('BodiceSeam'+sg,'Chest',[sg*.13,.09,.181],[5,sg*15,-sg*11],.27,.085,lime,deep);blade('WaistLeaf'+sg,'Pelvis',[sg*.13,.16,.173],[5,sg*15,sg*14],.25,.17,leaf,deep);}
 B('Neck',[0,.055,0],[.16,.22,.16],skin);
-shell('Head',[0,.23,0],[.36,.40,.30],12,12,(x,y,f,a,b)=>f>0?skin:tan);
-B('Head',[0,.195,.303],[.069,.082,.054],skin);B('Head',[0,.174,.329],[.061,.030,.025],cream);
-B('Head',[0,.09,.300],[.112,.018,.022],'#a65242');B('Head',[-.058,.102,.289],[.024,.018,.021],'#a65242');B('Head',[.058,.102,.289],[.024,.018,.021],'#a65242');
-B('Head',[0,.079,.304],[.070,.014,.019],'#d78d74');
+// Sculpted face with independent cheek/chin profile and recessed eye sockets.
+const faceSkin='#efbd91',faceLight='#f7cca2',faceShade='#d8a47c',faceRose='#e4a181';
+const headRows=[[.005,.092,.13,.06],[.050,.15,.205,.07],[.095,.203,.248,.085],[.140,.245,.270,.11],[.185,.279,.283,.14],[.230,.300,.280,.17],[.275,.307,.268,.185],[.320,.310,.256,.195],[.365,.310,.265,.20],[.410,.305,.275,.205],[.455,.29,.269,.20],[.500,.265,.246,.18],[.545,.213,.195,.15],[.590,.135,.125,.09]];
+for(let [yy,rx,front,back] of headRows){
+ const n=11,dx=2*rx/n;
+ for(let j=0;j<n;j++){
+  const xx=-rx+(j+.5)*dx,u=Math.abs(xx/rx),edge=Math.sqrt(Math.max(.04,1-u*u));
+  let z=front*(.76+.24*edge)-.11*u*u;
+  if(yy>.255&&yy<.365&&u>.20&&u<.79)z-=.023;
+  let c=yy<.10?faceShade:u>.84?faceShade:yy>.40?faceLight:faceSkin;
+  if(yy>.13&&yy<.23&&u>.55&&u<.83)c=faceRose;
+  const bz=-back*edge;B('Head',[xx,yy,(z+bz)/2],[dx+.0006,.0455,z-bz],c);
+ }
+}
+B('Head',[0,.211,.277],[.047,.091,.042],faceSkin);
+B('Head',[0,.173,.307],[.064,.047,.046],faceLight);
+B('Head',[0,.155,.302],[.054,.020,.030],faceShade);
+J('Smile','Head',[0,.100,.258]);
+for(let j=-2;j<=2;j++){let v=Math.abs(j);B('Smile',[j*.021,.003*v*v,0],[.022,.013,.019],'#94523d');}
+B('Smile',[0,-.013,.002],[.066,.010,.018],'#d58a70');
 // Face, articulated hands, bare feet and leaf bracelets.
 for(let sg of [-1,1]){
  const k=sg<0?'L':'R';
- J('Ear'+k,'Head',[sg*.343,.22,0],[0,sg*22,-sg*19]);
- B('Ear'+k,[sg*.045,.048,0],[.135,.19,.12],skin);B('Ear'+k,[sg*.081,.12,0],[.073,.075,.09],cream);
- J('Eye'+k,'Head',[sg*.148,.29,.290],[0,sg*9,0]);
- B('Eye'+k,[0,0,0],[.168,.116,.043],'#342d24');B('Eye'+k,[0,-.009,.028],[.148,.090,.021],'#f4f0d1');
- B('Eye'+k,[-sg*.014,-.003,.045],[.084,.093,.019],'#699e3a');B('Eye'+k,[-sg*.018,-.003,.057],[.039,.071,.013],'#253a22');B('Eye'+k,[-sg*.030,.030,.067],[.023,.024,.011],'#ffffff');
- J('Brow'+k,'Head',[sg*.148,.405,.272],[0,sg*12,sg*8]);B('Brow'+k,[0,0,0],[.18,.032,.049],dark);
- J('Lid'+k,'Head',[sg*.148,.367,.272],[0,sg*12,0]);B('Lid'+k,[0,0,.034],[.166,.021,.039],skin);
- for(let i=0;i<3;i++)B('Head',[sg*(.208+.032*(i%2)),.155-.042*i,.26-.023*(i%2)],[.034,.036,.023],i%2?lime:leaf);
+ J('Ear'+k,'Head',[sg*.285,.243,-.018],[0,sg*24,-sg*20]);
+ B('Ear'+k,[sg*.025,.020,0],[.100,.139,.086],faceSkin);
+ B('Ear'+k,[sg*.054,.073,-.005],[.069,.070,.075],faceLight);
+ B('Ear'+k,[sg*.035,.024,.044],[.055,.084,.013],faceShade);
+ J('Eye'+k,'Head',[sg*.133,.294,.237],[0,sg*13,0]);
+ const rows=[[-.053,.090],[-.030,.135],[-.006,.155],[.018,.151],[.042,.125],[.062,.081]];
+ for(let [yy,ww] of rows){
+  B('Eye'+k,[0,yy,.010],[ww+.014,.025,.026],'#403128');
+  B('Eye'+k,[0,yy-.002,.027],[ww-.008,.021,.014],'#f4eed7');
+ }
+ J('Iris'+k,'Eye'+k,[-sg*.008,0,.039]);
+ for(let [yy,ww] of [[-.043,.053],[-.024,.083],[0,.089],[.025,.082],[.047,.050]]){
+  B('Iris'+k,[0,yy,0],[ww,.025,.014],yy<-.01?'#86a842':'#557e2d');
+  if(Math.abs(yy)<.043)B('Iris'+k,[0,yy,.010],[.036,.025,.011],'#263d23');
+ }
+ B('Iris'+k,[-.021,.031,.019],[.026,.028,.009],'#fff9e6');
+ B('Iris'+k,[.019,-.020,.018],[.012,.013,.009],'#d7ef9b');
+ for(let j=0;j<5;j++)B('Eye'+k,[(j-2)*.031,.056-.007*Math.abs(j-2),.037],[.035,.023,.025],'#3e2d24');
+ B('Eye'+k,[sg*.082,.025,.031],[.025,.024,.020],'#3e2d24');
+ J('Brow'+k,'Head',[sg*.133,.402,.253],[0,sg*13,sg*5]);
+ for(let j=0;j<5;j++)B('Brow'+k,[(j-2)*.033,.013*(1-Math.abs(j-2)/2),0],[.035,.027,.030],dark);
+ J('Lid'+k,'Eye'+k,[0,.155,-.095]);
+ for(let [yy,ww] of rows)B('Lid'+k,[0,yy,0],[ww+.019,.026,.016],faceSkin);
+ for(let [dx,dy,sz] of [[.000,0,.032],[.034,.022,.023],[.025,-.031,.020]])B('Head',[sg*(.203+dx),.200+dy,.248-dx*.35],[sz,sz*.85,.010],dy>0?lime:leaf);
  J('Arm'+k,'Chest',[sg*.267,.205,0],[0,0,sg*16]);J('Elbow'+k,'Arm'+k,[0,-.355,0]);J('Hand'+k,'Elbow'+k,[0,-.33,0]);J('Palm'+k,'Hand'+k,[0,-.06,.02]);
  for(let [j,w,l,d] of [['Arm'+k,.17,.375,.18],['Elbow'+k,.14,.35,.155]])shell(j,[0,-l*.46,0],[w*.58,l*.54,d*.55],5,5,(x,y,f)=>f>0?skin:tan);
  B('Hand'+k,[0,-.034,.015],[.145,.15,.09],skin);
@@ -1687,22 +1719,19 @@ for(let sg of [-1,1]){
  for(let i=0;i<3;i++)blade('Ankle'+k+i,'Knee'+k,[(i-1)*.052,-.45,.092],[0,0,(i-1)*31],.13,.075,leaf,lime);
 }
 // Reference-proportioned face, dense layered S-wave hair, split leaf skirt.
-const faceJ=joints.filter(j=>/^(Ear|Eye|Brow|Lid)/.test(j.n));
-for(let j of faceJ)j.t=j.t.map((x,i)=>i===1?.06+x*.82:x*.84);
-for(let p of parts)if(p.j==='Head'||faceJ.some(j=>j.n===p.j)){p.c=p.c.map((x,i)=>p.j==='Head'&&i===1?.06+x*.82:x*.84);p.s=p.s.map(x=>x*.84);}
 function strand(n,p,at,curve,radii,col1,col2,rows=18){
  J(n,p,at);hair.push(n);
  for(let i=0;i<rows;i++){
   let u=(i+.5)/rows,pt=curve(u),prev=curve(i/rows),next=curve((i+1)/rows),d=next.map((x,k)=>Math.abs(x-prev[k])),r=radii(u);
   B(n,pt,[r[0]*1.25+d[0],r[1]*1.22+d[1],r[2]*1.30+d[2]],col1);
   B(n,[pt[0],pt[1],pt[2]+r[2]*.43],[r[0]*.78+d[0],r[1]+d[1],r[2]*.50+d[2]],col2);
-  B(n,[pt[0]-r[0]*.35,pt[1]+.008,pt[2]+r[2]*.48],[r[0]*.27+d[0],r[1]*.83+d[1],r[2]*.40+d[2]],i%4===0?leaf:col2);
+  if(i%3===0)B(n,[pt[0]-r[0]*.35,pt[1]+.008,pt[2]+r[2]*.48],[r[0]*.27+d[0],r[1]*.83+d[1],r[2]*.40+d[2]],leaf);
  }
 }
-shell('Head',[0,.36,-.09],[.355,.35,.275],9,9,(x,y,f,a,b)=>(a+b)%5===0?deep:dark);
+shell('Head',[0,.40,-.095],[.335,.32,.245],7,7,(x,y,f,a,b)=>(a+b)%5===0?deep:dark);
 for(let i=0;i<7;i++){
- let n='Sweep'+i,sg=i<5?-1:1,offset=(i%5)*.043;
- strand(n,'Head',[sg*.025,.58-offset,.16+i*.005],u=>[sg*(.32*u+.055*Math.sin(u*Math.PI)),-.085*u-.11*u*u,.035+.10*Math.sin(Math.PI*u)],u=>[.075*(1-.55*u),.031,.076*(1-.35*u)],deep,i%3===0?leaf:dark,12);
+ let n='Sweep'+i,sg=i<5?-1:1,offset=(i%5)*.024;
+ strand(n,'Head',[sg*.025,.65-offset,.14+i*.005],u=>[sg*(.32*u+.055*Math.sin(u*Math.PI)),-.060*u-.105*u*u,.035+.10*Math.sin(Math.PI*u)],u=>[.075*(1-.55*u),.031,.076*(1-.35*u)],deep,i%3===0?leaf:dark,12);
 }
 for(let i=0;i<10;i++){
  let a=(i-4.5)*.29,sg=a<0?-1:1,x=Math.sin(a)*.32,z=-.075-Math.cos(a)*.23,spread=.09+.11*Math.abs(Math.sin(a)),len=1.37+.18*(i%3)+.09*Math.sin(i*2.2);
@@ -1712,12 +1741,12 @@ for(let i=0;i<10;i++){
 // Radial local axes: rotate yaw at the parent, then pitch the leaf outward.
 function radial(n,at,az,tilt,len,w,col,tip,st=[1,3]){
  let pivot=n+'Pivot';J(pivot,'Pelvis',at,[0,az,0]);J(n,pivot,[0,0,0],[-tilt,0,0]);skirts.push(n);
- const rows=12,seg=len/rows,side=Math.sin(az*.093);
+ const rows=9,seg=len/rows,side=Math.sin(az*.093);
  for(let i=0;i<rows;i++){
-  let u=(i+.5)/rows,ww=w*(.16+.84*Math.sin(Math.PI*u)**.65),x=side*.035*u*u,z=.06*Math.sin(u*Math.PI)-.08*u*u,co=i>9?(col===ivory?pale:col):col;
+  let u=(i+.5)/rows,ww=w*(.16+.84*Math.sin(Math.PI*u)**.65),x=side*.035*u*u,z=.06*Math.sin(u*Math.PI)-.08*u*u,co=i>7?(col===ivory?pale:col):col;
   B(n,[x,-len*u,z],[ww,seg+.005,.046],co,st);
-  if(i<11)B(n,[x,-len*u,z+.025],[.019*(1-.5*u),seg+.007,.012],col===ivory?'#ebd69b':lime,st);
-  if(i%2===1&&i<10)for(let sg of [-1,1])B(n,[x+sg*ww*.34,-len*u+.015,z+.024],[ww*.19,.018,.011],col===ivory?pale:leaf,st);
+  if(i<8)B(n,[x,-len*u,z+.025],[.019*(1-.5*u),seg+.007,.012],col===ivory?'#ebd69b':lime,st);
+  if(i%3===1&&i<8)for(let sg of [-1,1])B(n,[x+sg*ww*.34,-len*u+.015,z+.024],[ww*.19,.018,.011],col===ivory?pale:leaf,st);
  }
 }
 for(let sg of [-1,1])for(let i=0;i<2;i++){
@@ -1753,11 +1782,33 @@ for(let sg of [-1,1]){
  blade(q+'LeafA',q,[sg*.045,.22,0],[0,0,sg*125],.19,.13,leaf,lime,[3,3]);if(i===0||sg===1)flower(q+'BloomA',q,[sg*.08,.37,.025],[0,0,0],.58,[3,3]);}
 }
 B('Head',[0,.66,.20],[.085,.20,.075],mint,[3,3],.65);
-const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V5 · довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
-const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
+const originalParts=parts.length;
+// Merge equal-section contiguous voxel volumes without changing the model silhouette.
+function compact(axis){
+ const groups=new Map();
+ for(let p of parts){
+  let k=[p.j,p.col,p.em,p.st.join(','),...p.c.filter((_,i)=>i!==axis).map(x=>x.toFixed(5)),...p.s.filter((_,i)=>i!==axis).map(x=>x.toFixed(5))].join('/');
+  if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);
+ }
+ const out=[];
+ for(let group of groups.values()){
+  group.sort((a,b)=>(a.c[axis]-a.s[axis]/2)-(b.c[axis]-b.s[axis]/2));let q=null;
+  for(let p of group){
+   let lo=p.c[axis]-p.s[axis]/2,hi=p.c[axis]+p.s[axis]/2;
+   if(q&&lo<=q.c[axis]+q.s[axis]/2+.00005){
+    let start=q.c[axis]-q.s[axis]/2,end=Math.max(hi,q.c[axis]+q.s[axis]/2);
+    q.c[axis]=(start+end)/2;q.s[axis]=end-start;
+   }else{q=p;out.push(p);}
+  }
+ }
+ parts.splice(0,parts.length,...out);
+}
+for(let axis of [2,0,1])compact(axis);
+const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V6 · нове обличчя, плавні цикли, довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
+const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'6.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
 const duration=()=>({idle:3.8,walk:1.12,attack:1.45,cast:5.3,hit:.72,stun:1.8,knock:1.18,jump:1.12,victory:3.2,death:2.2})[clip]||1.2;
 const variant=()=>((attackIndex-1)%3+3)%3,release=()=>[.43,.54,.48][variant()];
-let tier=0,mult=1,cache=new Map();
+let tier=0,mult=1,cache=new Map(),refCache=new Map();
 function propagate(n,m){const I=viewer.jidx;viewer.W[I[n]]=m;for(let i=I[n]+1;i<viewer.J.length;i++){let j=viewer.J[i];if(j.p!==n)continue;let p=viewer.pose[i];propagate(j.n,mvMul(m,mvTRS(j.t.map((x,k)=>x+p.t[k]),mvQeuler(...p.r))));}}
 function leg(k,target,yaw){
  const I=viewer.jidx,W=viewer.W,o=vfxPoint(W[I.Root],k==='L'?-.125:.125,1.165,0),d=target.map((x,i)=>x-o[i]),len=Math.max(.035,Math.min(1.079,Math.hypot(...d))),v=vfxNorm(d),a=.54,h=Math.sqrt(Math.max(0,a*a-len*len/4)),pole=[0,0,1],dot=pole.reduce((z,x,i)=>z+x*v[i],0),p=vfxNorm(pole.map((x,i)=>x-dot*v[i])),knee=o.map((x,i)=>x+v[i]*len/2+p[i]*h),end=o.map((x,i)=>x+v[i]*len);
@@ -1787,14 +1838,14 @@ function pose(t,initial=false){
  tr('Root',...root);r('Pelvis',pitch*.28,-yaw*.3,-roll*.4);r('Chest',pitch,yaw,roll);r('Head',head,-yaw*.45,-roll*.35);
  for(let i=0;i<2;i++){
   let k=i?'R':'L';r('Arm'+k,...arms[i]);r('Elbow'+k,...elbows[i]);r('Hand'+k,...hands[i]);
-  let blink=cl==='idle'?Math.max(0,1-Math.abs(u-.73)/.023):0;tr('Lid'+k,0,-.075*blink,0);tr('Eye'+k,0,0,-.07*blink);
+  let blink=cl==='idle'?E(1-Math.abs(u-.73)/.037):cl==='cast'?E(1-Math.abs(t-.45)/.15):0;tr('Lid'+k,0,-.155*blink,.164*E(blink*2));tr('Iris'+k,.007*Math.sin(a),.004*Math.sin(a+.7),0);
   for(let j=0;j<4;j++)r('Finger'+k+j,cl==='idle'&&k==='R'?-3: -8-force*11,0,(j-1.5)*(cl==='idle'&&k==='R'?8:4));
  }
  hair.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.54);r(n,b[0]+(n.startsWith('Sweep')?1:3)*v+force*5,b[1]+v*2,b[2]+v*2);});
  skirts.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.48);r(n,b[0]+v*(cl==='walk'?7:2)-force*3,b[1],b[2]+v*3);});
  viewer._fk(0);
  if(!dead)for(let i=0;i<2;i++){
-  let k=i?'R':'L',ph=(u+i*.5)%1,sw=ph>.59,v=sw?(ph-.59)/.41:ph/.59,z=cl==='walk'?(sw?-.18+.36*E(v):.18-.36*v):0,up=cl==='walk'&&sw?.13*Math.sin(Math.PI*v):0;
+  let k=i?'R':'L',ph=(u+i*.5)%1,sw=ph>.59,v=sw?(ph-.59)/.41:ph/.59,z=cl==='walk'?(sw?-.18+.36*E(v):.18-.36*E(v)):0,up=cl==='walk'&&sw?.13*Math.sin(Math.PI*v)**2:0;
   if(['jump','knock','victory'].includes(cl))up+=Math.max(0,root[1]+.024);
   let neutral=['idle','cast','attack','stun'].includes(cl),stance=neutral?(i?.105:-.12):0;leg(k,[(i?1:-1)*(neutral?.145:.125),.086+up,z+stance],(i?1:-1)*8);
  }
@@ -1818,7 +1869,7 @@ const ring=(x,z,r,w,col,a,y=.065)=>{if(a>.001)commands.push({kind:'ring',p:[x,y,
 const arc=(fn,n=20)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 function trail(fn,u,width,col,core,len=.25){let a=Math.max(0,u-len),p=arc(v=>fn(L(a,u,v)),22);ribbon(p,width,col,.42);ribbon(p,width*.30,core,.88);}
 function butterfly(p,t,size,seed,alpha=1){
- let flap=.25+.75*Math.abs(Math.sin(t*16+seed)),ang=.35*Math.sin(t*3+seed),ca=Math.cos(ang),sa=Math.sin(ang);
+ let flap=.25+.75*(.5+.5*Math.cos(t*25+seed)),ang=.35*Math.sin(t*3+seed),ca=Math.cos(ang),sa=Math.sin(ang);
  const loc=(x,y,z)=>[p[0]+size*(x*ca-z*sa),p[1]+size*y,p[2]+size*(x*sa+z*ca)];
  for(let sg of [-1,1])for(let w=0;w<2;w++){
   let shape=w===0?[[0,0],[.35,.67],[.78,1.02],[1.04,.69],[.85,.27],[.39,.06],[0,0]]:[[0,0],[.45,.10],[.78,-.13],[.67,-.51],[.27,-.39],[0,0]],pts=[];
@@ -1836,7 +1887,7 @@ function aura(x,z,t,f){
 }
 function art(t){
  commands=[];particles=[];flash=0;
- if(clip==='idle'&&star>=2)for(let i=0;i<(star===3?3:1);i++){let a=t*.95+i*2.1;butterfly([Math.sin(a)*(.63+i*.13),1.85+.22*Math.sin(a*1.3),Math.cos(a)*.47],t,.12,i,.55);}
+ if(clip==='idle'&&star>=2)for(let i=0;i<(star===3?3:1);i++){let a=t/3.8*Math.PI*2+i*2.1;butterfly([Math.sin(a)*(.63+i*.13),1.85+.22*Math.sin(a+i),Math.cos(a)*.47],t,.12,i,.55);}
  if(clip==='attack'){
   let f=release(),h=contact(),k=variant()===1?'L':'R',A=source(f,k),B=h?h.point:[0,1.04,Math.min(dist(),data.range)],u=C((t-f)/.38);
   const fn=v=>{let p=mix(A,B,v),q=Math.sin(Math.PI*v);return [p[0]+q*.28*Math.sin(v*6+variant()),p[1]+.32*q,p[2]];};
@@ -1899,6 +1950,14 @@ function reference(){
 }
 const pu=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return;}return pu.call(this,dt);};
 const pp=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else pp(t);};
+const nativeSample=forgeSamplePose;forgeSamplePose=function(t,d,repeat=false){
+ if(id===H&&forgeNativeLoop()){pose(((t%d)+d)%d);return;}
+ return nativeSample(t,d,repeat);
+};
+const nativeEffects=forgeSampleEffects;forgeSampleEffects=function(dt,t,d,repeat=false){
+ if(id===H){art(forgeNativeLoop()?((t%d)+d)%d:Math.min(t,d));return;}
+ return nativeEffects(dt,t,d,repeat);
+};
 const pe=effects;effects=function(dt){if(id===H)art(clock);else pe(dt);};
 const pd=clipDuration;clipDuration=function(){return id===H?duration():pd();};
 const pdi=trainingDistance;trainingDistance=function(){return id===H?dist():pdi();};
@@ -1911,14 +1970,14 @@ const pst=syncTraining;syncTraining=function(){
  let p=$('#mavkaStatus');if(p)p.textContent=clip==='cast'?'HP +'+st.events.reduce((s,o)=>s+o.amount,0)+' · мана +'+st.events.reduce((s,o)=>s+o.mana,0)+' · під захистом '+st.events.filter(o=>clock<o.protectUntil).length+(st.selfProtect?' + Мавка':''):'Оберіть Q для перевірки 8 союзників.';
 };
 const pi=renderInfo;renderInfo=function(){
- pi();if(id!==H)return;let src=reference();$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Три ракурси нової моделі поточної зірки.';
+ pi();if(id!==H)return;let src=refCache.get(star);if(!src){src=reference();refCache.set(star,src);}$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Три ракурси нової моделі поточної зірки.';
  let lab=document.createElement('div');lab.innerHTML='<hr><strong>Стенд лісового лікування</strong><div class="controls"><button id="mavkaHeal">Q · 8 союзників</button></div><label class="hint">Поріг пасивки <select id="mavkaTier"><option value="0">База</option><option value="1">2</option><option value="2">3</option></select></label><label class="hint">Множник заклять <select id="mavkaMult"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><p class="hint" id="mavkaStatus"></p>';$('#abilities').append(lab);
  lab.querySelector('#mavkaTier').value=String(tier);lab.querySelector('#mavkaMult').value=String(mult);
  lab.querySelector('#mavkaTier').onchange=e=>{tier=+e.target.value;syncTraining();};lab.querySelector('#mavkaMult').onchange=e=>{mult=+e.target.value;syncTraining();};lab.querySelector('button').onclick=()=>setClip('cast');
 };
 const pl=load;load=function(n){if(n===H){tier=0;mult=1;cache.clear();}pl(n);if(n===H){viewer._forgeCamera=null;state.yaw=28;state.pitch=13;}};
 const pcl=setClip;setClip=function(c){if(id===H){cache.clear();if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=43;viewer._forgeCamera=null;}}pcl(c);};
-window.mavkaQA={model,pose,art,commands:()=>commands.slice(),scene,candidates,events,status,contact,reference,setTier:t=>{tier=t;},setMultiplier:m=>{mult=m;}};
+window.mavkaQA={originalParts,model,pose,art,commands:()=>commands.slice(),scene,candidates,events,status,contact,reference,setTier:t=>{tier=t;},setMultiplier:m=>{mult=m;}};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';if(!$('#mobilePick').querySelector('[value="'+H+'"]'))$('#mobilePick').append(opt);renderCatalog();
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
