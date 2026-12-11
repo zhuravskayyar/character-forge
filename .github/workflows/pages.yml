@@ -1,4 +1,4 @@
-name: Import and publish Character Forge
+name: Publish Character Forge
 on:
   push:
     branches: [main]
@@ -16,20 +16,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Import verified production snapshot once
-        run: |
-          if [ ! -f docs/release.json ]; then
-            node scripts/import-production.mjs
-          fi
+      - name: Install studio interface
+        run: node scripts/install-studio-ui.mjs
       - name: Validate release
-        run: node scripts/verify.mjs
-      - name: Store imported studio and exports in Git
         run: |
-          git add docs
+          node --check docs/studio-ui.js
+          node scripts/verify.mjs
+      - name: Browser QA (desktop and mobile)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          node scripts/test-studio-ui.mjs
+      - name: Commit generated HTML
+        run: |
+          git add docs/index.html
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Import complete Character Forge V10 studio and verified exports"
+            git commit -m "Install adaptive Studio 2.0 interface"
             git push origin HEAD:main
           fi
       - uses: actions/upload-pages-artifact@v3
