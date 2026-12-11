@@ -91,7 +91,7 @@ const motion=await wolf.evaluate(()=>{
  for(let t=0;t<=1.5;t+=.025){q.pose(t);q.art(t);finite=finite&&particles.every(p=>Number.isFinite(p.s)&&p.p.every(Number.isFinite));fxPeak=Math.max(fxPeak,particles.length);}
  q.reset();setClip('idle');paused=true;return {version:q.model.meta.version,count,afterMiss,miss,hits,phases,finite,fxPeak,crouch,front,all,air,landing,goal};
 });
-assert.equal(motion.version,'3.0.0');assert.equal(motion.count,100);assert.equal(motion.afterMiss,100);assert.equal(motion.miss,null);
+assert.equal(motion.version,'4.0.0');assert.equal(motion.count,100);assert.equal(motion.afterMiss,100);assert.equal(motion.miss,null);
 assert(motion.hits.every(Boolean)&&motion.finite,JSON.stringify(motion));
 assert(motion.phases[2].d>=.399&&motion.phases[2].contact>=.102&&motion.phases[2].recovery<motion.phases[0].recovery*.40&&motion.phases[2].bridge<.06,JSON.stringify(motion.phases));
 assert(motion.front[0]<.10&&motion.front[1]<.10&&motion.front[2]>.14&&motion.front[3]>.14&&motion.all.every(y=>Math.abs(y-.071)<.025)&&motion.air.every(y=>y>.45),JSON.stringify(motion));
@@ -101,7 +101,16 @@ for(const [action,time] of [['attack',.25],['attack',.42],['cast',.24],['cast',.
  await wolf.evaluate(([c,t])=>{training.preset='auto';setClip(c);seekTo(t);},[action,time]);await wolf.waitForTimeout(120);
  await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-'+action+'-'+time+'.png'});
 }
+// V4: validate smooth native command geometry and explicitly reject any VFX in the box pool.
+const fxQuality=await wolf.evaluate(()=>{
+ const q=window.greyWolfQA;star=3;viewer.star=3;training.enabled=true;training.preset='auto';let bad=0,maxCommands=0,smoke=0,ring=0,types=new Set();
+ const sample=t=>{q.pose(t);q.art(t);let cmds=q.fxCommands();maxCommands=Math.max(maxCommands,cmds.length);if(particles.length)bad++;for(let o of cmds){types.add(o.kind);if(o.smoke)smoke++;if(o.kind==='ring')ring++;const p=o.p?[o.p]:o.pts;if(!p||p.some(p=>!p.every(Number.isFinite))||!Number.isFinite(o.a))bad++;}};
+ for(let c of ['attack','cast']){setClip(c);paused=true;for(let i=0;i<60;i++)sample(clipDuration()*i/60);}
+ document.querySelector('[data-w=pact]').click();paused=true;for(let i=0;i<=100;i++)sample(2.35*i/100);
+ return {bad,maxCommands,smoke,ring,types:[...types]};
+});assert.equal(fxQuality.bad,0);assert(fxQuality.smoke>0&&fxQuality.ring>0&&fxQuality.maxCommands>20&&fxQuality.types.every(t=>['ribbon','glow','ring'].includes(t)),JSON.stringify(fxQuality));
 await wolf.locator('[data-w=pact]').click();await wolf.evaluate(()=>seekTo(1.35));await wolf.waitForTimeout(120);await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-dark-pact.png'});
+const fxRenderer=await wolf.evaluate(()=>window.greyWolfFXStats);assert(fxRenderer&&fxRenderer.boxParticles===0&&['native-ribbon','canvas-gradient'].includes(fxRenderer.renderer),JSON.stringify(fxRenderer));
 assert.equal(wolfErrors.length,0,wolfErrors.join('\n'));await wolf.close();console.log('PASS Grey Wolf all ranks / three contacts / miss / Pounce / Dark Pact');
 
 }finally{await browser?.close();server.close()}
