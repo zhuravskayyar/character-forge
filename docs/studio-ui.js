@@ -1457,12 +1457,12 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* CRAYFISH_SANDKING_V1 — preserve crayfish ID and shell, articulated tail attacks + Burrowstrike */
+/* CRAYFISH_SANDKING_V2 — low broad crayfish abdomen, articulated tail attacks + Burrowstrike */
 (function sandKingCrayfish(){
 'use strict';
 const H='crayfish',model=MODELS[H],data=info[H],legacyPose=crayPose,legacyIK=crayFootIK;
 const E=x=>forgeEase(clamp(x,0,1)),C=x=>clamp(x,0,1),mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),len=a=>Math.hypot(...a),norm=a=>mul(a,1/(len(a)||1)),wave=x=>Math.sin(Math.PI*C(x))**2;
-const N=10,L=.435,tailNames=Array.from({length:N},(_,i)=>'Tail'+i);
+const N=10,L=.235,tailNames=Array.from({length:N},(_,i)=>'Tail'+i);
 model.parts=model.parts.filter(p=>!/^Tail\d+$|^Fan$/.test(p.j));
 model.joints=model.joints.filter(j=>!/^Tail\d+$|^Fan$/.test(j.n));
 for(let i=0;i<N;i++){const j=tailNames[i];model.joints.push({n:j,p:i?tailNames[i-1]:'Body',t:i?[0,0,-L]:[0,-.015,-.58],q:[0,0,0,1],br:[0,0,0]});}
@@ -1470,17 +1470,16 @@ model.joints.push({n:'Fan',p:tailNames[N-1],t:[0,0,-L],q:[0,0,0,1],br:[0,0,0]});
 function B(j,c,s,col,st=[1,3],em=0){model.parts.push({n:'sandking_'+j+'_'+model.parts.length,j,c,s,col,st,em});}
 const shades=['#783829','#98472e','#b65d36','#d28244','#e8ae63'];
 // Overlapping tapered carapace plates, articulated pale ventral ridges, recognizable crayfish tail fan.
-for(let i=0;i<N;i++){let j=tailNames[i],f=i/(N-1),w=.33-.19*f,h=.235-.10*f;
+for(let i=0;i<N;i++){let j=tailNames[i],f=i/(N-1),w=.53-.29*f,h=.19-.095*f;
  for(let a=0;a<8;a++)for(let z=0;z<3;z++){let an=a*Math.PI/4,xx=Math.cos(an)*w*.67,yy=Math.sin(an)*h*.66,sw=.13-.064*f,sh=.115-.045*f;
-  B(j,[xx,yy,-.075-z*.135],[sw,sh,.146],Math.sin(an)>.1?shades[2+(a+z)%2]:Math.sin(an)<-.4?shades[0]:shades[1]);}
- B(j,[0,0,-.22],[w*1.17,h*1.25,L+.035],shades[0]);B(j,[0,h*.68,-.145],[w*.95,.055,.24],shades[3]);
- for(let side of [-1,1]){B(j,[side*w*.83,-.025,-.18],[.075,.115,.22],shades[1]);B(j,[side*w*.68,h*.55,-.24],[.054,.045,.15],shades[4],[2,3]);if(i>2)B(j,[side*w*.76,h*.46,-.20],[.033,.026,.13],'#a5e665',[3,3],.38);}
+  B(j,[xx,yy,-.035-z*.071],[sw*1.35,sh,.080],Math.sin(an)>.1?shades[2+(a+z)%2]:Math.sin(an)<-.4?shades[0]:shades[1]);}
+ B(j,[0,0,-.117],[w*1.17,h*1.25,L+.035],shades[0]);B(j,[0,h*.68,-.085],[w*1.35,.055,.14],shades[3]);
+ for(let side of [-1,1]){B(j,[side*w*.83,-.025,-.105],[.095,.115,.13],shades[1]);B(j,[side*w*.68,h*.55,-.14],[.074,.045,.09],shades[4],[2,3]);if(i>2)B(j,[side*w*.76,h*.46,-.12],[.033,.026,.08],'#a5e665',[3,3],.38);}
 }
-for(let s of [-1,1]){for(let i=0;i<4;i++){let f=i/3;B('Fan',[s*(.047+.056*i),.015,-.035-.047*i],[.095,.075,.14-.014*i],i%2?'#b46139':'#e0a254');}B('Fan',[s*.19,0,-.13],[.075,.06,.10],'#945230');}
-for(let i=0;i<5;i++){let f=i/4;B('Fan',[0,-.015,-.025-.065*i],[.18-.13*f,.10-.055*f,.084],i>2?'#e1ba76':'#b96c37');}
-B('Fan',[0,.012,-.30],[.052,.05,.10],'#e8c486');B('Fan',[0,.039,-.24],[.052,.027,.09],'#c4f27d',[3,3],.45);
-Object.assign(data,{q:'Підземний прорив (Burrowstrike)',qt:'Заривається, проривається крізь ворогів на лінії та підкидає їх. Магічна шкода 1.8 ATK × сила заклять, оглушення 1.1/1.3/1.5 с; накладає їдку отруту. Прототип дальності 5.2 сценічних одиниць.',p:'Їдка отрута (Caustic Finale)',pt:'Успішний удар хвостом або Q позначає ціль на 3.5 с; повторне влучання оновлює тривалість. Позначена ціль має −15/20/25% швидкості атаки. При смерті — магічний вибух 1.2 ATK у радіусі 1 клітини, без рекурсивних вибухів.',e2:'Посилює сповільнення й оглушення прориву.',e3:'Епіцентр: три сейсмічні імпульси після виходу з землі; кожен 0.45 ATK магічної шкоди, радіус 2 клітини. Не накладають повторно отруту.',notes:'Sand King V1 · Рак із 10-сегментним хвостом, три варіанти удару хвостом, 8 опорних лап, підземний рух, Caustic Finale та Епіцентр. Числа прототипні; існуючі базові характеристики, клас, ціна та ID збережені. Стенд демонструє події, не є повним рушієм автобою.'});
-model.meta={...(model.meta||{}),id:H,archetype:'Sand King (Underlords) + Epicenter (Chees ★3)',version:'sandking-v1',tailSegments:N,skills:{q:{id:'burrowstrike',damageATK:1.8,stun:[1.1,1.3,1.5],rangePreview:5.2,poison:true},p:{id:'caustic_finale',duration:3.5,attackSpeedReduction:[.15,.20,.25],deathDamageATK:1.2,radiusCells:1,recursive:false},star3:{id:'epicenter',pulses:3,damageATK:.45,radiusCells:2,poison:false}}};
+// Five broad, flat overlapping uropod/telson lobes; no pointed stinger.
+for(let l=-2;l<=2;l++)for(let k=0;k<5;k++){let u=k/4,x=l*(.085+.059*u),z=-.035-.066*k+Math.abs(l)*.025;B('Fan',[x,.012,z],[.14+.025*u,.065,.09],k===4?'#dca460':l%2?'#a95334':'#c87943');B('Fan',[x,.051,z],[.085,.024,.075],'#e0a254');}
+Object.assign(data,{q:'Підземний прорив (Burrowstrike)',qt:'Заривається, проривається крізь ворогів на лінії та підкидає їх. Магічна шкода 1.8 ATK × сила заклять, оглушення 1.1/1.3/1.5 с; накладає їдку отруту. Прототип дальності 5.2 сценічних одиниць.',p:'Їдка отрута (Caustic Finale)',pt:'Успішний удар хвостом або Q позначає ціль на 3.5 с; повторне влучання оновлює тривалість. Позначена ціль має −15/20/25% швидкості атаки. При смерті — магічний вибух 1.2 ATK у радіусі 1 клітини, без рекурсивних вибухів.',e2:'Посилює сповільнення й оглушення прориву.',e3:'Епіцентр: три сейсмічні імпульси після виходу з землі; кожен 0.45 ATK магічної шкоди, радіус 2 клітини. Не накладають повторно отруту.',notes:'Sand King V2 · Рак із коротким широким 10-сегментним черевцем і плоским віялом, три варіанти удару хвостом, 8 опорних лап, підземний рух, Caustic Finale та Епіцентр. Числа прототипні; існуючі базові характеристики, клас, ціна та ID збережені. Стенд демонструє події, не є повним рушієм автобою.'});
+model.meta={...(model.meta||{}),id:H,archetype:'Sand King (Underlords) + Epicenter (Chees ★3)',version:'sandking-v2',tailSegments:N,tailLinkLength:L,skills:{q:{id:'burrowstrike',damageATK:1.8,stun:[1.1,1.3,1.5],rangePreview:5.2,poison:true},p:{id:'caustic_finale',duration:3.5,attackSpeedReduction:[.15,.20,.25],deathDamageATK:1.2,radiusCells:1,recursive:false},star3:{id:'epicenter',pulses:3,damageATK:.45,radiusCells:2,poison:false}}};
 let cache=null,deathDemo=false,deathRequest=false;
 const V=()=>((attackIndex||0)%3+3)%3;
 crayDuration=function(){return ({idle:3.2,walk:.88,attack:deathDemo?2.45:1.20,cast:star===3?3.9:2.55,hit:.56,death:2.35,victory:2.75,stun:1.65,knock:1.05,jump:1.05})[clip]||1.2;};
@@ -1492,8 +1491,8 @@ function cubic(a,b,c,d,u){let v=1-u;return a.map((x,i)=>v*v*v*x+3*v*v*u*b[i]+3*v
 function chain(base,end,side){
  // Find an arch of the fixed tail length, then sample it by arclength. FABRIK enforces rigid links.
  const total=N*L,dist=len(sub(end,base));if(dist>total-.04)end=add(base,mul(norm(sub(end,base)),total-.04));
- function curve(h){let c1=add(base,[side*.47,h,-.62]),c2=add(end,[side*.32,h*.82,-.10]),arr=[],sum=0;for(let i=0;i<=64;i++){let p=cubic(base,c1,c2,end,i/64);if(i)sum+=len(sub(p,arr[i-1].p));arr.push({p,s:sum});}return {arr,sum};}
- let lo=.12,hi=4;for(let i=0;i<13;i++){let mid=(lo+hi)/2;if(curve(mid).sum<total)lo=mid;else hi=mid;}let {arr,sum}=curve((lo+hi)/2),pts=[base],at=1;
+ function curve(h){let d=norm(sub(end,base)),c1=add(base,[d[0]*.62+side*.26,h,d[2]*.62]),c2=add(end,[-d[0]*.52+side*.15,h*.50,-d[2]*.52]),arr=[],sum=0;for(let i=0;i<=64;i++){let p=cubic(base,c1,c2,end,i/64);if(i)sum+=len(sub(p,arr[i-1].p));arr.push({p,s:sum});}return {arr,sum};}
+ let lo=0,hi=2;for(let i=0;i<13;i++){let mid=(lo+hi)/2;if(curve(mid).sum<total)lo=mid;else hi=mid;}let {arr,sum}=curve((lo+hi)/2),pts=[base],at=1;
  for(let k=1;k<N;k++){let d=sum*k/N;while(at<arr.length-1&&arr[at].s<d)at++;let a=arr[at-1],b=arr[at];pts.push(mix(a.p,b.p,(d-a.s)/Math.max(.0001,b.s-a.s)));}pts.push(end);
  for(let k=0;k<16;k++){pts[N]=end;for(let i=N-1;i>=0;i--)pts[i]=add(pts[i+1],mul(norm(sub(pts[i],pts[i+1])),L));pts[0]=base;for(let i=1;i<=N;i++)pts[i]=add(pts[i-1],mul(norm(sub(pts[i],pts[i-1])),L));}
  return pts;
@@ -1506,9 +1505,9 @@ function pose(t){
  try{clip=baseClip;legacyPose(t);}finally{clip=A;}
  if(A==='attack'){
   prep=wave(t/.34);prep=t<.30?E(t/.28):1-E((t-.30)/.26);
-  hit=E((t-.31)/.27)*(1-E((t-.66)/.49));rec=wave((t-.57)/.50);rootShift=(a.reach?Math.max(0,Math.min(.48,a.z-1.95)):.12)*hit;
+  hit=E((t-.31)/.27)*(1-E((t-.66)/.49));rec=wave((t-.57)/.50);rootShift=(a.reach?Math.max(.15,Math.min(1.05,a.z-1.1)):.12)*hit;
   const P=viewer.pose,I=viewer.jidx;
-  P[I.Root].t[2]+=rootShift-.10*prep;P[I.Root].t[1]-=.09*prep+.04*rec;
+  P[I.Root].r[1]+= (side<0?-1:1)*180*(E(t/.36)*(1-E((t-.72)/.48)));P[I.Root].t[2]+=rootShift-.10*prep;P[I.Root].t[1]-=.09*prep+.04*rec;
   P[I.Body].r[0]+=9*prep-7*hit;P[I.Body].r[2]+=side*(-6*prep+5*hit);P[I.Head].r[0]+=5*prep-4*hit;
   for(let n of ['L','R']){let sign=n==='L'?1:-1;P[I['Arm'+n]].r[1]+=sign*(15*prep+7*hit);P[I['Arm'+n]].r[0]+=8*prep-5*hit;P[I['Fore'+n]].r[0]-=4*hit;}
   viewer._fk(0);legacyIK(t);
@@ -1520,14 +1519,14 @@ function pose(t){
   for(let n of ['L','R']){let sign=n==='L'?1:-1;p[I['Arm'+n]].r[0]+=28*wind-17*rise;p[I['Arm'+n]].r[1]+=sign*10*wind;}
   viewer._fk(0);legacyIK(t);for(let m of viewer.W){m[14]+=rootShift;m[13]+=sink;}
  }
- let base=vfxPoint(viewer.W[viewer.jidx.Body],0,-.015,-.58),rest=[base[0]+.10*Math.sin(t*2.7),base[1]+1.37,base[2]+1.00],tip=rest,curveSide=.13*s;
+ let base=vfxPoint(viewer.W[viewer.jidx.Body],0,-.015,-.58),rest=vfxPoint(viewer.W[viewer.jidx.Body],.08*Math.sin(t*2.7),-.30,-2.83),tip=rest,curveSide=.13*s;
  if(A==='attack'){
-  let aimZ=Math.min(a.z-.23,2.77),aim=[side*.025,1.24,aimZ],wind=[side*.78,base[1]+1.73,base[2]+.35],strike=[aim[0],aim[1]+.045,aim[2]-.26];
+  let aimZ=Math.min(a.z-.23,2.77),aim=[side*.025,1.24,aimZ],wind=add(base,[side*.70,.14,1.65]),strike=[aim[0],aim[1]+.045,aim[2]-.26];
   const K=(keys)=>{if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(t<=keys[i][0])return mix(keys[i-1][1],keys[i][1],E((t-keys[i-1][0])/(keys[i][0]-keys[i-1][0])));return keys.at(-1)[1];};
   tip=K([[0,rest],[.30,wind],[.46,mix(wind,strike,.63)],[.58,strike],[.67,add(strike,[-side*.21,.02,.08])],[.92,add(rest,[-side*.21,.16,0])],[1.20,rest]]);
   curveSide=side*(.78*prep-.32*hit)+.11*s*(1-hit);
  }
- if(A==='cast'){tip=[base[0],base[1]+1.12-.45*burrow(t).sink,base[2]+.90];curveSide=.12*Math.sin(t*5);}
+ if(A==='cast'){tip=rest;curveSide=.06*Math.sin(t*5);}
  if(A==='death'){tip=add(base,[.88,.18,-.9]);curveSide=.8;}
  if(A==='victory')tip=add(rest,[.35*Math.sin(t*3),.30*Math.sin(t*2)**2,.18]);
  const pts=chain(base,tip,curveSide);
