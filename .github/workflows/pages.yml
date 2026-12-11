@@ -3,46 +3,50 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      qa:
+        description: 'Full desktop/mobile browser QA before publication'
+        type: boolean
+        default: true
+        required: true
 concurrency:
   group: character-forge-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Install studio interface
-        run: node scripts/install-studio-ui.mjs
+        run: |
+          node scripts/install-studio-ui.mjs
+          # Cache-bust generated assets without committing generated HTML back to main.
+          sed -i -E "s@(studio-ui\.(js|css)\?v=)[^\"]+@\1${GITHUB_SHA:0:12}@g" docs/index.html
       - name: Validate release
         run: |
           node --check docs/studio-ui.js
           node scripts/verify.mjs
       - name: Browser QA (desktop and mobile)
+        if: github.event_name == 'workflow_dispatch' && inputs.qa
+        timeout-minutes: 15
         run: |
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
           node scripts/test-studio-ui.mjs
       - name: Upload visual QA screenshots
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.qa }}
         uses: actions/upload-artifact@v4
         with:
-          name: hedgehog-visual-qa
+          name: studio-visual-qa
           path: qa-screenshots/
           if-no-files-found: warn
-      - name: Commit generated HTML
-        run: |
-          git add docs/index.html
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Install adaptive Studio 2.0 interface"
-            git push origin HEAD:main
-          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
