@@ -152,7 +152,7 @@ for(let rank of [1,2,3]){
  await sand.evaluate(r=>{load('crayfish');document.querySelector('#stars [data-star="'+r+'"]').click();paused=true;training.enabled=true;training.preset='auto';},rank);
  const r=await sand.evaluate(()=>{
   let q=window.craySandQA,bad=0,hits=[],buried=0;setClip('attack');paused=true;
-  for(let v=0;v<3;v++){attackIndex=v;let h=q.sample().hit;hits.push(h?.source);for(let k=0;k<=20;k++){q.pose(k*crayDuration()/20);for(let i=0;i<10;i++){let a=viewer.W[viewer.jidx['Tail'+i]],b=viewer.W[viewer.jidx[i===9?'Fan':'Tail'+(i+1)]];if(Math.abs(Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])-.435)>.001)bad++;}}}
+  for(let v=0;v<3;v++){attackIndex=v;let h=q.sample().hit;hits.push(h?.source);for(let k=0;k<=20;k++){q.pose(k*crayDuration()/20);for(let i=0;i<10;i++){let a=viewer.W[viewer.jidx['Tail'+i]],b=viewer.W[viewer.jidx[i===9?'Fan':'Tail'+(i+1)]];if(Math.abs(Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])-q.model.meta.tailLinkLength)>.001)bad++;}}}
   training.preset='far';let miss=q.sample().hit;training.preset='auto';setClip('cast');paused=true;let ev=q.events(3.6);q.pose(.65);buried=Math.max(...viewer.W.map(m=>m[13]));
   let times=ev.filter(e=>e.type==='hit').map(e=>e.time);return {rank:star,bad,hits,miss,buried,times,poison:ev.filter(e=>e.type==='poison').length,pulses:ev.filter(e=>e.type==='epicenter').length};
  });
