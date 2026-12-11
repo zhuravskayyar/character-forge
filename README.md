@@ -19,3 +19,9 @@ Original export runtime artifacts are preserved at their existing V9 version; th
 - Every hero: three visibly different ranks; anticipation, release/contact, follow-through and recovery; seamless loop transitions; deterministic effects originating at actual sockets and ending on valid targets.
 - QA before release: inspect front/side/back and action keyframes; check ground contact, self-intersections and weapon clearance; test all ranks, range/misses, mobile performance and crowded combat. Report any unverified checks explicitly.
 - Work only in GitHub docs/ and commit to main; do not touch Vercel unless explicitly requested.
+
+## Mandatory second pass / Обов’язковий другий прохід
+
+- A first playable character (V1) is only a prototype, never the finish line. Immediately continue to a dedicated improvement pass without waiting for the user to request it: improve silhouette and anatomy, voxel detailing, distinct star forms, varied animation choreography, foot/weapon contact and layered combat-readable VFX.
+- Inspect actual rendered front/side/back views and key action frames, check collision, range and mobile/crowded-combat performance where available, fix visible defects, and report any unavailable visual checks honestly. Do not equate syntax or unit tests with artistic approval.
+- Preserve the agreed archetype and mechanics; work on the latest GitHub main docs/ snapshot. Do not touch Vercel. Commit the improved version and verify publication status; no promise of asynchronous work.
