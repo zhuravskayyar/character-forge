@@ -567,7 +567,7 @@ function magpieArt(t){
    for(let j=0;j<7;j++){let a=t*3+j*2.39996,rr=.68*(1-f)+.14;glow([P[0]+rr*Math.cos(a),P[1]+rr*.6*Math.sin(a*2),P[2]+rr*Math.sin(a)],.045,MGC.mint,.55*f);}
   }
   if(age>=0&&age<.28){glow(O,.49*E(1-age/.28),MGC.green,.88);glow(O,.29*Math.max(0,1-age/.19),MGC.pure,.95);ring([0,.065,0],.36+1.0*E(age/.28),.09,MGC.green,.66*(1-age/.28));}
-  const ts=targets(),es=enemies(),seen=new Set();
+  const ts=valid?targets():[targets()[0].map((x,i)=>i===2?Math.min(x,5.2):x)],es=enemies(),seen=new Set();
   for(let i=0;i<ts.length;i++){
    let end=ts[i],start=i?ts[i-1]:O,arr=waveTime(i),begin=i?waveTime(i-1):fire,span=arr-begin,local=t-begin;
    // Pulse is not a permanent laser: it grows to the target, then dies from the tail.
@@ -615,6 +615,7 @@ function magpieNativeDraw(T,scene,camera,renderer){
     fragmentShader:'varying vec4 vColor; void main(){gl_FragColor=vColor;}'});
    const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=10;scene.add(mesh);artNative={scene,geometry,material,mesh,positions,colors,capacity};
   }
+  camera.updateMatrixWorld?.(true);
   const A=artNative,cmds=magpieArt(clock),view=[camera.position.x,camera.position.y,camera.position.z],cam=camera.matrixWorld.elements,camRight=[cam[0],cam[1],cam[2]],camUp=[cam[4],cam[5],cam[6]],cacheColor=new Map();let n=0;
   function color(col){if(!cacheColor.has(col))cacheColor.set(col,mvHex(col));return cacheColor.get(col);}
   function vertex(p,c,a){if(n>=A.capacity)return;A.positions.set(p,n*3);A.colors.set([c[0],c[1],c[2],clamp(a,0,1)],n*4);n++;}
