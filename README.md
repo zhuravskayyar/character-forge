@@ -11,3 +11,11 @@ Expected site: https://zhuravskayyar.github.io/character-forge/
 MCP remains on the existing Vercel server: https://character-forge-rho-amber.vercel.app/api/mcp . Static Pages cannot host a server endpoint.
 
 Original export runtime artifacts are preserved at their existing V9 version; the V10 change is applied to the studio. Regenerate the Masha runtime export before integrating V10 into the game engine.
+
+## Character quality gate / Обов’язковий стандарт Chees
+
+- VFX target: no lower than Dota 2 in combat readability, timing, silhouette, impact, primary/secondary layers, and team/ability color coding. This is a mandatory artistic acceptance criterion, not a claim of parity without visual testing.
+- Build native character anatomy first: no human hands on birds; weapon grip must match species and be rigidly attached to its rig socket.
+- Every hero: three visibly different ranks; anticipation, release/contact, follow-through and recovery; seamless loop transitions; deterministic effects originating at actual sockets and ending on valid targets.
+- QA before release: inspect front/side/back and action keyframes; check ground contact, self-intersections and weapon clearance; test all ranks, range/misses, mobile performance and crowded combat. Report any unverified checks explicitly.
+- Work only in GitHub docs/ and commit to main; do not touch Vercel unless explicitly requested.
