@@ -825,7 +825,7 @@ let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+'
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* KOTSKY_NATIVE_V3_2 */
+/* KOTSKY_NATIVE_V3_3 */
 (function installKotsky(){
 'use strict';
 const H='kotsky',joints=[],parts=[],baseEuler={},fur='#686570',shade='#484550',cream='#e5cdb5',white='#f6e2c6',ink='#24202b',wine='#651a2b',red='#a63243',gold='#c9983e',leather='#553429',steel='#c5ccd3',purple='#a34cff',violet='#54228e',light='#f3caff';
@@ -877,8 +877,8 @@ for(let i=0;i<4;i++)B('Saber',[.15+.04*Math.sin(i*Math.PI/3),0,.12-i*.075],[.065
 const blade=[];
 for(let i=0;i<12;i++){let z=.24+i*.082,x=.24*(i/11)**2,w=.15*(1-.58*(i/11)**3);blade.push([x,0,z]);B('Saber',[x,0,z],[w,.043,.091],steel);B('Saber',[x-w*.40,.009,z],[.027,.049,.09],white);if(i<10)B('Saber',[x+.024,.026,z],[.032,.015,.082],'#8993a3');}
 for(let i=0;i<4;i++)B('Saber',[.035+i*.016,.031,.28+i*.15],[.035,.014,.078],gold,[3,3],.15);
-const data=info[H]={name:'Пан Коцький',no:18,price:2,role:'melee',class:'Звір / Хитрун',origin:'Лісові',hp:[590,1062,1912],atk:[52,86,142],range:1.3,as:1.0,move:2.4,mana:65,ref:'',colors:[fur,cream,wine,red,leather,gold,steel,purple],q:'Ще й мало!',qt:'Страх: змушує ціль тікати від героя. ★3 — перший каст лякає до трьох цілей. У стенді 1,7 с, дальність 4,2 u (тестові).',p:'Грізна слава',pt:'Аура зниження ATK ворогів: −10 / −15 / −20%, радіус 2 / 2 / 2,8 u (тестові пороги).',e2:'Власні вбивства тимчасово посилюють ауру (+5 п.п. за вбивство, до 3 стеків, тестово 5 с).',e3:'Перший Q лякає кілька цілей, наступний — одну.',notes:'V3.2 · Суцільна приземна аура страху, тіньові потоки та мітки ослаблених ворогів, плавний плащ, адаптивна щільність VFX, воксельна шерсть, глибші очі, розшитий плащ, 4 індивідуальні фехтувальні рухи, захист леза від самоперетинів, об’ємний спектр страху, аура та контактні сліди. Стати та числові коефіцієнти — попередні; стенд не є повною бойовою симуляцією.'};
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.2.0',name:data.name,weapon:'saber',archetype:'Rogue',skills:{q:{id:'fear',duration:1.7,range:4.2,firstCastTargets:[1,1,3]},p:{id:'fear_aura',atkReduction:[.10,.15,.20],radius:[2,2,2.8],killBuff:.05,maxStacks:3,seconds:5}}}};
+const data=info[H]={name:'Пан Коцький',no:18,price:2,role:'melee',class:'Звір / Хитрун',origin:'Лісові',hp:[590,1062,1912],atk:[52,86,142],range:1.3,as:1.0,move:2.4,mana:65,ref:'',colors:[fur,cream,wine,red,leather,gold,steel,purple],q:'Ще й мало!',qt:'Страх: змушує ціль тікати від героя. ★3 — перший каст лякає до трьох цілей. У стенді 1,7 с, дальність 4,2 u (тестові).',p:'Грізна слава',pt:'Аура зниження ATK ворогів: −10 / −15 / −20%, радіус 2 / 2 / 2,8 u (тестові пороги).',e2:'Власні вбивства тимчасово посилюють ауру (+5 п.п. за вбивство, до 3 стеків, тестово 5 с).',e3:'Перший Q лякає кілька цілей, наступний — одну.',notes:'V3.3 · Суцільна приземна аура страху, тіньові потоки та мітки ослаблених ворогів, плавний плащ, адаптивна щільність VFX, воксельна шерсть, глибші очі, розшитий плащ, 4 індивідуальні фехтувальні рухи, захист леза від самоперетинів, об’ємний спектр страху, аура та контактні сліди. Стати та числові коефіцієнти — попередні; стенд не є повною бойовою симуляцією.'};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.3.0',name:data.name,weapon:'saber',archetype:'Rogue',skills:{q:{id:'fear',duration:1.7,range:4.2,firstCastTargets:[1,1,3]},p:{id:'fear_aura',atkReduction:[.10,.15,.20],radius:[2,2,2.8],killBuff:.05,maxStacks:3,seconds:5}}}};
 const D=()=>({idle:3.2,walk:.88,attack:1.05,cast:2.98,hit:.60,stun:1.65,knock:1.12,jump:1.1,victory:2.6,death:1.9})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?3.25:1.65):training.preset==='near'?1.65:training.preset==='far'?7:training.distance;
 const V=()=>((attackIndex-1)%4+4)%4, names=['ГОРИЗОНТАЛЬНИЙ ЗРІЗ','ЗВОРОТНИЙ ЗРІЗ','ВИПАД','ДІАГОНАЛЬНИЙ УДАР'];
@@ -942,15 +942,14 @@ function groundBand(x,z,y,r,width,col,em,n=48,phase=0){
  for(let i=0;i<n;i++){let a=phase+i*2*Math.PI/n,b=phase+(i+1)*2*Math.PI/n,mid=(a+b)/2,chord=2*r*Math.sin(Math.PI/n),rr=r*Math.cos(Math.PI/n);
  vfxP([x+Math.cos(mid)*rr,y,z+Math.sin(mid)*rr],width,col,em,[width,.014,chord+width*.48],mvQeuler(0,-mid*180/Math.PI,0));}
 }
-function arc(x,z,y,rad,phase,w){groundBand(x,z,y,rad,w*2.6,'#58228a',.26,32,0);groundBand(x,z,y+.012,rad,w*.70,'#bc7cf2',.75,32,0);}
+function arc(x,z,y,rad,phase,w){groundBand(x,z,y,rad,w*1.65,'#9452c4',.55,24,0);}
 function auraCenter(){let root=viewer.W[viewer.jidx.Root];return root?[root[12],root[14]]:[0,0];}
 function weakened(x,z,t){let [cx,cz]=auraCenter();return clip!=='death'&&Math.hypot(x-cx,z-cz)<=aura(t).radius;}
 function shadowAura(t,lite){
- let a=aura(t),[x,z]=auraCenter(),r=a.radius,n=lite?32:48,boost=a.stack/3;
+ let a=aura(t),[x,z]=auraCenter(),r=a.radius,n=lite?28:40,boost=a.stack/3;
  // Low-contrast dark violet bed with a narrow, connected, luminous boundary.
- groundBand(x,z,.018,r-.085,.235,'#30203e',.035,n);
- groundBand(x,z,.031,r-.025,.105,boost?'#7134a5':'#533276',.22+boost*.16,n);
- groundBand(x,z,.045,r,.030,boost?'#d89cff':'#a675c8',.52+boost*.18,n);
+ groundBand(x,z,.022,r-.065,.185,boost?'#653487':'#3e294f',.10+boost*.16,n);
+ groundBand(x,z,.036,r,.033,boost?'#d89cff':'#a675c8',.48+boost*.18,n);
  // Broad shadow currents curl out from the feet, never obscure the attack silhouette.
  let count=lite?3:5;
  for(let i=0;i<count;i++){let phase=i*2*Math.PI/count+t*.82,flow=(t*.32+i/count)%1,fade=Math.sin(Math.PI*flow),start=.37+flow*.18,end=.96*r;
@@ -965,7 +964,7 @@ function weaknessMark(x,z,t,lite){
  // Downward chevrons above the affected enemy and a restrained shadow at its feet.
  let y=1.48+.025*Math.sin(t*5);
  for(let i=0;i<2;i++){let yy=y+i*.12;fxLine([x-.13,yy+.075,z],[x,yy,z],.036,'#c088ef',.66);fxLine([x,yy,z],[x+.13,yy+.075,z],.036,'#c088ef',.66);}
- groundBand(x,z,.029,.31,.095,'#48215e',.20,lite?12:20);
+ groundBand(x,z,.029,.31,.095,'#48215e',.20,lite?12:16);
 }
 function art(t){
 particles=[];flash=0;const lite=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches;
