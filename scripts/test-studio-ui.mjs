@@ -13,12 +13,13 @@ assert.equal(await hedge.locator('#name').textContent(),'Їжачок-хитря
 for(const rank of [1,2,3]){
  await hedge.locator('#stars [data-star="'+rank+'"]').click();
  const geometry=await hedge.evaluate(()=>{
-  const m=MODELS.hedgehog, result={version:m.meta.version,legs:[],poses:true};
+  const m=MODELS.hedgehog, result={version:m.meta.version,legs:[],poses:true,idle:[]};
   for(const k of ['L','R']){
    const ps=m.parts.filter(p=>p.j==='Foot'+k);
-   result.legs.push({hip:m.parts.filter(p=>p.j==='Hip'+k).length,shin:m.parts.filter(p=>p.j==='Knee'+k).length,paw:ps.length,bottom:Math.min(...ps.map(p=>p.c[1]-p.s[1]/2))});
+   result.legs.push({width:Math.max(...m.parts.filter(p=>p.j==='Hip'+k).map(p=>Math.abs(p.c[0])*2+p.s[0])),depth:Math.max(...m.parts.filter(p=>p.j==='Hip'+k).map(p=>p.s[2])),hip:m.parts.filter(p=>p.j==='Hip'+k).length,shin:m.parts.filter(p=>p.j==='Knee'+k).length,paw:ps.length,bottom:Math.min(...ps.map(p=>p.c[1]-p.s[1]/2))});
   }
-  for(const c of ['idle','walk','attack','cast']){
+  setClip('idle');forgeRawPose(0);for(const k of ['L','R']){const pos=j=>Array.from(viewer.W[viewer.jidx[j+k]]).slice(12,15),h=pos('Hip'),n=pos('Knee'),f=pos('Foot'),a=n.map((x,i)=>x-h[i]),b=f.map((x,i)=>x-n[i]);result.idle.push({footY:f[1],bend:Math.acos(Math.max(-1,Math.min(1,a.reduce((z,x,i)=>z+x*b[i],0)/(Math.hypot(...a)*Math.hypot(...b)))))*180/Math.PI});}
+  for(const c of ['idle','walk','attack','cast','hit','jump']){
    setClip(c);forgeRawPose(.24);
    for(const k of ['L','R'])for(const j of ['Hip','Knee','Foot']){
     const a=viewer.W[viewer.jidx[j+k]];result.poses=result.poses&&!!a&&Array.from(a).every(Number.isFinite);
@@ -26,8 +27,9 @@ for(const rank of [1,2,3]){
   }
   return result;
  });
- assert.equal(geometry.version,'1.7.0');
- for(const leg of geometry.legs){assert(leg.hip>=12&&leg.shin>=15&&leg.paw>=21,JSON.stringify(leg));assert(leg.bottom>=-.071&&leg.bottom<=-.060,JSON.stringify(leg));}
+ assert.equal(geometry.version,'1.8.0');
+ for(const leg of geometry.idle){assert(leg.bend<48,JSON.stringify(leg));assert(Math.abs(leg.footY-.071)<.025,JSON.stringify(leg));}
+ for(const leg of geometry.legs){assert(leg.hip>=12&&leg.shin>=15&&leg.paw>=21&&leg.width<.23&&leg.depth<.20,JSON.stringify(leg));assert(leg.bottom>=-.071&&leg.bottom<=-.060,JSON.stringify(leg));}
  assert(geometry.poses,'Invalid hedgehog leg transforms');
 }
 assert.equal(hedgeErrors.length,0,hedgeErrors.join('\n'));await hedge.close();console.log('PASS hedgehog articulated legs, all stars and four poses');

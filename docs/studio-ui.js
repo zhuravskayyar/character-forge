@@ -1,4 +1,4 @@
-/* HEDGEHOG_NATIVE_V9 — compact athletic hedgehog, tapered muzzle, close-set swept spines */
+/* HEDGEHOG_NATIVE_V10 — compact athletic hedgehog, tapered muzzle, close-set swept spines */
 (function installHedgehog(){
 'use strict';
 const H='hedgehog',joints=[],parts=[],baseEuler={},quills=[];
@@ -40,40 +40,40 @@ for(const side of [-1,1]){
  J('Eye'+k,'Head',[side*.211,.116,.292],[0,side*15,0]);B('Eye'+k,[0,0,0],[.167,.165,.052],'#f6dfb4');B('Eye'+k,[-side*.015,-.009,.033],[.09,.125,.035],'#30221d');B('Eye'+k,[-side*.032,.028,.052],[.027,.028,.012],'#fff4d8');J('Brow'+k,'Head',[side*.21,.218,.292],[0,side*15,side*13]);B('Brow'+k,[0,0,0],[.19,.055,.058],dark);
  J('Arm'+k,'Body',[side*.465,.19,.225]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
  B('Arm'+k,[0,-.155,0],[.275,.39,.29],fur);B('Elbow'+k,[0,-.155,0],[.285,.36,.29],tan);B('Elbow'+k,[0,-.19,0],[.29,.125,.31],brown);B('Fist'+k,[0,0,.015],[.31,.26,.33],tan);for(let n=0;n<3;n++)B('Fist'+k,[(n-1)*.091,.033,.183],[.069,.12,.064],cream);B('Fist'+k,[-side*.133,-.035,.07],[.10,.145,.16],fur);
- J('Hip'+k,'Root',[side*.30,.55,.03]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);
- // Articulated, stepped animal paws: oval cross-sections instead of two solid cubes.
- // Keep IK pivots and bone lengths unchanged. Adjacent slices touch and taper.
+ J('Hip'+k,'Root',[side*.26,.65,.055]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);
+ // V10: compact rounded voxel anatomy; chamfered cross sections, not thick plates.
  function legSlice(j,y,w,h,d,z,main,edge){
-  B(j,[0,y,z],[w*.56,h,d],main);
-  for(const sign of [-1,1])B(j,[sign*w*.39,y,z+.012],[w*.22,h,d*.72],edge);
+  B(j,[0,y,z],[w*.54,h,d*.96],main);
+  for(const sign of [-1,1]){
+   B(j,[sign*w*.35,y,z],[w*.18,h,d*.76],main);
+   B(j,[sign*w*.46,y,z],[w*.10,h,d*.49],edge);
+  }
  }
  const hip='Hip'+k,shin='Knee'+k,paw='Foot'+k;
  for(const [y,w,h,d,z,c,e] of [
-  [-.035,.304,.15,.278,-.014,'#9b6946','#805337'],
-  [-.157,.273,.103,.257,.008,fur,'#9a6544'],
-  [-.251,.225,.087,.216,.036,fur,'#a46e47'],
-  [-.310,.185,.054,.184,.023,'#b67e50','#98643f']
+  [.020,.194,.100,.176,-.008,'#a46e47','#98643f'],
+  [-.064,.213,.090,.191,-.012,fur,'#a46e47'],
+  [-.149,.194,.084,.173,.005,fur,'#a46e47'],
+  [-.228,.169,.079,.150,.013,fur,'#a46e47'],
+  [-.295,.146,.065,.143,.012,fur,'#a46e47']
  ])legSlice(hip,y,w,h,d,z,c,e);
- // Patella blends into the thigh; shin narrows into a compact hock.
  for(const [y,w,h,d,z,c,e] of [
-  [.008,.214,.102,.218,.048,tan,fur],
-  [-.077,.205,.076,.201,.015,fur,'#a06b44'],
-  [-.153,.173,.076,.174,-.008,fur,'#98643f'],
-  [-.225,.148,.068,.151,-.014,'#ad754b','#95623e'],
-  [-.277,.143,.036,.142,.004,'#97603e','#805337']
+  [.011,.157,.090,.155,.018,fur,'#a46e47'],
+  [-.062,.153,.067,.142,.006,fur,'#a46e47'],
+  [-.132,.141,.075,.132,-.003,fur,'#a46e47'],
+  [-.205,.122,.073,.118,-.009,fur,'#a46e47'],
+  [-.271,.115,.063,.112,0,'#a97149','#98643f']
  ])legSlice(shin,y,w,h,d,z,c,e);
- // Heel, instep, and three independently shaped digits with short dark claws.
- legSlice(paw,-.024,.244,.086,.246,.060,'#81543a','#704731');
- legSlice(paw,.036,.225,.052,.224,.056,fur,'#9c6743');
- legSlice(paw,.086,.170,.054,.157,.020,fur,'#9a6340');
+ legSlice(paw,-.025,.207,.086,.211,.041,'#976443','#805337');
+ legSlice(paw,.036,.174,.052,.164,.025,fur,'#a46e47');
+ legSlice(paw,.082,.127,.046,.118,.008,fur,'#a46e47');
  for(let n=0;n<3;n++){
-  const x=(n-1)*.081,mid=n===1,front=mid?.246:.224;
-  B(paw,[x,-.027,front-.038],[.078,.076,.119],fur);
-  B(paw,[x,.020,front-.043],[.066,.026,.094],tan);
-  B(paw,[x,-.025,front+.029],[.048,.052,.050],'#79543a');
-  B(paw,[x,-.035,front+.059],[.032,.034,.027],dark);
+  const x=(n-1)*.063,front=n===1?.170:.155;
+  B(paw,[x,-.027,front-.030],[.061,.076,.084],fur);
+  B(paw,[x,.020,front-.032],[.052,.026,.067],tan);
+  B(paw,[x,-.028,front+.016],[.038,.046,.034],'#79543a');
+  B(paw,[x,-.036,front+.039],[.027,.028,.020],dark);
  }
-
  B('Arm'+k,[0,-.055,-.015],[.30,.115,.31],'#88624a',[2,3]);B('Arm'+k,[0,-.055,-.015],[.325,.065,.335],'#b49a7d',[3,3]);B('Elbow'+k,[0,-.18,.01],[.31,.09,.33],'#c38b4e',[3,3]);
 }
 for(const d of [-1,1]){B('Head',[d*.205,-.105,.245],[.16,.19,.135],cream);B('Fist'+(d<0?'L':'R'),[0,-.10,.07],[.24,.07,.22],fur);}
@@ -100,9 +100,9 @@ for(let row=0;row<6;row++){const y=[-.16,-.015,.13,.27,.40,.52][row],p=bodyProfi
 }
 // Small rear crown patch joins the silhouette of the head and back without a collar.
 for(let i=0;i<5;i++){let x=(i-2)*.125,y=.26-.045*Math.abs(i-2),z=-.14-.035*Math.abs(i-2);quill([x,y,z],vfxNorm([x*.92,.66,-.83]),.14+.025*vfxRand(i+500),.086,5,'Head');}
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.7.0',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.8.0',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
-info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V9 · сегментовані стегна, коліна та гомілки, округлені стопи з трьома пальцями й кігтями; компактна спина і спрямовані голки. Баланс не змінено.'};
+info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V10 · природніша опорна поза, підняті тазові суглоби, тонші округлі лапи, компактні стопи; виправлено згин колін і опору під час ходи та атаки. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?2.8:1.55):training.preset==='near'?1.55:training.preset==='far'?6:training.distance;
 const E=x=>forgeEase(x);
@@ -115,7 +115,7 @@ function arm(k,target){
  W[I['Arm'+k]]=mvTRS(origin,mvSwing([0,-1,0],vfxNorm(elbow.map((v,i)=>v-origin[i]))));W[I['Elbow'+k]]=mvTRS(elbow,mvSwing([0,-1,0],vfxNorm(end.map((v,i)=>v-elbow[i]))));const f=vfxNorm(end.map((v,i)=>v-elbow[i]));W[I['Fist'+k]]=mvTRS(end,mvSwing([0,0,1],f));
 }
 function leg(k,target){
- const W=viewer.W,I=viewer.jidx,R=W[I.Root],side=k==='L'?-1:1,origin=vfxPoint(R,side*.30,.55,.03),d=target.map((x,i)=>x-origin[i]),n=Math.hypot(...d)||.001,v=d.map(x=>x/n),L=clamp(n,.06,.619),a=.32,b=.30,along=(a*a-b*b+L*L)/(2*L),h=Math.sqrt(Math.max(0,a*a-along*along)),end=origin.map((x,i)=>x+v[i]*L),pole=[side*.20,0,1],dot=pole.reduce((z,x,i)=>z+x*v[i],0),p=vfxNorm(pole.map((x,i)=>x-dot*v[i])),knee=origin.map((x,i)=>x+v[i]*along+p[i]*h);
+ const W=viewer.W,I=viewer.jidx,R=W[I.Root],side=k==='L'?-1:1,origin=vfxPoint(R,side*.26,.65,.055),d=target.map((x,i)=>x-origin[i]),n=Math.hypot(...d)||.001,v=d.map(x=>x/n),L=clamp(n,.06,.619),a=.32,b=.30,along=(a*a-b*b+L*L)/(2*L),h=Math.sqrt(Math.max(0,a*a-along*along)),end=origin.map((x,i)=>x+v[i]*L),pole=[side*.10,0,1],dot=pole.reduce((z,x,i)=>z+x*v[i],0),p=vfxNorm(pole.map((x,i)=>x-dot*v[i])),knee=origin.map((x,i)=>x+v[i]*along+p[i]*h);
  W[I['Hip'+k]]=mvTRS(origin,mvSwing([0,-1,0],vfxNorm(knee.map((x,i)=>x-origin[i]))));
  W[I['Knee'+k]]=mvTRS(knee,mvSwing([0,-1,0],vfxNorm(end.map((x,i)=>x-knee[i]))));
  W[I['Foot'+k]]=mvTRS(end,mvQeuler(0,side*7,0));
@@ -124,10 +124,10 @@ function pose(t,initial=false){
  const P=viewer.pose,I=viewer.jidx,C=initial?'idle':clip,u=clamp(t/(initial?3.2:D()),0,1),a=u*2*Math.PI,s=Math.sin(a),bell=Math.sin(Math.PI*u);
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let targets={L:[-.52,.03,.62],R:[.52,.03,.62]},feet={L:[-.32,.071,.04],R:[.32,.071,.04]},wind=0,hit=0,flare=0;
+ let targets={L:[-.52,.03,.62],R:[.52,.03,.62]},feet={L:[-.29,.071,.075],R:[.29,.071,.075]},wind=0,hit=0,flare=0;
  r('Body',3+1.6*s,2*s,1.4*s);r('Head',-3+2*s,-4*s,2*s);tr('Body',0,.025*s,0);r('Scarf',0,8*s,-12+5*s);
  if(C==='walk'){
-  tr('Root',.025*s,.025*(1-Math.cos(2*a)),0);for(let k of ['L','R']){let d=k==='L'?-1:1,phase=(u+(k==='L'?0:.5))%1,swing=phase>.58,tt=swing?(phase-.58)/.42:phase/.58;feet[k]=[d*.32,.071+(swing?.13*Math.sin(Math.PI*tt):0),swing?-.16+.32*E(tt):.16-.32*tt];targets[k]=[d*.57,-.04,.46+.15*s*d];}
+  tr('Root',.014*s,.008*(1-Math.cos(2*a)),0);for(let k of ['L','R']){let d=k==='L'?-1:1,phase=(u+(k==='L'?0:.5))%1,swing=phase>.58,tt=swing?(phase-.58)/.42:phase/.58;feet[k]=[d*.29,.071+(swing?.095*Math.sin(Math.PI*tt):0),.055+(swing?-.115+.23*E(tt):.115-.23*tt)];targets[k]=[d*.57,-.04,.46+.15*s*d];}
   r('Body',7,7*s,3*s);r('Head',-5,-4*s,-2*s);r('Scarf',7*Math.sin(a-.65),9*s,-12+7*Math.sin(a-.4));
  }
  if(C==='attack'){
@@ -141,7 +141,7 @@ function pose(t,initial=false){
  r('Body',3+(upper?14:-12)*wind+(upper?-15:12)*hit,double?0:side*(hook?39:upper?25:22)*wind-side*(hook?33:upper?20:19)*hit,double?0:side*(10*wind-7*hit));
  r('Head',-3-7*wind+2*hit,double?0:-side*(hook?28:16)*wind+side*(hook?23:12)*hit,0);
  for(const hand of ['L','R']){let d=hand==='L'?-1:1,lead=hand===k;
-  feet[hand]=[d*(.32+(lead?.035*step:0)),.071+(lead?lift:0),lead?.04+.30*step:.04];
+  feet[hand]=[d*(.29+(lead?.025*step:0)),.071+(lead?lift:0),lead?.075+.30*step:.075+.17*step];
  }
  const guard=[side*.52,.03,.62],back=[side*(hook?.98:.78),upper?-.39:.02,hook?.23:.17];
  targets[k]=K(u,[[0,guard],[.12,[side*.60,.10,.53]],[.28,back],[.36,[side*(hook?.85:.57),upper?-.24:.07,.48]],[.48,[side*(hook?.19:.25),upper?.31:.06,1.08]],[.59,[side*(hook?-.16:.18),upper?.38:.05,.91]],[.73,[side*.58,.09,.65]],[.92,guard],[1,guard]]);
@@ -152,11 +152,11 @@ function pose(t,initial=false){
   wind=K(u,[[0,0],[.18,.45],[.34,1],[.40,1],[.46,0],[1,0]]);
   flare=K(u,[[0,0],[.37,0],[.43,1],[.54,.42],[.67,.17],[1,0]]);
   tr('Root',0,-.17*wind+.025*flare,0);r('Body',3+41*wind-15*flare,0,0);r('Head',-3-18*wind+7*flare,0,0);
-  for(let k of ['L','R']){let d=k==='L'?-1:1;feet[k]=[d*(.32+.06*wind),.071,.04];targets[k]=[d*(.54+.20*flare),.03-.17*wind,.62-.15*flare];}
+  for(let k of ['L','R']){let d=k==='L'?-1:1;feet[k]=[d*(.29+.045*wind),.071,.075];targets[k]=[d*(.54+.20*flare),.03-.17*wind,.62-.15*flare];}
  }
- if(C==='hit'||C==='knock'){let k=K(u,[[0,0],[.18,1],[.40,.48],[1,0]]),rear=lab.dir==='rear',side=lab.dir==='side';tr('Root',side?-.13*k:0,C==='knock'?.28*bell:0,side?0:(rear?.16:-.19)*k);r('Body',(rear?24:-17)*k,side?-12*k:0,side?17*k:5*k);r('Head',(rear?-13:9)*k,0,side?8*k:0);for(let hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=[d*(.48+.12*k),.08+.16*k,.51-.16*k];r('Knee'+hand,18*k,0,0);}flare=(lab.trigger?1:lab.dir==='front'?0:.36)*K(u,[[0,0],[.17,1],[.45,.5],[1,0]]);}
+ if(C==='hit'||C==='knock'){let k=K(u,[[0,0],[.18,1],[.40,.48],[1,0]]),rear=lab.dir==='rear',side=lab.dir==='side';tr('Root',side?-.13*k:0,C==='knock'?.28*bell:0,side?0:(rear?.16:-.19)*k);r('Body',(rear?24:-17)*k,side?-12*k:0,side?17*k:5*k);r('Head',(rear?-13:9)*k,0,side?8*k:0);for(let hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=[d*(.48+.12*k),.08+.16*k,.51-.16*k];if(C==='knock')feet[hand]=[(hand==='L'?-1:1)*.29,.071+.28*bell,.075];}flare=(lab.trigger?1:lab.dir==='front'?0:.36)*K(u,[[0,0],[.17,1],[.45,.5],[1,0]]);}
  if(C==='stun'){r('Body',5*s,0,7*s);r('Head',7*s,10*Math.cos(a),8*s);}
- if(C==='jump'||C==='victory'){let k=C==='victory'?Math.sin(Math.PI*u*2)**2:bell;tr('Root',0,.48*k,0);for(let x of ['L','R']){r('Hip'+x,-22*k,0,0);r('Knee'+x,35*k,0,0);targets[x]=[(x==='L'?-1:1)*.61,.12+.50*k,.33];}r('Head',-10*k,0,0);}
+ if(C==='jump'||C==='victory'){let k=C==='victory'?Math.sin(Math.PI*u*2)**2:bell;tr('Root',0,.48*k,0);for(let x of ['L','R']){feet[x]=[(x==='L'?-1:1)*.29,.071+.56*k,.075+.10*k];targets[x]=[(x==='L'?-1:1)*.61,.12+.50*k,.33];}r('Head',-10*k,0,0);}
  if(C==='death'){let k=K(u,[[0,0],[.25,.12],[.72,1],[1,1]]);r('Root',0,0,78*k);tr('Root',0,.52*k,0);r('Body',12*k,0,0);targets={L:[-.66,-.20,.30],R:[.66,-.20,.30]};}
  for(let q of quills){
   let pulse=(C==='idle'||C==='walk')?1.6*(Math.sin(a-q.row*.45)-Math.sin(-q.row*.45)):0;
@@ -166,7 +166,7 @@ function pose(t,initial=false){
   r(q.n,q.rx+erect-flatten+pulse,q.dy*(1+.16*flare*local),0);
  }
  let blink=C==='idle'?Math.max(0,1-Math.abs(u-.69)/.022):0;for(let k of ['L','R']){tr('Eye'+k,0,-.04*blink,-.08*blink);r('Brow'+k,0,(k==='L'?-1:1)*15,(k==='L'?-1:1)*(13+wind*12));}
- viewer._fk(0);let body=viewer.W[I.Body];for(let k of ['L','R']){arm(k,vfxPoint(body,...targets[k]));if(['idle','walk','attack','cast','stun'].includes(C))leg(k,feet[k]);}
+ viewer._fk(0);let body=viewer.W[I.Body];for(let k of ['L','R']){arm(k,vfxPoint(body,...targets[k]));if(C!=='death')leg(k,feet[k]);}
 }
 function contact(){
  if(!training.enabled||!['cast','attack'].includes(clip))return null;const z=dist();
