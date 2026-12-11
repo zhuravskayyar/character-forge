@@ -1,0 +1,67 @@
+{
+  "id": "goats",
+  "name": "Семеро козенят",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 141,
+  "parts": 2152,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "24f03dbfb590462bf13b974269b3ba54199591c7a655099bebe1cbb651cb6747",
+      "bytes": 1117
+    },
+    {
+      "path": "animations.json",
+      "sha256": "8e9ba873b1315b941ab7db13e5d22c4f05ba049f8cd071c00f4894d5524ea933",
+      "bytes": 955
+    },
+    {
+      "path": "model.json",
+      "sha256": "cb2e61ea7e71f352e6b58033c57031432dbbc566342aeffea6fe62223c9959c6",
+      "bytes": 742949
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "8171d844a842d996b559faa7dc20ab3fdaec49c6c5cbfb1793cb4b6f5e0d86c5",
+      "bytes": 338480
+    },
+    {
+      "path": "star2.json",
+      "sha256": "094f844d1d45d201c90a7bfa9dbcc308598f1ffae7883c66079fd3b59743d294",
+      "bytes": 529591
+    },
+    {
+      "path": "star3.json",
+      "sha256": "1b90572d70af0ff6d4d17681c268d574ebdbeeedd8b7d2708060640666dad341",
+      "bytes": 742124
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 262,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

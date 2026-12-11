@@ -1,0 +1,67 @@
+{
+  "id": "duckhealer",
+  "name": "Кривенька качечка",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 36,
+  "parts": 991,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "5b63f51e073187a787f719299954e482b3e207493cc0ede4aff47e4687f62eb9",
+      "bytes": 1176
+    },
+    {
+      "path": "animations.json",
+      "sha256": "729a5337c0dca01bd0e33cb83cd111b64478aedf8b96c9ee6ab4f0dc0c7eaaf1",
+      "bytes": 946
+    },
+    {
+      "path": "model.json",
+      "sha256": "5846b1956d45eeff65e99f272e041891b4e948f45f260e7c9070bc663f0ef380",
+      "bytes": 293153
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "31f959b21caf77ed05dddddad7b72c23a3c27b54c11306d83cf762ca0110f1c9",
+      "bytes": 67412
+    },
+    {
+      "path": "star2.json",
+      "sha256": "f64e3410fc03ed46ab5b6184f7065609fef01d686b04554f83703a3ffcce88b0",
+      "bytes": 81179
+    },
+    {
+      "path": "star3.json",
+      "sha256": "12b294caeeb9fad3e0e1dd5a5329c921fcc9425eb73a197e193f562dd18a1235",
+      "bytes": 144518
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 581,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

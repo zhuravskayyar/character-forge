@@ -1,0 +1,67 @@
+{
+  "id": "kolobok",
+  "name": "Колобок",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 36,
+  "parts": 931,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "f7aec1f031205e7458e73a9539fbec30a233a3ef5810eca2e1248c031fd33796",
+      "bytes": 1569
+    },
+    {
+      "path": "animations.json",
+      "sha256": "dc2dc5e9bb868aea8f5def3422aa5560ff9ba5ca41bce36f61738b00e1f74310",
+      "bytes": 956
+    },
+    {
+      "path": "model.json",
+      "sha256": "5543b8a13a6ca0932ae18b1d519bcc808bb39ec7dbce156ae0e625b89e5c2a30",
+      "bytes": 274528
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "2e44c0448bbee483e026a41e363d348892635d8cd53aab84ecfaf8147a55539f",
+      "bytes": 208332
+    },
+    {
+      "path": "star2.json",
+      "sha256": "e81dfc9525b92818f479331b2ef48466bf76f539d7ee1fcdf96baefb28d44c6a",
+      "bytes": 211248
+    },
+    {
+      "path": "star3.json",
+      "sha256": "c47f8187bf7b35b23ce1a397bab18f93aa28fd893b3df09fd18176971f253ff6",
+      "bytes": 269266
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 122,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

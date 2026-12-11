@@ -1,0 +1,67 @@
+{
+  "id": "frog",
+  "name": "Жабка-скрекотушка",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 23,
+  "parts": 553,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "557dc31919f22962c84a685d1fa170459fc5144b0a4c594018c60fe0028b31d6",
+      "bytes": 1348
+    },
+    {
+      "path": "animations.json",
+      "sha256": "c519fd8cb4029af2d0c1717d258655deaa7265d0a6e0934eb61e3d592597ee4e",
+      "bytes": 961
+    },
+    {
+      "path": "model.json",
+      "sha256": "012f1810f933c140671e1f8414dcf04693cd3fa2c06f34c4d4b87fe416c1554b",
+      "bytes": 168421
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "61ff1b77c47518478393f3a1dae972aba6458dcbeaae703a1936230df29435bc",
+      "bytes": 123272
+    },
+    {
+      "path": "star2.json",
+      "sha256": "fd6c1070f59ec3fa7087db43fd93e2820682df5fb696587e811601549bcdd048",
+      "bytes": 133142
+    },
+    {
+      "path": "star3.json",
+      "sha256": "1af0a895255b3b0721aecbea1a7eb4cb34eba48fc9bfd41635a5c9b649259fbe",
+      "bytes": 150137
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 422,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

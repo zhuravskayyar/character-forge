@@ -1,0 +1,67 @@
+{
+  "id": "sirko",
+  "name": "Сірко",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 23,
+  "parts": 292,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "077c0e55565f2dc8dc71a246ed54c21f53d875220a0767139df8141d53c1d97e",
+      "bytes": 1370
+    },
+    {
+      "path": "animations.json",
+      "sha256": "c33c86f5517ff397ad456fb572fa7276e19eae3b5f53927c408b4a7b38f53bb3",
+      "bytes": 964
+    },
+    {
+      "path": "model.json",
+      "sha256": "8a12418c6b7adefd1045a0a4dc07326c2c593334f7e1732150f74fe1e04fc828",
+      "bytes": 85085
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "4873080b434b089c8151c14c6ac6c3fab16405de91f9fb7c5f69055145b50877",
+      "bytes": 53716
+    },
+    {
+      "path": "star2.json",
+      "sha256": "739548cec4b213d8136c68fb151662d82c03337d744814d479a8ef6b2f42333d",
+      "bytes": 70834
+    },
+    {
+      "path": "star3.json",
+      "sha256": "e80123157e2ce37d3604c12cfc5f101ecd4ef7b2237ffbf36327c52e2ad3ab7c",
+      "bytes": 79064
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 873,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

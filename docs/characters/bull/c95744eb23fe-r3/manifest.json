@@ -1,0 +1,67 @@
+{
+  "id": "bull",
+  "name": "Солом’яний бичок",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 33,
+  "parts": 1205,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "24f952951aac178b7c27f5caddffb700f5d4c29b1e8f36c7e6aaf07e7bd6f0b2",
+      "bytes": 1394
+    },
+    {
+      "path": "animations.json",
+      "sha256": "baa6df2dade7b692dee314bef2b6e58179385695c8c89f4043a1d0e60c2f30c3",
+      "bytes": 967
+    },
+    {
+      "path": "model.json",
+      "sha256": "392f58195b15acd8d7b0e3761dc7b73366c664aab1b8561f852e949282197ce7",
+      "bytes": 401087
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "07ad5797aa5e3f0ff206e3c0c1cbd4bbec18a0d25bd669a790996ba7b5d6b66e",
+      "bytes": 387063
+    },
+    {
+      "path": "star2.json",
+      "sha256": "6b17bd7c44adfd7424dd6b834aa482181b0b584c02c68cac3e39fe7371fcc86f",
+      "bytes": 392496
+    },
+    {
+      "path": "star3.json",
+      "sha256": "392f58195b15acd8d7b0e3761dc7b73366c664aab1b8561f852e949282197ce7",
+      "bytes": 401087
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 321,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

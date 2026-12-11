@@ -1,0 +1,67 @@
+{
+  "id": "vovkulaka",
+  "name": "Вовкулака",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 16,
+  "parts": 436,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "69b98c8642bc7861509fd46f3cc9dc1ff00e8240b627b12914d4ef8cbaf3c59a",
+      "bytes": 1230
+    },
+    {
+      "path": "animations.json",
+      "sha256": "eadfbf215551d9ffdb896d844cf6f56a575706d7acc302c49ebfa2d595bf0b7b",
+      "bytes": 949
+    },
+    {
+      "path": "model.json",
+      "sha256": "7b7fbc436fa013fc5086687204178605db81e08ab53337e706241ad071213fd5",
+      "bytes": 122127
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "6132b756a18d1c411c84ec4c26cabab5f16d80ac5541a3bfadf4113964e25aaa",
+      "bytes": 105093
+    },
+    {
+      "path": "star2.json",
+      "sha256": "524ef63dba880d948bf8fe3f63b6bfb44a921e8e4fc38d8d403d842306e4180c",
+      "bytes": 114764
+    },
+    {
+      "path": "star3.json",
+      "sha256": "2938addba37d0eb1753527aa4929bec9de459173846af506b84aadf59f54d355",
+      "bytes": 119654
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 126,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

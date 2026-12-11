@@ -1,0 +1,67 @@
+{
+  "id": "masha",
+  "name": "Маша",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 39,
+  "parts": 1059,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "f4ce756876c4521010002226e3d615ada4eb92ef399b19ef33d9d8edcb7fa968",
+      "bytes": 1242
+    },
+    {
+      "path": "animations.json",
+      "sha256": "d4a8693b384ac0ea581abd8b166ce179081767c4c39e46bfd24a9982e4f1d5ac",
+      "bytes": 955
+    },
+    {
+      "path": "model.json",
+      "sha256": "8b27795f9fd8f7a045cfcaa4e6a3070486ad68f3cde8f7811db52d563ab82fc6",
+      "bytes": 311568
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "d86109082f2dd2249e58eec1148a79c7e7b4f00af7dadcc7b1b3fbfee72bbf40",
+      "bytes": 175542
+    },
+    {
+      "path": "star2.json",
+      "sha256": "fc7f442cfa7631f12416d9a929b05ec38df5fc813ac16dd4052021d0d2b4312c",
+      "bytes": 185155
+    },
+    {
+      "path": "star3.json",
+      "sha256": "007919559d84c6d26fc3df959b9edd0d853ca6da22db90225b9700caedff77f9",
+      "bytes": 186851
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 210,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

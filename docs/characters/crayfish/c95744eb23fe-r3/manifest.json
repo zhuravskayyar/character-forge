@@ -1,0 +1,67 @@
+{
+  "id": "crayfish",
+  "name": "Рак-неборак",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 49,
+  "parts": 3540,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "2cf009d483eb41a79718e052d23b48a29460cfe4b86431353fecd2a2687461c1",
+      "bytes": 957
+    },
+    {
+      "path": "animations.json",
+      "sha256": "ad2721c80225b36d84d5d58f8dfcff933dbd2982c136c95acef2281b3bb49525",
+      "bytes": 976
+    },
+    {
+      "path": "model.json",
+      "sha256": "fa0b0750383bec874583ee779a4822783d8ef5062989b37be342c7dd92876f51",
+      "bytes": 1158833
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "28a722afb0c93b8d61c5a0f5225df30ccd1750e40fa9e9860b03f5df63bd4110",
+      "bytes": 600974
+    },
+    {
+      "path": "star2.json",
+      "sha256": "1cf233f0b6b5f9922b521713a39cffedfa1bee4c6fda83931da4499c76c896e1",
+      "bytes": 612577
+    },
+    {
+      "path": "star3.json",
+      "sha256": "29dc6bf9ff3767cc28731fd499afa1101b548d8d08c3596e305f14e11c8c2d80",
+      "bytes": 643587
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 475,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

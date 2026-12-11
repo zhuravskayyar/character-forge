@@ -1,0 +1,67 @@
+{
+  "id": "ramrider",
+  "name": "Цап та Баран",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 43,
+  "parts": 627,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "cc043602d503a67148c70f3c6172fc26a67a06a4244d554242cd901ee1d23a55",
+      "bytes": 1224
+    },
+    {
+      "path": "animations.json",
+      "sha256": "816e238cb53d2dcbc5880fe684e8530aa400278b51ff93e90c56a05b4ed73a22",
+      "bytes": 967
+    },
+    {
+      "path": "model.json",
+      "sha256": "f8b5856a98ec572fc60b72d47f594657da938838c016d3bfa9d4c4794fba859f",
+      "bytes": 184417
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "484d8b915434e3083084e9141c427d9db4135fe5cf6408d3d3469cbb7df980cc",
+      "bytes": 175664
+    },
+    {
+      "path": "star2.json",
+      "sha256": "54e9b92c43aef1ca2fd09468cff1d329bae5ccd29c100506f8e5df988b697808",
+      "bytes": 181980
+    },
+    {
+      "path": "star3.json",
+      "sha256": "f8b5856a98ec572fc60b72d47f594657da938838c016d3bfa9d4c4794fba859f",
+      "bytes": 184417
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 371,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

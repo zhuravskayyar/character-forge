@@ -1,0 +1,167 @@
+[
+  {
+    "id": "zmey",
+    "name": "Змій Горинич",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 36,
+    "parts": 807,
+    "testSamples": 930,
+    "vfxFrames": 126,
+    "manifest": "/characters/zmey/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "vovkulaka",
+    "name": "Вовкулака",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 16,
+    "parts": 436,
+    "testSamples": 930,
+    "vfxFrames": 126,
+    "manifest": "/characters/vovkulaka/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "mouse",
+    "name": "Мишка-шкряботушка",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 31,
+    "parts": 464,
+    "testSamples": 930,
+    "vfxFrames": 279,
+    "manifest": "/characters/mouse/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "hare",
+    "name": "Зайчик-побігайчик",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 27,
+    "parts": 317,
+    "testSamples": 930,
+    "vfxFrames": 310,
+    "manifest": "/characters/hare/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "frog",
+    "name": "Жабка-скрекотушка",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 23,
+    "parts": 553,
+    "testSamples": 930,
+    "vfxFrames": 422,
+    "manifest": "/characters/frog/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "crayfish",
+    "name": "Рак-неборак",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 49,
+    "parts": 3540,
+    "testSamples": 930,
+    "vfxFrames": 475,
+    "manifest": "/characters/crayfish/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "goats",
+    "name": "Семеро козенят",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 141,
+    "parts": 2152,
+    "testSamples": 930,
+    "vfxFrames": 262,
+    "manifest": "/characters/goats/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "bull",
+    "name": "Солом’яний бичок",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 33,
+    "parts": 1205,
+    "testSamples": 930,
+    "vfxFrames": 321,
+    "manifest": "/characters/bull/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "fox",
+    "name": "Лисичка-сестричка",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 34,
+    "parts": 506,
+    "testSamples": 930,
+    "vfxFrames": 270,
+    "manifest": "/characters/fox/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "ramrider",
+    "name": "Цап та Баран",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 43,
+    "parts": 627,
+    "testSamples": 930,
+    "vfxFrames": 371,
+    "manifest": "/characters/ramrider/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "sirko",
+    "name": "Сірко",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 23,
+    "parts": 292,
+    "testSamples": 930,
+    "vfxFrames": 873,
+    "manifest": "/characters/sirko/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "ivasyk",
+    "name": "Івасик-Телесик",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 18,
+    "parts": 486,
+    "testSamples": 930,
+    "vfxFrames": 894,
+    "manifest": "/characters/ivasyk/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "kolobok",
+    "name": "Колобок",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 36,
+    "parts": 931,
+    "testSamples": 930,
+    "vfxFrames": 122,
+    "manifest": "/characters/kolobok/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "duckhealer",
+    "name": "Кривенька качечка",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 36,
+    "parts": 991,
+    "testSamples": 930,
+    "vfxFrames": 581,
+    "manifest": "/characters/duckhealer/c95744eb23fe-r3/manifest.json"
+  },
+  {
+    "id": "masha",
+    "name": "Маша",
+    "version": "c95744eb23fe-r3",
+    "stars": 3,
+    "joints": 39,
+    "parts": 1059,
+    "testSamples": 930,
+    "vfxFrames": 210,
+    "manifest": "/characters/masha/c95744eb23fe-r3/manifest.json"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "id": "fox",
+  "name": "Лисичка-сестричка",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 34,
+  "parts": 506,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "da356cea547802eb2b980d82562387aef6c069cb007513c71c7c5ae7d9f9d2a6",
+      "bytes": 1778
+    },
+    {
+      "path": "animations.json",
+      "sha256": "6ed43b6bde5695f376a710073208267c74d2007fc2ac1abeb50d2a4e3f50ba1a",
+      "bytes": 970
+    },
+    {
+      "path": "model.json",
+      "sha256": "b1d3daf0b36c92c6b859c2bb13f3fea2afdf66280659d7fa4a378cbc6fb67d17",
+      "bytes": 154642
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "de17404edb62b56b388c0589321bdebb44e720b759b4ce2d66fa0f97a1e61c89",
+      "bytes": 92551
+    },
+    {
+      "path": "star2.json",
+      "sha256": "f34d9d39f496dca7be10015179d03d31c5355435323d63720904bdcdb369d017",
+      "bytes": 101409
+    },
+    {
+      "path": "star3.json",
+      "sha256": "f9bd9b77e914ab479b471d8a7fa0ef0c8f8b78ecabfb52ad2b78cef897e5533a",
+      "bytes": 124723
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 270,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}

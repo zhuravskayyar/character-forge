@@ -1,0 +1,8 @@
+{
+  "studio": "V10",
+  "source": "V9 production snapshot",
+  "heroes": 15,
+  "verifiedExportFiles": 135,
+  "exportBytes": 19704206,
+  "exportVersion": "Original V9 exports; V10 is studio-only pending runtime export regeneration"
+}

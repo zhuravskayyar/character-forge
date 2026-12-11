@@ -1,0 +1,56 @@
+{
+  "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "cast",
+    "hit",
+    "stun",
+    "knock",
+    "jump",
+    "victory",
+    "death"
+  ],
+  "durations": {
+    "1": {
+      "idle": 4.2,
+      "walk": 0.54,
+      "attack": 0.94,
+      "cast": 1.42,
+      "hit": 0.4,
+      "stun": 1.2,
+      "knock": 0.72,
+      "jump": 0.72,
+      "victory": 3.2,
+      "death": 2.55
+    },
+    "2": {
+      "idle": 4.2,
+      "walk": 0.54,
+      "attack": 0.94,
+      "cast": 1.42,
+      "hit": 0.4,
+      "stun": 1.2,
+      "knock": 0.72,
+      "jump": 0.72,
+      "victory": 3.2,
+      "death": 2.55
+    },
+    "3": {
+      "idle": 4.2,
+      "walk": 0.54,
+      "attack": 0.94,
+      "cast": 1.42,
+      "hit": 0.4,
+      "stun": 1.2,
+      "knock": 0.72,
+      "jump": 0.72,
+      "victory": 3.2,
+      "death": 2.55
+    }
+  },
+  "format": "runtime-sampled",
+  "sampleCount": 930,
+  "vfxFrames": 279,
+  "coordinateSystem": "Y up, +Z forward; column-major world matrices"
+}

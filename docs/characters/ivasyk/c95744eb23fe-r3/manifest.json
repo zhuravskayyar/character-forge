@@ -1,0 +1,67 @@
+{
+  "id": "ivasyk",
+  "name": "Івасик-Телесик",
+  "version": "c95744eb23fe-r3",
+  "format": "forge-rig-runtime-v3",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 18,
+  "parts": 486,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "73a2ba5b5440b08e8f459ca068bf994701ac57c57c925920e442019a477a5480",
+      "bytes": 4165
+    },
+    {
+      "path": "abilities.json",
+      "sha256": "183918bae73966a4c5ae7018bf9b484f3361b8e73d15023bf685a11e7bcb2740",
+      "bytes": 1222
+    },
+    {
+      "path": "animations.json",
+      "sha256": "ee6eab990368e8c7f3583571f8c8aaf7dc0a8d56e2902d0e8e4a0ccec8b5fbf0",
+      "bytes": 961
+    },
+    {
+      "path": "model.json",
+      "sha256": "1943627cc730c043201de60fad6830f975f94dab39bc48254d96423d3c7229ed",
+      "bytes": 140344
+    },
+    {
+      "path": "runtime.mjs",
+      "sha256": "15dacc94164ffaf120f73e277defbf4471499b8951a2868c38de6c71d1a0a760",
+      "bytes": 373169
+    },
+    {
+      "path": "star1.json",
+      "sha256": "af4c6face1b44575be1dfd1e60b177e1a7aa604812ceadde1834648029d59d79",
+      "bytes": 118606
+    },
+    {
+      "path": "star2.json",
+      "sha256": "07000e39cf6f8a44cc9cecd632d49b65fddce1e87f17e4b0e32a690ca3c5f9b5",
+      "bytes": 130381
+    },
+    {
+      "path": "star3.json",
+      "sha256": "1943627cc730c043201de60fad6830f975f94dab39bc48254d96423d3c7229ed",
+      "bytes": 140344
+    },
+    {
+      "path": "three-adapter.mjs",
+      "sha256": "31b92b1a28bbb8cf533e6922f5077a6295010c9276f8e612d04973985f258b00",
+      "bytes": 2181
+    }
+  ],
+  "entrypoint": "runtime.mjs",
+  "model": "model.json",
+  "abilities": "abilities.json",
+  "animations": "animations.json",
+  "testSamples": 930,
+  "vfxFrames": 894,
+  "limitations": "Visual preview effects and motion; combat damage and target selection remain game responsibilities."
+}
