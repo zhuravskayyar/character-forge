@@ -44,9 +44,9 @@ for(const side of [-1,1]){
  B('Arm'+k,[0,-.055,-.015],[.30,.115,.31],'#88624a',[2,3]);B('Arm'+k,[0,-.055,-.015],[.325,.065,.335],'#b49a7d',[3,3]);B('Elbow'+k,[0,-.18,.01],[.31,.09,.33],'#c38b4e',[3,3]);
 }
 for(const d of [-1,1]){B('Head',[d*.205,-.105,.245],[.16,.19,.135],cream);B('Fist'+(d<0?'L':'R'),[0,-.10,.07],[.24,.07,.22],fur);}
-function quill(at,dir,len,w,row){
+function quill(at,dir,len,w,row,parent='Body'){
  const n='Quill'+quills.length,dy=Math.asin(dir[0])*180/Math.PI,rx=Math.atan2(-dir[1],dir[2])*180/Math.PI;
- J(n,'Body',at,[rx,dy,0]);quills.push({n,rx,dy,at,len,row,dir});
+ J(n,parent,at,[rx,dy,0]);quills.push({n,rx,dy,at,len,row,dir,parent});
  // Overlapping tapered wedges with a narrow root, dark shaft, and ivory tip.
  for(let rank=1;rank<=3;rank++){const L=len*(1+.075*(rank-1)),pal=rank===3?['#52352a','#8e5c3b','#d8b381']:rank===2?['#50362b','#805337','#c4a172']:['#463229','#724b34','#b48d62'];
   B(n,[0,0,L*.10],[w,w*.88,L*.30],pal[0],[rank,rank]);
@@ -59,15 +59,17 @@ function quill(at,dir,len,w,row){
 // The spine is a close-fitting cap, not a second sphere. Short rear/lower quills, longest on the crown.
 for(let row=0;row<6;row++){const y=[-.16,-.015,.13,.27,.40,.52][row],p=bodyProfile(y),N=[3,5,7,9,9,7][row];
  for(let i=0;i<N;i++){const spread=[.68,.87,1.04,1.12,1.10,.93][row],a=-spread+2*spread*i/(N-1)+(row%2?.028:-.028),x=Math.sin(a),z=Math.cos(a),edge=Math.abs(a)>.77,noise=vfxRand(row*19+i);
-  const at=[x*(p.w-.015),.09+y,p.z-(p.back+.006)*z];
+  const jitter=vfxRand(200+row*19+i)-.5,at=[x*(p.w-.015)+jitter*.035,.09+y+jitter*.065,p.z-(p.back+.006)*z];
   // Growth follows the dorsal surface: bottom points sweep down/back, crown points up/back. No front-facing collar.
-  const dir=vfxNorm([x*.48,[-.34,-.16,.04,.22,.43,.68][row],-.94*z-.15]);
-  quill(at,dir,[.095,.13,.17,.225,.245,.21][row]*(edge?.81:1)+.028*noise,edge?.083:.102,row);
+  const dir=vfxNorm([x*.65+jitter*.31,[-.22,.04,.22,.43,.65,.83][row]+jitter*.27,-.88*z-.15]);
+  quill(at,dir,[.095,.13,.18,.23,.25,.22][row]*(edge?.81:1)+.042*noise,edge?.083:.102,row);
  }
 }
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.6',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+// Small rear crown patch joins the silhouette of the head and back without a collar.
+for(let i=0;i<5;i++){let x=(i-2)*.125,y=.26-.045*Math.abs(i-2),z=-.14-.035*Math.abs(i-2);quill([x,y,z],vfxNorm([x*.92,.66,-.83]),.14+.025*vfxRand(i+500),.086,5,'Head');}
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.6.1',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
-info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V8 · стрункий силует, компактна спина, тонкі спрямовані голки, клиноподібна морда й менші лапи. Баланс не змінено.'};
+info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V8.1 · стрункий силует, компактна спина, нерівномірні спрямовані голки, клиноподібна морда й менші лапи. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?2.8:1.55):training.preset==='near'?1.55:training.preset==='far'?6:training.distance;
 const E=x=>forgeEase(x);
@@ -148,7 +150,7 @@ function spraySockets(release){
  const z=dist(),key=[star,clip,release,lab.dir,z,training.enabled].join('/');
  if(sprayCache?.key===key)return sprayCache.data;
  const oldW=viewer.W,oldP=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();pose(release);
- const sockets=quills.map(q=>{let m=viewer.W[viewer.jidx[q.n]];return {p:vfxPoint(m,0,0,q.len*.75),d:vfxNorm([m[8],m[9],m[10]]),q};});
+ const sockets=quills.filter(q=>q.parent==='Body').map(q=>{let m=viewer.W[viewer.jidx[q.n]];return {p:vfxPoint(m,0,0,q.len*.75),d:vfxNorm([m[8],m[9],m[10]]),q};});
  viewer.W=oldW;viewer.pose=oldP;
  const targets=training.enabled&&z<=3.35?(clip==='cast'?[[0,z],[-z*.85,-z*.45],[z*.85,-z*.45]]:[[0,-z]]):[];
  const count=[18,21,24][star-1],shots=[];
