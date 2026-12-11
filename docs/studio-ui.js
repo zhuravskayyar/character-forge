@@ -1013,7 +1013,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* GREYWOLF_NATIVE_V2 — original quadruped, Underlords Essence Shift / Pounce / Dark Pact */
+/* GREYWOLF_NATIVE_V3 — weighted attack phases, articulated ballistic pounce, layered teal VFX */
 (function installGreyWolf(){
 'use strict';
 const H='greywolf',joints=[],parts=[],baseEuler={},dark='#343b49',slate='#505c6a',grey='#76828d',pale='#b1b8b8',cream='#d0d0bf',black='#171e27',green='#38c8b3',mint='#b7ffe8',deep='#145b60',amber='#e8a94b';
@@ -1068,11 +1068,29 @@ for(let s of [-1,1]){
 }
 for(let i=0;i<9;i++){let f=i/8;const j=i<4?'Chest':i<7?'Body':'Rump',z=i<4?.19-i*.12:i<7?.10-(i-4)*.16:.02-(i-7)*.15;let y=i<4?.34-.012*i:i<7?.25:.24;B(j,[0,y+.045,z],[.19-.035*f,.13,.19],dark);B(j,[0,y+.10,z-.035],[.12,.07,.17],slate,[2,3]);B(j,[0,y+.14,z-.07],[.08,.06,.12],i%2?grey:deep,[3,3]);}
 J('Tail0','Rump',[0,.075,-.30],[18,0,0]);for(let i=0;i<7;i++){const j='Tail'+i;if(i)J(j,'Tail'+(i-1),[0,-.025,-.139],[i<3?-12:8,0,0]);const w=[.16,.19,.23,.24,.22,.17,.10][i];B(j,[0,0,-.077],[w,w*.91,.19],i>4?pale:slate);for(let s of [-1,1])B(j,[s*w*.31,-.033,-.10],[w*.40,w*.63,.16],i>4?cream:grey);if(i===3||i===4)B(j,[0,.105,-.07],[.11,.035,.15],deep,[3,3],.28);}
-const data=info[H]={name:'Сірий Вовк',no:19,price:2,role:'assassin',class:'Звір / Убивця',origin:'Лісові',hp:[520,936,1685],atk:[47,78,129],range:1,as:1.10,move:2.6,mana:0,ref:'',colors:[dark,slate,grey,pale,cream,amber,deep,green,mint],q:'Хижий стрибок (Pounce)',qt:'Пасивний ефект стрибка асасина: після успішного приземлення роззброює ціль на 3 с. Q у студії — демонстрація, без витрати мани. Не дає стаків і не накладає кровотечу.',p:'Вовча хватка (Essence Shift)',pt:'Кожне підтверджене влучання автоатакою: +3/4/5 ATK та +3/4/5 пунктів AS (3/4/5% базової швидкості). Стаки діють до кінця раунду, промахи не зараховуються.',e2:'Сильніше накопичення: +4 ATK / +4 пунктів AS за влучання.',e3:'Дика сутність (Dark Pact): кожні 7 с, після затримки, очищає негативні ефекти, 300 магічної шкоди ворогам у радіусі 2 клітин, 150 собі (не смертельно). +5 ATK / AS за влучання.',notes:'V2 · Чотириногий вовк, незалежні щелепа, вуха, хвіст, чотири лапи з IK і задні скакальні суглоби. 3 варіанти атак, контакт кігтів/морди, роззброєння, раундові стаки, стенд Dark Pact. Прототип воксельної моделі за референсом; числа базових статів, дальність стрибка та масштаб клітини — тестові. Стенд не є повним ігровим бойовим рушієм.'};
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
-let rankState=1,stacks=0,roundTime=0,nextPact=7,pactStart=-100,pactResolved=true,hp=data.hp[0],debuff=false,pacts=0,damageDone=0,lastHit=-1,mode='leap',requestPact=false,attackKey='',attackD=.90,contactCache=null,lastDisarm=-100;
+const data=info[H]={name:'Сірий Вовк',no:19,price:2,role:'assassin',class:'Звір / Убивця',origin:'Лісові',hp:[520,936,1685],atk:[47,78,129],range:1,as:1.10,move:2.6,mana:0,ref:'',colors:[dark,slate,grey,pale,cream,amber,deep,green,mint],q:'Хижий стрибок (Pounce)',qt:'Пасивний ефект стрибка асасина: після успішного приземлення роззброює ціль на 3 с. Q у студії — демонстрація, без витрати мани. Не дає стаків і не накладає кровотечу.',p:'Вовча хватка (Essence Shift)',pt:'Кожне підтверджене влучання автоатакою: +3/4/5 ATK та +3/4/5 пунктів AS (3/4/5% базової швидкості). Стаки діють до кінця раунду, промахи не зараховуються.',e2:'Сильніше накопичення: +4 ATK / +4 пунктів AS за влучання.',e3:'Дика сутність (Dark Pact): кожні 7 с, після затримки, очищає негативні ефекти, 300 магічної шкоди ворогам у радіусі 2 клітин, 150 собі (не смертельно). +5 ATK / AS за влучання.',notes:'V3 · Окремі фази атаки зі скороченням recovery при стаках, асиметрична опора, інерція шиї/таза/хвоста, балістичний Pounce із рознесеною посадкою лап. VFX: об’ємні сліди кігтів, видимий потік поглинання, ударні хвилі, очищення Dark Pact. Прототип воксельної моделі за референсом; числа базових статів, дальність стрибка та масштаб клітини — тестові. Стенд не є повним ігровим бойовим рушієм.'};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
+let rankState=1,stacks=0,roundTime=0,nextPact=7,pactStart=-100,pactResolved=true,hp=data.hp[0],debuff=false,pacts=0,damageDone=0,lastHit=-1,mode='leap',requestPact=false,attackKey='',attackD=.91,contactCache=null,lastDisarm=-100,phaseCuts=[0,.30,.49,.66,1],cycleRate=1,leapSerial=0,lastLeap=-1,lastLeaptTime=-1;
 const gain=()=>[3,4,5][star-1],V=()=>((attackIndex-1)%3+3)%3, names=['УКУС','ПРАВИЙ КІГОТЬ','ЛІВИЙ КІГОТЬ'];
-function attackDuration(){let k=star+'/'+attackIndex;if(attackKey!==k){attackKey=k;attackD=Math.max(.30,.91/(1+gain()*stacks/100));}return attackD;}
+// The combat AS stays exact; the preview protects readable contact and follow-through.
+function attackDuration(){
+ let k=star+'/'+attackIndex;if(attackKey!==k){
+  attackKey=k;const target=1+gain()*stacks/100;cycleRate=target<cycleRate?target:cycleRate+(target-cycleRate)*.72;
+  const total=Math.max(.40,.91/cycleRate),base=[.273,.173,.155,.309],floor=[.115,.103,.078,.104],loss=[.23,.12,.17,.48];
+  let d=base.slice(),remain=.91-total;
+  for(let n=0;n<6&&remain>1e-6;n++){let live=d.map((v,i)=>v>floor[i]+1e-6?loss[i]:0),sum=live.reduce((a,b)=>a+b,0);if(!sum)break;let used=0;for(let i=0;i<4;i++){let take=Math.min(d[i]-floor[i],remain*live[i]/sum);d[i]-=take;used+=take;}remain-=used;}
+  attackD=d.reduce((a,b)=>a+b,0);phaseCuts=[0];for(let n of d)phaseCuts.push(phaseCuts.at(-1)+n/attackD);
+ }
+ return attackD;
+}
+function attackPhase(t){const u=C(t/attackDuration()),ref=[0,.30,.49,.66,1];for(let i=1;i<5;i++)if(u<=phaseCuts[i]+1e-9)return mix(ref[i-1],ref[i],C((u-phaseCuts[i-1])/Math.max(1e-6,phaseCuts[i]-phaseCuts[i-1])));return 1;}
+function phaseTime(p){attackDuration();const ref=[0,.30,.49,.66,1];for(let i=1;i<5;i++)if(p<=ref[i])return attackD*mix(phaseCuts[i-1],phaseCuts[i],C((p-ref[i-1])/(ref[i]-ref[i-1])));return attackD;}
+function attackBridge(){return Math.max(.035,Math.min(.11,attackDuration()*.105));}
+function wave(x){return Math.sin(Math.PI*C(x))**2;}
+function lag(t,start,end){return wave((t-start)/(end-start));}
+const LAND=.82,HIND_LAND=.96,TAKEOFF=.32;
+function leapCurve(t){let p=C((t-TAKEOFF)/(LAND-TAKEOFF));return {p,z:leapTravel()*p,y:leapOK()?4*.80*p*(1-p):0};}
+
 const D=()=>({idle:3.4,walk:.88,attack:attackDuration(),cast:mode==='pact'?2.35:4.08,hit:.56,stun:1.6,knock:1.06,jump:1.08,victory:2.6,death:1.9})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?(mode==='pact'?1.65:3.65):1.66):training.preset==='near'?1.48:training.preset==='far'?7:clamp(training.distance,1.35,7);
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(x=>x*n),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>vfxNorm(a);
@@ -1089,36 +1107,81 @@ function legPose(prefix,fore,target,pawPitch=0){
 function leapOK(){return dist()<=5.2;}
 function leapTravel(){return leapOK()?Math.max(0,dist()-1.28):0;}
 function pose(t,initial=false){
- const A=initial?'idle':clip,P=viewer.pose,I=viewer.jidx,d=initial?3.4:D(),u=C(t/d),a=2*Math.PI*u,s=Math.sin(a);
+ const A=initial?'idle':clip,P=viewer.pose,I=viewer.jidx,d=initial?3.4:D(),u=A==='attack'?attackPhase(t):C(t/d),a=2*Math.PI*u,s=Math.sin(a);
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let root=[0,-.016+.009*s,0],body=[1.6*s,0,1.1*s],chest=[-1.3*s,0,0],rump=[1.8*s,0,0],neck=[-15+2*s,2*s,0],head=[15-2*s,3*s,0],jaw=2,dead=0,feet={},pitch={},charge=0,send=0;
+ let root=[0,-.016+.009*s,0],body=[1.6*s,0,1.1*s],chest=[-1.3*s,0,0],rump=[1.8*s,0,0],neck=[-15+2*s,2*s,0],head=[15-2*s,3*s,0],jaw=2,dead=0,feet={},pitch={},charge=0,send=0,tailPitch=0,tailYaw=0,earLag=0;
  for(let fore of [true,false])for(let side of [-1,1]){let k=(fore?'F':'H')+(side<0?'L':'R');feet[k]=[side*(fore?.255:.204),.071,fore?.52:-.57];pitch[k]=0;}
  if(A==='walk'){root=[.012*s,-.022+.018*Math.cos(2*a),0];body=[1.6*Math.cos(2*a),2*s,2*s];chest=[-3*s,0,0];rump=[3*s,0,0];head=[13,-4*s,0];
   for(let fore of [true,false])for(let side of [-1,1]){let k=(fore?'F':'H')+(side<0?'L':'R'),ph=(u+(side<0?0:.50)+(fore?0:.24))%1,f=ph<.62?ph/.62:(ph-.62)/.38,sw=ph>=.62;feet[k][2]+=sw?-.18+.36*E(f):.18-.36*f;feet[k][1]+=sw?.14*Math.sin(Math.PI*f):0;pitch[k]=sw?-12*Math.sin(Math.PI*f):0;}
  }
  if(A==='attack'){
-  let v=V(),side=v===2?-1:1,peak=v===0?.31:.35,hit=v===0?.49:.54;
-  charge=K(u,[[0,0],[peak,1],[hit,0],[1,0]]);send=K(u,[[0,0],[peak,0],[hit,1],[.66,.68],[.94,0],[1,0]]);
-  let step=K(u,[[0,0],[peak,0],[hit,1],[.68,1],[.96,0],[1,0]]);
-  root=[v?-.065*side*charge+.034*side*send:0,-.04-.10*charge+.03*send,-.085*charge+.39*step];body=[v?-8*charge+5*send:9*charge-9*send,v?side*(11*charge-12*send):0,v?-side*(5*charge-7*send):0];chest=[-4*charge+4*send,0,0];neck=[-15+10*charge-10*send,v?side*8*charge:0,0];head=[15-17*charge+9*send,v?side*(-8*charge+4*send):0,0];jaw=v===0?5+42*charge+11*send:5+16*charge;
-  for(let k of Object.keys(feet)){feet[k][2]+=step*(k[0]==='F'?.29:.17);if(k[0]==='F')feet[k][1]+=.035*Math.sin(Math.PI*step);}
-  if(v){let k='F'+(side<0?'L':'R');feet[k]=K(u,[[0,feet[k]],[peak,[side*.39,.64,.44]],[hit,[side*.105,.61,1.43]],[.68,[-side*.08,.36,1.27]],[.96,[side*.255,.071,.52]],[1,[side*.255,.071,.52]]]);pitch[k]=-32*send-15*charge;}
+  let v=V(),side=v===2?-1:1,peak=v===0?.30:.34,hit=v===0?.49:.54;
+  charge=K(u,[[0,0],[.12,.25],[peak,1],[hit,0],[1,0]]);
+  send=K(u,[[0,0],[peak,0],[hit,1],[.62,.76],[.81,.16],[1,0]]);
+  const push=K(u,[[0,0],[peak,0],[hit,1],[.62,1],[.96,0],[1,0]]),recoil=lag(u,hit,.87),late=lag(u,hit+.025,.98),headLead=lag(u,peak-.035,hit+.10),hipDrive=lag(u,.14,.68);
+  const sx=v?side:0;
+  // Counterweight over the planted side, delayed pelvis rotation and elastic chest/neck follow.
+  root=[sx*(-.10*charge+.035*send),-.016-.118*charge+.025*send-.032*recoil,-.10*charge+.39*push-.035*recoil];
+  body=[v?-8*charge+6*send+4*recoil:10*charge-9*send+6*recoil,sx*(13*charge-14*send),sx*(-7*charge+8*send-3*late)];
+  chest=[-5*charge+5*send-4*recoil,sx*(7*charge-9*send),sx*4*send];
+  rump=[4*charge-7*hipDrive+3*late,sx*(-7*hipDrive+5*late),-sx*4*hipDrive];
+  neck=[-15+12*charge-12*headLead+5*recoil,sx*(9*charge-6*send),-sx*3*send];
+  head=[15-17*charge+7*send-5*recoil,sx*(-10*charge+7*send),sx*3*late];
+  jaw=v===0?K(u,[[0,2],[.16,12],[.32,45],[.43,40],[.49,4],[.57,0],[.73,15],[1,2]]):2+18*charge+5*recoil;
+  // Footfalls: support paws stay planted through impact; short catch-up steps after the strike.
+  for(let k of Object.keys(feet)){
+   const fore=k[0]==='F',left=k.endsWith('L'),off=left?.024:0;
+   let start=fore?.39+off:.53+off,end=fore?.65+off:.79+off,backStart=fore?.73+off:.82+off,backEnd=Math.min(.99,fore?.93+off:.98+off);
+   let stride=(fore?.26:.17)*(E((u-start)/(end-start))-E((u-backStart)/(backEnd-backStart)));
+   feet[k][2]+=stride;feet[k][1]+=(fore?.083:.064)*(lag(u,start,end)+lag(u,backStart,backEnd));
+   pitch[k]=fore?-12*lag(u,start,end):9*lag(u,start,end);
+  }
+  if(v){let k='F'+(side<0?'L':'R'),other='F'+(side<0?'R':'L');
+   feet[other]=[-side*.255,.071,.52+.19*(E((u-.61)/.15)-E((u-.82)/.17))];feet[other][1]+=.06*lag(u,.61,.76);
+   feet[k]=K(u,[[0,[side*.255,.071,.52]],[.16,[side*.28,.14,.48]],[peak,[side*.43,.69,.43]],[.44,[side*.32,.75,.91]],[hit,[side*.105,.61,1.43]],[.65,[-side*.10,.43,1.34]],[.77,[side*.02,.16,.96]],[.93,[side*.255,.071,.52]],[1,[side*.255,.071,.52]]]);
+   pitch[k]=-17*charge-29*send+9*late;
+  }
+  tailPitch=13*lag(u,.12,.56)-17*lag(u,.49,.99);tailYaw=sx*(21*lag(u,.23,.70)-17*lag(u,.56,1));earLag=13*lag(u,.40,.77)-7*lag(u,.70,1);
  }
  if(A==='cast'&&mode==='leap'){
-  const f=E((t-.32)/.50),flight=leapOK()&&t>=.32&&t<.82?Math.sin(Math.PI*((t-.32)/.50)):0,crouch=K(t,[[0,0],[.30,1],[.39,0],[.82,0],[.94,.65],[1.16,0],[4.08,0]]),z=leapTravel()*f;
-  root=[0,-.026-.18*crouch+(leapOK()?.76*flight:0),z];body=[12*crouch-16*flight,0,0];chest=[-8*flight,0,0];rump=[9*flight,0,0];neck=[-15-10*crouch+8*flight,0,0];head=[15+8*crouch-7*flight,0,0];jaw=5+23*crouch+22*flight;
-  for(let k of Object.keys(feet)){let fore=k[0]==='F';feet[k][2]+=z+(fore?.17:-.21)*flight;feet[k][1]+=(leapOK()?.76*flight:0)+.20*flight;pitch[k]=(fore?-25:18)*flight;}
+  const ok=leapOK(),f=leapCurve(t),z=f.z,flight=ok?Math.sin(Math.PI*f.p):0;
+  const crouch=K(t,[[0,0],[.11,.22],[.24,1],[.30,.92],[TAKEOFF,0],[LAND,0],[4.08,0]]);
+  const drive=ok?lag(t,.235,.47):0,brace=ok?lag(t,.64,.94):0,impact=ok?K(t,[[0,0],[LAND,0],[.90,1],[1.02,.52],[1.19,0],[4.08,0]]):0;
+  const rearCatch=ok?lag(t,LAND,1.12):0,recoil=ok?lag(t,.95,1.29):0;
+  root=[0,-.016-.16*crouch+f.y-.10*impact+.025*recoil,z-.075*crouch];
+  body=[11*crouch-16*drive-11*flight+11*brace+10*impact-4*recoil,0,0];
+  chest=[-5*crouch-8*drive-6*flight+14*impact-4*recoil,0,0];
+  rump=[8*crouch-18*drive+9*flight-7*impact+6*rearCatch,0,0];
+  neck=[-15+10*crouch-13*drive-8*flight+8*brace+12*impact-6*recoil,0,0];
+  head=[15-7*crouch+8*drive+8*flight-5*brace-10*impact+4*recoil,0,0];
+  jaw=2+17*crouch+25*drive+16*flight+18*impact;
+  for(let k in feet){const fore=k[0]==='F',left=k.endsWith('L'),sign=left?-1:1,offset=left?.014:0,finish=fore?LAND+offset:HIND_LAND+offset;
+   // The forequarters catch the ground first; hocks finish the stride behind them.
+   if(ok&&t>=TAKEOFF&&t<finish){
+    let u=C((t-TAKEOFF)/(finish-TAKEOFF)),air=4*u*(1-u),tuck=lag(u,.06,.77),reach=lag(u,.43,1);
+    feet[k][2]+=z+(fore?.27*reach-.17*tuck:-.32*tuck-.16*reach);
+    feet[k][1]+=Math.max(0,f.y)+(fore?.20:.30)*air-(fore&&u>.82?f.y*E((u-.82)/.18):0);
+    feet[k][0]+=sign*.025*air;pitch[k]=fore?(-34*tuck+20*reach):-24*reach+25*tuck;
+   }else if(ok&&t>=finish){feet[k][2]+=leapTravel();feet[k][1]=.071;}
+  }
+  tailPitch=-28*drive+22*flight+23*impact-13*recoil;tailYaw=4*flight;earLag=24*drive+16*impact-7*recoil;
  }
- if(A==='cast'&&mode==='pact'){let w=K(t,[[0,0],[.56,0],[1.05,1],[1.15,.22],[1.70,0],[2.35,0]]);root[1]-=.11*w;body=[6*w,0,0];neck=[-15-22*w,0,0];head=[15-20*w,0,0];jaw=6+38*w;}
+
+ if(A==='cast'&&mode==='pact'){let w=K(t,[[0,0],[.60,0],[1.05,1],[1.15,.22],[1.70,0],[2.35,0]]),p=lag(t,1.13,1.68);root[1]-=.11*w;root[2]-=.045*p;body=[6*w-10*p,0,3*p];chest=[-7*w+13*p,0,0];rump=[5*w-6*p,0,0];neck=[-15-22*w+14*p,0,0];head=[15-20*w+21*p,0,0];jaw=2+38*w+12*p;tailPitch=15*w-17*p;earLag=18*p;}
  if(A==='hit'||A==='knock'){let f=Math.sin(Math.PI*u);root[2]=-.17*f;root[1]+=(A==='knock'?.30*f:0);body=[-13*f,0,8*f];head=[15+14*f,-8*f,0];jaw=20*f;for(let k in feet){feet[k][1]+=(A==='knock'?.30*f:0);feet[k][2]-=.12*f;}}
  if(A==='stun'){body=[4*s,0,5*s];head=[15+5*s,12*s,4*s];jaw=7;}
  if(A==='jump'){let f=Math.sin(Math.PI*u);root[1]+=.55*f;body=[-9*f,0,0];for(let k in feet)feet[k][1]+=.66*f;}
  if(A==='victory'){let f=Math.sin(Math.PI*u)**2;neck=[-15-28*f,0,0];head=[15-26*f,0,0];jaw=8+34*f;body=[-4*f,0,0];}
  if(A==='death'){dead=E((u-.12)/.65);root=[.06*dead,.25*dead,0];r('Root',0,0,-83*dead);body=[7*dead,0,0];head=[15+19*dead,8*dead,0];jaw=19*dead;}
  tr('Root',...root);r('Body',...body);r('Chest',...chest);r('Rump',...rump);r('Neck',...neck);r('Head',...head);r('Jaw',jaw,0,0);
- for(let side of [-1,1]){let k=side<0?'L':'R';r('Ear'+k,charge*23-send*10,side*8,-side*(19+8*charge)+3*s);r('Brow'+k,0,side*25,side*(14+9*charge+6*send));let blink=A==='idle'?Math.max(0,1-Math.abs(u-.67)/.025):0;tr('Eye'+k,0,-.014*blink,-.05*blink);}
- for(let i=0;i<7;i++)r('Tail'+i,(i===0?18:i<3?-12:8)+(A==='cast'?9*send:0)+4*Math.sin(a-i*.6),9*Math.sin(a-i*.55)*(A==='idle'?.45:1),0);
+ for(let side of [-1,1]){let k=side<0?'L':'R';r('Ear'+k,charge*23-send*10+earLag,side*8,-side*(19+8*charge)+3*s);r('Brow'+k,0,side*25,side*(14+9*charge+6*send));let blink=A==='idle'?Math.max(0,1-Math.abs(u-.67)/.025):0;tr('Eye'+k,0,-.014*blink,-.05*blink);}
+ for(let i=0;i<7;i++){
+  const lagU=C(u-i*.025),lagT=C(t-i*.033),envelope=A==='attack'?Math.sin(Math.PI*lagU)**2:A==='cast'?lag(lagT,.13,1.35):1;
+  let tp=tailPitch*(.48+i*.075),ty=tailYaw*(.45+i*.085);
+  if(A==='attack'){tp=(13*lag(lagU,.12,.56)-17*lag(lagU,.49,.99))*(.50+i*.10);ty=(V()===2?-1:V()===1?1:0)*(21*lag(lagU,.23,.70)-17*lag(lagU,.56,1))*(.45+i*.10);}
+  r('Tail'+i,(i===0?18:i<3?-12:8)+tp+4*Math.sin(a-i*.6)*envelope,ty+7*Math.sin(a-i*.55)*(A==='idle'?.45:envelope),0);
+ }
  viewer._fk(0);if(dead<.20)for(let k in feet)legPose(k,k[0]==='F',feet[k],pitch[k]);else{ // tuck the legs against the flank instead of leaving straight poles in the ground
   for(let k in feet){let I=viewer.jidx,P=viewer.pose;P[I[k+'Upper']].r=[k[0]==='F'?-35:46,0,0];P[I[k+'Lower']].r=[k[0]==='F'?58:-62,0,0];}
   viewer._fk(0);
@@ -1129,18 +1192,22 @@ function attackPoints(){return V()===0?[socket('Head',[0,-.10,.49]),socket('Jaw'
 function sampleAttack(){
  let key=[star,V(),dist(),attackDuration()].join('/');if(contactCache?.key===key)return contactCache;
  const W=viewer.W,P=viewer.pose,list=[];viewer.W=[];viewer.pose=viewer._emptyPose();let hit=null,d=attackDuration(),z=dist();
- try{for(let i=0;i<=52;i++){let u=.30+i*.008,t=u*d;pose(t);let pts=attackPoints();list.push({t,pts});if(!hit&&u>=.39&&u<=.65)for(let p of pts){if(Math.abs(p[0])<.43&&p[1]>.22&&p[1]<1.55&&Math.abs(p[2]-z)<.25){hit={time:t,point:p.slice()};break;}}}}finally{viewer.W=W;viewer.pose=P;}
+ try{for(let i=0;i<=52;i++){let u=.30+i*.008,t=phaseTime(u);pose(t);let pts=attackPoints();list.push({t,phase:u,pts});if(!hit&&u>=.39&&u<=.65)for(let p of pts){if(Math.abs(p[0])<.43&&p[1]>.22&&p[1]<1.55&&Math.abs(p[2]-z)<.25){hit={time:t,point:p.slice()};break;}}}}finally{viewer.W=W;viewer.pose=P;}
  return contactCache={key,list,hit};
 }
 function contact(){if(!training.enabled)return null;if(clip==='attack')return sampleAttack().hit;if(clip==='cast'&&mode==='leap'&&leapOK())return {time:.82,point:[0,.60,dist()-.25]};return null;}
 function stats(){return {stacks,atk:data.atk[star-1]+stacks*gain(),as:data.as*(1+stacks*gain()/100),hp:Math.min(hp,data.hp[star-1]),debuff,roundTime,nextPact,pacts,damageDone,lastDisarm,disarmed:roundTime<lastDisarm+3};}
-function reset(){rankState=star;stacks=0;roundTime=0;nextPact=7;pactStart=-100;pactResolved=true;hp=data.hp[star-1];debuff=false;pacts=0;damageDone=0;lastHit=-1;lastDisarm=-100;attackKey='';contactCache=null;}
+function reset(){rankState=star;stacks=0;roundTime=0;nextPact=7;pactStart=-100;pactResolved=true;hp=data.hp[star-1];debuff=false;pacts=0;damageDone=0;lastHit=-1;lastDisarm=-100;attackKey='';cycleRate=1;attackD=.91;phaseCuts=[0,.30,.49,.66,1];lastLeap=-1;lastLeaptTime=-1;contactCache=null;}
 function pactAge(t){return mode==='pact'&&clip==='cast'&&star===3?t-.60:roundTime-pactStart;}
 function tick(dt,t){
  if(dt<=0||!training.enabled||!['attack','cast'].includes(clip))return;
  roundTime+=dt;let h=contact();
  if(clip==='attack'&&h&&t>=h.time&&t<=h.time+.13&&lastHit!==attackIndex){lastHit=attackIndex;stacks++;}
- if(clip==='cast'&&mode==='leap'&&h&&t>=h.time&&t<h.time+.08&&roundTime>lastDisarm+3)lastDisarm=roundTime;
+ if(clip==='cast'&&mode==='leap'){
+  if(t+.12<lastLeaptTime)leapSerial++;
+  lastLeaptTime=t;
+  if(h&&t>=h.time&&t<h.time+.12&&lastLeap!==leapSerial){lastLeap=leapSerial;lastDisarm=roundTime;}
+ }
  if(star===3){if(roundTime>=nextPact){pactStart=roundTime;nextPact+=7;pactResolved=false;}
   if(!pactResolved&&roundTime>=pactStart+.55){pactResolved=true;pacts++;hp=Math.max(1,Math.min(hp,data.hp[star-1])-150);debuff=false;let r=viewer.W[viewer.jidx.Root],z=r?r[14]:0;damageDone+=Math.hypot(0,dist()-z)<=2*.85?300:0;}
  }
@@ -1148,44 +1215,88 @@ function tick(dt,t){
 function line(a,b,w,col=green,em=.65){fxLine(a,b,w,col,em);if(w>.026)fxLine(a,b,w*.34,mint,.95);}
 function band(x,z,y,r,w,col,em=1,n=36){if(r<.025||w<.009)return;for(let i=0;i<n;i++){let a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;let p=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y,z+Math.sin(b)*r];fxLine(p,q,w,col,em);}}
 function art(t){
- particles=[];flash=0;let lite=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches,root=socket('Root',[0,0,0]),x=root[0],z=root[2],boost=Math.min(1,stacks/12);
- // Energy follows individual fur sockets, increasing with real attack stacks rather than an ambient full circle.
- if(stacks&&clip!=='death'){for(let side of [-1,1])for(let i=0;i<(lite?3:6);i++){let f=(t*1.1+i*.21)%1,a=socket(i%2?'Chest':'Rump',[side*(.29-.05*f),.11+.15*f,-.07-.18*f]),b=add(a,[side*.018,.12*f,-.15*f]);fxLine(a,b,.017+.024*boost,green,.30+.50*boost);}}
+ particles=[];flash=0;const lite=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches,root=socket('Root',[0,0,0]),x=root[0],z=root[2],boost=Math.min(1,stacks/16),now=roundTime;
+ const darkTeal='#124952',aqua='#25bfae',whiteTeal='#baffed',dust='#73877e',violet='#9b6fc8';
+ function streak(a,b,width,fade=1,col=green){if(fade<=.015)return;fxLine(a,b,width*fade,col,.42);fxLine(a,b,width*.38*fade,whiteTeal,.92);}
+ function slash(a,b,w,f){if(f<=.02)return;fxLine(a,b,w*1.7*f,darkTeal,.30);fxLine(a,b,w*f,aqua,.76);fxLine(a,b,w*.25*f,whiteTeal,.98);}
+ // Actual stack count controls pulse density; no constant ring or screen-filling aura.
+ if(stacks&&clip!=='death'){
+  const n=lite?4:7;
+  for(let side of [-1,1])for(let i=0;i<n;i++){
+   let f=(now*(.55+boost*1.35)+i/n)%1,g=Math.sin(Math.PI*f),q=socket(i%3?'Chest':'Rump',[side*(.29-.045*f),.06+.21*f,-.14+.24*f]),p=add(q,[side*.035*g,-.09*g,-.16*g]);
+   streak(p,q,.019+.025*boost,g,deep);
+   if(i%3===0&&boost>.15){let end=add(q,[side*.035,.07,.07]);fxLine(q,end,.018*g,green,.72);}
+  }
+ }
  if(clip==='attack'){
-  let s=sampleAttack(),h=s.hit,variant=V();
-  for(let i=1;i<s.list.length;i++){let a=s.list[i-1],b=s.list[i],age=t-b.t;if(age<0||age>.13||b.t<attackDuration()*.38||b.t>attackDuration()*.67)continue;let f=1-age/.13;for(let k=0;k<(variant?3:2);k++){let offset=(k-1)*.056,p=add(a.pts[0],[offset,.02*k,0]),q=add(b.pts[0],[offset,.02*k,0]);line(p,q,.055*f,variant?green:'#9dcfc5');}}
-  if(h&&t>=h.time&&t<h.time+.30){let u=(t-h.time)/.30,f=1-u;fxBurst(h.point,u,190,[mint,green,'#f8e4ae'],lite?8:17);for(let i=0;i<3;i++){let x=(i-1)*.09;line(add(h.point,[x,-.18,.03]),add(h.point,[x+.19,.20,.01]),.047*f,green);}
-   let target=h.point,body=socket('Chest',[0,.22,.03]);for(let i=0;i<(lite?4:8);i++){let p=E(C(u-i*.045)),q=E(C(u-i*.045-.10)),path=f=>add(mix(target,body,f),[.16*Math.sin(Math.PI*f)*Math.cos(i*2.4),.26*Math.sin(Math.PI*f),0]);line(path(q),path(p),.036*f,green,.78);}flash=.06*f;
+  let sample=sampleAttack(),h=sample.hit,v=V(),d=attackDuration(),life=Math.max(.095,Math.min(.21,d*.33)),ph=attackPhase(t);
+  for(let i=1;i<sample.list.length;i++){
+   const a=sample.list[i-1],b=sample.list[i],age=t-b.t;if(age<0||age>life||b.phase<.36||b.phase>.69)continue;
+   const f=(1-age/life)**1.35,offsets=v?[-.046,0,.046]:[-.036,.036];
+   for(let k of offsets){let p=add(a.pts[0],[k,0,k*.25]),q=add(b.pts[0],[k,0,k*.25]);slash(p,q,.065+.035*boost,f);}
+   if(!lite&&i%2===0){const p=mix(a.pts[0],a.pts[1],.46),q=mix(b.pts[0],b.pts[1],.46);fxLine(p,q,.038*f,green,.52);}
+  }
+  if(h&&t>=h.time&&t<h.time+.34){
+   const u=(t-h.time)/.34,f=1-u,at=h.point;
+   // Bright contact core, claw fan (or opposed bite) and small flying fragments.
+   if(u<.28){vfxP(at,.17*(1-u/.28),whiteTeal,.96,[.24*(1-u/.28),.19*(1-u/.28),.16]);}
+   fxBurst(at,u,190,[whiteTeal,green,'#f8e4ae'],lite?10:21);
+   for(let k=0;k<(v?3:2);k++){
+    let off=(k-(v?1:.5))*.105,sign=v===2?-1:1,aa=add(at,[off-.15*sign,-.22,.04]),bb=add(at,[off+.18*sign,.20,.01]);
+    if(v)slash(aa,bb,.058,f);else{slash(add(at,[off,.15,.08]),add(at,[off*.55,-.06,-.035]),.050,f);slash(add(at,[off,-.17,.08]),add(at,[off*.55,-.055,-.035]),.040,f);}
+   }
+   const end=socket('Chest',[0,.18,.09]),n=lite?4:8;
+   for(let k=0;k<n;k++){let p=E(C((u-k*.045)/.78)),q=E(C((u-k*.045-.17)/.78)),path=f=>add(mix(at,end,f),[.25*Math.sin(Math.PI*f)*Math.cos(k*2.4),.33*Math.sin(Math.PI*f),.07*Math.sin(Math.PI*f)*Math.sin(k*2.4)]);streak(path(q),path(p),.052,f,green);}
+   if(u>.42&&u<.95){let r=.08+.21*wave((u-.42)/.53),p=socket('Chest',[0,.20,.13]);for(let k=0;k<6;k++){let a=k*Math.PI/3;streak(add(p,[Math.cos(a)*r,Math.sin(a)*r,0]),add(p,[Math.cos(a)*r*1.30,Math.sin(a)*r*1.30,.06]),.026,wave((u-.42)/.53),green);}}
+   flash=.09*f;
   }
  }
  if(clip==='cast'&&mode==='leap'&&leapOK()){
-  if(t>.18&&t<.83){let f=E(C((t-.32)/.50)),trail=Math.min(.48,f),base=leapTravel();
-   for(let j=0;j<(lite?9:17);j++){let u=f-trail*j/17,v=Math.max(0,u-trail/17);if(u<=0)continue;let a=[0,.18+.74*Math.sin(Math.PI*u),base*u-.38],b=[0,.18+.74*Math.sin(Math.PI*v),base*v-.38];for(let side of [-1,1])line(add(a,[side*.16,0,0]),add(b,[side*.16,0,0]),.071*(1-j/18),deep,.50);line(a,b,.037*(1-j/18),green);}
-   for(let j=0;j<(lite?5:12);j++){let a=j*2.399,u=(t*3+j*.19)%1,p=[x+.38*Math.cos(a)*u,.05+.18*Math.sin(Math.PI*u),z-.45+.34*Math.sin(a)*u];line(p,add(p,[.09*Math.cos(a),.04,-.17]),.034*(1-u),slate,.25);}
+  const f=leapCurve(t),base=leapTravel();
+  if(t>.12&&t<TAKEOFF+.10){let charge=lag(t,.12,.42);for(let side of [-1,1])for(let k=0;k<5;k++){let p=socket('H'+(side<0?'L':'R')+'Paw',[0,0,.03]),a=k*1.256;let q=add(p,[Math.cos(a)*(.18+.21*charge),.04,Math.sin(a)*(.18+.21*charge)]);streak(q,add(p,[0,.04,0]),.038,charge,green);}}
+  if(t>TAKEOFF&&t<LAND+.16){
+   let tail=Math.max(0,t-.22),n=lite?9:17;
+   for(let k=0;k<n;k++){let ta=t-(t-tail)*k/n,tb=t-(t-tail)*(k+1)/n;if(ta<TAKEOFF||tb>LAND)continue;let a=leapCurve(Math.min(LAND,ta)),b=leapCurve(Math.max(TAKEOFF,tb)),fade=(1-k/n)*C((LAND+.16-t)/.16);
+    for(let side of [-1,1]){let p=[side*.22,.47+a.y,a.z-.41],q=[side*.22,.47+b.y,b.z-.41];slash(p,q,.092,fade);if(!lite)streak(add(p,[side*.12,.10,0]),add(q,[side*.12,.10,0]),.045,fade,deep);}
+   }
+   for(let k=0;k<(lite?5:12);k++){let u=(t*4+k*.21)%1,a=k*2.399,p=[Math.cos(a)*.23,.40+f.y+Math.sin(a)*.14,f.z-.20-u*.5];streak(p,add(p,[0,-.05,-.21]),.033,1-u,dust);}
   }
-  let elapsed=t-.82;if(elapsed>=0&&elapsed<.42){let u=elapsed/.42;band(x,z,.045,.20+u*1.12,.065*(1-u),green,.75,lite?20:36);fxBurst([x,.11,z+.55],u,210,[mint,green,slate],lite?8:18);}
-  if(elapsed>=0&&elapsed<3&&training.enabled){
-   // crossed broken-blade symbol above the affected target, no lingering dotted ground marker.
-   let tz=dist(),y=1.89+.045*Math.sin(t*5);
-   for(let side of [-1,1]){let a=[side*.19,y+.16,tz],b=[side*.048,y+.02,tz];line(a,b,.062,'#e5ad6b',.85);fxLine([-side*.04,y-.055,tz],[-side*.18,y-.18,tz],.052,'#e5ad6b',.72);}
-   for(let i=0;i<3;i++){let f=(t*1.5+i*.33)%1,a=i*2.09;let p=[Math.cos(a)*.37,.19+.60*f,tz+Math.sin(a)*.31];fxLine(p,add(p,[0,.11,0]),.032*Math.sin(Math.PI*f),'#c4a26b',.42);}
+  let elapsed=t-LAND;
+  if(elapsed>=0&&elapsed<.53){
+   let u=elapsed/.53,fade=1-u,r=.24+1.10*E(u);
+   band(x,z+.20,.043,r,.115*fade,deep,.38,lite?20:36);band(x,z+.20,.059,r,.038*fade,green,.85,lite?20:36);
+   for(let k=0;k<(lite?8:16);k++){let a=k*2.399+u*.14,rr=r*(.78+.22*Math.sin(k*3)**2),p=[x+Math.cos(a)*rr,.06,z+.20+Math.sin(a)*rr];streak(p,add(p,[Math.cos(a)*.12,.08+.29*fade,Math.sin(a)*.12]),.052,fade,k%3?green:dust);}
+   fxBurst([x,.11,z+.55],u,210,[whiteTeal,green,dust],lite?10:20);
+   if(elapsed<.24){let f=1-elapsed/.24,at=[0,.71,dist()-.19];for(let side of [-1,1])slash(add(at,[side*.34,-.16,-.05]),add(at,[-side*.13,.26,0]),.088,f);}
   }
  }
- let age=pactAge(t);
- if(star===3&&age>=0&&age<1.38&&clip!=='death'){
-  const charge=C(age/.55),after=C((age-.55)/.83),r=.35+1.35*E(after);
-  if(age<.55){for(let i=0;i<(lite?12:24);i++){let a=i*2.399+age*7,rr=.85*(1-charge)+.20,p=[x+Math.cos(a)*rr,.12+.84*(1-charge),z+Math.sin(a)*rr],q=[x+Math.cos(a+.36)*rr*.74,p[1]+.06,z+Math.sin(a+.36)*rr*.74];line(p,q,.036+.024*charge,deep,.55);}band(x,z,.035,.44+.32*charge,.032,green,.55,lite?20:32);}
-  else{let f=1-after;band(x,z,.045,r,.21*f,deep,.45,lite?24:48);band(x,z,.062,r,.048*f,green,.90,lite?24:48);band(x,z,.078,r*.88,.026*f,mint,.85,lite?24:40);
-   for(let i=0;i<(lite?10:22);i++){let a=i*2.399+after*.65,p=[x+Math.cos(a)*r,.08,z+Math.sin(a)*r],q=[x+Math.cos(a+.24)*r*.86,.10+.55*f,z+Math.sin(a+.24)*r*.86];line(p,q,.053*f,green,.64);if(!lite&&i%2===0)line(q,add(q,[Math.cos(a)*.08,.10*f,Math.sin(a)*.08]),.025*f,mint);}
-   fxBurst([x,.72,z],after,380,[mint,deep,green],lite?12:26);flash=.15*f;
+ // Debuff indicator is intentionally amber, distinct from green power gain.
+ const disarm=(clip==='cast'&&mode==='leap'&&leapOK()&&t>=LAND&&t<LAND+3)||(now<lastDisarm+3&&clip==='attack');
+ if(training.enabled&&disarm){
+  const tz=dist(),y=1.89+.035*Math.sin(now*5);for(let side of [-1,1]){fxLine([side*.20,y+.18,tz],[side*.045,y+.025,tz],.065,'#f1bb74',.92);fxLine([-side*.045,y-.055,tz],[-side*.18,y-.18,tz],.055,'#b46e3d',.65);}
+  for(let k=0;k<3;k++){let u=(now*1.4+k/3)%1,a=k*2.094;let p=[Math.cos(a)*.36,.18+.57*u,tz+Math.sin(a)*.32];fxLine(p,add(p,[0,.10,0]),.028*Math.sin(Math.PI*u),'#c4a26b',.40);}
+ }
+ const age=pactAge(t);
+ if(star===3&&age>=0&&age<1.46&&clip!=='death'){
+  const c=C(age/.55),after=C((age-.55)/.91),fade=1-after,r=.18+1.52*E(after);
+  if(age<.55){
+   for(let i=0;i<(lite?12:24);i++){let a=i*2.399+age*(5+4*c),rr=1.04*(1-c)+.20,p=[x+Math.cos(a)*rr,.06+.62*(1-c),z+Math.sin(a)*rr],q=[x+Math.cos(a+.46)*rr*.68,p[1]+.09,z+Math.sin(a+.46)*rr*.68];slash(p,q,.045+.022*c,.42+.45*c);}
+   band(x,z,.035,.43+.25*c,.09,deep,.42,lite?20:32);band(x,z,.054,.43+.25*c,.027,green,.70,lite?20:32);
+  }else{
+   // Main wave has a dark body, luminous edge and trailing turbulent arcs.
+   band(x,z,.045,r,.21*fade,darkTeal,.52,lite?24:48);band(x,z,.073,r,.060*fade,green,.92,lite?24:48);band(x,z,.092,r*.86,.025*fade,whiteTeal,.85,lite?20:36);
+   for(let i=0;i<(lite?10:22);i++){let a=i*2.399+after*.70,p=[x+Math.cos(a)*r,.08,z+Math.sin(a)*r],q=[x+Math.cos(a+.24)*r*.83,.10+.54*fade,z+Math.sin(a+.24)*r*.83];slash(p,q,.063,fade);if(!lite&&i%2===0)streak(q,add(q,[Math.cos(a)*.11,.15*fade,Math.sin(a)*.11]),.032,fade);}
+   if(after<.46){let f=1-after/.46;for(let k=0;k<(lite?6:11);k++){let a=k*2.399,rr=.24+after*1.55,p=[x+Math.cos(a)*rr,.56+after*.66,z+Math.sin(a)*rr];streak(p,add(p,[Math.cos(a)*.18,.16,Math.sin(a)*.18]),.043,f,violet);}}
+   fxBurst([x,.68,z],after,380,[whiteTeal,deep,green],lite?14:29);flash=.15*fade;
   }
  }
 }
+
 function dummy(out){
  let z=dist(),h=contact(),active=h&&clock>=h.time&&clock<h.time+.20,disarm=clip==='cast'&&mode==='leap'&&h&&clock>=h.time&&clock<h.time+3;
  let push=(p,s,col,em=0)=>out.push({p,s:Math.max(...s),scale:s,col,em});
  for(let k of [-1,1]){push([k*.125,.22,z],[.20,.44,.23],'#625044');push([k*.31,.83,z],[.17,.44,.21],disarm?'#665b53':'#926c53');}
- push([0,.76,z],[.52,.60,.39],active?'#ce9e71':'#815b51');push([0,1.19,z],[.34,.34,.33],'#b79b80');push([0,.82,z-.208],[.28,.25,.05],'#b58b52');if(!disarm)push([.42,.84,z],[.08,.50,.08],'#bcb3a3');else push([.48,.08,z+.12],[.45,.055,.08],'#9c978e');
+ push([0,.76,z],[.52,.60,.39],active?'#ce9e71':'#815b51');push([0,1.19,z],[.34,.34,.33],'#b79b80');push([0,.82,z-.208],[.28,.25,.05],'#b58b52');if(!disarm&&!(clip==='attack'&&roundTime<lastDisarm+3))push([.42,.84,z],[.08,.50,.08],'#bcb3a3');else push([.48,.08,z+.12],[.45,.055,.08],'#9c978e');
 }
 function reference(){
  let W=viewer.W,P=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(0,true);
@@ -1200,6 +1311,9 @@ function reference(){
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#17232b"/></svg>');
 const pu=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return;}return pu.call(this,dt);};
 const pp=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else pp(t);};
+// Do not speculatively mutate the next attack duration while interpolating a bridge.
+const pBridge=forgeBridge;forgeBridge=function(d){return id===H&&clip==='attack'?attackBridge():pBridge(d);};
+const pSample=forgeSamplePose;forgeSamplePose=function(t,d,repeat=false){if(id===H&&clip==='attack'&&repeat&&t>d){pose(d);return;}return pSample(t,d,repeat);};
 const pe=effects;effects=function(dt){if(id===H){tick(dt,clock);art(clock);}else pe(dt);};
 const pd=clipDuration;clipDuration=function(){return id===H?D():pd();};
 const pdi=trainingDistance;trainingDistance=function(){return id===H?dist():pdi();};
@@ -1213,8 +1327,8 @@ const pst=syncTraining;syncTraining=function(){if(id!==H)return pst();for(let na
 const pi=renderInfo;renderInfo=function(){pi();if(id!==H)return;if(rankState!==star)reset();let src=reference();$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Ракурси поточної моделі, обрана зірка.';let lab=document.createElement('div');lab.innerHTML='<hr><strong>Стенд Essence Shift / Dark Pact</strong><div class="controls"><button data-w="attack">Автоатака</button><button data-w="leap">Стрибок</button><button data-w="pact">Dark Pact ★3</button><button data-w="debuff">Накласти дебаф</button><button data-w="reset">Новий раунд</button></div><p class="hint" id="greyWolfStatus"></p>';$('#abilities').append(lab);
  lab.querySelector('[data-w=pact]').disabled=star!==3;for(let b of lab.querySelectorAll('button'))b.onclick=()=>{let k=b.dataset.w;if(k==='attack')setClip('attack');else if(k==='leap')setClip('cast');else if(k==='pact'&&star===3){reset();roundTime=6.4;debuff=true;requestPact=true;training.preset='near';setClip('cast');}else if(k==='debuff'){debuff=true;syncTraining();}else if(k==='reset'){reset();setClip('idle');}};syncTraining();};
 const pl=load;load=function(n){if(n===H){mode='leap';requestPact=false;reset();}pl(n);if(n===H){rankState=star;hp=data.hp[star-1];viewer._forgeCamera=null;state.yaw=38;state.pitch=14;}};
-const pcl=setClip;setClip=function(c){if(id===H){mode=c==='cast'&&requestPact?'pact':'leap';requestPact=false;contactCache=null;if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=57;viewer._forgeCamera=null;}if(c==='attack')attackKey='';}pcl(c);};
-window.greyWolfQA={model:MODELS[H],pose,contact,art,reference,stats,reset,attackPoints,sampleAttack,leapTravel,mode:()=>mode,tick};
+const pcl=setClip;setClip=function(c){if(id===H){mode=c==='cast'&&requestPact?'pact':'leap';requestPact=false;contactCache=null;if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=57;viewer._forgeCamera=null;}if(c==='attack')attackKey='';if(c==='cast'){leapSerial++;lastLeaptTime=-1;}}pcl(c);};
+window.greyWolfQA={model:MODELS[H],pose,contact,art,reference,stats,reset,attackPoints,sampleAttack,leapTravel,mode:()=>mode,tick,attackDuration,attackPhase,phaseTime,attackBridge,leapCurve};
 const cat=renderCatalog;renderCatalog=function(){cat();let a=document.querySelector('[data-id="'+H+'"] .avatar');if(a)a.textContent='СВ';};let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();

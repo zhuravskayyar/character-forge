@@ -74,7 +74,30 @@ for(const rank of [1,2,3]){
   await wolf.waitForTimeout(100);await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-'+rank+'-'+view+'.png'});
  }
 }
-for(const [action,time] of [['attack',.42],['cast',.55],['cast',1.0]]){
+
+// V3 animation stress: retain contact at high Essence Shift and land front feet before hocks.
+const motion=await wolf.evaluate(()=>{
+ const q=window.greyWolfQA;star=3;viewer.star=3;training.enabled=true;training.preset='auto';setClip('attack');paused=true;q.reset();
+ const phases=[],hits=[];let finite=true,fxPeak=0;
+ for(let v=1;v<=100;v++){attackIndex=v;const d=q.attackDuration(),h=q.contact();hits.push(!!h);if(!h)break;
+  q.pose(h.time);q.tick(.02,h.time);q.tick(.02,h.time+.01);q.art(h.time+.02);fxPeak=Math.max(fxPeak,particles.length);
+  finite=finite&&particles.every(p=>Number.isFinite(p.s)&&p.p.every(Number.isFinite));
+  if(v===1||v===20||v===100)phases.push({d,wind:q.phaseTime(.30),contact:q.phaseTime(.49)-q.phaseTime(.30),recovery:d-q.phaseTime(.66),bridge:q.attackBridge()});
+ }
+ const count=q.stats().stacks;training.preset='far';attackIndex++;const miss=q.contact();q.tick(.02,.2);const afterMiss=q.stats().stacks;
+ q.reset();training.preset='auto';setClip('cast');paused=true;const getFeet=t=>{q.pose(t);return ['FL','FR','HL','HR'].map(k=>viewer.W[viewer.jidx[k+'Paw']][13]);};
+ const crouch=getFeet(.24),front=getFeet(.86),all=getFeet(1.10),air=getFeet(.57);q.pose(.82);
+ const landing=viewer.W[viewer.jidx.Root][14];const goal=trainingDistance()-1.28;
+ for(let t=0;t<=1.5;t+=.025){q.pose(t);q.art(t);finite=finite&&particles.every(p=>Number.isFinite(p.s)&&p.p.every(Number.isFinite));fxPeak=Math.max(fxPeak,particles.length);}
+ q.reset();setClip('idle');paused=true;return {version:q.model.meta.version,count,afterMiss,miss,hits,phases,finite,fxPeak,crouch,front,all,air,landing,goal};
+});
+assert.equal(motion.version,'3.0.0');assert.equal(motion.count,100);assert.equal(motion.afterMiss,100);assert.equal(motion.miss,null);
+assert(motion.hits.every(Boolean)&&motion.finite,JSON.stringify(motion));
+assert(motion.phases[2].d>=.399&&motion.phases[2].contact>=.102&&motion.phases[2].recovery<motion.phases[0].recovery*.40&&motion.phases[2].bridge<.06,JSON.stringify(motion.phases));
+assert(motion.front[0]<.10&&motion.front[1]<.10&&motion.front[2]>.14&&motion.front[3]>.14&&motion.all.every(y=>Math.abs(y-.071)<.025)&&motion.air.every(y=>y>.45),JSON.stringify(motion));
+assert(Math.abs(motion.landing-motion.goal)<.001);console.log('PASS Grey Wolf high-stack motion',JSON.stringify(motion.phases));
+
+for(const [action,time] of [['attack',.25],['attack',.42],['cast',.24],['cast',.55],['cast',.82],['cast',.90],['cast',1.10]]){
  await wolf.evaluate(([c,t])=>{training.preset='auto';setClip(c);seekTo(t);},[action,time]);await wolf.waitForTimeout(120);
  await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-'+action+'-'+time+'.png'});
 }
