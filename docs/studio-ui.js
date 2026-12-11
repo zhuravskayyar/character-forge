@@ -359,9 +359,9 @@ B('Crystal',[.035,.035,.13],[.045,.18,.018],mint,[1,3],.85);
 for(let s of [-1,1]){J('Crown'+s,'Staff',[s*.20,1.16,0],[0,0,s*26]);B('Crown'+s,[0,.15,0],[.095,.26,.095],metal,[2,3]);B('Crown'+s,[0,.31,0],[.10,.12,.10],gem,[3,3],.75);}
 J('Diadem','Head',[0,.26,.30]);B('Diadem',[0,0,0],[.25,.065,.07],metal,[2,3]);B('Diadem',[0,.052,.025],[.09,.12,.06],gem,[2,3],.6);B('Diadem',[0,.14,.015],[.065,.10,.06],mint,[3,3],.8);
 for(let s of [-1,1]){B('Body',[s*.26,.08,.315],[.11,.085,.045],metal,[3,3]);B('Body',[s*.26,.08,.348],[.063,.055,.025],gem,[3,3],.65);}
-const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Тіньова хвиля',qt:'Ланцюгова магічна блискавка від посоха до пораненого союзника, потім між сусідніми союзниками (до 3/4/5). Лікує на 150/270/486; вороги біля зціленої цілі отримують 75/135/243 фізичної шкоди (один раз за хвилю).',p:'Хрест життя',pt:'Один раз за бій смертельний удар по союзнику активує оберіг на 5 с. HP не може впасти нижче 1; після завершення ціль виживає лише якщо не отримує нового смертельного удару. Не воскресіння.',e2:'Четверта ціль хвилі, посилене оперення.',e3:'П’ята ціль хвилі; посилений посох і діадема.',notes:'V3.1 · Dazzle; комір на грудях і безпечний криловий хват. Чотири різні замахи посохом, ланцюгова хвиля лікування і шкоди, окремий тест смертельного удару та 5-секундного Хреста життя. Числа шкоди/ліміти цілей — робочий баланс.'};
+const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Тіньова хвиля',qt:'Ланцюгова магічна блискавка від посоха до пораненого союзника, потім між сусідніми союзниками (до 3/4/5). Лікує на 150/270/486; вороги біля зціленої цілі отримують 75/135/243 фізичної шкоди (один раз за хвилю).',p:'Хрест життя',pt:'Один раз за бій смертельний удар по союзнику активує оберіг на 5 с. HP не може впасти нижче 1; після завершення ціль виживає лише якщо не отримує нового смертельного удару. Не воскресіння.',e2:'Четверта ціль хвилі, посилене оперення.',e3:'П’ята ціль хвилі; посилений посох і діадема.',notes:'V4 · Dazzle; нативні прозорі VFX: стрічки замаху, різані імпульси, розгалужені електричні дуги, світлові спалахи та цілющі руни. Чотири різні замахи посохом, ланцюгова хвиля лікування і шкоди, окремий тест смертельного удару та 5-секундного Хреста життя. Числа шкоди/ліміти цілей — робочий баланс.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192520"/><text x="320" y="175" fill="#aafbd0" text-anchor="middle" font-size="28">Сорока-білобока</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.1.0',archetype:'Dazzle',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'shadow_wave',heal:[150,270,486],damage:[75,135,243],damageType:'physical',targets:[3,4,5],jumpRadius:2.4,damageRadius:1.1,oncePerEnemy:true},p:{id:'life_cross',trigger:'lethal_damage_to_ally',duration:5,minHp:1,chargesPerBattle:1,revives:false}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',archetype:'Dazzle',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'shadow_wave',heal:[150,270,486],damage:[75,135,243],damageType:'physical',targets:[3,4,5],jumpRadius:2.4,damageRadius:1.1,oncePerEnemy:true},p:{id:'life_cross',trigger:'lethal_damage_to_ally',duration:5,minHp:1,chargesPerBattle:1,revives:false}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
 const D=()=>({idle:3.2,walk:1.02,attack:1.20,cast:3.2,hit:5.8,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?3.6:training.preset==='near'?2.4:training.preset==='far'?7:training.distance;
 const E=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
@@ -523,6 +523,122 @@ function fx(){
   ribbon(fn,u,7,.13,purple,violet);if(v===2){fxLine(at(0,0,-.28),at(0,0,.24),.12,purple,.55);fxLine(at(0,0,-.28),at(0,0,.24),.045,violet,.95);}else{let prev=null;for(let i=0;i<=10;i++){let a=-1.05+2.10*i/10,rr=.30,xy=v===1?[rr*Math.sin(a),.08*Math.sin(a)]:[.08*Math.sin(a),rr*Math.sin(a)],point=at(xy[0],xy[1],.22*Math.cos(a));if(prev){fxLine(prev,point,.085,purple,.5);fxLine(prev,point,.033,violet,.95);}prev=point;}}}
  if(valid&&u>1)blast(end,age-dt,false);
 }
+// MAGPIE_NATIVE_ART_V4 — two batched layers of tapered, depth-tested emissive geometry.
+const mix3=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),add3=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),sub3=(a,b)=>a.map((x,i)=>x-b[i]),mul3=(a,k)=>a.map(x=>x*k);
+const MGC={purple:'#9955ed',violet:'#d3a1ff',white:'#f7edff',deep:'#5926a9',green:'#22d28b',jade:'#075f48',mint:'#a3ffc9',pure:'#edfff4'};
+function magpieArt(t){
+ let list=[],q=clip==='cast',v=variant(),fire=release(),age=t-fire,valid=training.enabled&&dist()<=5.2;
+ if(!q&&clip!=='attack')return list;
+ const add=(o)=>{if(o.a>.008)list.push(o);};
+ const glow=(p,r,col,a)=>add({kind:'glow',p,r,col,a});
+ const beam=(pts,w,col,a,core=null)=>add({kind:'beam',pts,w,col,a,core});
+ const ring=(p,r,w,col,a,phase=0,count=1)=>add({kind:'ring',p,r,w,col,a,phase,count});
+ const rune=(p,r,col,a)=>add({kind:'rune',p,r,col,a});
+ const ribbon=(edges,col,a)=>add({kind:'ribbon',edges,col,a});
+ const spark=(p,d,len,w,col,a)=>beam([p,add3(p,d,len)],w,col,a);
+ const P=vfxPoint(viewer.W[viewer.jidx.Crystal],0,0,0),O=socket();
+ function lightning(A,B,w,col,core,a,seed,branches=2){
+  let d=sub3(B,A),len=Math.hypot(...d);if(len<.025)return;
+  let axis=norm(d),right=norm(cross3(axis,[0,1,0]));if(Math.hypot(...right)<.1)right=[1,0,0];let up=norm(cross3(right,axis)),n=Math.max(5,Math.min(17,Math.ceil(len*7))),pts=[];
+  let tick=Math.floor(t*28),noise=(i,k)=>Math.sin((i+1)*127.1+(seed+1)*311.7+tick*74.7+k*19.9);
+  for(let i=0;i<=n;i++){let f=i/n,amp=Math.sin(Math.PI*f)*Math.min(.20,.045+len*.047);pts.push(add3(add3(mix3(A,B,f),right,noise(i,0)*amp),up,noise(i,1)*amp*.75));}
+  beam(pts,w,col,a,core);
+  for(let j=0;j<branches;j++){let i=Math.max(1,Math.min(n-2,Math.floor(n*(.28+j*.31)))),from=pts[i],side=j%2?1:-1,offset=add3(mul3(right,side*(.18+len*.045)),up,.12+.04*j),p1=add3(mix3(from,pts[i+1],.6),offset,.55),p2=add3(mix3(from,pts[Math.min(n,i+2)],.8),offset);beam([from,p1,p2],w*.27,col,a*.7,core);}
+ }
+ function burst(p,b,heal,seed=0){
+  if(b<0||b>.65)return;let col=heal?MGC.green:MGC.purple,core=heal?MGC.pure:MGC.white,f=Math.max(0,1-b/.65),imp=Math.max(0,1-b/.15);
+  glow(p,.20+.34*E(b/.20),col,.48*f);glow(p,.20+.21*imp,core,.90*imp);
+  for(let j=0;j<(heal?10:13);j++){let a=j*2.39996+seed*.8,d=norm([Math.cos(a),.25+.75*Math.sin(j*1.7+seed),Math.sin(a)]),r=.06+b*(.8+.65*(j%3)),pos=add3(p,d,r);spark(pos,d,(.10+.17*(j%3)/2)*f,.023+.020*f,j%3?col:core,.85*f);}
+  if(heal){
+   let floor=[p[0],.065,p[2]],f2=Math.max(0,1-b/.52);ring(floor,.26+.83*E(b/.40),.105*f2+.018,col,.72*f2);
+   ring(floor,.59+.09*E(b/.4),.032,core,.65*f,0,4);rune(floor,.57,col,.38*f);
+   let h=.15+1.9*E(b/.62),center=[p[0],.28+h*.50,p[2]];
+   // Broad soft healing shaft and thin crossing vertical ribbons.
+   glow(center,.40,col,.24*f);
+   for(let j=0;j<4;j++){let a=j*Math.PI/2+b*3.1,r=.31-.14*E(b/.65),lo=[p[0]+r*Math.cos(a),.17,p[2]+r*Math.sin(a)],hi=[p[0]+r*.42*Math.cos(a+.7),.30+h,p[2]+r*.42*Math.sin(a+.7)];beam([lo,mix3(lo,hi,.52),hi],.065,col,.42*f,core);}
+   if(b<.60){let py=2.15+.36*E(b/.60),k=.19+.13*Math.min(1,b/.10);add({kind:'cross',p:[p[0],py,p[2]],r:k,col:core,a:.85*f});}
+  }else{
+   ring([p[0],.07,p[2]],.15+.52*E(b/.32),.075,MGC.purple,.45*Math.max(0,1-b/.34),.6,3);
+  }
+ }
+ if(q){
+  if(age<0&&age>-.78){let f=E((age+.78)/.78),rr=.62-.42*f;glow(P,.18+.18*f,MGC.green,.50*f);glow(P,.11+.11*f,MGC.pure,.75*f);rune([0,.07,0],.62+.14*f,MGC.green,.45*f);
+   for(let i=0;i<3;i++){let pts=[];for(let j=0;j<=16;j++){let z=j/16,ang=t*9+i*2.094+z*2.6,rad=rr*(1-.45*z);pts.push([P[0]+Math.cos(ang)*rad,P[1]+.28*Math.sin(ang*.75)*(1-z),P[2]+Math.sin(ang)*rad]);}beam(pts,.055,MGC.green,.65*f,MGC.mint);}
+   for(let j=0;j<7;j++){let a=t*3+j*2.39996,rr=.68*(1-f)+.14;glow([P[0]+rr*Math.cos(a),P[1]+rr*.6*Math.sin(a*2),P[2]+rr*Math.sin(a)],.045,MGC.mint,.55*f);}
+  }
+  if(age>=0&&age<.28){glow(O,.49*E(1-age/.28),MGC.green,.88);glow(O,.29*Math.max(0,1-age/.19),MGC.pure,.95);ring([0,.065,0],.36+1.0*E(age/.28),.09,MGC.green,.66*(1-age/.28));}
+  const ts=targets(),es=enemies(),seen=new Set();
+  for(let i=0;i<ts.length;i++){
+   let end=ts[i],start=i?ts[i-1]:O,arr=waveTime(i),begin=i?waveTime(i-1):fire,span=arr-begin,local=t-begin;
+   // Pulse is not a permanent laser: it grows to the target, then dies from the tail.
+   if(local>=0&&t<arr+.20){let u=clamp(local/span,0,1),p=mix3(start,end,u),tail=clamp((t-arr)/.20,0,1),A=mix3(start,end,tail*.94),fade=1-tail;lightning(A,p,.095+Math.min(i,2)*.005,MGC.green,MGC.pure,.95*fade,31+i,2);glow(p,.20,MGC.mint,.7*fade);}
+   if(!valid)continue;
+   let b=t-arr;burst(end,b,true,i);
+   for(let j=0;j<es.length;j++){let e=es[j];if(Math.hypot(e[0]-end[0],e[2]-end[2])>1.1||seen.has(j))continue;seen.add(j);if(b>=0&&b<.27){let f=1-b/.27;lightning(end,e,.072,MGC.purple,MGC.white,.90*f,90+j,1);}burst(e,b,false,j);}
+  }
+  return list;
+ }
+ // Attack: actual staff sweep surface, not disjoint cubes or a generic feather bolt.
+ let samples=staffSamples(),edges=[];
+ for(let sample of samples){let a=t-sample.t;if(a<-.006||a>.19)continue;edges.push({tip:sample.tip,inner:sample.inner,a:Math.max(0,1-a/.19)});}
+ if(edges.length>1){ribbon(edges,MGC.purple,.88);beam(edges.map(x=>x.tip),.080,MGC.violet,.80,MGC.white);}
+ if(age<0&&age>-.18){let f=E((age+.18)/.18);glow(P,.19*f,MGC.purple,.57*f);glow(P,.10*f,MGC.white,.75*f);}
+ if(age>=0&&age<.13){glow(O,.29*(1-age/.13),MGC.violet,.87);glow(O,.16*(1-age/.13),MGC.white,.95);}
+ let dt=flight(),u=age/dt,end=targets()[0].slice();end[2]=Math.min(end[2]-.26,5.2);
+ const fn=k=>O.map((x,i)=>x+(end[i]-x)*k+(i===1?[.02,.04,.01,.30][v]*Math.sin(Math.PI*k):i===0?[0,-.38,0,.08][v]*Math.sin(Math.PI*k):0));
+ if(u>=0&&u<=1){
+  let p=fn(u),d=norm(sub3(fn(Math.min(1,u+.03)),fn(Math.max(0,u-.03)))),right=norm(cross3(d,[0,1,0])),up=norm(cross3(right,d)),axis=v===1?right:up,ortho=v===1?up:right;
+  let pts=[];for(let i=0;i<=12;i++)pts.push(fn(Math.max(0,u-(12-i)*.032)));beam(pts,.15,MGC.purple,.63,MGC.violet);
+  if(v===2){
+   beam([add3(p,d,-.46),add3(p,d,.21)],.105,MGC.violet,.95,MGC.white);for(let i of [-1,1])beam([add3(add3(p,d,-.31),right,.12*i),add3(p,d,.16)],.035,MGC.purple,.74);
+  }else{
+   let arc=[],edge=[];for(let j=0;j<=18;j++){let a=-1.24+j*2.48/18,k=Math.cos(a),rr=.36+(v===1?.06:0),tip=add3(add3(p,axis,Math.sin(a)*rr),d,k*.23),inside=add3(add3(p,axis,Math.sin(a)*rr*.74),d,k*.23-.20*k);arc.push(tip);edge.push({tip,inner:inside,a:k});}
+   ribbon(edge,MGC.purple,.92);beam(arc,.055,MGC.violet,.95,MGC.white);
+   for(let j of [-1,1]){let tip=add3(add3(p,axis,.27*j),d,-.04),tail=add3(add3(p,axis,.36*j),d,-.28);beam([tail,tip],.034,MGC.violet,.68);}
+  }
+  glow(p,.27,MGC.purple,.48);
+ }
+ if(valid&&u>1)burst(end,age-dt,false,v);
+ return list;
+}
+let artNative=null;
+function magpieNativeDraw(T,scene,camera,renderer){
+ if(id!==H||!viewer||!['cast','attack'].includes(clip)){if(artNative)artNative.mesh.visible=false;return;}
+ try{
+  if(!artNative||artNative.scene!==scene){
+   if(artNative){artNative.scene.remove(artNative.mesh);artNative.geometry.dispose();artNative.material.dispose();}
+   const capacity=48000,positions=new Float32Array(capacity*3),colors=new Float32Array(capacity*4),geometry=new T.BufferGeometry();
+   geometry.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));
+   geometry.setAttribute('fxColor',new T.BufferAttribute(colors,4).setUsage(T.DynamicDrawUsage));
+   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,
+    vertexShader:'attribute vec4 fxColor; varying vec4 vColor; void main(){vColor=fxColor;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'varying vec4 vColor; void main(){gl_FragColor=vColor;}'});
+   const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=10;scene.add(mesh);artNative={scene,geometry,material,mesh,positions,colors,capacity};
+  }
+  const A=artNative,cmds=magpieArt(clock),view=[camera.position.x,camera.position.y,camera.position.z],cam=camera.matrixWorld.elements,camRight=[cam[0],cam[1],cam[2]],camUp=[cam[4],cam[5],cam[6]],cacheColor=new Map();let n=0;
+  function color(col){if(!cacheColor.has(col))cacheColor.set(col,mvHex(col));return cacheColor.get(col);}
+  function vertex(p,c,a){if(n>=A.capacity)return;A.positions.set(p,n*3);A.colors.set([c[0],c[1],c[2],clamp(a,0,1)],n*4);n++;}
+  function quad(a,b,c,d,col,aa,ab,ac,ad){if(n+6>A.capacity)return;vertex(a,col,aa);vertex(b,col,ab);vertex(c,col,ac);vertex(a,col,aa);vertex(c,col,ac);vertex(d,col,ad);}
+  function tri(a,b,c,col,aa,ab,ac){if(n+3>A.capacity)return;vertex(a,col,aa);vertex(b,col,ab);vertex(c,col,ac);}
+  function strip(pts,w,col,alpha){if(pts.length<2||w<.002)return;let rgb=color(col),sides=pts.map((p,i)=>{let d=norm(sub3(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)])),r=norm(cross3(d,sub3(view,p)));return Math.hypot(...r)<.01?camRight:r;});
+   for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i];if(Math.hypot(...sub3(a,b))<1e-5)continue;let r=sides[i-1],s=sides[i];
+    for(let k of [-1,1])quad(a,b,add3(b,s,k*w),add3(a,r,k*w),rgb,alpha,alpha,0,0);}
+  }
+  function disk(p,r,col,alpha){let rgb=color(col),at=(a,s)=>add3(add3(p,camRight,Math.cos(a)*r*s),camUp,Math.sin(a)*r*s);for(let i=0;i<20;i++){let a=i*Math.PI/10,b=(i+1)*Math.PI/10;tri(p,at(a,.35),at(b,.35),rgb,alpha,alpha*.44,alpha*.44);quad(at(a,.35),at(a,1),at(b,1),at(b,.35),rgb,alpha*.44,0,0,alpha*.44);}}
+  function groundRing(p,r,w,col,alpha,phase,count){let rgb=color(col),at=(ang,rr)=>[p[0]+rr*Math.cos(ang),p[1],p[2]+rr*Math.sin(ang)],segments=count===1?48:Math.ceil(36/count);for(let j=0;j<count;j++){let start=phase+j*2*Math.PI/count,span=2*Math.PI/count*(count===1?1:.76);for(let i=0;i<segments;i++){let a=start+span*i/segments,b=start+span*(i+1)/segments,f=count===1?1:Math.sin(Math.PI*(i+.5)/segments)**.35;quad(at(a,r),at(b,r),at(b,r+w),at(a,r+w),rgb,alpha*f,alpha*f,0,0);quad(at(a,r),at(a,Math.max(0,r-w)),at(b,Math.max(0,r-w)),at(b,r),rgb,alpha*f,0,0,alpha*f);}}}
+  for(let o of cmds){
+   if(o.kind==='beam'){strip(o.pts,o.w*1.75,o.col,o.a*.16);strip(o.pts,o.w*.73,o.col,o.a*.67);if(o.core)strip(o.pts,o.w*.27,o.core,o.a*.98);}
+   else if(o.kind==='glow')disk(o.p,o.r,o.col,o.a);
+   else if(o.kind==='ring')groundRing(o.p,o.r,o.w,o.col,o.a,o.phase,o.count);
+   else if(o.kind==='rune'){groundRing(o.p,o.r,.026,o.col,o.a,0,6);let rgb=color(o.col);for(let k=0;k<6;k++){let a=k*Math.PI/3+.18,at=(rad,ang)=>[o.p[0]+Math.cos(ang)*rad,o.p[1]+.006,o.p[2]+Math.sin(ang)*rad];tri(at(o.r*.73,a),at(o.r*.94,a-.12),at(o.r*.94,a+.12),rgb,o.a*.6,o.a,o.a);}}
+   else if(o.kind==='cross'){let p=o.p;strip([add3(p,camUp,-o.r),add3(p,camUp,o.r)],o.r*.22,o.col,o.a);strip([add3(p,camRight,-o.r*.70),add3(p,camRight,o.r*.70)],o.r*.22,o.col,o.a);}
+   else if(o.kind==='ribbon'){let rgb=color(o.col);for(let i=1;i<o.edges.length;i++){let a=o.edges[i-1],b=o.edges[i],m1=mix3(a.inner,a.tip,.68),m2=mix3(b.inner,b.tip,.68);quad(a.inner,b.inner,m2,m1,rgb,0,0,o.a*b.a*.70,o.a*a.a*.70);quad(m1,m2,b.tip,a.tip,rgb,o.a*a.a*.70,o.a*b.a*.70,o.a*b.a*.98,o.a*a.a*.98);}}
+  }
+  A.geometry.setDrawRange(0,n);A.geometry.attributes.position.needsUpdate=true;A.geometry.attributes.fxColor.needsUpdate=true;A.mesh.visible=n>0;
+  window.magpieNativeReady=true;window.magpieArtStats={commands:cmds.length,vertices:n,drawCalls:n?1:0,version:4};
+ }catch(err){if(artNative)artNative.mesh.visible=false;window.magpieNativeReady=false;console.warn('Magpie native VFX fallback',err);}
+}
+
 function reference(){
  // Render the live model using depth-sorted voxel faces at three angles, independent of WebGL.
  let out='<svg xmlns="http://www.w3.org/2000/svg" width="750" height="340" viewBox="0 0 750 340"><rect width="750" height="340" fill="#182322"/>';
@@ -539,7 +655,7 @@ const prevEffects=effects;effects=function(dt){if(id===H)fx();else prevEffects(d
 const prevDur=clipDuration;clipDuration=function(){return id===H?D():prevDur();};
 const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist();};
 const prevContact=trainingContact;trainingContact=function(){if(id===H){training.contact=contact();return training.contact;}return prevContact();};
-const prevScene=sceneParticles;sceneParticles=function(){if(id!==H)return prevScene();let out=particles.slice();if(!training.enabled||!['cast','attack','hit'].includes(clip))return out;
+const prevScene=sceneParticles;sceneParticles=function(){if(id!==H)return prevScene();let out=(typeof backend!=='undefined'&&backend==='three'&&window.magpieNativeReady&&['cast','attack'].includes(clip))?[]:particles.slice();if(!training.enabled||!['cast','attack','hit'].includes(clip))return out;
  function dummy(p,ally,active,hp=100){for(let b of [{c:[0,.09,0],s:[.72,.18,.72],col:ally?'#245e43':'#67352e',base:true},{c:[0,.51,0],s:[.17,.72,.18],col:'#795238'},{c:[0,1.15,0],s:[.65,.88,.48],col:ally?'#5c997b':'#9d665b'},{c:[0,1.76,0],s:[.40,.36,.33],col:ally?'#a4bf9e':'#c3a28b'}]){let pos=[p[0]+b.c[0],b.c[1],p[2]];if(hp<=0&&!b.base){pos[1]=.20;pos[0]+=b.c[1]*.6;}out.push({p:pos,s:Math.max(...b.s),scale:hp<=0&&!b.base?[b.s[1],b.s[0],b.s[2]]:b.s,col:active&&!b.base?(ally?'#a8e7ae':'#c88be8'):b.col,em:active?.25:0});}
  if(ally){out.push({p:[p[0],2.10,p[2]],s:.65,scale:[.65,.055,.05],col:'#202c2b',em:0});if(hp>0)out.push({p:[p[0]-.32+.32*hp/100,2.10,p[2]+.01],s:.65*hp/100,scale:[.65*hp/100,.044,.055],col:'#58d68d',em:.3});}}
  if(clip==='hit'){let st=lifePreview(clock);dummy([0,1.19,dist()],true,st.protected,st.hp);return out;}
@@ -549,6 +665,7 @@ const prevSync=syncTraining;syncTraining=function(){if(id!==H)return prevSync();
 const prevInfo=renderInfo;renderInfo=function(){prevInfo();if(id!==H)return;let src=reference();$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Три ракурси поточної моделі, вибрана зірка. Архетип Dazzle.';let lab=document.createElement('div');lab.innerHTML='<hr><strong>Хрест життя · P</strong><div class="controls"><button type="button" data-life="test">Тест смертельного удару</button><button type="button" data-life="reset">Скинути</button></div><p class="hint">120 шкоди → 1 HP → 5 с захисту → наступний смертельний удар після завершення.</p>';$('#abilities').append(lab);lab.querySelector('[data-life="test"]').onclick=lifeTest;lab.querySelector('[data-life="reset"]').onclick=()=>{lifeReset();setClip('idle');};};
 const prevLoad=load;load=function(n){prevLoad(n);if(n===H){viewer._forgeCamera=null;state.yaw=28;state.pitch=13;cache=null;swingCache=null;lifeReset();}};
 const prevClip=setClip;setClip=function(c){if(id===H){cache=null;swingCache=null;if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=48;viewer._forgeCamera=null;}}prevClip(c);};
+window.magpieNativeDraw=magpieNativeDraw;
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
