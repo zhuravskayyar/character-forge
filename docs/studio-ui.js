@@ -1,11 +1,11 @@
-/* HEDGEHOG_NATIVE_V6 — compact anatomy, committed strikes, layered physical spray */
+/* HEDGEHOG_NATIVE_V7 — sculpted upright torso, tucked pelvis and dorsal cap */
 (function installHedgehog(){
 'use strict';
 const H='hedgehog',joints=[],parts=[],baseEuler={},quills=[];
 const fur='#b67e50',cream='#f2c99a',tan='#e1af77',dark='#402920',brown='#70452d',red='#a63529';
 function J(n,p,t,br=[0,0,0]){joints.push({n,p,t,q:[0,0,0,1],br});baseEuler[n]=br;}
 function B(j,c,s,col,st=[1,3],em=0){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em});}
-J('Root',null,[0,0,0]);J('Body','Root',[0,1.04,0]);J('Head','Body',[0,.43,.48]);
+J('Root',null,[0,0,0]);J('Body','Root',[0,1.03,0]);J('Head','Body',[0,.48,.39]);
 // Stepped ellipsoid: every horizontal layer narrows at its top/bottom and sides.
 function rounded(j,center,radii,rows,cols,paint){
  const [cx,cy,cz]=center,[rx,ry,rz]=radii,dy=2*ry/rows,dx=2*rx/cols;
@@ -18,18 +18,25 @@ function rounded(j,center,radii,rows,cols,paint){
  }
 }
 // Long, low rear-heavy ellipsoid. One continuous dorsal shell and a separate forward head.
-const shell={c:[0,.065,-.11],r:[.655,.61,.745]};
-rounded('Body',shell.c,shell.r,7,9,(x,y,front)=>!front||y>.30?'#60402e':Math.abs(x)<.43&&y>-.45?'#dca66e':fur);
-B('Body',[0,-.35,.49],[.46,.12,.08],brown);B('Body',[0,-.35,.54],[.16,.14,.05],'#b98747');B('Body',[0,-.35,.57],[.08,.07,.02],dark);
+const shell={c:[0,.09,.015],r:[.60,.65,.53]};
+// Torso cross-sections: a full shoulder/upper-back cap, tapered waist and tucked rump.
+function bodyProfile(y){const k=Math.max(0,1-(y/.65)**2),f=Math.sqrt(k),lower=clamp((.03-y)/.55,0,1);return {w:.60*f*(1-.23*lower),back:.53*f*(1-.47*lower),front:.48*f,z:.015+.11*lower};}
+for(let row=0;row<9;row++){const y=-.65+(row+.5)*1.30/9,p=bodyProfile(y),dy=1.30/9,dx=2*p.w/7;
+ for(let i=0;i<7;i++){const x=-p.w+(i+.5)*dx,k=Math.sqrt(Math.max(0,1-(x/p.w)**2)),z0=p.z-p.back*k,z1=p.z+p.front*k,mid=p.z+.03;
+  B('Body',[x,.09+y,(z0+mid)/2],[dx+.003,dy+.003,mid-z0+.003],y>.12?'#60402e':'#96613e');
+  B('Body',[x,.09+y,(z1+mid)/2],[dx+.003,dy+.003,Math.max(.01,z1-mid)+.003],Math.abs(x)<p.w*.65?'#dca66e':fur);
+ }
+}
+B('Body',[0,-.35,.40],[.46,.12,.08],brown);B('Body',[0,-.35,.45],[.16,.14,.05],'#b98747');B('Body',[0,-.35,.48],[.08,.07,.02],dark);
 // Tiny neck knot on the chest, no wrap-around band or quills on the head.
-J('Scarf','Body',[-.20,.12,.58],[0,0,-12]);B('Scarf',[0,0,0],[.15,.10,.08],red);B('Scarf',[-.06,-.10,.015],[.10,.17,.06],'#8c2c24');
+J('Scarf','Body',[-.20,.12,.48],[0,0,-12]);B('Scarf',[0,0,0],[.15,.10,.08],red);B('Scarf',[-.06,-.10,.015],[.10,.17,.06],'#8c2c24');
 rounded('Head',[0,.015,0],[.47,.375,.455],6,7,(x,y,front)=>front?tan:'#9a6242');
 B('Head',[0,-.08,.345],[.59,.31,.26],cream);B('Head',[0,-.065,.50],[.36,.23,.21],cream);B('Head',[0,-.025,.635],[.19,.15,.13],'#30221d');B('Head',[0,-.19,.47],[.17,.035,.045],'#694132');
 for(const side of [-1,1]){
  const k=side<0?'L':'R';
  J('Ear'+k,'Head',[side*.38,.28,.02],[0,0,-side*16]);B('Ear'+k,[0,.08,0],[.24,.29,.19],fur);B('Ear'+k,[0,.08,.105],[.14,.18,.045],'#b77564');
  J('Eye'+k,'Head',[side*.235,.105,.405]);B('Eye'+k,[0,0,0],[.20,.20,.055],'#f6dfb4');B('Eye'+k,[-side*.025,-.015,.034],[.105,.15,.04],'#30221d');B('Eye'+k,[-side*.05,.035,.057],[.035,.035,.015],'#fff4d8');J('Brow'+k,'Head',[side*.235,.235,.425],[0,0,side*13]);B('Brow'+k,[0,0,0],[.25,.075,.075],dark);
- J('Arm'+k,'Body',[side*.57,.13,.31]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
+ J('Arm'+k,'Body',[side*.54,.17,.26]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
  B('Arm'+k,[0,-.17,0],[.32,.42,.34],fur);B('Elbow'+k,[0,-.16,0],[.32,.37,.35],tan);B('Elbow'+k,[0,-.19,0],[.34,.18,.37],brown);B('Fist'+k,[0,0,0],[.37,.31,.39],tan);for(let n=0;n<3;n++)B('Fist'+k,[(n-1)*.112,.045,.20],[.085,.15,.09],cream);B('Fist'+k,[-side*.17,-.045,.075],[.13,.19,.20],fur);
  J('Hip'+k,'Root',[side*.30,.55,.03]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);B('Hip'+k,[0,-.11,0],[.37,.30,.41],brown);B('Knee'+k,[0,-.12,0],[.31,.27,.33],fur);B('Foot'+k,[0,.035,.11],[.39,.21,.56],dark);for(let n=0;n<3;n++)B('Foot'+k,[(n-1)*.12,.025,.40],[.08,.075,.065],'#b88d64');
  B('Arm'+k,[0,-.035,-.015],[.39,.20,.43],'#88624a',[2,3]);B('Arm'+k,[0,-.035,-.015],[.43,.12,.45],'#b49a7d',[3,3]);B('Elbow'+k,[0,-.18,.01],[.37,.13,.40],'#c38b4e',[3,3]);
@@ -46,26 +53,17 @@ function quill(at,dir,len,w,row){
   B(n,[0,0,L*.89],[w*.31,w*.29,L*.20],pal[2],[rank,rank]);
  }
 }
-// Longitudinal dorsal strips, like overlapping shingles. No head sockets, no neck ring.
-// theta runs from the rear tip to the upper middle of the back; phi crosses the dome.
-for(let row=0;row<7;row++){const theta=[.32,.56,.81,1.05,1.29,1.53,1.78][row],N=[3,5,7,8,8,7,5][row];
- for(let i=0;i<N;i++){const phi=-1.05+2.10*i/(N-1)+(row%2?.035:-.035),a=Math.sin(theta),x=a*Math.sin(phi),y=a*Math.cos(phi),z=-Math.cos(theta),noise=vfxRand(row*19+i);
-  const at=[shell.c[0]+x*(shell.r[0]-.075),shell.c[1]+y*(shell.r[1]-.065),shell.c[2]+z*(shell.r[2]-.07)];
-  const dir=vfxNorm([x*.51,y*.98+.07,-.70+z*.32]); // every shaft sweeps backward
-  const edge=Math.abs(phi)>.8,L=[.19,.24,.35,.44,.47,.38,.20][row]*(edge?.75:1)+.065*noise;
-  quill(at,dir,L,edge?.15:.19,row);
+// The spine is a close-fitting cap, not a second sphere. Short rear/lower quills, longest on the crown.
+for(let row=0;row<6;row++){const y=[-.24,-.07,.10,.27,.43,.55][row],p=bodyProfile(y),N=[5,7,9,9,7,5][row];
+ for(let i=0;i<N;i++){const a=-1.24+2.48*i/(N-1)+(row%2?.03:-.03),x=Math.sin(a),z=Math.cos(a),edge=Math.abs(a)>.8,noise=vfxRand(row*19+i);
+  const at=[x*(p.w-.025),.09+y,p.z-(p.back-.025)*z];
+  const dir=vfxNorm([x*.54,.38+row*.14,-.69*z-.11]);
+  quill(at,dir,[.13,.19,.27,.35,.38,.28][row]*(edge?.75:1)+.055*noise,edge?.12:.15,row);
  }
 }
-// Wrap the short lower quills around the actual rear hemisphere, not the neck.
-for(let row=0;row<3;row++){const theta=[.40,.67,.91][row],a=Math.sin(theta),z=-Math.cos(theta),N=[3,4,5][row];
- for(let i=0;i<N;i++){const phi=1.38+i*(2*Math.PI-2*1.38)/(N-1),x=a*Math.sin(phi),y=a*Math.cos(phi);
-  const at=[x*(shell.r[0]-.065),shell.c[1]+y*(shell.r[1]-.06),shell.c[2]+z*(shell.r[2]-.065)],dir=vfxNorm([x*.70,y*.48+.06,-.88+z*.21]);
-  quill(at,dir,.135+.045*vfxRand(row*29+i),.115,0);
- }
-}
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.4',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.5',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
-info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V6 · компактний корпус, короткий круп, виразна морда, п’ять ударів з опорою та багатофазний залп. Баланс не змінено.'};
+info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V7 · підтягнутий таз, опукла верхня спина, компактний колючий покрив. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?2.8:1.55):training.preset==='near'?1.55:training.preset==='far'?6:training.distance;
 const E=x=>forgeEase(x);
@@ -74,7 +72,7 @@ let lab={stacks:0,charge:0,hp:600,mode:'',trigger:false,dir:'rear'};
 function reset(rank=star){lab={stacks:0,charge:0,hp:info[H].hp[rank-1],mode:'',trigger:false,dir:'rear'};}
 const variant=()=>((attackIndex-1)%5+5)%5;
 function arm(k,target){
- const W=viewer.W,I=viewer.jidx,B=W[I.Body],side=k==='L'?-1:1,origin=vfxPoint(B,side*.57,.13,.31),delta=target.map((v,i)=>v-origin[i]),d=Math.hypot(...delta)||.001,unit=delta.map(v=>v/d),l=clamp(d,.065,.755),a=.39,b=.37,end=origin.map((v,i)=>v+unit[i]*l),along=(a*a-b*b+l*l)/(2*l),height=Math.sqrt(Math.max(0,a*a-along*along)),pole=vfxPoint(B,side*1.18,-.30,.30).map((v,i)=>v-origin[i]),dot=pole.reduce((s,v,i)=>s+v*unit[i],0),perp=vfxNorm(pole.map((v,i)=>v-dot*unit[i])),elbow=origin.map((v,i)=>v+unit[i]*along+perp[i]*height);
+ const W=viewer.W,I=viewer.jidx,B=W[I.Body],side=k==='L'?-1:1,origin=vfxPoint(B,side*.54,.17,.26),delta=target.map((v,i)=>v-origin[i]),d=Math.hypot(...delta)||.001,unit=delta.map(v=>v/d),l=clamp(d,.065,.755),a=.39,b=.37,end=origin.map((v,i)=>v+unit[i]*l),along=(a*a-b*b+l*l)/(2*l),height=Math.sqrt(Math.max(0,a*a-along*along)),pole=vfxPoint(B,side*1.18,-.30,.30).map((v,i)=>v-origin[i]),dot=pole.reduce((s,v,i)=>s+v*unit[i],0),perp=vfxNorm(pole.map((v,i)=>v-dot*unit[i])),elbow=origin.map((v,i)=>v+unit[i]*along+perp[i]*height);
  W[I['Arm'+k]]=mvTRS(origin,mvSwing([0,-1,0],vfxNorm(elbow.map((v,i)=>v-origin[i]))));W[I['Elbow'+k]]=mvTRS(elbow,mvSwing([0,-1,0],vfxNorm(end.map((v,i)=>v-elbow[i]))));const f=vfxNorm(end.map((v,i)=>v-elbow[i]));W[I['Fist'+k]]=mvTRS(end,mvSwing([0,0,1],f));
 }
 function leg(k,target){
