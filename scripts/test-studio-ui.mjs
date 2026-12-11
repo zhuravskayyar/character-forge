@@ -27,10 +27,20 @@ for(const rank of [1,2,3]){
   }
   return result;
  });
- assert.equal(geometry.version,'1.8.0');
- for(const leg of geometry.idle){assert(leg.bend<48,JSON.stringify(leg));assert(Math.abs(leg.footY-.071)<.025,JSON.stringify(leg));}
- for(const leg of geometry.legs){assert(leg.hip>=12&&leg.shin>=15&&leg.paw>=21&&leg.width<.23&&leg.depth<.20,JSON.stringify(leg));assert(leg.bottom>=-.071&&leg.bottom<=-.060,JSON.stringify(leg));}
+ assert.equal(geometry.version,'1.9.0');
+ for(const leg of geometry.idle){assert(leg.bend<48,JSON.stringify(leg));assert(Math.abs(leg.footY-.068)<.015,JSON.stringify(leg));}
+ for(const leg of geometry.legs){assert(leg.hip===8&&leg.shin===8&&leg.paw===13&&leg.width<=.25&&leg.depth<=.24,JSON.stringify(leg));assert(leg.bottom>=-.069&&leg.bottom<=-.060,JSON.stringify(leg));}
  assert(geometry.poses,'Invalid hedgehog leg transforms');
+}
+await fs.mkdir('qa-screenshots',{recursive:true});
+for(const rank of [1,2,3]){
+ await hedge.locator('#stars [data-star="'+rank+'"]').click();
+ for(const view of ['front','side','back','iso']){
+  await hedge.locator('[data-view="'+view+'"]').click();
+  await hedge.evaluate(()=>{setClip('idle');paused=true;clock=0;forgeRawPose(0);});
+  await hedge.waitForTimeout(150);
+  await hedge.locator('.viewport').screenshot({path:'qa-screenshots/hedgehog-'+rank+'-'+view+'.png'});
+ }
 }
 assert.equal(hedgeErrors.length,0,hedgeErrors.join('\n'));await hedge.close();console.log('PASS hedgehog articulated legs, all stars and four poses');
 }finally{await browser?.close();server.close()}
