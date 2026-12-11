@@ -291,20 +291,21 @@ shell('Head',[0,.035,0],[.435,.375,.355],9,9,(x,y,f)=>f&&y<.025&&Math.abs(x)>.15
 // Dark face mask, deep orbital surrounds, contrasting cheeks and tapered corvid bill.
 for(let side of [-1,1]){
  const k=side<0?'L':'R';
- J('Eye'+k,'Head',[side*.214,.095,.297],[0,side*18,0]);
- B('Eye'+k,[0,0,0],[.208,.19,.09],'#171927');
- B('Eye'+k,[0,-.005,.046],[.155,.145,.030],'#f4e9d8');
- B('Eye'+k,[-side*.021,-.006,.068],[.081,.111,.025],'#665144');
- B('Eye'+k,[-side*.021,-.008,.084],[.049,.084,.013],'#171b27');
- B('Eye'+k,[-side*.036,.027,.094],[.031,.031,.009],'#ffffff');
- J('Brow'+k,'Head',[side*.219,.204,.31],[0,side*18,-side*13]);B('Brow'+k,[0,0,0],[.239,.072,.10],navy);
+ J('Eye'+k,'Head',[side*.213,.095,.322],[0,side*18,0]);
+  B('Eye'+k,[0,0,0],[.236,.211,.105],'#171927');
+ for(let [y,w,h] of [[-.078,.125,.043],[-.037,.190,.05],[.015,.198,.058],[.061,.158,.039],[.087,.105,.021]])B('Eye'+k,[0,y,.057],[w,h,.036],'#f4e9d8');
+ B('Eye'+k,[-side*.015,-.005,.080],[.107,.145,.027],'#665144');B('Eye'+k,[-side*.015,-.004,.095],[.073,.115,.016],'#171b27');
+ B('Eye'+k,[-side*.035,.040,.105],[.036,.036,.012],'#ffffff');B('Eye'+k,[side*.012,-.038,.106],[.015,.015,.010],'#c6c1b6');
+ J('Brow'+k,'Head',[side*.219,.212,.337],[0,side*18,-side*13]);B('Brow'+k,[0,0,0],[.238,.073,.105],navy);
  B('Head',[side*.30,-.10,.244],[.20,.12,.105],white);
  B('Head',[side*.34,-.16,.19],[.12,.09,.13],shade);
  for(let i=0;i<3;i++)feather('Cheek'+k+i,'Head',[side*(.33-.035*i),.01+.075*i,-.19-.018*i],[-25,side*20,side*30],.22+.055*i,.14,navy,ink);
 }
 for(let [z,w,h,y] of [[.28,.26,.20,-.035],[.38,.22,.17,-.045],[.46,.17,.13,-.062],[.53,.10,.08,-.077],[.575,.045,.045,-.092]])B('Head',[0,y,z],[w,h,.09],'#4b4d60');
 B('Head',[0,-.135,.38],[.19,.038,.19],'#222435');
-for(let i=0;i<4;i++)feather('Crest'+i,'Head',[(i-1.5)*.11,.29,-.06-i*.045],[145,0,(i-1.5)*8],.25+.035*(3-i),.145,navy,ink);
+for(let i=0;i<5;i++)feather('Crest'+i,'Head',[(i-2)*.085,.27,-.11-i*.018],[116+i*6,0,(i-2)*6],.20+.028*(4-i),.14,navy,ink);
+// Layered white breast plumage: overlapping individual feather plates, not an apron.
+for(let row=0;row<4;row++)for(let i=-1;i<=1;i++){let j='Breast'+row+'_'+i;feather(j,'Body',[i*(.145-row*.016),.37-row*.145,.29+(.025*Math.sin(row))],[5,0,i*7],.19,.155,row%2?white:'#d5d4ce',row%2?'#c5c6ca':white);}
 // Mantle / clasp, rope belt, split teal tabard and vials.
 for(let s of [-1,1]){
  J('Mantle'+s,'Body',[s*.18,.49,.075],[0,0,s*27]);B('Mantle'+s,[0,0,0],[.41,.14,.53],teal);B('Mantle'+s,[0,-.067,.01],[.40,.048,.55],trim);
@@ -322,10 +323,10 @@ for(const s of [-1,1]){
  B('Hand'+k,[0,0,0],[.18,.15,.15],navy);
  for(let f=0;f<3;f++){B('Hand'+k,[(f-1)*.056,-.08,.04],[.055,.12,.10],ink);B('Hand'+k,[(f-1)*.056,-.125,.075],[.043,.05,.065],navy);}
  // Covert feathers hug the limb, primaries fan backward, away from grip.
- for(let i=0;i<5;i++)feather('Covert'+k+i,'Wing'+k,[s*(.035+i*.031),-.04-i*.037,-.13],[13+i*3,0,s*(6+i*7)],.32+i*.035,.14,i%2?blue:navy,i%2?teal:blue);
+ for(let i=0;i<5;i++)feather('Covert'+k+i,'Wing'+k,[s*(.035+i*.031),-.04-i*.037,-.13],[15+i*2,0,s*(3+i*3)],.27+i*.024,.14,i%2?blue:navy,i%2?teal:blue);
  for(let i=0;i<6;i++)feather('Primary'+k+i,'Elbow'+k,[s*(.025+i*.027),-.035-i*.027,-.13],[24+i*3,0,s*(8+i*7)],.39+i*.045,.155,i%2?navy:ink,i>1?white:shade);
- for(let i=0;i<3;i++)feather('Royal'+k+i,'Wing'+k,[s*.09,-.015-i*.065,-.17],[24,0,s*(23+i*12)],.43+i*.06,.15,blue,trim,[2,3]);
- for(let i=0;i<3;i++)feather('CrownWing'+k+i,'Elbow'+k,[s*.10,-.04-i*.09,-.19],[37,0,s*(22+i*12)],.56+i*.05,.15,teal,white,[3,3]);
+ for(let i=0;i<3;i++)feather('Royal'+k+i,'Wing'+k,[s*.09,-.015-i*.065,-.17],[22,0,s*(9+i*6)],.36+i*.04,.15,blue,trim,[2,3]);
+ for(let i=0;i<3;i++)feather('CrownWing'+k+i,'Elbow'+k,[s*.10,-.04-i*.09,-.19],[32,0,s*(9+i*7)],.47+i*.045,.15,teal,white,[3,3]);
  J('Hip'+k,'Root',[s*.20,.52,.025]);B('Hip'+k,[0,-.09,0],[.23,.25,.23],ink);
  J('Shin'+k,'Hip'+k,[0,-.24,0]);B('Shin'+k,[0,-.105,0],[.105,.24,.11],wood);
  for(let i=0;i<3;i++)B('Shin'+k,[0,-.04-i*.069,.053],[.103,.026,.027],i%2?'#8f746b':'#b09a8e');
@@ -337,8 +338,8 @@ J('Tail','Body',[0,-.20,-.22],[54,0,0]);
 for(let i=-2;i<=2;i++)feather('TailFeather'+(i+2),'Tail',[i*.093,0,-Math.abs(i)*.015],[0,0,i*8],.99-Math.abs(i)*.10,.21,ink,white);
 for(let i=-1;i<=1;i++)feather('TailCovert'+(i+1),'Tail',[i*.11,-.04,.07],[0,0,i*10],.55,.17,blue,navy);
 // Staff is rigidly attached to the left palm; socket is the actual crystal centre.
-J('Staff','HandL',[0,0,.065]);B('Staff',[0,-.13,0],[.105,1.84,.105],wood);B('Staff',[.013,-.13,.047],[.028,1.76,.026],'#99735a');
-for(let y of [-.90,-.35,.20,.72])B('Staff',[0,y,0],[.15,.095,.15],metal);
+J('Staff','HandL',[0,0,.065]);B('Staff',[0,-.065,0],[.105,1.71,.105],wood);B('Staff',[.013,-.065,.047],[.028,1.63,.026],'#99735a');
+for(let y of [-.85,-.35,.20,.72])B('Staff',[0,y,0],[.15,.095,.15],metal);
 J('ForkL','Staff',[-.04,.78,0],[0,0,-26]);B('ForkL',[0,.18,0],[.105,.42,.12],wood);
 J('ForkR','Staff',[.045,.78,0],[0,0,26]);B('ForkR',[0,.18,0],[.105,.42,.12],wood);
 J('Crystal','Staff',[0,1.17,0],[0,0,45]);
@@ -349,7 +350,7 @@ J('Diadem','Head',[0,.26,.30]);B('Diadem',[0,0,0],[.25,.065,.07],metal,[2,3]);B(
 for(let s of [-1,1]){B('Body',[s*.28,.38,.28],[.15,.13,.09],metal,[3,3]);B('Body',[s*.28,.38,.34],[.083,.076,.035],gem,[3,3],.65);}
 const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Смарагдовий оберіг',qt:'Посох спрямовує цілющий потік до найпораненішого союзника. Лікування 150/270/486; ★2 — 2 цілі, ★3 — 3 цілі та короткий захисний оберіг.',p:'Турботлива зграя',pt:'Після Q союзники в радіусі 1.5 клітини отримують регенерацію на 3 с. Візуальний тест показує зелену ауру навколо цілі.',e2:'Друга ціль; посилені крила, срібна оправа.',e3:'Третя ціль і щит; діадема, подвійна оправа, бірюзові махові пера.',notes:'V1 · авторська механіка для погодження. Три варіанти атаки, анатомічні ноги, прив’язка посоха до кисті, детерміновані траєкторії, зелений VFX лікування. Студійна демонстрація, не повна бойова симуляція.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192520"/><text x="320" y="175" fill="#aafbd0" text-anchor="middle" font-size="28">Сорока-білобока</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'emerald_charm',heal:[150,270,486],targets:[1,2,3],shieldAtStar:3},p:{id:'flock_care',radiusCells:1.5,duration:3}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.1',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'emerald_charm',heal:[150,270,486],targets:[1,2,3],shieldAtStar:3},p:{id:'flock_care',radiusCells:1.5,duration:3}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
 const D=()=>({idle:3.2,walk:1.02,attack:1.25,cast:4.75,hit:.56,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?3.6:training.preset==='near'?2.4:training.preset==='far'?7:training.distance;
 const E=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
