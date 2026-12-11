@@ -310,11 +310,11 @@ for(let row=0;row<4;row++)for(let i=-1;i<=1;i++)feather('Back'+row+'_'+i,'Body',
 for(let row=0;row<4;row++)for(let i=-1;i<=1;i++){let j='Breast'+row+'_'+i;feather(j,'Body',[i*(.145-row*.016),.37-row*.145,.29+(.025*Math.sin(row))],[5,0,i*7],.19,.155,row%2?white:'#d5d4ce',row%2?'#c5c6ca':white);}
 // Mantle / clasp, rope belt, split teal tabard and vials.
 for(let s of [-1,1]){
- J('Mantle'+s,'Body',[s*.18,.49,.075],[0,0,s*27]);B('Mantle'+s,[0,0,0],[.41,.14,.53],teal);B('Mantle'+s,[0,-.067,.01],[.40,.048,.55],trim);
+ J('Mantle'+s,'Body',[s*.16,.10,.316],[0,s*12,s*17]);B('Mantle'+s,[0,0,0],[.29,.085,.045],teal);B('Mantle'+s,[0,-.052,.008],[.29,.025,.042],trim);B('Body',[s*.27,.10,-.26],[.18,.11,.06],teal);
  for(let i=0;i<5;i++){let a=s*(.25+i*.27);B('Body',[.34*Math.sin(a),-.21,.28*Math.cos(a)],[.12,.09,.11],i%2?wood:'#a08567');}
  J('Tabard'+s,'Body',[s*.12,-.22,.265],[9,0,s*8]);B('Tabard'+s,[0,-.19,.015],[.22,.37,.075],teal);B('Tabard'+s,[0,-.37,.014],[.14,.11,.07],trim);
 }
-B('Body',[0,.48,.367],[.21,.21,.08],metal);B('Body',[0,.48,.419],[.125,.125,.045],gem,[1,3],.65);
+B('Body',[0,.02,.347],[.145,.145,.06],metal);B('Body',[0,.02,.383],[.085,.085,.032],gem,[1,3],.65);
 J('Vial','Body',[.29,-.22,.28],[8,0,-12]);B('Vial',[0,-.12,0],[.115,.20,.12],gem,[1,3],.4);B('Vial',[0,-.01,0],[.105,.06,.105],metal);B('Vial',[0,-.23,0],[.105,.035,.105],metal);
 for(const s of [-1,1]){
  const k=s<0?'L':'R';
@@ -358,10 +358,10 @@ for(let [y,w,h] of [[-.20,.095,.09],[-.12,.19,.09],[0,.265,.17],[.12,.19,.09],[.
 B('Crystal',[.035,.035,.13],[.045,.18,.018],mint,[1,3],.85);
 for(let s of [-1,1]){J('Crown'+s,'Staff',[s*.20,1.16,0],[0,0,s*26]);B('Crown'+s,[0,.15,0],[.095,.26,.095],metal,[2,3]);B('Crown'+s,[0,.31,0],[.10,.12,.10],gem,[3,3],.75);}
 J('Diadem','Head',[0,.26,.30]);B('Diadem',[0,0,0],[.25,.065,.07],metal,[2,3]);B('Diadem',[0,.052,.025],[.09,.12,.06],gem,[2,3],.6);B('Diadem',[0,.14,.015],[.065,.10,.06],mint,[3,3],.8);
-for(let s of [-1,1]){B('Body',[s*.28,.38,.28],[.15,.13,.09],metal,[3,3]);B('Body',[s*.28,.38,.34],[.083,.076,.035],gem,[3,3],.65);}
-const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Тіньова хвиля',qt:'Ланцюгова магічна блискавка від посоха до пораненого союзника, потім між сусідніми союзниками (до 3/4/5). Лікує на 150/270/486; вороги біля зціленої цілі отримують 75/135/243 фізичної шкоди (один раз за хвилю).',p:'Хрест життя',pt:'Один раз за бій смертельний удар по союзнику активує оберіг на 5 с. HP не може впасти нижче 1; після завершення ціль виживає лише якщо не отримує нового смертельного удару. Не воскресіння.',e2:'Четверта ціль хвилі, посилене оперення.',e3:'П’ята ціль хвилі; посилений посох і діадема.',notes:'V3 · Dazzle. Чотири різні замахи посохом, ланцюгова хвиля лікування і шкоди, окремий тест смертельного удару та 5-секундного Хреста життя. Числа шкоди/ліміти цілей — робочий баланс.'};
+for(let s of [-1,1]){B('Body',[s*.26,.08,.315],[.11,.085,.045],metal,[3,3]);B('Body',[s*.26,.08,.348],[.063,.055,.025],gem,[3,3],.65);}
+const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Тіньова хвиля',qt:'Ланцюгова магічна блискавка від посоха до пораненого союзника, потім між сусідніми союзниками (до 3/4/5). Лікує на 150/270/486; вороги біля зціленої цілі отримують 75/135/243 фізичної шкоди (один раз за хвилю).',p:'Хрест життя',pt:'Один раз за бій смертельний удар по союзнику активує оберіг на 5 с. HP не може впасти нижче 1; після завершення ціль виживає лише якщо не отримує нового смертельного удару. Не воскресіння.',e2:'Четверта ціль хвилі, посилене оперення.',e3:'П’ята ціль хвилі; посилений посох і діадема.',notes:'V3.1 · Dazzle; комір на грудях і безпечний криловий хват. Чотири різні замахи посохом, ланцюгова хвиля лікування і шкоди, окремий тест смертельного удару та 5-секундного Хреста життя. Числа шкоди/ліміти цілей — робочий баланс.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192520"/><text x="320" y="175" fill="#aafbd0" text-anchor="middle" font-size="28">Сорока-білобока</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',archetype:'Dazzle',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'shadow_wave',heal:[150,270,486],damage:[75,135,243],damageType:'physical',targets:[3,4,5],jumpRadius:2.4,damageRadius:1.1,oncePerEnemy:true},p:{id:'life_cross',trigger:'lethal_damage_to_ally',duration:5,minHp:1,chargesPerBattle:1,revives:false}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.1.0',archetype:'Dazzle',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'shadow_wave',heal:[150,270,486],damage:[75,135,243],damageType:'physical',targets:[3,4,5],jumpRadius:2.4,damageRadius:1.1,oncePerEnemy:true},p:{id:'life_cross',trigger:'lethal_damage_to_ally',duration:5,minHp:1,chargesPerBattle:1,revives:false}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
 const D=()=>({idle:3.2,walk:1.02,attack:1.20,cast:3.2,hit:5.8,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?3.6:training.preset==='near'?2.4:training.preset==='far'?7:training.distance;
 const E=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
@@ -375,6 +375,31 @@ function propagate(n,m){const I=viewer.jidx,W=viewer.W;W[I[n]]=m;for(let i=I[n]+
 function arm(k,target,handQ){
  const W=viewer.W,I=viewer.jidx,s=k==='L'?-1:1,Bd=W[I.Body],o=vfxPoint(Bd,s*.35,.35,-.025),[el,end]=solve(o,target,.31,.28,[s,0,-.20]);
  propagate('Wing'+k,orient(o,el));propagate('Elbow'+k,orient(el,end));propagate('WingTip'+k,k==='L'?mvTRS(end,handQ):mvTRS(end,mvSwing([0,-1,0],norm(end.map((x,i)=>x-el[i])))));
+}
+const staffParts=parts.filter(p=>/^(Staff|ForkL|ForkR|Crystal|Crown-1|Crown1)$/.test(p.j));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const axes=m=>[[m[0],m[1],m[2]],[m[4],m[5],m[6]],[m[8],m[9],m[10]]];
+function boxGap(m,p,head,box){
+ const A=axes(m),B=axes(head),ca=vfxPoint(m,...p.c),cb=vfxPoint(head,...box[0]),d=ca.map((x,i)=>x-cb[i]),hs=p.s.map(x=>x/2),ht=box[1];
+ let best=-Infinity;
+ for(let v of [...A,...B,...A.flatMap(a=>B.map(b=>cross3(a,b)))]){let l=Math.hypot(...v);if(l<1e-6)continue;let n=v.map(x=>x/l);let g=Math.abs(dot(d,n))-A.reduce((z,a,i)=>z+Math.abs(dot(a,n))*hs[i],0)-B.reduce((z,a,i)=>z+Math.abs(dot(a,n))*ht[i],0);best=Math.max(best,g);}
+ return best;
+}
+const headBoxes=[[[0,.03,0],[.44,.38,.36]],[[0,-.06,.43],[.14,.11,.20]],[[0,.40,-.10],[.26,.20,.25]],[[0,.19,.34],[.34,.16,.13]]];
+function clearance(m,head,p){return Math.min(...headBoxes.map(box=>boxGap(m,p,head,box)));}
+function staffGap(head){let W=viewer.W,I=viewer.jidx,min=Infinity;for(let p of staffParts){if(star<p.st[0]||star>p.st[1])continue;min=Math.min(min,clearance(W[I[p.j]],head,p));}return min;}
+function staffGround(){let W=viewer.W,I=viewer.jidx,min=Infinity;for(let p of staffParts){if(star<p.st[0]||star>p.st[1])continue;let m=W[I[p.j]],y=vfxPoint(m,...p.c)[1]-.5*(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2]);min=Math.min(min,y);}return min;}
+function gripStaff(B,L,angles,dead){
+ let head=viewer.W[viewer.jidx.Head],bq=mvMatQuat(B),goal=[clamp(L[0]-.20,-.90,-.82),clamp(L[1]+.09,.10,.49),clamp(L[2],-.17,.25)];
+ const preferred=[angles[0],angles[1]*.18,clamp(angles[2]+12,6,26)];
+ function apply(f){let target=goal.map((v,i)=>v+([-.925,.28,.14][i]-v)*f);let q=mvQmul(bq,mvQeuler(preferred[0],preferred[1]*(1-f),preferred[2]*(1-f)+4*f));arm('L',vfxPoint(B,...target),q);}
+ apply(0);if(dead)return;
+ if(staffGap(head)<.025||staffGround()<.02){
+  let prev=0,found=false;
+  for(let i=1;i<=8;i++){let f=i/8;apply(f);if(staffGap(head)>=.025&&staffGround()>=.02){let lo=prev,hi=f;for(let j=0;j<5;j++){let m=(lo+hi)/2;apply(m);if(staffGap(head)>=.025&&staffGround()>=.02)hi=m;else lo=m;}apply(hi);found=true;break;}prev=f;}
+  if(!found){for(let i=0;i<=10;i++){let f=i/10;arm('L',vfxPoint(B,-.925,.28,.14),mvQmul(bq,mvQeuler(preferred[0]*(1-f)+30*f,0,4)));if(staffGap(head)>=.025&&staffGround()>=.02)break;}}
+ }
 }
 function leg(k,target,yaw=0){
  const W=viewer.W,I=viewer.jidx,s=k==='L'?-1:1,o=vfxPoint(W[I.Root],s*.20,.52,.025),[el,end]=solve(o,target,.24,.23,[s*.12,0,-1]);
@@ -431,8 +456,7 @@ function pose(t,initial=false){
  if(airborne)for(let k of ['L','R'])feet[k][1]+=root[1];
  if(!dead){for(let k of ['L','R']){let d=k==='L'?-1:1,f=feet[k],dx=f[0]-(root[0]+d*.20),dz=f[2]-(root[2]+.025),height=Math.sqrt(Math.max(.02,.468**2-dx*dx-dz*dz));root[1]=Math.min(root[1],f[1]+height-.52);}tr('Root',...root);}
  viewer._fk(0);let B=viewer.W[I.Body];
- arm('L',vfxPoint(B,...L),mvQeuler(...staff));
- if(!dead){let m=viewer.W[I.Staff],bottom=vfxPoint(m,0,-.92,0),minY=Math.min(bottom[1],vfxPoint(m,0,1.42,0)[1]);if(minY<.09){let tip=viewer.W[I.WingTipL],goal=[tip[12],tip[13]+.09-minY,tip[14]];arm('L',goal,mvQeuler(...staff));}}
+ gripStaff(B,L,staff,dead);
  arm('R',vfxPoint(B,...R),mvQeuler(...hand));
  if(!dead)for(let k of ['L','R'])leg(k,feet[k],k==='L'?-8:8);
 }
