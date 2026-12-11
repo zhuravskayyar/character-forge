@@ -2181,9 +2181,9 @@ B('Staff',[0,0,-.13],[.12,.12,.08],gold);B('Staff',[0,0,.42],[.28,.25,.13],gold,
 J('Mantle','Body',[0,.37,-.20]);J('MantleEnd','Mantle',[0,-.30,0]);
 B('Mantle',[0,-.12,-.06],[.62,.31,.095],red,[2,3]);B('MantleEnd',[0,-.11,-.06],[.57,.25,.085],red,[2,3]);B('MantleEnd',[0,-.235,-.06],[.58,.045,.10],gold,[3,3]);
 for(const s of [-1,1]){B('Body',[s*.27,.33,.15],[.16,.19,.23],gold,[3,3]);B('Body',[s*.27,.34,.283],[.11,.12,.034],amber,[3,3],.25);}
-const data={name:'Домовик',no:29,price:2,role:'melee',class:'Воїн / Дух',origin:'Обійстя',hp:[650,1170,2106],atk:[32,53,87],range:1.3,as:.8,move:1.6,mana:60,colors:[skin,coat,wood,hair,red,gold,amber],q:'Хатній оберіг',qt:'Щит на себе: (120 + 4 ATK) × сила заклять, 5 с. Чинна формула гри.',p:'Господар на обійсті',pt:'Захист сусідніх союзників від магічної шкоди; параметри за Біблією TBD.',e2:'Посилене спорядження; передача залишку щита — запланована механіка.',e3:'Золоті накладки та посилений оберіг; імунітет до контролю під щитом — заплановано.',notes:'V1 · компактний казковий хранитель вогнища. Детальне обличчя, ступінчаста борода, коротка зброя з кріпленням до кисті, три форми, 10 кліпів, 3 варіанти атаки. Базові характеристики та чинний Q збережено.'};
+const data={name:'Домовик',no:29,price:2,role:'melee',class:'Воїн / Дух',origin:'Обійстя',hp:[650,1170,2106],atk:[32,53,87],range:1.3,as:.8,move:1.6,mana:60,colors:[skin,coat,wood,hair,red,gold,amber],q:'Хатній оберіг',qt:'Щит на себе: (120 + 4 ATK) × сила заклять, 5 с. Чинна формула гри.',p:'Господар на обійсті',pt:'Захист сусідніх союзників від магічної шкоди; параметри за Біблією TBD.',e2:'Посилене спорядження; передача залишку щита — запланована механіка.',e3:'Золоті накладки та посилений оберіг; імунітет до контролю під щитом — заплановано.',notes:'V1.1 · компактний казковий хранитель вогнища. Детальне обличчя, ступінчаста борода, коротка зброя з кріпленням до кисті, три форми, 10 кліпів, 3 варіанти атаки. Базові характеристики та чинний Q збережено.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#26221e"/><text x="320" y="160" fill="#edc58b" text-anchor="middle" font-size="32">Домовик</text><text x="320" y="210" fill="#d5ba95" text-anchor="middle" font-size="18">Хранитель вогнища · №29</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,archetype:'Omniknight / Abaddon',skills:{q:{id:'hearth_guard',base:120,atkMultiplier:4,duration:5}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.1.0',name:data.name,archetype:'Omniknight / Abaddon',skills:{q:{id:'hearth_guard',base:120,atkMultiplier:4,duration:5}}}};
 const D=()=>({idle:3.2,walk:.94,attack:1.12,cast:1.8,hit:.56,stun:1.65,knock:.95,jump:1.1,victory:2.6,death:1.85})[clip]||1.2;
 function K(u,k){if(u<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(u<=k[i][0]){let a=k[i-1],b=k[i],v=E((u-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*v;}return k.at(-1)[1];}
 function pose(t,initial=false){
@@ -2208,10 +2208,17 @@ function pose(t,initial=false){
  if(A==='death'){let f=K(u,[[0,0],[.28,.48],[1,1]]);r('Root',0,0,-66*f);ry=.23*f;lean=18*f;armR+=30*f;armL-=30*f;}
  tr('Root',rx,ry+hop,rz);r('Body',lean,yaw,roll);r('Head',-lean*.55,-yaw*.58,-roll*.50);r('Beard',-lean*.45+3*Math.sin(a-.3),-yaw*.22,roll*.25);
  r('Cap',2*s,0,1.5*s);r('Pouch',4*s,0,5*s);r('Mantle',6+(A==='walk'?7+5*s:0)+10*hit,2*s,0);r('MantleEnd',4+5*Math.sin(a-.7)+8*hit,0,2*s);
- r('ArmR',armR,0,8+14*wind);r('ArmL',armL,0,-8-13*wind);r('ElbowR',elR,0,0);r('ElbowL',elL,0,0);r('Staff',staff,0,0);
+ const variant=((attackIndex%3)+3)%3,side=A==='attack'?(variant===1?-1:1):0;
+ r('ArmR',armR,side*(15*wind-9*hit),8+14*wind+(A==='cast'?18*hit:0));r('ArmL',armL,0,-8-13*wind-(A==='cast'?15*hit:0));r('ElbowR',elR,0,0);r('ElbowL',elL,0,0);r('Staff',staff,side*12*wind,side*17*hit);
  for(const side of ['L','R']){let d=side==='L'?-1:1,ph=s*d,step=A==='walk'?ph:0,lift=Math.max(0,step);
   r('Hip'+side,-28*step+8*wind-10*hit,0,0);r('Knee'+side,36*lift+12*wind,0,0);r('Foot'+side,15*step-36*lift,0,0);r('Brow'+d,0,0,d*(7+8*wind));}
  viewer._fk(0);
+ // Maintain floor contact during idle and gait without changing airborne or death poses.
+ if(A==='idle'||A==='walk'){
+  let floor=Infinity;
+  for(const part of parts){if(!part.j.startsWith('Foot'))continue;const m=viewer.W[I[part.j]],y=vfxPoint(m,...part.c)[1],h=(Math.abs(m[1])*part.s[0]+Math.abs(m[5])*part.s[1]+Math.abs(m[9])*part.s[2])*.5;floor=Math.min(floor,y-h);}
+  if(Number.isFinite(floor))for(const m of viewer.W)m[13]-=floor;
+ }
 }
 function art(t){
  particles=[];flash=0;
@@ -2238,7 +2245,19 @@ const raw=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else raw(t);};
 const fx=effects;effects=function(dt){if(id===H)art(clock);else fx(dt);};
 const duration=clipDuration;clipDuration=function(){return id===H?D():duration();};
 const distance=trainingDistance;trainingDistance=function(){return id===H?(training.preset==='far'?3.5:training.preset==='custom'?training.distance:1.3):distance();};
+const priorContact=trainingContact;let cachedContact=null;
+trainingContact=function(){
+ if(id!==H)return priorContact();
+ if(!training.enabled||clip!=='attack'){training.contact=null;return null;}
+ const z=trainingDistance(),key=[z,star,attackIndex].join('/');
+ if(cachedContact?.key===key)return training.contact=cachedContact.hit;
+ const W=viewer.W,P=viewer.pose;let contact=null;viewer.W=[];viewer.pose=viewer._emptyPose();
+ try{const boxes=dummyBoxes(z);for(let i=0;i<=36&&!contact;i++){const t=D()*(.25+i*.0125);pose(t);const m=viewer.W[viewer.jidx.Staff];for(let q=.34;q<=.58;q+=.06){const point=vfxPoint(m,0,0,q);if(overlapDummy(point,[.20,.20,.20],boxes)){contact={time:t,point};break;}}}}finally{viewer.W=W;viewer.pose=P;}
+ cachedContact={key,hit:contact};return training.contact=contact;
+};
+const priorSync=syncTraining;syncTraining=function(){if(id!==H)return priorSync();const z=trainingDistance(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';const h=trainingContact();el.textContent=clip==='cast'?(clock<D()*.44?'ОБЕРІГ · ЗАРЯД':'ОБЕРІГ · ЩИТ НА СЕБЕ'):clip==='attack'?(h?(clock>=h.time?'КОНТАКТ':'ЗАМАХ'):'ПОЗА ДАЛЬНІСТЮ'):'ХРАНИТЕЛЬ ВОГНИЩА';el.style.color='#e8ca85';};
 const cam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,.94,0];viewer.dist=5.1*Math.max(1,.9/(rect.width/Math.max(1,rect.height)));}return cam(dt);};
+const priorInfo=renderInfo;renderInfo=function(){priorInfo();if(id===H)$('#refnote').textContent='Нативна модель Домовика · три ранги, без зовнішнього асету.';};
 const catalog=renderCatalog;renderCatalog=function(){catalog();let e=document.querySelector('[data-id="domovyk"] .avatar');if(e)e.textContent='ДМ';};
 const option=document.createElement('option');option.value=H;option.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(option);renderCatalog();
 window.domovykQA={model:MODELS[H],pose,art,duration:D};
