@@ -113,4 +113,34 @@ await wolf.locator('[data-w=pact]').click();await wolf.evaluate(()=>seekTo(1.35)
 const fxRenderer=await wolf.evaluate(()=>window.greyWolfFXStats);assert(fxRenderer&&fxRenderer.boxParticles===0&&['native-ribbon','canvas-gradient'].includes(fxRenderer.renderer),JSON.stringify(fxRenderer));
 assert.equal(wolfErrors.length,0,wolfErrors.join('\n'));await wolf.close();console.log('PASS Grey Wolf all ranks / three contacts / miss / Pounce / Dark Pact');
 
+
+// Shared smooth rendering: visit EVERY actual runtime hero rather than the old export catalog.
+const smooth=await browser.newPage({viewport:{width:1440,height:900}}),smoothErrors=[];
+smooth.on('pageerror',e=>smoothErrors.push(String(e)));
+await smooth.goto(url+'/',{waitUntil:'domcontentloaded'});await smooth.waitForSelector('body[data-forge-ui="2"]');
+const roster=await smooth.evaluate(()=>window.forgeSmoothQA.roster());
+assert(roster.length>=20,JSON.stringify(roster));let report=[];
+for(const hero of roster){
+ const data=await smooth.evaluate(({id:hero})=>{
+  load(hero);paused=true;const q=window.forgeSmoothQA;let max=0,frames=0,bad=0,solid=0,kinds=new Set();
+  for(let rank of [1,2,3]){
+   document.querySelector('#stars [data-star="'+rank+'"]').click();paused=true;
+   for(let c of ['idle','attack','cast']){
+    setClip(c);paused=true;let d=clipDuration();
+    for(let i=0;i<7;i++){
+     seekTo(d*i/7);let physical=q.capture(),a=q.audit(),cmds=q.commands();
+     if(a.boxEffects!==0||a.hero!==hero||physical.some(p=>!p.forgeSolid&&hero!=='greywolf'))bad++;
+     for(let o of cmds){kinds.add(o.kind);const p=o.p?[o.p]:o.pts;if(!p||p.some(p=>!p.every(Number.isFinite))||!Number.isFinite(o.a))bad++;}
+     max=Math.max(max,cmds.length);solid=Math.max(solid,physical.length);frames++;
+    }
+   }
+  }
+  setClip('cast');seekTo(clipDuration()*.46);return {hero,frames,bad,max,solid,kinds:[...kinds]};
+ },hero);
+ assert.equal(data.bad,0,JSON.stringify(data));report.push(data);
+ await smooth.waitForTimeout(100);
+ await smooth.locator('.viewport').screenshot({path:'qa-screenshots/smooth-'+hero.id+'-cast.png'});
+}
+console.log('PASS all runtime hero VFX geometry',JSON.stringify(report));assert.equal(smoothErrors.length,0,smoothErrors.join('\n'));await smooth.close();
+
 }finally{await browser?.close();server.close()}
