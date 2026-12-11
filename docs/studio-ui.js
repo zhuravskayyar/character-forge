@@ -267,7 +267,7 @@ for(let b of document.querySelectorAll('#stars button'))b.addEventListener('clic
 let opt=document.createElement('option');opt.value=H;opt.textContent=info[H].name+' · 1 золота';$('#mobilePick').append(opt);renderCatalog();
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
-/* MAGPIE_NATIVE_V1 — articulated voxel healer */
+/* MAGPIE_NATIVE_V2 — avian folded-wing grip and layered combat choreography */
 (function installMagpie(){
 'use strict';
 const H='magpie',joints=[],parts=[],baseEuler={}, feathers=[];
@@ -304,6 +304,8 @@ for(let side of [-1,1]){
 for(let [z,w,h,y] of [[.28,.26,.20,-.035],[.38,.22,.17,-.045],[.46,.17,.13,-.062],[.53,.10,.08,-.077],[.575,.045,.045,-.092]])B('Head',[0,y,z],[w,h,.09],'#4b4d60');
 B('Head',[0,-.135,.38],[.19,.038,.19],'#222435');
 for(let i=0;i<5;i++)feather('Crest'+i,'Head',[(i-2)*.085,.27,-.11-i*.018],[116+i*6,0,(i-2)*6],.20+.028*(4-i),.14,navy,ink);
+// Nape and back feathers follow the body curvature.
+for(let row=0;row<4;row++)for(let i=-1;i<=1;i++)feather('Back'+row+'_'+i,'Body',[i*.13,.47-row*.15,-.245],[22,0,i*12],.25,.15,row%2?navy:ink,row>1?blue:navy);
 // Layered white breast plumage: overlapping individual feather plates, not an apron.
 for(let row=0;row<4;row++)for(let i=-1;i<=1;i++){let j='Breast'+row+'_'+i;feather(j,'Body',[i*(.145-row*.016),.37-row*.145,.29+(.025*Math.sin(row))],[5,0,i*7],.19,.155,row%2?white:'#d5d4ce',row%2?'#c5c6ca':white);}
 // Mantle / clasp, rope belt, split teal tabard and vials.
@@ -316,15 +318,24 @@ B('Body',[0,.48,.367],[.21,.21,.08],metal);B('Body',[0,.48,.419],[.125,.125,.045
 J('Vial','Body',[.29,-.22,.28],[8,0,-12]);B('Vial',[0,-.12,0],[.115,.20,.12],gem,[1,3],.4);B('Vial',[0,-.01,0],[.105,.06,.105],metal);B('Vial',[0,-.23,0],[.105,.035,.105],metal);
 for(const s of [-1,1]){
  const k=s<0?'L':'R';
- J('Wing'+k,'Body',[s*.37,.36,0],[0,0,s*13]);
- B('Wing'+k,[0,-.13,0],[.25,.36,.25],navy);B('Wing'+k,[s*.035,-.23,-.03],[.22,.24,.25],ink);
- J('Elbow'+k,'Wing'+k,[0,-.31,0]);B('Elbow'+k,[0,-.13,0],[.21,.31,.19],ink);
- J('Hand'+k,'Elbow'+k,[0,-.28,0]);
- B('Hand'+k,[0,0,0],[.18,.15,.15],navy);
- for(let f=0;f<3;f++){B('Hand'+k,[(f-1)*.056,-.08,.04],[.055,.12,.10],ink);B('Hand'+k,[(f-1)*.056,-.125,.075],[.043,.05,.065],navy);}
+ J('Wing'+k,'Body',[s*.35,.35,-.025],[0,0,s*13]);
+ shell('Wing'+k,[0,-.13,-.035],[.205,.235,.185],5,5,(x,y,f)=>f?navy:blue);
+ J('Elbow'+k,'Wing'+k,[0,-.31,0]);
+ shell('Elbow'+k,[0,-.12,-.055],[.168,.205,.135],5,5,(x,y,f)=>f?ink:navy);
+ J('WingTip'+k,'Elbow'+k,[0,-.28,0]);
+ if(k==='L'){
+  B('WingTipL',[-.072,0,.015],[.15,.22,.20],navy);
+  B('WingTipL',[-.015,-.09,.12],[.19,.105,.17],blue);
+  B('WingTipL',[.092,-.045,.13],[.075,.18,.16],ink);
+  B('WingTipL',[.105,.056,.075],[.074,.095,.13],teal);
+  for(let i=0;i<4;i++)feather('GripRemex'+i,'WingTipL',[-.09+i*.042,-.01-i*.023,-.075],[24,0,-12-i*7],.25+i*.045,.125,i%2?navy:blue,ink);
+ }else{
+  B('WingTipR',[0,-.035,-.035],[.21,.20,.16],navy);
+  for(let i=0;i<6;i++)feather('TipRemex'+i,'WingTipR',[.025+i*.032,-.015-i*.023,-.065],[18+i*5,0,10+i*7],.43+i*.045,.135,i%2?navy:blue,i>1?white:shade);
+ }
  // Covert feathers hug the limb, primaries fan backward, away from grip.
- for(let i=0;i<5;i++)feather('Covert'+k+i,'Wing'+k,[s*(.035+i*.031),-.04-i*.037,-.13],[15+i*2,0,s*(3+i*3)],.27+i*.024,.14,i%2?blue:navy,i%2?teal:blue);
- for(let i=0;i<6;i++)feather('Primary'+k+i,'Elbow'+k,[s*(.025+i*.027),-.035-i*.027,-.13],[24+i*3,0,s*(8+i*7)],.39+i*.045,.155,i%2?navy:ink,i>1?white:shade);
+ for(let i=0;i<7;i++)feather('Covert'+k+i,'Wing'+k,[s*(.015+i*.021),.015-i*.034,-.14],[13+i*3,0,s*(5+i*4)],.28+i*.025,.145,i%2?blue:navy,i%2?teal:blue);
+ for(let i=0;i<8;i++)feather('Primary'+k+i,'Elbow'+k,[s*(.015+i*.022),-.025-i*.026,-.10],[24+i*3,0,s*(5+i*5)],.40+i*.039,.155,i%2?navy:ink,i>1?white:shade);
  for(let i=0;i<3;i++)feather('Royal'+k+i,'Wing'+k,[s*.09,-.015-i*.065,-.17],[22,0,s*(9+i*6)],.36+i*.04,.15,blue,trim,[2,3]);
  for(let i=0;i<3;i++)feather('CrownWing'+k+i,'Elbow'+k,[s*.10,-.04-i*.09,-.19],[32,0,s*(9+i*7)],.47+i*.045,.15,teal,white,[3,3]);
  J('Hip'+k,'Root',[s*.20,.52,.025]);B('Hip'+k,[0,-.09,0],[.23,.25,.23],ink);
@@ -334,11 +345,11 @@ for(const s of [-1,1]){
  for(let i=-1;i<=1;i++){J('Toe'+k+i,'Foot'+k,[i*.057,-.01,.07],[0,i*17,0]);B('Toe'+k+i,[0,-.018,.063],[.061,.065,.16],'#9c8276');B('Toe'+k+i,[0,-.025,.155],[.043,.045,.07],'#5b5055');}
  B('Foot'+k,[0,-.025,-.10],[.075,.055,.13],'#8c736c');
 }
-J('Tail','Body',[0,-.20,-.22],[54,0,0]);
-for(let i=-2;i<=2;i++)feather('TailFeather'+(i+2),'Tail',[i*.093,0,-Math.abs(i)*.015],[0,0,i*8],.99-Math.abs(i)*.10,.21,ink,white);
+J('Tail','Body',[0,-.16,-.28],[65,0,0]);
+for(let i=-2;i<=2;i++)feather('TailFeather'+(i+2),'Tail',[i*.093,0,-Math.abs(i)*.015],[0,0,i*8],1.19-Math.abs(i)*.17,.18,blue,ink);
 for(let i=-1;i<=1;i++)feather('TailCovert'+(i+1),'Tail',[i*.11,-.04,.07],[0,0,i*10],.55,.17,blue,navy);
-// Staff is rigidly attached to the left palm; socket is the actual crystal centre.
-J('Staff','HandL',[0,0,.065]);B('Staff',[0,-.065,0],[.105,1.71,.105],wood);B('Staff',[.013,-.065,.047],[.028,1.63,.026],'#99735a');
+// Staff is rigidly attached to the folded left wing; socket is the actual crystal centre.
+J('Staff','WingTipL',[.026,0,.085]);B('Staff',[0,-.065,0],[.105,1.71,.105],wood);B('Staff',[.013,-.065,.047],[.028,1.63,.026],'#99735a');
 for(let y of [-.85,-.35,.20,.72])B('Staff',[0,y,0],[.15,.095,.15],metal);
 J('ForkL','Staff',[-.04,.78,0],[0,0,-26]);B('ForkL',[0,.18,0],[.105,.42,.12],wood);
 J('ForkR','Staff',[.045,.78,0],[0,0,26]);B('ForkR',[0,.18,0],[.105,.42,.12],wood);
@@ -348,10 +359,10 @@ B('Crystal',[.035,.035,.13],[.045,.18,.018],mint,[1,3],.85);
 for(let s of [-1,1]){J('Crown'+s,'Staff',[s*.20,1.16,0],[0,0,s*26]);B('Crown'+s,[0,.15,0],[.095,.26,.095],metal,[2,3]);B('Crown'+s,[0,.31,0],[.10,.12,.10],gem,[3,3],.75);}
 J('Diadem','Head',[0,.26,.30]);B('Diadem',[0,0,0],[.25,.065,.07],metal,[2,3]);B('Diadem',[0,.052,.025],[.09,.12,.06],gem,[2,3],.6);B('Diadem',[0,.14,.015],[.065,.10,.06],mint,[3,3],.8);
 for(let s of [-1,1]){B('Body',[s*.28,.38,.28],[.15,.13,.09],metal,[3,3]);B('Body',[s*.28,.38,.34],[.083,.076,.035],gem,[3,3],.65);}
-const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Смарагдовий оберіг',qt:'Посох спрямовує цілющий потік до найпораненішого союзника. Лікування 150/270/486; ★2 — 2 цілі, ★3 — 3 цілі та короткий захисний оберіг.',p:'Турботлива зграя',pt:'Після Q союзники в радіусі 1.5 клітини отримують регенерацію на 3 с. Візуальний тест показує зелену ауру навколо цілі.',e2:'Друга ціль; посилені крила, срібна оправа.',e3:'Третя ціль і щит; діадема, подвійна оправа, бірюзові махові пера.',notes:'V1 · авторська механіка для погодження. Три варіанти атаки, анатомічні ноги, прив’язка посоха до кисті, детерміновані траєкторії, зелений VFX лікування. Студійна демонстрація, не повна бойова симуляція.'};
+const data={name:'Сорока-білобока',no:15,price:2,role:'staff',class:'Птах / Цілитель',origin:'Лісові',hp:[490,882,1588],atk:[40,66,109],range:3.6,as:1,move:2,mana:70,colors:[ink,navy,blue,white,teal,gem,wood,metal],q:'Смарагдовий оберіг',qt:'Посох спрямовує цілющий потік до найпораненішого союзника. Лікування 150/270/486; ★2 — 2 цілі, ★3 — 3 цілі та короткий захисний оберіг.',p:'Турботлива зграя',pt:'Після Q союзники в радіусі 1.5 клітини отримують регенерацію на 3 с. Візуальний тест показує зелену ауру навколо цілі.',e2:'Друга ціль; посилені крила, срібна оправа.',e3:'Третя ціль і щит; діадема, подвійна оправа, бірюзові махові пера.',notes:'V2 · посох у складеному крилі, без людських долонь; нова постановка атаки/Q, оперення, зелені багатошарові VFX, детерміновані траєкторії. Студійна демонстрація, не повна бойова симуляція.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192520"/><text x="320" y="175" fill="#aafbd0" text-anchor="middle" font-size="28">Сорока-білобока</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.1',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'emerald_charm',heal:[150,270,486],targets:[1,2,3],shieldAtStar:3},p:{id:'flock_care',radiusCells:1.5,duration:3}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
-const D=()=>({idle:3.2,walk:1.02,attack:1.25,cast:4.75,hit:.56,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,price:data.price,role:data.role,hp:data.hp,atk:data.atk,range:data.range,attackSpeed:data.as,moveSpeed:data.move,mana:data.mana,skills:{q:{id:'emerald_charm',heal:[150,270,486],targets:[1,2,3],shieldAtStar:3},p:{id:'flock_care',radiusCells:1.5,duration:3}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']}};
+const D=()=>({idle:3.2,walk:1.02,attack:1.25,cast:5.0,hit:.56,stun:1.8,knock:1.10,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?3.6:training.preset==='near'?2.4:training.preset==='far'?7:training.distance;
 const E=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){let [a,b]=keys[i-1],[c,d]=keys[i],f=E((u-a)/(c-a));return Array.isArray(b)?b.map((x,j)=>x+(d[j]-x)*f):b+(d-b)*f;}return keys.at(-1)[1];}
@@ -362,41 +373,50 @@ function solve(origin,target,a,b,pole){
 function orient(a,b){return mvTRS(a,mvSwing([0,-1,0],norm(b.map((x,i)=>x-a[i]))));}
 function propagate(n,m){const I=viewer.jidx,W=viewer.W;W[I[n]]=m;for(let i=I[n]+1;i<viewer.J.length;i++){const j=viewer.J[i];if(j.p!==n)continue;let p=viewer.pose[i];propagate(j.n,mvMul(m,mvTRS(j.t.map((x,k)=>x+p.t[k]),mvQeuler(...p.r))));}}
 function arm(k,target,handQ){
- const W=viewer.W,I=viewer.jidx,s=k==='L'?-1:1,Bd=W[I.Body],o=vfxPoint(Bd,s*.37,.36,0),[el,end]=solve(o,target,.31,.28,[s,0,-.20]);
- propagate('Wing'+k,orient(o,el));propagate('Elbow'+k,orient(el,end));propagate('Hand'+k,mvTRS(end,handQ));
+ const W=viewer.W,I=viewer.jidx,s=k==='L'?-1:1,Bd=W[I.Body],o=vfxPoint(Bd,s*.35,.35,-.025),[el,end]=solve(o,target,.31,.28,[s,0,-.20]);
+ propagate('Wing'+k,orient(o,el));propagate('Elbow'+k,orient(el,end));propagate('WingTip'+k,k==='L'?mvTRS(end,handQ):mvTRS(end,mvSwing([0,-1,0],norm(end.map((x,i)=>x-el[i])))));
 }
 function leg(k,target,yaw=0){
  const W=viewer.W,I=viewer.jidx,s=k==='L'?-1:1,o=vfxPoint(W[I.Root],s*.20,.52,.025),[el,end]=solve(o,target,.24,.23,[s*.12,0,-1]);
  propagate('Hip'+k,orient(o,el));propagate('Shin'+k,orient(el,end));propagate('Foot'+k,mvTRS(end,mvQeuler(0,yaw,0)));
 }
 function variant(){return ((attackIndex%3)+3)%3;}
-const release=()=>clip==='cast'?.98:.53;
+const release=()=>clip==='cast'?1.08:[.48,.57,.53][variant()];
 function pose(t,initial=false){
  const C=initial?'idle':clip, u=clamp(t/(initial?3.2:D()),0,1),a=u*2*Math.PI,s=Math.sin(a),I=viewer.jidx,P=viewer.pose;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let L=[-.61,-.02,.16],R=[.52,-.08,.17],feet={L:[-.22,.075,.04],R:[.22,.075,.04]},staff=[0,0,-8],hand=[0,0,14],wind=0,send=0,root=[0,0,0],body=[0,0,0],dead=false;
+ let L=[-.57,.01,.15],R=[.43,-.12,-.13],feet={L:[-.22,.075,.04],R:[.22,.075,.04]},staff=[0,0,-8],hand=[0,0,14],wind=0,send=0,root=[0,0,0],body=[0,0,0],dead=false;
  const idle=C==='idle',walk=C==='walk',combat=C==='attack'||C==='cast';
  if(idle){body=[2*s,3*s,1.8*s];tr('Body',0,.012*s,0);r('Head',-2*s,-5*s,2*s);L[1]+=.012*s;R[1]+=.025*s;staff[2]+=.9*s;}
  if(walk){root=[.017*s,.009*(1-Math.cos(2*a)),0];body=[8,6*s,3*s];r('Head',-6,-4*s,-2*s);for(let k of ['L','R']){let side=k==='L'?-1:1,phase=(u+(k==='L'?0:.5))%1,swing=phase>.60,v=swing?(phase-.60)/.40:phase/.60;feet[k]=[side*.22,.075+(swing?.11*Math.sin(Math.PI*v):0),.04+(swing?-.14+.28*E(v):.14-.28*v)];}R[2]+=.17*s;L[2]-=.09*s;staff[0]=6+8*s;}
  if(combat){
-  const q=C==='cast',v=variant(),end=q?1.67:1.17,w=K(t,[[0,0],[.13,.18],[q?.61:.32,1],[release(),0],[end,0]]),k=K(t,[[0,0],[q?.60:.32,0],[release(),1],[q?1.23:.68,.75],[end,0]]);
-  wind=w;send=k;const sign=v===1?-1:1;
-  root=[-.035*w,-.035*w,.085*k-.045*w];body=[-9*w+12*k,(-17*sign*w+12*sign*k),4*w-3*k];r('Head',6*w-8*k,10*sign*w-8*sign*k,-3*w);
-  L=[-.61-.09*w-.025*k,-.02+.18*w+.14*k,.16-.10*w+.29*k];
-  staff=q?[-16*w+30*k,0,-8-17*w+8*k]:[(-28+v*11)*w+(28+v*9)*k,sign*10*w,-8-17*w+8*k];
-  R=[.52+.22*w+.17*k,-.08+.21*w+.35*k,.17-.12*w+.32*k];hand=[-10*w-24*k,0,14+35*k];
-  if(q){L[1]+=.15*k;R[1]+=.12*k;}
-  feet.L[2]+=.065*k;feet.R[2]-=.025*w;
+  const q=C==='cast',v=variant(),fire=release(),end=q?1.95:1.19,sign=v===1?-1:1;
+  wind=K(t,[[0,0],[q ? .27 : .12,.3],[q ? .76 : fire-.13,1],[fire,0],[end,0]]);
+  send=K(t,[[0,0],[fire-.17,0],[fire,1],[fire+.13,.82],[end,0]]);
+  let w=wind,k=send,plant=K(t,[[0,0],[fire-.20,.15],[fire-.03,1],[fire+.23,1],[end,0]]);
+  root=[-.045*w+.035*k,-.045*w+.018*k,-.095*w+.14*k];
+  body=[-13*w+16*k,-sign*(q?12:24)*w+sign*(q?8:19)*k,8*w-6*k];
+  r('Head',9*w-12*k,sign*10*w-sign*13*k,-5*w);
+  if(q){
+   L=[-.57-.06*w-.075*k,.01+.20*w+.31*k,.15-.05*w+.23*k];
+   staff=[-14*w+26*k,0,-8-12*w+9*k];
+   R=[.43+.36*w+.47*k,-.12+.40*w+.34*k,-.13-.14*w+.18*k];
+  }else{
+   L=[-.57-(v===1 ? .13 : .07)*w-.025*k,.01+.10*w+(v===2 ? .22 : .12)*k,.15-.14*w+.31*k];
+   staff=[(-22-v*6)*w+(38+v*5)*k,sign*14*w,-8-10*w+7*k];
+   R=[.43+.20*w+.33*k,-.12+.17*w+.26*k,-.13-.19*w+.03*k];
+  }
+  feet.L[2]+=.10*plant;feet.R[2]-=.055*plant;
  }
  if(C==='hit'||C==='knock'){let f=K(u,[[0,0],[.18,1],[.50,.4],[1,0]]);body=[-21*f,8*f,-13*f];root=[0,C==='knock'?.28*Math.sin(Math.PI*u):0,-.19*f];R=[.52+.20*f,-.08+.24*f,.17-.16*f];staff=[-22*f,0,-8-16*f];r('Head',-10*f,0,12*f);}
  if(C==='stun'){body=[4*s,5*s,9*s];r('Head',8*s,15*Math.cos(a),8*s);staff=[0,0,-8+8*s];}
  if(C==='jump'||C==='victory'){let f=C==='jump'?Math.sin(Math.PI*u):Math.sin(2*Math.PI*u)**2;root=[0,.40*f,0];body=[-8*f,0,0];R=[.52+.24*f,-.08+.42*f,.17];L=[-.61-.13*f,-.02+.14*f,.16];staff=[0,0,-8-17*f];r('Head',-12*f,0,0);}
- if(C==='death'){let f=K(u,[[0,0],[.22,.08],[.76,1],[1,1]]);r('Root',0,0,-83*f);root=[.13*f,.10*f,0];body=[12*f,0,0];dead=true;L=[-.61,-.20,.05];R=[.58,-.16,.08];staff=[0,0,-8];}
+ if(C==='death'){let f=K(u,[[0,0],[.22,.08],[.76,1],[1,1]]);r('Root',0,0,-83*f);root=[.13*f,.38*f,0];body=[12*f,0,0];dead=true;L=[-.61,-.20,.05];R=[.58,-.16,.08];staff=[0,0,-8];}
  tr('Root',...root);r('Body',...body);
- let tail=walk?8*Math.sin(a-.6):idle?3*s:-12*wind+10*send;r('Tail',54+tail,walk?7*Math.sin(a-.3):3*s,0);
+ let tail=walk?8*Math.sin(a-.6):idle?3*s:-12*wind+10*send;r('Tail',65+tail,walk?7*Math.sin(a-.3):3*s,0);
  r('Vial',walk?12*Math.sin(a-.7):5*s+10*send,0,-12+5*s);
- for(let f of feathers){if(!/Covert|Primary|Royal|CrownWing/.test(f.n))continue;let k=f.n.includes('L')?-1:1,flutter=(walk?5*Math.sin(a-.7):idle?1.5*s:0)+10*send;r(f.n,f.rot[0]+flutter,f.rot[1],f.rot[2]+k*(4*wind+8*send));}
+ for(let f of feathers){if(!/Covert|Primary|Royal|CrownWing|TipRemex/.test(f.n))continue;let k=f.n.includes('L')?-1:1,flutter=(walk?5*Math.sin(a-.7):idle?1.5*s:0)+10*send;r(f.n,f.rot[0]+flutter,f.rot[1],f.rot[2]+k*(7*wind+18*send));}
  let blink=idle?Math.max(0,1-Math.abs(u-.69)/.022):0;for(let k of ['L','R']){tr('Eye'+k,0,-.055*blink,-.08*blink);r('Brow'+k,0,k==='L'?-18:18,(k==='L'?1:-1)*(13+8*wind));}
  // Feet are world-space planted on the stage, except explicitly airborne clips.
  const airborne=C==='jump'||C==='victory'||C==='knock';
