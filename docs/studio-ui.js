@@ -2124,3 +2124,126 @@ const native=window.magpieNativeDraw;window.magpieNativeDraw=function(T,scene,ca
 for(const C of [DomViewer,SoftViewer]){const old=C.prototype.render;C.prototype.render=function(){const r=old.apply(this,arguments);if(backend!=='three')draw();return r;};}
 window.hareGlitchQA={timing,freeze:()=>id===H&&clip==='cast'?frozen():[],audit:()=>window.hareGlitchAudit};
 })();
+
+
+/* CHEES_GLOBAL_DEATH_V1 — shared, seekable voxel fracture for all character rigs. */
+(function installGlobalDeath(){
+'use strict';
+const spec=Object.freeze({id:'voxel_fracture_v1',start:.28,releaseEnd:.49,cleanup:.96,desktopBudget:176,mobileBudget:92});
+const C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(x);return x*x*(3-2*x);},R=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const hex=c=>'#'+c.map(x=>Math.round(C(x)*255).toString(16).padStart(2,'0')).join('');
+const accents={mavka:'#9bec91',fox:'#c797fa',magpie:'#c593ef',crayfish:'#d9a270',ivasyk:'#79d6ef',duckhealer:'#a1e7a5',zmey:'#ff9b55',hare:'#c8f2d1',greywolf:'#ab9ce4',vovkulaka:'#b7a3d8',sirko:'#e7c889',ryaba:'#ffdc80',kotsky:'#ac98e2'};
+let cache=null,frameData=null,overlay=null,wrapped=null;
+function profile(){return accents[id]||'#e4c19b';}
+function collect(v,rank,budget){
+ const parts=[];let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity],total=0;
+ for(let i=0;i<v.parts.length;i++){
+  const p=v.parts[i];if(p.st[0]>rank||rank>p.st[1]||!v.W[p.ji]||!forgePiePartVisible(v,p))continue;
+  const m=mvMul(v.W[p.ji],p.mat),o=[m[12],m[13],m[14]],s=p.s.map(Math.abs);
+  if(!o.every(Number.isFinite)||o[1]<-.6||Math.max(...s)<.006)continue;
+  for(let k=0;k<3;k++){let ex=(Math.abs(m[k])*s[0]+Math.abs(m[4+k])*s[1]+Math.abs(m[8+k])*s[2])*.5;min[k]=Math.min(min[k],o[k]-ex);max[k]=Math.max(max[k],o[k]+ex);}
+  const weight=Math.max(.00002,s[0]*s[1]+s[1]*s[2]+s[2]*s[0]);total+=weight;parts.push({i,m,o,s,col:hex(p.col),end:total});
+ }
+ if(!parts.length)return {parts:[],chunks:[],center:[0,.8,0],height:1,radius:.65};
+ const height=Math.max(.35,max[1]-min[1]),center=min.map((x,k)=>(x+max[k])*.5),radius=Math.max(.3,Math.max(max[0]-min[0],max[2]-min[2])*.5);
+ for(const p of parts)p.release=spec.start+(1-C((p.o[1]-min[1])/height))*.14+R(p.i+5)*.045;
+ // Stratified surface-area sampling: large voxels split into many equal-sided fragments,
+ // detailed meshes retain their palette without spawning a draw call per source voxel.
+ let chunks=[],at=0;
+ for(let i=0;i<budget;i++){
+  let pick=(i+.18+.64*R(i+51))*total/budget;while(at<parts.length-1&&parts[at].end<pick)at++;
+  const p=parts[at],seed=i+1,axis=Math.floor(R(seed*7)*3),offset=p.s.map((s,k)=>s*(R(seed*13+k*23)-.5)*.85);
+  offset[axis]=p.s[axis]*(R(seed*19)>.5?.40:-.40);
+  const pos=vfxPoint(p.m,...offset),a=R(seed*29)*Math.PI*2,dx=pos[0]-center[0],dz=pos[2]-center[2],len=Math.hypot(dx,dz)||1;
+  const unit=Math.max(.035,Math.min(.24,height*.063)),size=unit*(.42+.85*R(seed*31)),speed=(.55+R(seed*37)*1.1)*Math.max(.7,Math.min(2.2,height*.58));
+  chunks.push({pos,col:p.col,size,release:p.release+R(seed*17)*.018,vx:(.68*dx/len+.55*Math.cos(a))*speed,vz:(.68*dz/len+.55*Math.sin(a))*speed,vy:(.35+R(seed*41)*1.15)*Math.max(.7,height*.55),spin:[150+R(seed*43)*310,120+R(seed*47)*330,90+R(seed*53)*420],seed});
+ }
+ return {parts,chunks,center,height,radius};
+}
+function sample(data,u,duration){
+ const hidden=new Set(),fragments=[];
+ for(const p of data.parts)if(u>=p.release)hidden.add(p.i);
+ if(u>=spec.cleanup)return {hidden,fragments};
+ for(const c of data.chunks){
+  if(u<c.release)continue;
+  const age=(u-c.release)*duration,life=C((u-c.release)/(spec.cleanup-c.release)),size=c.size*(1-E((life-.58)/.42));
+  if(size<.003)continue;
+  const floor=Math.max(.018,size*.5*Math.sqrt(3)),g=7.8,groundAge=(c.vy+Math.sqrt(c.vy*c.vy+2*g*Math.max(0,c.pos[1]-floor)))/g;
+  let y=c.pos[1]+c.vy*age-.5*g*age*age;
+  if(age>groundAge){const b=age-groundAge,v=(g*groundAge-c.vy)*.24;y=floor+Math.max(0,v*b-.5*g*b*b);}
+  const travel=age<=groundAge?age:groundAge+(1-Math.exp(-(age-groundAge)*4))*.20;
+  const p=[c.pos[0]+c.vx*travel,Math.max(floor,y),c.pos[2]+c.vz*travel];
+  fragments.push({p,s:size,scale:[size,size,size],col:c.col,em:0,rot:mvQeuler(...c.spin.map(v=>v*age)),forgeSolid:true,forgeDeathFragment:true});
+ }
+ return {hidden,fragments};
+}
+function clear(){cache=null;frameData=null;if(overlay)overlay.style.display='none';}
+const previousSet=setClip;setClip=function(c){clear();return previousSet(c);};
+const previousLoad=load;load=function(n){clear();if(MODELS[n]){MODELS[n].meta=MODELS[n].meta||{};MODELS[n].meta.deathEffect=spec.id;}return previousLoad(n);};
+for(const model of Object.values(MODELS)){model.meta=model.meta||{};model.meta.deathEffect=spec.id;}
+const previousPose=forgeSamplePose;
+forgeSamplePose=function(t,d,repeat=false){
+ if(clip!=='death')return previousPose(t,d,repeat);
+ // Freeze the actual death choreography only at fracture onset. Timeline seeks are deterministic.
+ return previousPose(Math.min(t,d*spec.start),d,false);
+};
+const previousScene=sceneParticles;
+sceneParticles=function(){const old=previousScene();return clip==='death'&&frameData?old.concat(frameData.fragments):old;};
+function hideDuring(v,fn){
+ if(clip!=='death'||!frameData||v!==viewer)return fn();
+ const saved=[];
+ try{
+  for(const i of frameData.hidden){const p=v.parts[i];if(p){saved.push([p,p.st]);p.st=[4,4];}}
+  return fn();
+ }finally{for(const [p,st] of saved)p.st=st;}
+}
+function projectFactory(w,h){
+ const ya=viewer.yaw*Math.PI/180,pi=viewer.pitch*Math.PI/180,d=viewer.dist/viewer.zoom,t=viewer.target,eye=[t[0]+d*Math.cos(pi)*Math.sin(ya),t[1]+d*Math.sin(pi),t[2]+d*Math.cos(pi)*Math.cos(ya)],view=mvLookAt(eye,t,[0,1,0]),f=h/(2*Math.tan(.62/2));
+ return p=>{const a=vfxPoint(view,...p),depth=-a[2];return depth>.12?[w/2+a[0]*f/depth,h/2-a[1]*f/depth,f/depth]:null;};
+}
+function art(){
+ if(clip!=='death'||!frameData||!cache||frameData.u>=spec.cleanup){if(overlay)overlay.style.display='none';return;}
+ const u=frameData.u;if(u<.17){if(overlay)overlay.style.display='none';return;}
+ const base=document.getElementById(backend==='three'?'threecv':'cv');if(!base?.width||!base.height)return;
+ if(!overlay){overlay=document.createElement('canvas');overlay.id='forge-death-vfx';overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;';document.getElementById('viewport').append(overlay);}
+ const w=base.width,h=base.height;if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}
+ overlay.style.display='block';const ctx=overlay.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,w,h);
+ const {center,height,radius}=cache.data,project=projectFactory(w,h),color=profile(),origin=[center[0],Math.max(.2,center[1]),center[2]],a=C((u-spec.start)/.58),fade=1-E(a);
+ function glow(p,r,col,alpha){const q=project(p);if(!q||alpha<.004)return;const rr=Math.max(1,r*q[2]);let g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);g.addColorStop(0,col);g.addColorStop(.24,col+'bb');g.addColorStop(1,col+'00');ctx.globalAlpha=C(alpha);ctx.fillStyle=g;ctx.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2);}
+ function ring(rad,col,alpha,width){if(alpha<=.005)return;ctx.beginPath();for(let i=0;i<=64;i++){const t=i*Math.PI/32,q=project([center[0]+Math.cos(t)*rad,.055,center[2]+Math.sin(t)*rad]);if(!q)return;i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.closePath();ctx.strokeStyle=col;ctx.lineWidth=width;ctx.globalAlpha=C(alpha);ctx.stroke();}
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ const pulse=Math.exp(-(((u-.32)/.075)**2));glow(origin,height*.48,color,pulse*.68);glow(origin,height*.17,'#fff3d4',pulse*.90);
+ if(u>=spec.start){const q=project(origin),px=q?q[2]:40,r0=Math.max(.20,radius*.32),rad=r0+a*Math.max(.95,radius*1.72);
+ ring(rad,color,fade*.56,Math.max(1,px*.036*(1-a)));ring(rad*.94,'#fff0c8',fade*.36,Math.max(.8,px*.012));
+ for(let i=0;i<28;i++){
+  const angle=i*2.399963,travel=(.15+a*(.85+R(i*8)*1.5))*Math.max(.45,radius),y=Math.max(.06,origin[1]*(1-a)+Math.sin(a*Math.PI)*height*(.18+R(i*11)*.27)),p=[center[0]+Math.cos(angle)*travel,y,center[2]+Math.sin(angle)*travel],q=project(p),tail=project([p[0]-Math.cos(angle)*height*.09*fade,p[1]-.11*fade,p[2]-Math.sin(angle)*height*.09*fade]);
+  if(q&&tail){ctx.globalAlpha=fade*(.22+.48*R(i*3));ctx.strokeStyle=i%4===0?'#fff5dc':color;ctx.lineWidth=Math.max(.7,q[2]*.013*fade);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...tail.slice(0,2));ctx.lineTo(...q.slice(0,2));ctx.stroke();}
+  if(i%3===0)glow(p,height*.055,color,fade*.48);
+ }}
+ ctx.restore();ctx.save();ctx.globalCompositeOperation='source-over';
+ if(u>=spec.start)for(let i=0;i<11;i++){let b=i*2.399,r=(.25+a*.95)*Math.max(.4,radius);glow([center[0]+Math.cos(b)*r,.08+a*.25,center[2]+Math.sin(b)*r],height*(.13+a*.12),'#b2a28f',Math.sin(Math.PI*C(a))*.11);}
+ ctx.restore();
+}
+function installThree(){
+ if(!threeView||wrapped===threeView)return;
+ wrapped=threeView;const original=wrapped.draw;
+ wrapped.draw=function(...args){const result=hideDuring(viewer,()=>original.apply(this,args));art();return result;};
+}
+for(const K of [DomViewer,SoftViewer]){const original=K.prototype.render;K.prototype.render=function(...args){const result=hideDuring(this,()=>original.apply(this,args));if(this===viewer&&backend!=='three')art();return result;};}
+const previousEffects=forgeSampleEffects;
+forgeSampleEffects=function(dt,t,d,repeat=false){
+ const result=previousEffects(dt,t,d,repeat);installThree();
+ if(clip!=='death'){if(frameData||cache)clear();return result;}
+ const u=C(t/d),rank=viewer.star,budget=matchMedia('(max-width: 760px), (pointer: coarse)').matches?spec.mobileBudget:spec.desktopBudget;
+ if(u>=spec.start&&(!cache||cache.viewer!==viewer||cache.rank!==rank||cache.budget!==budget)){
+  cache={viewer,rank,budget,data:collect(viewer,rank,budget)};
+ }
+ if(cache){frameData={...sample(cache.data,u,d),u};}
+ else frameData={hidden:new Set(),fragments:[],u};
+ // Legacy death smoke/bursts are replaced by the dedicated shared art layer after fracture.
+ if(u>=spec.start)particles=[];
+ window.forgeDeathAudit={hero:id,rank,progress:u,sourceParts:cache?.data.parts.length||0,hidden:frameData.hidden.size,fragments:frameData.fragments.length,budget,finished:u>=spec.cleanup};
+ return result;
+};
+window.forgeDeathQA={spec,collect,sample,audit:()=>window.forgeDeathAudit,roster:()=>Object.keys(MODELS)};
+})();
