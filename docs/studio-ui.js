@@ -541,7 +541,7 @@ function magpieArt(t){
   let d=sub3(B,A),len=Math.hypot(...d);if(len<.025)return;
   let axis=norm(d),right=norm(cross3(axis,[0,1,0]));if(Math.hypot(...right)<.1)right=[1,0,0];let up=norm(cross3(right,axis)),n=Math.max(5,Math.min(17,Math.ceil(len*7))),pts=[];
   let tick=Math.floor(t*28),noise=(i,k)=>Math.sin((i+1)*127.1+(seed+1)*311.7+tick*74.7+k*19.9);
-  for(let i=0;i<=n;i++){let f=i/n,amp=Math.sin(Math.PI*f)*Math.min(.20,.045+len*.047);pts.push(add3(add3(mix3(A,B,f),right,noise(i,0)*amp),up,noise(i,1)*amp*.75));}
+  for(let i=0;i<=n;i++){let f=i/n,amp=Math.sin(Math.PI*f)*Math.min(.20,.045+len*.047);pts.push(add3(add3(mix3(A,B,f),right,noise(i,0)*amp),up,noise(i,1)*amp*.75+.16*Math.sin(Math.PI*f)));}
   beam(pts,w,col,a,core);
   for(let j=0;j<branches;j++){let i=Math.max(1,Math.min(n-2,Math.floor(n*(.28+j*.31)))),from=pts[i],side=j%2?1:-1,offset=add3(mul3(right,side*(.18+len*.045)),up,.12+.04*j),p1=add3(mix3(from,pts[i+1],.6),offset,.55),p2=add3(mix3(from,pts[Math.min(n,i+2)],.8),offset);beam([from,p1,p2],w*.27,col,a*.7,core);}
  }
@@ -569,34 +569,34 @@ function magpieArt(t){
   if(age>=0&&age<.28){glow(O,.49*E(1-age/.28),MGC.green,.88);glow(O,.29*Math.max(0,1-age/.19),MGC.pure,.95);ring([0,.065,0],.36+1.0*E(age/.28),.09,MGC.green,.66*(1-age/.28));}
   const ts=valid?targets():[targets()[0].map((x,i)=>i===2?Math.min(x,5.2):x)],es=enemies(),seen=new Set();
   for(let i=0;i<ts.length;i++){
-   let end=ts[i],start=i?ts[i-1]:O,arr=waveTime(i),begin=i?waveTime(i-1):fire,span=arr-begin,local=t-begin;
+   let end=ts[i],anchor=[end[0],1.96,end[2]],start=i?[ts[i-1][0],1.96,ts[i-1][2]]:O,arr=waveTime(i),begin=i?waveTime(i-1):fire,span=arr-begin,local=t-begin;
    // Pulse is not a permanent laser: it grows to the target, then dies from the tail.
-   if(local>=0&&t<arr+.20){let u=clamp(local/span,0,1),p=mix3(start,end,u),tail=clamp((t-arr)/.20,0,1),A=mix3(start,end,tail*.94),fade=1-tail;lightning(A,p,.095+Math.min(i,2)*.005,MGC.green,MGC.pure,.95*fade,31+i,2);glow(p,.20,MGC.mint,.7*fade);}
+   if(local>=0&&t<arr+.20){let u=clamp(local/span,0,1),p=mix3(start,anchor,u),tail=clamp((t-arr)/.20,0,1),A=mix3(start,anchor,tail*.94),fade=1-tail;lightning(A,p,.135+Math.min(i,2)*.008,MGC.green,MGC.pure,.98*fade,31+i,3);glow(p,.27,MGC.mint,.85*fade);}
    if(!valid)continue;
-   let b=t-arr;burst(end,b,true,i);
-   for(let j=0;j<es.length;j++){let e=es[j];if(Math.hypot(e[0]-end[0],e[2]-end[2])>1.1||seen.has(j))continue;seen.add(j);if(b>=0&&b<.27){let f=1-b/.27;lightning(end,e,.072,MGC.purple,MGC.white,.90*f,90+j,1);}burst(e,b,false,j);}
+   let b=t-arr;burst(end,b,true,i);if(b>=0&&b<.22){let f=1-b/.22;lightning(anchor,[end[0],.48,end[2]],.075,MGC.green,MGC.pure,.80*f,120+i,1);glow(anchor,.25+.16*(1-f),MGC.mint,.72*f);}
+   for(let j=0;j<es.length;j++){let e=es[j];if(Math.hypot(e[0]-end[0],e[2]-end[2])>1.1||seen.has(j))continue;seen.add(j);if(b>=0&&b<.27){let f=1-b/.27;lightning(anchor,[e[0],1.85,e[2]],.105,MGC.purple,MGC.white,.93*f,90+j,2);glow([e[0],1.85,e[2]],.23,MGC.violet,.70*f);}burst(e,b,false,j);}
   }
   return list;
  }
  // Attack: actual staff sweep surface, not disjoint cubes or a generic feather bolt.
  let samples=staffSamples(),edges=[];
- for(let sample of samples){let a=t-sample.t;if(a<-.006||a>.19)continue;edges.push({tip:sample.tip,inner:sample.inner,a:Math.max(0,1-a/.19)});}
- if(edges.length>1){ribbon(edges,MGC.purple,.88);beam(edges.map(x=>x.tip),.080,MGC.violet,.80,MGC.white);}
+ for(let sample of samples){let a=t-sample.t;if(a<-.006||a>.24)continue;edges.push({tip:sample.tip,inner:sample.inner,a:Math.max(0,1-a/.24)});}
+ if(edges.length>1){ribbon(edges,MGC.purple,.97);beam(edges.map(x=>x.tip),.105,MGC.violet,.90,MGC.white);}
  if(age<0&&age>-.18){let f=E((age+.18)/.18);glow(P,.19*f,MGC.purple,.57*f);glow(P,.10*f,MGC.white,.75*f);}
  if(age>=0&&age<.13){glow(O,.29*(1-age/.13),MGC.violet,.87);glow(O,.16*(1-age/.13),MGC.white,.95);}
  let dt=flight(),u=age/dt,end=targets()[0].slice();end[2]=Math.min(end[2]-.26,5.2);
  const fn=k=>O.map((x,i)=>x+(end[i]-x)*k+(i===1?[.02,.04,.01,.30][v]*Math.sin(Math.PI*k):i===0?[0,-.38,0,.08][v]*Math.sin(Math.PI*k):0));
  if(u>=0&&u<=1){
   let p=fn(u),d=norm(sub3(fn(Math.min(1,u+.03)),fn(Math.max(0,u-.03)))),right=norm(cross3(d,[0,1,0])),up=norm(cross3(right,d)),axis=v===1?right:up,ortho=v===1?up:right;
-  let pts=[];for(let i=0;i<=12;i++)pts.push(fn(Math.max(0,u-(12-i)*.032)));beam(pts,.15,MGC.purple,.63,MGC.violet);
+  let pts=[];for(let i=0;i<=12;i++)pts.push(fn(Math.max(0,u-(12-i)*.032)));beam(pts,.18,MGC.purple,.72,MGC.violet);
   if(v===2){
    beam([add3(p,d,-.46),add3(p,d,.21)],.105,MGC.violet,.95,MGC.white);for(let i of [-1,1])beam([add3(add3(p,d,-.31),right,.12*i),add3(p,d,.16)],.035,MGC.purple,.74);
   }else{
-   let arc=[],edge=[];for(let j=0;j<=18;j++){let a=-1.24+j*2.48/18,k=Math.cos(a),rr=.36+(v===1?.06:0),tip=add3(add3(p,axis,Math.sin(a)*rr),d,k*.23),inside=add3(add3(p,axis,Math.sin(a)*rr*.74),d,k*.23-.20*k);arc.push(tip);edge.push({tip,inner:inside,a:k});}
-   ribbon(edge,MGC.purple,.92);beam(arc,.055,MGC.violet,.95,MGC.white);
+   let arc=[],edge=[];for(let j=0;j<=18;j++){let a=-1.24+j*2.48/18,k=Math.cos(a),rr=.53+(v===1?.07:0),tip=add3(add3(p,axis,Math.sin(a)*rr),d,k*.30),inside=add3(add3(p,axis,Math.sin(a)*rr*.74),d,k*.30-.28*k);arc.push(tip);edge.push({tip,inner:inside,a:k});}
+   ribbon(edge,MGC.purple,.92);beam(arc,.085,MGC.violet,.98,MGC.white);
    for(let j of [-1,1]){let tip=add3(add3(p,axis,.27*j),d,-.04),tail=add3(add3(p,axis,.36*j),d,-.28);beam([tail,tip],.034,MGC.violet,.68);}
   }
-  glow(p,.27,MGC.purple,.48);
+  glow(p,.35,MGC.purple,.55);
  }
  if(valid&&u>1)burst(end,age-dt,false,v);
  return list;
