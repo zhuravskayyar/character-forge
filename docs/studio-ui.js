@@ -682,7 +682,7 @@ const C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(x);return x*x*(3-2*x);},L=(a,b,u)
 function K(t,k){for(let i=1;i<k.length;i++)if(t<=k[i][0])return L(k[i-1][1],k[i][1],E((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k.at(-1)[1];}
 function shell(j,c,r,ny,nx,paint){let dx=2*r[0]/nx,dy=2*r[1]/ny;for(let a=0;a<ny;a++)for(let b=0;b<nx;b++){let x=-r[0]+(b+.5)*dx,y=-r[1]+(a+.5)*dy,k=1-(x/r[0])**2-(y/r[1])**2;if(k<.10)continue;let z=r[2]*Math.sqrt(k);for(let sg of [-1,1])B(j,[c[0]+x,c[1]+y,c[2]+sg*z/2],[dx+.001,dy+.001,z+.002],paint(x,y,sg>0,a,b));}}
 function plume(n,p,at,rot,len,w,col,tip,st=[1,3],em=0){J(n,p,at,rot);for(let [f,d,h,c] of [[.24,1,.48,col],[.60,.84,.25,col],[.81,.61,.18,tip],[.94,.34,.10,tip]])B(n,[0,-len*f,0],[w*d,len*h,.10*d+.015],c,st,em);}
-J('Root',null,[0,0,0]);J('Body','Root',[0,.83,0]);J('Neck','Body',[0,.32,.27]);J('Head','Neck',[0,.37,.075]);J('Jaw','Head',[0,-.12,.24]);J('Tail','Body',[0,.13,-.45],[-112,0,0]);
+J('Root',null,[0,0,0]);J('Body','Root',[0,.83,0]);J('Neck','Body',[0,.32,.27]);J('Head','Neck',[0,.37,.075]);J('Jaw','Head',[0,-.12,.24]);J('Tail','Body',[0,.13,-.45],[112,0,0]);
 shell('Body',[0,.03,0],[.51,.49,.59],8,8,(x,y,f,a,b)=>f?(y<-.18?sand:(a+b)%4===0?ivory:cream):(y>.03?tan:cream));
 shell('Neck',[0,.15,.025],[.30,.31,.29],6,6,(x,y,f,a,b)=>f?ivory:(a+b)%3===0?sand:cream);
 shell('Head',[0,.015,0],[.32,.30,.30],7,7,(x,y,f,a,b)=>y<-.15?sand:(a+b)%5===0?ivory:cream);
@@ -735,7 +735,7 @@ function pose(t,initial=false){
  if(cl==='jump'||cl==='victory'){let f=cl==='jump'?Math.sin(Math.PI*u):Math.sin(2*Math.PI*u)**2;root[1]=.42*f;pitch=-10*f;wing=55*f;head=-12*f;tail=12*f;}
  if(cl==='death')dead=E((u-.17)/.64);
  if(dead){root=[.12*dead,.38*dead,0];r('Root',0,0,-88*dead);wing=27*dead;pitch=8*dead;head=14*dead;}
- tr('Root',...root);r('Body',pitch,0,roll);tr('Neck',0,0,neckZ);r('Head',head,headYaw,-roll*.5);r('Jaw',jaw,0,0);r('Tail',-112+tail,4*s,0);
+ tr('Root',...root);r('Body',pitch,0,roll);tr('Neck',0,0,neckZ);r('Head',head,headYaw,-roll*.5);r('Jaw',jaw,0,0);r('Tail',112+tail,4*s,0);
  for(let sg of [-1,1]){let k=sg<0?'L':'R';r('Wing'+k,wingSweep*sg,0,sg*(12+wing));r('Wattle'+k,head*.18,0,sg*8+wing*.07);let blink=cl==='idle'?Math.max(0,1-Math.abs(u-.73)/.022):0;tr('Lid'+k,0,-.15*blink,0);tr('Eye'+k,0,0,-.075*blink);}
  viewer._fk(0);
  if(!dead)for(let sg of [-1,1]){let k=sg<0?'L':'R',phase=(u+(sg<0?0:.5))%1,swing=phase>.59,v=swing?(phase-.59)/.41:phase/.59,z=cl==='walk'?(swing?-.14+.28*E(v):.14-.28*v):0,up=cl==='walk'&&swing?.12*Math.sin(Math.PI*v):0;leg(k,[sg*.225,.065+up+(['jump','victory','knock'].includes(cl)?root[1]:0),z+root[2]*.35],sg*6);}
