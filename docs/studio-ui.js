@@ -1,11 +1,11 @@
-/* HEDGEHOG_NATIVE_V5_1 — full dorsal dome, swept quills, grounded paw combat */
+/* HEDGEHOG_NATIVE_V6 — compact anatomy, committed strikes, layered physical spray */
 (function installHedgehog(){
 'use strict';
 const H='hedgehog',joints=[],parts=[],baseEuler={},quills=[];
 const fur='#b67e50',cream='#f2c99a',tan='#e1af77',dark='#402920',brown='#70452d',red='#a63529';
 function J(n,p,t,br=[0,0,0]){joints.push({n,p,t,q:[0,0,0,1],br});baseEuler[n]=br;}
 function B(j,c,s,col,st=[1,3],em=0){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em});}
-J('Root',null,[0,0,0]);J('Body','Root',[0,.99,0]);J('Head','Body',[0,.39,.61]);
+J('Root',null,[0,0,0]);J('Body','Root',[0,1.04,0]);J('Head','Body',[0,.43,.48]);
 // Stepped ellipsoid: every horizontal layer narrows at its top/bottom and sides.
 function rounded(j,center,radii,rows,cols,paint){
  const [cx,cy,cz]=center,[rx,ry,rz]=radii,dy=2*ry/rows,dx=2*rx/cols;
@@ -18,19 +18,19 @@ function rounded(j,center,radii,rows,cols,paint){
  }
 }
 // Long, low rear-heavy ellipsoid. One continuous dorsal shell and a separate forward head.
-const shell={c:[0,.045,-.24],r:[.73,.65,.93]};
-rounded('Body',shell.c,shell.r,8,9,(x,y,front)=>!front||y>.30?'#60402e':Math.abs(x)<.43&&y>-.45?'#dca66e':fur);
+const shell={c:[0,.065,-.11],r:[.655,.61,.745]};
+rounded('Body',shell.c,shell.r,7,9,(x,y,front)=>!front||y>.30?'#60402e':Math.abs(x)<.43&&y>-.45?'#dca66e':fur);
 B('Body',[0,-.35,.49],[.46,.12,.08],brown);B('Body',[0,-.35,.54],[.16,.14,.05],'#b98747');B('Body',[0,-.35,.57],[.08,.07,.02],dark);
 // Tiny neck knot on the chest, no wrap-around band or quills on the head.
 J('Scarf','Body',[-.20,.12,.58],[0,0,-12]);B('Scarf',[0,0,0],[.15,.10,.08],red);B('Scarf',[-.06,-.10,.015],[.10,.17,.06],'#8c2c24');
-rounded('Head',[0,.015,0],[.43,.34,.43],6,7,(x,y,front)=>front?tan:'#9a6242');
-B('Head',[0,-.08,.32],[.55,.29,.26],cream);B('Head',[0,-.065,.48],[.34,.22,.21],cream);B('Head',[0,-.025,.61],[.17,.145,.12],'#30221d');B('Head',[0,-.19,.47],[.17,.035,.045],'#694132');
+rounded('Head',[0,.015,0],[.47,.375,.455],6,7,(x,y,front)=>front?tan:'#9a6242');
+B('Head',[0,-.08,.345],[.59,.31,.26],cream);B('Head',[0,-.065,.50],[.36,.23,.21],cream);B('Head',[0,-.025,.635],[.19,.15,.13],'#30221d');B('Head',[0,-.19,.47],[.17,.035,.045],'#694132');
 for(const side of [-1,1]){
  const k=side<0?'L':'R';
- J('Ear'+k,'Head',[side*.35,.25,.02],[0,0,-side*16]);B('Ear'+k,[0,.08,0],[.24,.29,.19],fur);B('Ear'+k,[0,.08,.105],[.14,.18,.045],'#b77564');
- J('Eye'+k,'Head',[side*.21,.09,.38]);B('Eye'+k,[0,0,0],[.20,.20,.055],'#f6dfb4');B('Eye'+k,[-side*.025,-.015,.034],[.105,.15,.04],'#30221d');B('Eye'+k,[-side*.05,.035,.057],[.035,.035,.015],'#fff4d8');J('Brow'+k,'Head',[side*.21,.21,.40],[0,0,side*13]);B('Brow'+k,[0,0,0],[.25,.075,.075],dark);
- J('Arm'+k,'Body',[side*.64,.12,.34]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
- B('Arm'+k,[0,-.15,0],[.29,.39,.33],fur);B('Elbow'+k,[0,-.14,0],[.30,.35,.34],tan);B('Elbow'+k,[0,-.19,0],[.34,.18,.37],brown);B('Fist'+k,[0,0,0],[.37,.31,.39],tan);for(let n=0;n<3;n++)B('Fist'+k,[(n-1)*.112,.045,.20],[.085,.15,.09],cream);B('Fist'+k,[-side*.17,-.045,.075],[.13,.19,.20],fur);
+ J('Ear'+k,'Head',[side*.38,.28,.02],[0,0,-side*16]);B('Ear'+k,[0,.08,0],[.24,.29,.19],fur);B('Ear'+k,[0,.08,.105],[.14,.18,.045],'#b77564');
+ J('Eye'+k,'Head',[side*.235,.105,.405]);B('Eye'+k,[0,0,0],[.20,.20,.055],'#f6dfb4');B('Eye'+k,[-side*.025,-.015,.034],[.105,.15,.04],'#30221d');B('Eye'+k,[-side*.05,.035,.057],[.035,.035,.015],'#fff4d8');J('Brow'+k,'Head',[side*.235,.235,.425],[0,0,side*13]);B('Brow'+k,[0,0,0],[.25,.075,.075],dark);
+ J('Arm'+k,'Body',[side*.57,.13,.31]);J('Elbow'+k,'Arm'+k,[0,-.39,0]);J('Fist'+k,'Elbow'+k,[0,-.37,0]);
+ B('Arm'+k,[0,-.17,0],[.32,.42,.34],fur);B('Elbow'+k,[0,-.16,0],[.32,.37,.35],tan);B('Elbow'+k,[0,-.19,0],[.34,.18,.37],brown);B('Fist'+k,[0,0,0],[.37,.31,.39],tan);for(let n=0;n<3;n++)B('Fist'+k,[(n-1)*.112,.045,.20],[.085,.15,.09],cream);B('Fist'+k,[-side*.17,-.045,.075],[.13,.19,.20],fur);
  J('Hip'+k,'Root',[side*.30,.55,.03]);J('Knee'+k,'Hip'+k,[0,-.32,0]);J('Foot'+k,'Knee'+k,[0,-.30,0]);B('Hip'+k,[0,-.11,0],[.37,.30,.41],brown);B('Knee'+k,[0,-.12,0],[.31,.27,.33],fur);B('Foot'+k,[0,.035,.11],[.39,.21,.56],dark);for(let n=0;n<3;n++)B('Foot'+k,[(n-1)*.12,.025,.40],[.08,.075,.065],'#b88d64');
  B('Arm'+k,[0,-.035,-.015],[.39,.20,.43],'#88624a',[2,3]);B('Arm'+k,[0,-.035,-.015],[.43,.12,.45],'#b49a7d',[3,3]);B('Elbow'+k,[0,-.18,.01],[.37,.13,.40],'#c38b4e',[3,3]);
 }
@@ -48,24 +48,24 @@ function quill(at,dir,len,w,row){
 }
 // Longitudinal dorsal strips, like overlapping shingles. No head sockets, no neck ring.
 // theta runs from the rear tip to the upper middle of the back; phi crosses the dome.
-for(let row=0;row<7;row++){const theta=[.32,.56,.81,1.05,1.29,1.53,1.78][row],N=[3,5,7,9,9,7,5][row];
+for(let row=0;row<7;row++){const theta=[.32,.56,.81,1.05,1.29,1.53,1.78][row],N=[3,5,7,8,8,7,5][row];
  for(let i=0;i<N;i++){const phi=-1.05+2.10*i/(N-1)+(row%2?.035:-.035),a=Math.sin(theta),x=a*Math.sin(phi),y=a*Math.cos(phi),z=-Math.cos(theta),noise=vfxRand(row*19+i);
   const at=[shell.c[0]+x*(shell.r[0]-.075),shell.c[1]+y*(shell.r[1]-.065),shell.c[2]+z*(shell.r[2]-.07)];
   const dir=vfxNorm([x*.51,y*.98+.07,-.70+z*.32]); // every shaft sweeps backward
-  const shoulder=row===6,edge=Math.abs(phi)>.8,L=(shoulder?.23:row<2?.37:.47)*(edge?.79:1)+.09*noise;
+  const edge=Math.abs(phi)>.8,L=[.19,.24,.35,.44,.47,.38,.20][row]*(edge?.75:1)+.065*noise;
   quill(at,dir,L,edge?.15:.19,row);
  }
 }
 // Wrap the short lower quills around the actual rear hemisphere, not the neck.
-for(let row=0;row<3;row++){const theta=[.40,.67,.91][row],a=Math.sin(theta),z=-Math.cos(theta),N=[4,5,6][row];
+for(let row=0;row<3;row++){const theta=[.40,.67,.91][row],a=Math.sin(theta),z=-Math.cos(theta),N=[3,4,5][row];
  for(let i=0;i<N;i++){const phi=1.38+i*(2*Math.PI-2*1.38)/(N-1),x=a*Math.sin(phi),y=a*Math.cos(phi);
   const at=[x*(shell.r[0]-.065),shell.c[1]+y*(shell.r[1]-.06),shell.c[2]+z*(shell.r[2]-.065)],dir=vfxNorm([x*.70,y*.48+.06,-.88+z*.21]);
-  quill(at,dir,.25+.07*vfxRand(row*29+i),.13,0);
+  quill(at,dir,.135+.045*vfxRand(row*29+i),.115,0);
  }
 }
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.3.1',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.4',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
-info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V5 · низький овальний корпус, суцільний дорсальний купол без голок на голові, п’ять ударів із фіксацією стоп. Баланс не змінено.'};
+info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V6 · компактний корпус, короткий круп, виразна морда, п’ять ударів з опорою та багатофазний залп. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
 const dist=()=>training.preset==='auto'?(clip==='cast'?2.8:1.55):training.preset==='near'?1.55:training.preset==='far'?6:training.distance;
 const E=x=>forgeEase(x);
@@ -74,7 +74,7 @@ let lab={stacks:0,charge:0,hp:600,mode:'',trigger:false,dir:'rear'};
 function reset(rank=star){lab={stacks:0,charge:0,hp:info[H].hp[rank-1],mode:'',trigger:false,dir:'rear'};}
 const variant=()=>((attackIndex-1)%5+5)%5;
 function arm(k,target){
- const W=viewer.W,I=viewer.jidx,B=W[I.Body],side=k==='L'?-1:1,origin=vfxPoint(B,side*.64,.12,.34),delta=target.map((v,i)=>v-origin[i]),d=Math.hypot(...delta)||.001,unit=delta.map(v=>v/d),l=clamp(d,.065,.755),a=.39,b=.37,end=origin.map((v,i)=>v+unit[i]*l),along=(a*a-b*b+l*l)/(2*l),height=Math.sqrt(Math.max(0,a*a-along*along)),pole=vfxPoint(B,side*1.18,-.30,.30).map((v,i)=>v-origin[i]),dot=pole.reduce((s,v,i)=>s+v*unit[i],0),perp=vfxNorm(pole.map((v,i)=>v-dot*unit[i])),elbow=origin.map((v,i)=>v+unit[i]*along+perp[i]*height);
+ const W=viewer.W,I=viewer.jidx,B=W[I.Body],side=k==='L'?-1:1,origin=vfxPoint(B,side*.57,.13,.31),delta=target.map((v,i)=>v-origin[i]),d=Math.hypot(...delta)||.001,unit=delta.map(v=>v/d),l=clamp(d,.065,.755),a=.39,b=.37,end=origin.map((v,i)=>v+unit[i]*l),along=(a*a-b*b+l*l)/(2*l),height=Math.sqrt(Math.max(0,a*a-along*along)),pole=vfxPoint(B,side*1.18,-.30,.30).map((v,i)=>v-origin[i]),dot=pole.reduce((s,v,i)=>s+v*unit[i],0),perp=vfxNorm(pole.map((v,i)=>v-dot*unit[i])),elbow=origin.map((v,i)=>v+unit[i]*along+perp[i]*height);
  W[I['Arm'+k]]=mvTRS(origin,mvSwing([0,-1,0],vfxNorm(elbow.map((v,i)=>v-origin[i]))));W[I['Elbow'+k]]=mvTRS(elbow,mvSwing([0,-1,0],vfxNorm(end.map((v,i)=>v-elbow[i]))));const f=vfxNorm(end.map((v,i)=>v-elbow[i]));W[I['Fist'+k]]=mvTRS(end,mvSwing([0,0,1],f));
 }
 function leg(k,target){
@@ -87,30 +87,29 @@ function pose(t,initial=false){
  const P=viewer.pose,I=viewer.jidx,C=initial?'idle':clip,u=clamp(t/(initial?3.2:D()),0,1),a=u*2*Math.PI,s=Math.sin(a),bell=Math.sin(Math.PI*u);
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let targets={L:[-.54,.03,.62],R:[.54,.03,.62]},feet={L:[-.32,.071,.04],R:[.32,.071,.04]},wind=0,hit=0,flare=0;
+ let targets={L:[-.52,.03,.62],R:[.52,.03,.62]},feet={L:[-.32,.071,.04],R:[.32,.071,.04]},wind=0,hit=0,flare=0;
  r('Body',3+1.6*s,2*s,1.4*s);r('Head',-3+2*s,-4*s,2*s);tr('Body',0,.025*s,0);r('Scarf',0,8*s,-12+5*s);
  if(C==='walk'){
   tr('Root',.025*s,.025*(1-Math.cos(2*a)),0);for(let k of ['L','R']){let d=k==='L'?-1:1,phase=(u+(k==='L'?0:.5))%1,swing=phase>.58,tt=swing?(phase-.58)/.42:phase/.58;feet[k]=[d*.32,.071+(swing?.13*Math.sin(Math.PI*tt):0),swing?-.16+.32*E(tt):.16-.32*tt];targets[k]=[d*.57,-.04,.46+.15*s*d];}
   r('Body',7,7*s,3*s);r('Head',-5,-4*s,-2*s);r('Scarf',7*Math.sin(a-.65),9*s,-12+7*Math.sin(a-.4));
  }
  if(C==='attack'){
- const v=variant(),k=v%2===0?'L':'R',other=k==='L'?'R':'L',side=k==='L'?-1:1,hook=v===1||v===2,upper=v===3;
- wind=K(u,[[0,0],[.16,.65],[.29,1],[.43,0],[1,0]]);
- hit=K(u,[[0,0],[.29,0],[.46,1],[.57,.82],[.80,.18],[1,0]]);
- const step=K(u,[[0,0],[.18,.15],[.35,.8],[.46,1],[.66,.92],[1,0]]);
- tr('Root',side*.06*(wind-hit),-.065*wind+.015*hit,.36*step-.04*wind);
- r('Body',-9*wind+10*hit,side*(hook?32:22)*wind-side*(hook?30:19)*hit,side*(8*wind-5*hit));
- r('Head',-3*wind-3*hit,-side*(hook?20:14)*wind+side*(hook?19:12)*hit,0);
- // Lead foot steps, rear foot is planted through impact; recovery returns to guard.
+ const v=variant(),k=v%2===0?'L':'R',other=k==='L'?'R':'L',side=k==='L'?-1:1,hook=v===1||v===2,upper=v===3,double=v===4;
+ wind=K(u,[[0,0],[.12,.25],[.28,1],[.40,.28],[.48,0],[1,0]]);
+ hit=K(u,[[0,0],[.28,0],[.40,.48],[.48,1],[.59,.78],[.72,.35],[.90,0],[1,0]]);
+ const step=K(u,[[0,0],[.12,0],[.30,.64],[.41,1],[.66,1],[.92,0],[1,0]]);
+ const lift=K(u,[[0,0],[.12,0],[.26,.085],[.41,0],[.67,0],[.80,.065],[.92,0],[1,0]]);
+ const load=K(u,[[0,0],[.28,1],[.47,0],[1,0]]);
+ tr('Root',double?0:side*(.08*wind-.045*hit),-(upper?.15:.085)*load+(upper?.055:.012)*hit,.35*step-.07*wind);
+ r('Body',3+(upper?14:-12)*wind+(upper?-15:12)*hit,double?0:side*(hook?39:upper?25:22)*wind-side*(hook?33:upper?20:19)*hit,double?0:side*(10*wind-7*hit));
+ r('Head',-3-7*wind+2*hit,double?0:-side*(hook?28:16)*wind+side*(hook?23:12)*hit,0);
  for(const hand of ['L','R']){let d=hand==='L'?-1:1,lead=hand===k;
-  feet[hand]=[d*.34,.071+(lead?.075*Math.sin(Math.PI*step):0),lead?.04+.30*step:.04];
-  r('Hip'+hand,lead?-16*step+8*wind:8*step,0,d*(3+3*wind));
-  r('Knee'+hand,lead?22*wind+7*step:12*wind+5*step,0,0);r('Foot'+hand,lead?9*step-6*wind:-8*step,0,0);
+  feet[hand]=[d*(.32+(lead?.035*step:0)),.071+(lead?lift:0),lead?.04+.30*step:.04];
  }
- const guard=[side*.54,.03,.62],back=[side*(hook?.98:.72),upper?-.35:.01,hook?.23:.20];
- targets[k]=K(u,[[0,guard],[.16,[side*.60,.15,.48]],[.29,back],[.38,[side*(hook?.66:.43),upper?-.03:.18,.63]],[.46,[side*(hook?.22:.30),upper?.24:.06,1.05]],[.57,[side*(hook?-.13:.24),upper?.28:.05,.91]],[.76,[side*.60,.14,.56]],[1,guard]]);
- targets[other]=[-side*(.54+.06*wind),.03+.04*wind,.62-.08*hit];
- if(v===4){r('Body',-14*wind+18*hit,0,0);r('Head',-4*wind,0,0);for(const hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=K(u,[[0,[d*.54,.03,.62]],[.29,[d*.86,.12,.15]],[.38,[d*.64,.20,.63]],[.46,[d*.30,.06,1.05]],[.57,[d*.24,.18,.79]],[.76,[d*.62,.14,.56]],[1,[d*.54,.03,.62]]]);}}
+ const guard=[side*.52,.03,.62],back=[side*(hook?.98:.78),upper?-.39:.02,hook?.23:.17];
+ targets[k]=K(u,[[0,guard],[.12,[side*.60,.10,.53]],[.28,back],[.36,[side*(hook?.85:.57),upper?-.24:.07,.48]],[.48,[side*(hook?.19:.25),upper?.31:.06,1.08]],[.59,[side*(hook?-.16:.18),upper?.38:.05,.91]],[.73,[side*.58,.09,.65]],[.92,guard],[1,guard]]);
+ targets[other]=[-side*(.52+.08*wind),.03+.09*wind,.62-.09*hit];
+ if(double){r('Body',3-16*wind+19*hit,0,0);r('Head',-3-5*wind,0,0);for(const hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=K(u,[[0,[d*.52,.03,.62]],[.28,[d*.90,.08,.14]],[.38,[d*.63,.10,.60]],[.48,[d*.27,.06,1.09]],[.61,[d*.26,.08,.90]],[.79,[d*.60,.10,.59]],[1,[d*.52,.03,.62]]]);}}
  }
  if(C==='cast'){
   wind=K(u,[[0,0],[.18,.45],[.34,1],[.40,1],[.46,0],[1,0]]);
@@ -125,7 +124,7 @@ function pose(t,initial=false){
  for(let q of quills){
   let pulse=(C==='idle'||C==='walk')?1.6*(Math.sin(a-q.row*.45)-Math.sin(-q.row*.45)):0;
   let local=C==='hit'?(lab.dir==='rear'?1:lab.dir==='side'?Math.max(0,q.at[0]/.6):0):1;
-  let erect=flare*local*(q.dir[1]<-.1?7:19),flatten=C==='cast'?wind*13:0;
+  const wave=C==='cast'?K(u,[[0,0],[.14+(.06*(6-q.row)/6),0],[.30+(.06*(6-q.row)/6),1],[.40,1],[.46,0],[1,0]]):0;let erect=flare*local*(q.dir[1]<-.1?7:23),flatten=C==='cast'?wave*17:0;
   // negative local Z sweep is preserved; only pitch and minor lateral spread change.
   r(q.n,q.rx+erect-flatten+pulse,q.dy*(1+.16*flare*local),0);
  }
@@ -155,7 +154,7 @@ function spraySockets(release){
   const aimed=i<targets.length,T=aimed?targets[i]:null,angle=aimed?Math.atan2(T[0],T[1]):(i-targets.length)*2.399963,dx=Math.sin(angle),dz=Math.cos(angle),rnd=vfxRand(i+19),forward=dz>.15;
   let src=sockets[0],score=-Infinity;
   for(let q of sockets){const v=q.d[0]*dx+q.d[2]*dz+(forward?q.p[1]*2.4:0)+vfxRand(i*91+q.q.row*17)*.12;if(v>score){score=v;src=q;}}
-  const p=src.p,delay=aimed?0:(i%4)*.021,duration=aimed?z*.10:.32+.10*rnd,R=2.6+.55*rnd;
+  const p=src.p,delay=aimed?0:(i%4)*.026,duration=aimed?z*.10:.27+.13*rnd,R=2.6+.55*rnd;
   const end=aimed?[T[0]*.91,1.17+(i%2)*.13,T[1]*.91]:[dx*R,.19+.25*rnd,dz*R];
   const control=forward?[p[0]+dx*.12,p[1]+1.03,p[2]+.32]:[p[0]+dx*.78,p[1]+.28+.22*rnd,p[2]+dz*.78];
   shots.push({p,control,end,delay,duration,aimed,rnd});
@@ -168,19 +167,21 @@ function quillFX(t,release=Q_RELEASE){
  for(let i=0;i<S.shots.length;i++){
   const q=S.shots[i],v=(age-q.delay)/q.duration;
   if(v>=0&&v<=1){
-   const p=curve(q,v),vel=q.p.map((x,k)=>2*(1-v)*(q.control[k]-x)+2*v*(q.end[k]-q.control[k])),f=vfxNorm(vel),L=.35+.17*q.rnd,at=d=>p.map((x,k)=>x+f[k]*d);
+   const p=curve(q,v),vel=q.p.map((x,k)=>2*(1-v)*(q.control[k]-x)+2*v*(q.end[k]-q.control[k])),f=vfxNorm(vel),L=(q.aimed?.58:.35)+.17*q.rnd,at=d=>p.map((x,k)=>x+f[k]*d);
    // Three-tone tapered physical projectile + one thin streak, not a glowing beam.
    fxLine(at(-L*.63),at(-L*.23),.095,'#553326',0);
    fxLine(at(-L*.23),at(L*.17),.075,'#ad7548',.08);
    fxLine(at(L*.17),at(L*.42),.037,'#ffdfa3',.48);
-   if(i%2===0&&v>.08)fxLine(curve(q,Math.max(0,v-.18)),at(-L*.63),.035,'#e1ae70',.30);
+   if(i%2===0&&v>.08){fxLine(curve(q,Math.max(0,v-.22)),at(-L*.63),.043,'#e1ae70',.30);if(q.aimed)fxLine(curve(q,Math.max(0,v-.27)),curve(q,Math.max(0,v-.15)),.023,'#ffe0a6',.38);}
   }else if(v>1&&age-q.delay-q.duration<.18&&(q.aimed||i%4===0)){
    const f=(age-q.delay-q.duration)/.18;
    fxBurst(q.end,f,27+i,['#ffdda0','#c38a54','#7a5239'],q.aimed?7:3);if(q.aimed&&f<.70){let r=.12+f*.42;for(let j=0;j<4;j++){let a=j*Math.PI/2+.24,b=a+.45;fxLine([q.end[0]+Math.cos(a)*r,q.end[1]+Math.sin(a)*r,q.end[2]],[q.end[0]+Math.cos(b)*r,q.end[1]+Math.sin(b)*r,q.end[2]],.036*(1-f),'#ffc984',.45);}}
   }
  }
  // Brief low dust fan, broken into staggered sectors rather than a full ring.
- if(age<.32){let u=age/.32;for(let i=0;i<10;i++){let a=Math.PI*.48+i*Math.PI*1.04/9,dx=Math.sin(a),dz=Math.cos(a),r=.62+u*1.55,y=.06+.07*Math.sin(Math.PI*u);fxLine([dx*r,y,dz*r],[dx*(r+.26),y+.025,dz*(r+.26)],.085*(1-u),'#927452',0);}}
+ if(age<.29){let u=age/.29;for(let i=0;i<12;i++){let a=Math.PI*.45+i*Math.PI*1.10/11,dx=Math.sin(a),dz=Math.cos(a),r=.54+u*1.75,y=.05+.13*Math.sin(Math.PI*u);fxLine([dx*r,y,dz*r],[dx*(r+.24+.10*vfxRand(i)),y+.025,dz*(r+.24)],.095*(1-u),'#a68a62',0);}}
+ // Directional backflash, a compact burst of short dry splinters rather than a glow sphere.
+ if(age<.12){let f=age/.12;for(let i=0;i<8;i++){let q=S.shots[(i*3)%S.shots.length],p=q.p,d=vfxNorm(q.control.map((x,k)=>x-p[k]));fxLine(p.map((x,k)=>x+d[k]*f*.18),p.map((x,k)=>x+d[k]*(.19+f*.23)),.05*(1-f),'#ffdfaa',.65);}}
 }
 function fx(){particles=[];flash=0;if(!viewer)return;let t=clock;
  if(clip==='cast'){
@@ -194,8 +195,19 @@ function fx(){particles=[];flash=0;if(!viewer)return;let t=clock;
  }
  if(clip==='attack'){
   let h=contact(),u=t/D(),k=variant()%2===0?'L':'R',hands=variant()===4?['L','R']:[k];
-  if(u>.35&&u<.55){let f=Math.sin(Math.PI*(u-.35)/.20);for(let hand of hands){let m=viewer.W[viewer.jidx['Fist'+hand]],p=vfxPoint(m,0,0,.13),d=vfxNorm([m[8],m[9],m[10]]);fxLine(p.map((x,j)=>x-d[j]*.25),p,.045*f,'#c7a077',.12);}}
-  if(h&&t>=h.time&&t<h.time+.22){let v=(t-h.time)/.22;fxBurst(h.point,v,9,['#fff0c4','#dba56b','#95613d'],10);}
+  if(u>.35&&u<.59){
+   let f=Math.sin(Math.PI*(u-.35)/.24),style=variant();
+   for(let hand of hands){let m=viewer.W[viewer.jidx['Fist'+hand]],p=vfxPoint(m,0,0,.13),d=vfxNorm([m[8],m[9],m[10]]),side=hand==='L'?-1:1;
+    fxLine(p.map((x,j)=>x-d[j]*.34),p,.052*f,'#d7ad79',.23);
+    // Hook and uppercut get a compact oriented crescent; jab stays straight and narrow.
+    if(style===1||style===2||style===3){for(let j=0;j<4;j++){let a=j*.24,b=a+.24,at=a=>style===3?[p[0],p[1]-.28*Math.sin(a),p[2]-.30*(1-Math.cos(a))]:[p[0]+side*.34*Math.sin(a),p[1]-.045,p[2]-.34*(1-Math.cos(a))];fxLine(at(a),at(b),.045*f*(1-j*.15),'#f5cb91',.27);}}
+   }
+  }
+  if(h&&t>=h.time&&t<h.time+.24){
+   let v=(t-h.time)/.24,p=h.point;fxBurst(p,v,9,['#fff0c4','#dba56b','#95613d'],12);
+   if(v<.6){let f=1-v/.6,r=.12+.40*v;for(let j=0;j<6;j++){let a=j*Math.PI/3+.12;fxLine([p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,p[2]],[p[0]+Math.cos(a+.37)*r,p[1]+Math.sin(a+.37)*r,p[2]],.044*f,'#ffe2ac',.50);}}
+   if(v<.85){for(let j=0;j<4;j++){let a=j*Math.PI/2+.5,r=.16+v*.45;fxLine([p[0]+Math.cos(a)*r,.065,p[2]+Math.sin(a)*r],[p[0]+Math.cos(a)*(r+.15),.085,p[2]+Math.sin(a)*(r+.15)],.07*(1-v),'#9f805a',0);}}
+  }
  }
 }
 function labRender(){let el=document.getElementById('hedgeLabStatus');if(el)el.textContent='HP '+lab.hp.toFixed(0)+' / '+info[H].hp[star-1]+' · Стаки '+lab.stacks+'/5 · Спина '+lab.charge.toFixed(0)+'/'+(info[H].hp[star-1]*.2).toFixed(0)+(lab.mode?' · '+lab.mode:'');}
