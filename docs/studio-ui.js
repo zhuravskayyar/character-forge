@@ -437,22 +437,45 @@ function contact(){return training.enabled&&['attack','cast'].includes(clip)&&di
 function ring(p,rad,y,w,c,n=18){if(w<.009)return;for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;fxLine([p[0]+rad*Math.cos(a),y,p[2]+rad*Math.sin(a)],[p[0]+rad*Math.cos(b),y,p[2]+rad*Math.sin(b)],w,c,.55);}}
 function cross(p,size,col){vfxP(p,size,col,.72,[size*.32,size, size*.24]);vfxP(p,size,col,.72,[size,size*.32,size*.24]);}
 function path(a,b,u,side,q){return a.map((v,k)=>v+(b[k]-v)*u+(k===1?Math.sin(Math.PI*u)*(q?.60:.23):k===0?Math.sin(Math.PI*u)*side*.28:0));}
+function spark(p,size,col,em=.65,rot=0){if(size>.008)vfxP(p,size,col,em,[size*.35,size,size*.35],mvQeuler(0,0,rot));}
+function glow(p,size,col,em=.75){if(size>.008)vfxP(p,size,col,em,[size,size,size],mvQeuler(35,45,20));}
+function ribbon(fn,u,n,width,outer,core){
+ for(let i=0;i<n;i++){let hi=Math.max(0,u-i*.046),lo=Math.max(0,u-(i+1)*.046),f=1-i/n,w=width*(.24+.76*f);
+  fxLine(fn(lo),fn(hi),w,outer,.28);if(i<Math.ceil(n*.7))fxLine(fn(lo),fn(hi),w*.39,core,.92);
+ }
+}
+function featherBolt(p,d,w,outer,core){let n=norm(d),a=t=>p.map((x,i)=>x+n[i]*t),side=norm([n[2],0,-n[0]]);
+ fxLine(a(-.27),a(.21),w*.35,core,.9);
+ for(let i=0;i<3;i++){let base=a(-.03-i*.075),end=a(-.14-i*.075);for(let sign of [-1,1])fxLine(base,end.map((x,k)=>x+side[k]*sign*w*(1-i*.17)),w*.26,outer,.42);}
+ glow(a(.15),w*.55,core,.95);
+}
+function petal(p,angle,r,h,w,col){let a=[p[0]+Math.cos(angle)*r,p[1],p[2]+Math.sin(angle)*r],b=[p[0]+Math.cos(angle)*r*1.25,p[1]+h,p[2]+Math.sin(angle)*r*1.25];fxLine(a,b,w,col,.45);}
 function fx(){
- particles=[];flash=0;if(!viewer)return;let t=clock,q=clip==='cast',combat=q||clip==='attack',W=viewer.W,I=viewer.jidx;
- if(!combat){if(clip==='idle'&&star>=2){let c=vfxPoint(W[I.Crystal],0,0,0);for(let i=0;i<4;i++){let a=t*2+i*1.57;vfxP([c[0]+.16*Math.cos(a),c[1]+.15*Math.sin(a*1.4),c[2]+.16*Math.sin(a)],.034,gem,.65);}}if(clip==='stun'){let h=vfxPoint(W[I.Head],0,.55,0);for(let i=0;i<3;i++){let a=t*3+i*2.094;vfxP([h[0]+.32*Math.cos(a),h[1],h[2]+.32*Math.sin(a)],.09,'#e9c779',.5);}}return;}
- const start=release(),dt=flight(),age=t-start,green=q?gem:'#a8c9ff',light=q?mint:'#e3ecff';
- if(t<start&&t>start-.55){let f=E((t-start+.55)/.55),p=vfxPoint(W[I.Crystal],0,0,0);for(let i=0;i<9;i++){let a=t*7+i*2.39996,r=.35*(1-f)+.07;vfxP([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a*1.4),p[2]+r*Math.sin(a)],.045*f,green,.65);}if(q)ring([0,0,0],.55+.18*f,.055,.024*f,gem,16);}
- let dests=targets(),o=socket();
- for(let j=0;j<dests.length;j++){let end=dests[j].slice();end[2]=Math.min(end[2]-.26,5.2);let lag=q?j*.08:0,u=(age-lag)/dt;
-  if(u>=0&&u<=1){let p=path(o,end,u,j===1?1:j===2?-1:0,q);let n=q?8:6;for(let i=0;i<n;i++){let f=Math.max(0,u-i*.043),g=Math.max(0,u-(i+1)*.043);fxLine(path(o,end,g,j===1?1:j===2?-1:0,q),path(o,end,f,j===1?1:j===2?-1:0,q),(.075-i*.007)*(q?1:.65),i%2?green:light,.72);}vfxP(p,q?.18:.12,light,.8,[q?.17:.11,q?.22:.14,q?.17:.11],mvQeuler(0,0,u*260));if(q)cross([p[0],p[1]+.17,p[2]],.14,mint);}
-  if(u>1&&dist()<=5.2){let b=age-lag-dt,duration=q?3:.27,f=1-b/duration;if(f<=0)continue;
-   if(q){let pulse=1-b/.42;if(pulse>0){ring(end,.18+1.00*E(b/.42),.075,.052*pulse,gem,20);ring(end,.13+.74*E(b/.42),.11,.035*pulse,mint,16);}
-    let fade=Math.min(1,b/.10,f*3);ring(end,.63+.05*Math.sin(b*5),.055,.022*fade,gem,14);
-    for(let i=0;i<5;i++){let a=i*2.39996+b*.8,y=.30+((b*.65+i*.23)%1)*1.48,p=[end[0]+.47*Math.cos(a),y,end[2]+.47*Math.sin(a)];vfxP(p,.045*fade,i%2?gem:mint,.55);}
-    for(let i=0;i<2;i++){let phase=(b*.75+i*.5)%1;cross([end[0]+(i?-.22:.22),1.62+phase*.62,end[2]+.16],.16*Math.sin(Math.PI*phase)*fade,mint);}
-    if(star===3){for(let i=0;i<6;i++){let a=i*Math.PI/3+b*.42;vfxP([end[0]+.60*Math.cos(a),1.35+.09*Math.sin(b*3+i),end[2]+.60*Math.sin(a)],.09*fade,'#e2cc83',.55,[.06,.20,.07],mvQeuler(0,-a*57,0));}}
-   }else{for(let i=0;i<8;i++){let a=i*2.39996,r=.11+.30*(1-f);vfxP([end[0]+r*Math.cos(a),end[1]+r*Math.sin(a),end[2]+.13*(1-f)],.065*f,i%2?green:light,.65);}}
-  }
+ particles=[];flash=0;if(!viewer)return;let t=clock,q=clip==='cast',combat=q||clip==='attack',W=viewer.W,I=viewer.jidx,staffP=vfxPoint(W[I.Crystal],0,0,0);
+ const G='#19b97e',M='#63f7b2',L='#e0ffe8',B='#4c88c6',BL='#d6f1ff';
+ if(!combat){if(clip==='idle'){for(let i=0;i<(star===1?2:4);i++){let a=t*2*Math.PI/3.2+i*1.57;spark([staffP[0]+.15*Math.cos(a),staffP[1]+.10*Math.sin(a*2),staffP[2]+.15*Math.sin(a)],.035,M,.40,a*57);}}if(clip==='stun'){let h=vfxPoint(W[I.Head],0,.52,0);for(let i=0;i<3;i++){let a=t*3+i*2.094;spark([h[0]+.31*Math.cos(a),h[1],h[2]+.31*Math.sin(a)],.12,'#e9c779');}}return;}
+ const start=release(),dt=flight(),age=t-start,outer=q?G:B,core=q?L:BL;
+ if(t<start&&t>start-(q ? .86 : .33)){
+  let f=E((t-start+(q ? .86 : .33))/(q ? .86 : .33)),n=q?13:7,rad=(q ? .50 : .23)*(1-.68*f);
+  glow(staffP,(q ? .20 : .13)*f,core,.85);
+  for(let i=0;i<n;i++){let a=t*(q?9:15)+i*2*Math.PI/n,p=[staffP[0]+rad*Math.cos(a),staffP[1]+rad*.58*Math.sin(a*2),staffP[2]+rad*Math.sin(a)],a2=a-.22,b=[staffP[0]+rad*Math.cos(a2),staffP[1]+rad*.58*Math.sin(a2*2),staffP[2]+rad*Math.sin(a2)];fxLine(b,p,.032*f,outer,.65);if(i%3===0)spark(p,.07*f,core,.9,a*57);}
+  if(q){ring([0,0,0],.48+.38*f,.055,.025*f,G,22);for(let i=0;i<6;i++)petal([0,.08,0],i*Math.PI/3+t*.8,.52+.20*f,.20*f,.032*f,M);}
+ }
+ let o=socket(),valid=dist()<=5.2;
+ if(age>=0&&age<.24){let f=1-age/.24;glow(o,(q ? .35 : .23)*f,core,.92);for(let i=0;i<(q?10:5);i++){let a=i*2.39996,rr=.08+age*(q?2.3:1.5),p=[o[0]+rr*Math.cos(a),o[1]+rr*Math.sin(a),o[2]+.16];fxLine(o,p,.055*f,outer,.7);}}
+ for(let [j,dest] of targets().entries()){
+  let end=dest.slice();end[2]=Math.min(end[2]-.26,5.2);
+  let lag=q?j*.08:0,u=(age-lag)/dt,side=j===1?1:j===2?-1:0,fn=f=>path(o,end,f,side,q);
+  if(u>=0&&u<=1){let p=fn(u),d=fn(Math.min(1,u+.02)).map((x,i)=>x-fn(Math.max(0,u-.02))[i]);ribbon(fn,u,q?10:8,q ? .15 : .095,outer,core);featherBolt(p,d,q ? .20 : .13,q?M:B,core);if(q)for(let k=0;k<3;k++){let a=u*20+k*2.094,pp=[p[0]+.14*Math.cos(a),p[1]+.14*Math.sin(a),p[2]-.05];spark(pp,.07,M,.70,a*57);}}
+  if(u<=1||!valid)continue;
+  let b=age-lag-dt,duration=q?3:.35,f=1-b/duration;if(f<=0)continue;
+  if(!q){let h=Math.max(0,1-b/.15);if(h)glow(end,.30*h,BL,.95);for(let i=0;i<10;i++){let a=i*2.39996,r=.09+b*1.7,p=[end[0]+r*Math.cos(a),end[1]+r*Math.sin(a),end[2]-.10-b*.4];fxLine(p,[p[0]-.12*Math.cos(a)*f,p[1]-.12*Math.sin(a)*f,p[2]+.12*f],.052*f,i%3?B:BL,.70);}continue;}
+  let pulse=Math.max(0,1-b/.43),lift=Math.min(1,b/.10,f*4);
+  if(pulse>0){glow(end,.46*pulse,L,.9);ring(dest,.22+1.00*E(b/.43),.06,.062*pulse,G,20);ring(dest,.16+.70*E(b/.43),.085,.034*pulse,L,12);for(let i=0;i<6;i++)petal([dest[0],.12,dest[2]],i*Math.PI/3,.24+.31*E(b/.43),.82*E(b/.43),.052*pulse,M);}
+  ring(dest,.63+.05*Math.sin(b*5),.055,.027*lift,G,16);
+  for(let i=0;i<6;i++){let a=i*2.39996+b*.75,phase=(b*.68+i*.137)%1,rr=.51-.18*phase,p=[dest[0]+rr*Math.cos(a),.22+phase*1.68,dest[2]+rr*Math.sin(a)];spark(p,.075*lift*Math.sin(Math.PI*phase),i%3?M:L,.62,a*57);}
+  for(let i=0;i<2;i++){let phase=(b*.75+i*.5)%1;cross([dest[0]+(i?-.20:.20),1.68+phase*.70,dest[2]],.20*Math.sin(Math.PI*phase)*lift,L);}
+  if(star===3){for(let i=0;i<6;i++){let a=i*Math.PI/3+b*.38,rr=.60,mid=[dest[0]+rr*Math.cos(a),1.10,dest[2]+rr*Math.sin(a)];fxLine([mid[0],.48,mid[2]],[mid[0],1.70,mid[2]],.025*lift,'#b4dba4',.32);spark([mid[0],1.63+.06*Math.sin(b*5+i),mid[2]],.12*lift,'#f6df9f',.55,a*57);}}
  }
 }
 function reference(){
