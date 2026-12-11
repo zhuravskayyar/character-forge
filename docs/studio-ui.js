@@ -1,4 +1,4 @@
-/* HEDGEHOG_NATIVE_V5 — dorsal shell, swept quills, grounded paw combat */
+/* HEDGEHOG_NATIVE_V5_1 — full dorsal dome, swept quills, grounded paw combat */
 (function installHedgehog(){
 'use strict';
 const H='hedgehog',joints=[],parts=[],baseEuler={},quills=[];
@@ -19,11 +19,11 @@ function rounded(j,center,radii,rows,cols,paint){
 }
 // Long, low rear-heavy ellipsoid. One continuous dorsal shell and a separate forward head.
 const shell={c:[0,.045,-.24],r:[.73,.65,.93]};
-rounded('Body',shell.c,shell.r,9,9,(x,y,front)=>!front||y>.30?'#60402e':Math.abs(x)<.43&&y>-.45?'#dca66e':fur);
+rounded('Body',shell.c,shell.r,8,9,(x,y,front)=>!front||y>.30?'#60402e':Math.abs(x)<.43&&y>-.45?'#dca66e':fur);
 B('Body',[0,-.35,.49],[.46,.12,.08],brown);B('Body',[0,-.35,.54],[.16,.14,.05],'#b98747');B('Body',[0,-.35,.57],[.08,.07,.02],dark);
 // Tiny neck knot on the chest, no wrap-around band or quills on the head.
 J('Scarf','Body',[-.20,.12,.58],[0,0,-12]);B('Scarf',[0,0,0],[.15,.10,.08],red);B('Scarf',[-.06,-.10,.015],[.10,.17,.06],'#8c2c24');
-rounded('Head',[0,.015,0],[.43,.34,.43],7,7,(x,y,front)=>front?tan:'#9a6242');
+rounded('Head',[0,.015,0],[.43,.34,.43],6,7,(x,y,front)=>front?tan:'#9a6242');
 B('Head',[0,-.08,.32],[.55,.29,.26],cream);B('Head',[0,-.065,.48],[.34,.22,.21],cream);B('Head',[0,-.025,.61],[.17,.145,.12],'#30221d');B('Head',[0,-.19,.47],[.17,.035,.045],'#694132');
 for(const side of [-1,1]){
  const k=side<0?'L':'R';
@@ -51,12 +51,19 @@ function quill(at,dir,len,w,row){
 for(let row=0;row<7;row++){const theta=[.32,.56,.81,1.05,1.29,1.53,1.78][row],N=[3,5,7,9,9,7,5][row];
  for(let i=0;i<N;i++){const phi=-1.05+2.10*i/(N-1)+(row%2?.035:-.035),a=Math.sin(theta),x=a*Math.sin(phi),y=a*Math.cos(phi),z=-Math.cos(theta),noise=vfxRand(row*19+i);
   const at=[shell.c[0]+x*(shell.r[0]-.075),shell.c[1]+y*(shell.r[1]-.065),shell.c[2]+z*(shell.r[2]-.07)];
-  const dir=vfxNorm([x*.34,y*.61+.09,-.86+z*.22]); // every shaft sweeps backward
-  const shoulder=row===6,edge=Math.abs(phi)>.8,L=(shoulder?.22:row<2?.37:.49)*(edge?.74:1)+.055*noise;
+  const dir=vfxNorm([x*.51,y*.98+.07,-.70+z*.32]); // every shaft sweeps backward
+  const shoulder=row===6,edge=Math.abs(phi)>.8,L=(shoulder?.23:row<2?.37:.47)*(edge?.79:1)+.09*noise;
   quill(at,dir,L,edge?.15:.19,row);
  }
 }
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.3',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
+// Wrap the short lower quills around the actual rear hemisphere, not the neck.
+for(let row=0;row<3;row++){const theta=[.40,.67,.91][row],a=Math.sin(theta),z=-Math.cos(theta),N=[4,5,6][row];
+ for(let i=0;i<N;i++){const phi=1.38+i*(2*Math.PI-2*1.38)/(N-1),x=a*Math.sin(phi),y=a*Math.cos(phi);
+  const at=[x*(shell.r[0]-.065),shell.c[1]+y*(shell.r[1]-.06),shell.c[2]+z*(shell.r[2]-.065)],dir=vfxNorm([x*.70,y*.48+.06,-.88+z*.21]);
+  quill(at,dir,.25+.07*vfxRand(row*29+i),.13,0);
+ }
+}
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.3.1',name:'Їжачок-хитрячок',weapon:'none',attack:'bare_paws',skills:{q:{id:'quill_spray',radiusCells:2,base:[25,45,80],perStack:[15,25,40],maxStacks:5},passive:{id:'spiky_back',rear:[.2,.3,.4],side:[.1,.15,.2],triggerMaxHp:.2}}}};
 let ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#222820"/><text x="320" y="160" fill="#e8b880" font-size="26" text-anchor="middle" font-family="sans-serif">Їжачок-хитрячок</text><text x="320" y="205" fill="#c6a37b" font-size="18" text-anchor="middle" font-family="sans-serif">Бій двома лапами · без зброї</text></svg>');
 info[H]={name:'Їжачок-хитрячок',no:14,price:1,role:'melee',class:'Звір / Танк',origin:'Лісові',hp:[600,1080,1944],atk:[55,91,150],range:1,as:1,move:2,mana:60,ref,colors:[dark,fur,cream,red,brown,'#e6ac60'],q:'Колючий залп',qt:'Фізична шкода 25/45/80 + 15/25/40 за попередній стак, до 5. Радіус 2 клітини. Без перекату.',p:'Колюча спина',pt:'Спина −20/30/40% шкоди, боки −10/15/20%. Отримано зі спини 20% max HP — безкоштовний Q.',e2:'Міцніші голки і захист спини.',e3:'Посилені голки та накопичувана шкода.',notes:'V5 · низький овальний корпус, суцільний дорсальний купол без голок на голові, п’ять ударів із фіксацією стоп. Баланс не змінено.'};
 const D=()=>({idle:3.2,walk:.88,attack:1.04,cast:1.70,hit:.98,stun:1.6,knock:1.04,jump:1.04,victory:2.6,death:1.95})[clip]||1.2;
@@ -108,19 +115,19 @@ function pose(t,initial=false){
  if(C==='cast'){
   wind=K(u,[[0,0],[.18,.45],[.34,1],[.40,1],[.46,0],[1,0]]);
   flare=K(u,[[0,0],[.37,0],[.43,1],[.54,.42],[.67,.17],[1,0]]);
-  tr('Root',0,-.17*wind+.025*flare,0);r('Body',16+28*wind-23*flare,0,0);r('Head',-8-18*wind+7*flare,0,0);
+  tr('Root',0,-.17*wind+.025*flare,0);r('Body',3+41*wind-15*flare,0,0);r('Head',-3-18*wind+7*flare,0,0);
   for(let k of ['L','R']){let d=k==='L'?-1:1;feet[k]=[d*(.32+.06*wind),.071,.04];targets[k]=[d*(.54+.20*flare),.03-.17*wind,.62-.15*flare];}
  }
- if(C==='hit'||C==='knock'){let k=K(u,[[0,0],[.18,1],[.40,.48],[1,0]]),rear=lab.dir==='rear',side=lab.dir==='side';tr('Root',side?-.13*k:0,C==='knock'?.28*bell:0,side?0:(rear?.16:-.19)*k);r('Body',(rear?24:-17)*k,side?-12*k:0,side?17*k:5*k);r('Head',(rear?-13:9)*k,0,side?8*k:0);for(let hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=[d*(.48+.12*k),.08+.16*k,.51-.16*k];r('Knee'+hand,18*k,0,0);}flare=lab.trigger?K(u,[[0,0],[.17,1],[.45,.5],[1,0]]):0;}
+ if(C==='hit'||C==='knock'){let k=K(u,[[0,0],[.18,1],[.40,.48],[1,0]]),rear=lab.dir==='rear',side=lab.dir==='side';tr('Root',side?-.13*k:0,C==='knock'?.28*bell:0,side?0:(rear?.16:-.19)*k);r('Body',(rear?24:-17)*k,side?-12*k:0,side?17*k:5*k);r('Head',(rear?-13:9)*k,0,side?8*k:0);for(let hand of ['L','R']){let d=hand==='L'?-1:1;targets[hand]=[d*(.48+.12*k),.08+.16*k,.51-.16*k];r('Knee'+hand,18*k,0,0);}flare=(lab.trigger?1:lab.dir==='front'?0:.36)*K(u,[[0,0],[.17,1],[.45,.5],[1,0]]);}
  if(C==='stun'){r('Body',5*s,0,7*s);r('Head',7*s,10*Math.cos(a),8*s);}
  if(C==='jump'||C==='victory'){let k=C==='victory'?Math.sin(Math.PI*u*2)**2:bell;tr('Root',0,.48*k,0);for(let x of ['L','R']){r('Hip'+x,-22*k,0,0);r('Knee'+x,35*k,0,0);targets[x]=[(x==='L'?-1:1)*.61,.12+.50*k,.33];}r('Head',-10*k,0,0);}
  if(C==='death'){let k=K(u,[[0,0],[.25,.12],[.72,1],[1,1]]);r('Root',0,0,78*k);tr('Root',0,.52*k,0);r('Body',12*k,0,0);targets={L:[-.66,-.20,.30],R:[.66,-.20,.30]};}
  for(let q of quills){
   let pulse=(C==='idle'||C==='walk')?1.6*(Math.sin(a-q.row*.45)-Math.sin(-q.row*.45)):0;
   let local=C==='hit'?(lab.dir==='rear'?1:lab.dir==='side'?Math.max(0,q.at[0]/.6):0):1;
-  let erect=flare*local*19,flatten=C==='cast'?wind*13:0;
+  let erect=flare*local*(q.dir[1]<-.1?7:19),flatten=C==='cast'?wind*13:0;
   // negative local Z sweep is preserved; only pitch and minor lateral spread change.
-  r(q.n,q.rx-erect+flatten+pulse,q.dy*(1+.16*flare*local),0);
+  r(q.n,q.rx+erect-flatten+pulse,q.dy*(1+.16*flare*local),0);
  }
  let blink=C==='idle'?Math.max(0,1-Math.abs(u-.69)/.022):0;for(let k of ['L','R']){tr('Eye'+k,0,-.04*blink,-.08*blink);r('Brow'+k,0,0,(k==='L'?-1:1)*(13+wind*12));}
  viewer._fk(0);let body=viewer.W[I.Body];for(let k of ['L','R']){arm(k,vfxPoint(body,...targets[k]));if(['idle','walk','attack','cast','stun'].includes(C))leg(k,feet[k]);}
@@ -166,10 +173,10 @@ function quillFX(t,release=Q_RELEASE){
    fxLine(at(-L*.63),at(-L*.23),.095,'#553326',0);
    fxLine(at(-L*.23),at(L*.17),.075,'#ad7548',.08);
    fxLine(at(L*.17),at(L*.42),.037,'#ffdfa3',.48);
-   if(i%2===0&&v>.08)fxLine(curve(q,Math.max(0,v-.13)),at(-L*.63),.025,'#dca068',.16);
+   if(i%2===0&&v>.08)fxLine(curve(q,Math.max(0,v-.18)),at(-L*.63),.035,'#e1ae70',.30);
   }else if(v>1&&age-q.delay-q.duration<.18&&(q.aimed||i%4===0)){
    const f=(age-q.delay-q.duration)/.18;
-   fxBurst(q.end,f,27+i,['#ffdda0','#c38a54','#7a5239'],q.aimed?6:3);
+   fxBurst(q.end,f,27+i,['#ffdda0','#c38a54','#7a5239'],q.aimed?7:3);if(q.aimed&&f<.70){let r=.12+f*.42;for(let j=0;j<4;j++){let a=j*Math.PI/2+.24,b=a+.45;fxLine([q.end[0]+Math.cos(a)*r,q.end[1]+Math.sin(a)*r,q.end[2]],[q.end[0]+Math.cos(b)*r,q.end[1]+Math.sin(b)*r,q.end[2]],.036*(1-f),'#ffc984',.45);}}
   }
  }
  // Brief low dust fan, broken into staggered sectors rather than a full ring.
