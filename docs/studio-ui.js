@@ -1624,11 +1624,11 @@ if(id===H)load(H);
 })();
 
 
-/* MAVKA_NATIVE_V3 */
+/* MAVKA_NATIVE_V4 */
 (function installMavka(){
 'use strict';
 const H='mavka',joints=[],parts=[],baseEuler={},hair=[],skirts=[];
-const skin='#e9bb91',tan='#c58b65',cream='#f7d2a7',dark='#203624',deep='#304b2a',leaf='#557a34',lime='#91b74e',pale='#cedb85',ivory='#fff0c1',gold='#e6ac48',bark='#76502e',mint='#a5ff9b',green='#46d981',white='#eaffcc';
+const skin='#e9bb91',tan='#c58b65',cream='#f7d2a7',dark='#293923',deep='#40502a',leaf='#6d833b',lime='#a6be57',pale='#cedb85',ivory='#fff0c1',gold='#e6ac48',bark='#76502e',mint='#a5ff9b',green='#46d981',white='#eaffcc';
 function J(n,p,t,br=[0,0,0]){joints.push({n,p,t,q:[0,0,0,1],br});baseEuler[n]=br;}
 function B(j,c,s,col,st=[1,3],em=0){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em});}
 const C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(x);return x*x*(3-2*x);},L=(a,b,u)=>a+(b-a)*u,mix=(a,b,u)=>a.map((v,i)=>L(v,b[i],u));
@@ -1657,10 +1657,10 @@ shell('Pelvis',[0,.02,0],[.245,.19,.175],7,7,(x,y,f,a,b)=>a%3===0?deep:leaf);
 shell('Chest',[0,.09,0],[.265,.245,.173],8,8,(x,y,f,a,b)=>y>.09?skin:b%3===0?deep:leaf);
 for(let sg of [-1,1]){blade('BodiceCup'+sg,'Chest',[sg*.115,.15,.166],[4,sg*12,sg*17],.25,.245,leaf,deep);blade('BodiceSeam'+sg,'Chest',[sg*.13,.09,.181],[5,sg*15,-sg*11],.27,.085,lime,deep);blade('WaistLeaf'+sg,'Pelvis',[sg*.13,.16,.173],[5,sg*15,sg*14],.25,.17,leaf,deep);}
 B('Neck',[0,.055,0],[.16,.22,.16],skin);
-shell('Head',[0,.23,0],[.36,.40,.30],12,12,(x,y,f,a,b)=>f>0?(y<-.18?tan:skin):tan);
-B('Head',[0,.195,.303],[.085,.10,.065],cream);
-B('Head',[0,.09,.282],[.118,.023,.032],'#a65242');
-B('Head',[0,.079,.289],[.070,.014,.025],'#d78d74');
+shell('Head',[0,.23,0],[.36,.40,.30],12,12,(x,y,f,a,b)=>f>0?skin:tan);
+B('Head',[0,.195,.303],[.069,.082,.054],skin);B('Head',[0,.174,.329],[.061,.030,.025],cream);
+B('Head',[0,.09,.300],[.112,.018,.022],'#a65242');B('Head',[-.058,.102,.289],[.024,.018,.021],'#a65242');B('Head',[.058,.102,.289],[.024,.018,.021],'#a65242');
+B('Head',[0,.079,.304],[.070,.014,.019],'#d78d74');
 // Face, articulated hands, bare feet and leaf bracelets.
 for(let sg of [-1,1]){
  const k=sg<0?'L':'R';
@@ -1694,9 +1694,9 @@ function strand(n,p,at,curve,radii,col1,col2,rows=18){
  J(n,p,at);hair.push(n);
  for(let i=0;i<rows;i++){
   let u=(i+.5)/rows,pt=curve(u),prev=curve(i/rows),next=curve((i+1)/rows),d=next.map((x,k)=>Math.abs(x-prev[k])),r=radii(u);
-  B(n,pt,[r[0]*1.45+d[0],r[1]*1.30+d[1],r[2]*1.45+d[2]],col1);
-  B(n,[pt[0],pt[1],pt[2]-r[2]*.32],[r[0]*1.06+d[0],r[1]+d[1],r[2]*.95+d[2]],col2);
-  B(n,[pt[0]-r[0]*.37,pt[1]+.008,pt[2]],[r[0]*.35+d[0],r[1]*.83+d[1],r[2]*1.25+d[2]],i%4===0?leaf:col2);
+  B(n,pt,[r[0]*1.25+d[0],r[1]*1.22+d[1],r[2]*1.30+d[2]],col1);
+  B(n,[pt[0],pt[1],pt[2]+r[2]*.43],[r[0]*.78+d[0],r[1]+d[1],r[2]*.50+d[2]],col2);
+  B(n,[pt[0]-r[0]*.35,pt[1]+.008,pt[2]+r[2]*.48],[r[0]*.27+d[0],r[1]*.83+d[1],r[2]*.40+d[2]],i%4===0?leaf:col2);
  }
 }
 shell('Head',[0,.36,-.09],[.355,.35,.275],9,9,(x,y,f,a,b)=>(a+b)%5===0?deep:dark);
@@ -1705,15 +1705,23 @@ for(let i=0;i<7;i++){
  strand(n,'Head',[sg*.025,.58-offset,.16+i*.005],u=>[sg*(.32*u+.055*Math.sin(u*Math.PI)),-.085*u-.11*u*u,.035+.10*Math.sin(Math.PI*u)],u=>[.075*(1-.55*u),.031,.076*(1-.35*u)],deep,i%3===0?leaf:dark,12);
 }
 for(let i=0;i<10;i++){
- let a=(i-4.5)*.29,sg=a<0?-1:1,x=Math.sin(a)*.32,z=-.075-Math.cos(a)*.23,spread=.14+.11*Math.abs(Math.sin(a)),len=1.30+.13*(i%3);
- strand('Wave'+i,'Head',[x,.32,z],u=>[sg*(spread*Math.sin(Math.PI*u)+.13*Math.sin(u*2.7*Math.PI)),-len*u,-.27*Math.sin(u*Math.PI)-.08*u],u=>[.14*(1-.50*u),.035,.13*(1-.40*u)],i%3===0?deep:dark,i%3===0?leaf:deep,22);
- strand('Wave'+i+'Outer','Head',[x*1.1,.16,z-.10],u=>[sg*(.26*Math.sin(Math.PI*u)+.16*Math.sin(u*2.4*Math.PI+.4)),-1.40*u,-.22*Math.sin(u*Math.PI)-.12*u],u=>[.13*(1-.55*u),.036,.12*(1-.5*u)],deep,i%2?dark:leaf,19);
+ let a=(i-4.5)*.29,sg=a<0?-1:1,x=Math.sin(a)*.32,z=-.075-Math.cos(a)*.23,spread=.09+.11*Math.abs(Math.sin(a)),len=1.32+.16*(i%3);
+ strand('Wave'+i,'Head',[x,.32,z],u=>[sg*(spread*Math.sin(Math.PI*u)+.13*Math.sin(u*2.7*Math.PI)),-len*u,-.13*Math.sin(u*Math.PI)-.05*u],u=>[.125*(1-.60*u),.035,.115*(1-.50*u)],i%3===0?deep:dark,i%3===0?leaf:deep,18);
+ strand('Wave'+i+'Outer','Head',[x*1.1,.16,z-.10],u=>[sg*(.26*Math.sin(Math.PI*u)+.16*Math.sin(u*2.4*Math.PI+.4)),-1.40*u,-.22*Math.sin(u*Math.PI)-.12*u],u=>[.11*(1-.65*u),.036,.095*(1-.6*u)],deep,i%2?dark:leaf,16);
+}
+// Radial local axes: rotate yaw at the parent, then pitch the leaf outward.
+function radial(n,at,az,tilt,len,w,col,tip,st=[1,3]){
+ let pivot=n+'Pivot';J(pivot,'Pelvis',at,[0,az,0]);blade(n,pivot,[0,0,0],[-tilt,0,0],len,w,col,tip,st);skirts.push(n);
+}
+for(let sg of [-1,1])for(let i=0;i<2;i++){
+ let n='SideCurl'+sg+'_'+i;
+ strand(n,'Head',[sg*(.27+i*.05),.27-i*.11,-.03-i*.11],u=>[sg*(.11+.20*Math.sin(u*Math.PI*1.35)), -(1.13+i*.22)*u, -.09-.14*u+.06*Math.sin(u*6)],u=>[.11*(1-.66*u),.035,.10*(1-.55*u)],dark,i===0?deep:leaf,19);
 }
 for(let i=0;i<14;i++){
  let a=i*Math.PI/7,front=Math.cos(a),n='Skirt'+i,len=front>.72?.46:front>.15?.68:front>-.45?.84:1.04;
- blade(n,'Pelvis',[Math.sin(a)*.235,-.035,Math.cos(a)*.18],[-18,a*180/Math.PI,0],len,.235,i%3===0?lime:leaf,deep);skirts.push(n);
- if(front<.84){let q='UnderLeaf'+i;blade(q,'Pelvis',[Math.sin(a+.13)*.23,-.055,Math.cos(a+.13)*.18],[-24,(a+.13)*180/Math.PI,0],Math.min(1.16,len+.20),.245,i%3===0?ivory:deep,leaf,[2,3]);skirts.push(q);}
- if(front<.65){let q='Train'+i;blade(q,'Pelvis',[Math.sin(a)*.27,-.015,Math.cos(a)*.21],[-34,a*180/Math.PI,0],Math.min(1.27,len+.34),.29,i%2===0?ivory:deep,i%2===0?pale:lime,[3,3]);skirts.push(q);}
+ radial(n,[Math.sin(a)*.235,-.035,Math.cos(a)*.18],a*180/Math.PI,front>.7?14:front<-.4?23:28,len,.235,i%3===0?lime:leaf,deep);
+ if(front<.84){let q='UnderLeaf'+i;radial(q,[Math.sin(a+.13)*.23,-.055,Math.cos(a+.13)*.18],(a+.13)*180/Math.PI,24,Math.min(1.16,len+.20),.245,i%3===0?ivory:deep,leaf,[2,3]);}
+ if(front<.65){let q='Train'+i;radial(q,[Math.sin(a)*.27,-.015,Math.cos(a)*.21],a*180/Math.PI,30,Math.min(1.27,len+.34),.31,i%2===0?ivory:deep,i%2===0?pale:lime,[3,3]);}
  B('Pelvis',[Math.sin(a)*.25,.10+.035*Math.sin(a*2),Math.cos(a)*.196],[.113,.065,.083],bark);
 }
 for(let sg of [-1,1])for(let i=0;i<6;i++){let u=i/5;B('Pelvis',[sg*(.03+.19*u),.09+.085*u,.205-.025*u],[.055,.052,.045],i%2?bark:'#a17848');}
@@ -1730,9 +1738,16 @@ for(let sg of [-1,1]){
   blade(q+'Leaf',q,[0,.21,0],[0,0,sg*140],.18,.13,leaf,lime,[3,3]);flower(q+'Bloom',q,[0,.25,.02],[0,0,0],.64,[3,3]);
  }
 }
+// More branched floral crown: asymmetric tertiary branches and foliage.
+for(let sg of [-1,1]){
+ let n='Crown'+sg;
+ for(let i=0;i<3;i++){let q=n+'OuterTwig'+i;J(q,n,[sg*(.05+.075*i),.08+i*.13,-.04],[12,sg*10,-sg*(74-9*i)]);
+ for(let j=0;j<7;j++){let u=j/6;B(q,[sg*.08*u*u,.05+u*.32,0],[.062-.029*u,.065,.060-.028*u],j%2?bark:'#a57942',[3,3]);}
+ blade(q+'LeafA',q,[sg*.045,.22,0],[0,0,sg*125],.19,.13,leaf,lime,[3,3]);flower(q+'BloomA',q,[sg*.08,.37,.025],[0,0,0],.72,[3,3]);}
+}
 B('Head',[0,.66,.20],[.085,.20,.075],mint,[3,3],.65);
-const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V3 · довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
-const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
+const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V4 · довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
+const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
 const duration=()=>({idle:3.8,walk:1.12,attack:1.45,cast:5.3,hit:.72,stun:1.8,knock:1.18,jump:1.12,victory:3.2,death:2.2})[clip]||1.2;
 const variant=()=>((attackIndex-1)%3+3)%3,release=()=>[.43,.54,.48][variant()];
 let tier=0,mult=1,cache=new Map();
@@ -1747,7 +1762,7 @@ function pose(t,initial=false){
  const cl=initial?'idle':clip,u=C(t/(initial?3.8:duration())),a=u*Math.PI*2,I=viewer.jidx,P=viewer.pose;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];},w=Math.sin(a);
- let root=[0,-.024,0],pitch=1.6*w,yaw=4*w,roll=2*w,head=-2*w,arms=[[-8,0,-20],[-22,-10,27]],elbows=[[-13,0,-7],[-88,0,-10]],hands=[[0,0,-6],[-20,0,-12]],force=0,dead=0;
+ let root=[0,-.024,0],pitch=1.6*w,yaw=4*w,roll=2*w,head=-2*w,arms=[[-5,0,-19],[-14,-8,40]],elbows=[[-13,0,-7],[-18,0,98]],hands=[[0,0,-6],[-10,0,-10]],force=0,dead=0;
  if(cl==='walk'){root[1]-=.033*(1-Math.cos(2*a));pitch=5;yaw=7*w;roll=3*w;arms=[[24*w,0,-14],[-24*w,0,14]];elbows=[[-22,0,0],[-22,0,0]];}
  if(cl==='attack'){
   let f=release(),v=variant(),b=K(t,[[0,0],[f-.15,1],[f,0],[1.45,0]]),k=K(t,[[0,0],[f-.15,0],[f,1],[f+.16,.65],[1.45,0]]),j=v===1?0:1,sg=j===0?-1:1;
@@ -1769,7 +1784,7 @@ function pose(t,initial=false){
   for(let j=0;j<4;j++)r('Finger'+k+j,-8-force*11,0,(j-1.5)*4);
  }
  hair.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.54);r(n,b[0]+(n.startsWith('Sweep')?1:3)*v+force*5,b[1]+v*2,b[2]+v*2);});
- skirts.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.48);r(n,b[0]+v*(cl==='walk'?9:3)-force*4,b[1],b[2]+v*3);});
+ skirts.forEach((n,i)=>{let b=baseEuler[n],v=Math.sin(a-i*.48);r(n,b[0]+v*(cl==='walk'?7:2)-force*3,b[1],b[2]+v*3);});
  viewer._fk(0);
  if(!dead)for(let i=0;i<2;i++){
   let k=i?'R':'L',ph=(u+i*.5)%1,sw=ph>.59,v=sw?(ph-.59)/.41:ph/.59,z=cl==='walk'?(sw?-.18+.36*E(v):.18-.36*v):0,up=cl==='walk'&&sw?.13*Math.sin(Math.PI*v):0;
