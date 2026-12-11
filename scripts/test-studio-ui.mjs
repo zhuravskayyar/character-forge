@@ -43,4 +43,42 @@ for(const rank of [1,2,3]){
  }
 }
 assert.equal(hedgeErrors.length,0,hedgeErrors.join('\n'));await hedge.close();console.log('PASS hedgehog articulated legs, all stars and four poses');
+
+// Grey Wolf: distinct quadruped rig, Slark's round stacks and nonlethal Dark Pact.
+const wolf=await browser.newPage({viewport:{width:1440,height:900}}),wolfErrors=[];
+wolf.on('pageerror',e=>wolfErrors.push(String(e)));
+await wolf.goto(url+'/?hero=greywolf',{waitUntil:'domcontentloaded'});
+await wolf.waitForSelector('body[data-forge-ui="2"]');
+assert.equal(await wolf.locator('#name').textContent(),'Сірий Вовк');
+for(const rank of [1,2,3]){
+ await wolf.locator('#stars [data-star="'+rank+'"]').click();
+ const result=await wolf.evaluate(()=>{
+  let q=window.greyWolfQA,m=q.model;let good=true,hits=[],floor=true;
+  q.reset();training.enabled=true;training.preset='auto';
+  for(let c of ['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']){
+   setClip(c);paused=true;for(let i=0;i<=30;i++){q.pose(clipDuration()*i/30);
+    good=good&&viewer.W.every(a=>a&&Array.from(a).every(Number.isFinite));
+    if(c==='idle'||c==='walk')floor=floor&&['FL','FR','HL','HR'].every(k=>viewer.W[viewer.jidx[k+'Paw']][13]>=.052);
+   }
+  }
+  setClip('attack');paused=true;q.reset();for(let v=1;v<=3;v++){attackIndex=v;let h=q.contact();hits.push(!!h);if(h){q.pose(h.time);q.tick(.02,h.time);q.tick(.02,h.time+.01);}}
+  const stats=q.stats();training.preset='far';attackIndex++;let miss=q.contact();q.tick(.02,.4);let afterMiss=q.stats().stacks;
+  training.preset='auto';setClip('cast');paused=true;q.reset();let h=q.contact();q.pose(.82);q.tick(.02,.82);let pounce=q.stats().disarmed&&Math.abs(viewer.W[viewer.jidx.Root][14]-(trainingDistance()-1.28))<.001;
+  let pact=null;if(star===3){setClip('attack');paused=true;q.reset();training.preset='near';q.pose(0);for(let i=0;i<390;i++)q.tick(.02,0);pact=q.stats();}
+  q.reset();training.preset='auto';setClip('idle');paused=true;return {good,floor,hits,stats,miss,afterMiss,pounce,pact,parts:m.parts.length,joints:m.joints.length};
+ });
+ assert(result.good&&result.floor&&result.hits.every(Boolean)&&result.pounce,JSON.stringify(result));assert.equal(result.stats.stacks,3);assert.equal(result.afterMiss,3);assert.equal(result.miss,null);
+ if(rank===3){assert.equal(result.pact.pacts,1);assert.equal(result.pact.damageDone,300);assert.equal(result.pact.hp,1535);}
+ for(const view of ['front','side','back','iso']){
+  await wolf.locator('[data-view="'+view+'"]').click();await wolf.evaluate(()=>{seekTo(0);});
+  await wolf.waitForTimeout(100);await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-'+rank+'-'+view+'.png'});
+ }
+}
+for(const [action,time] of [['attack',.42],['cast',.55],['cast',1.0]]){
+ await wolf.evaluate(([c,t])=>{training.preset='auto';setClip(c);seekTo(t);},[action,time]);await wolf.waitForTimeout(120);
+ await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-'+action+'-'+time+'.png'});
+}
+await wolf.locator('[data-w=pact]').click();await wolf.evaluate(()=>seekTo(1.35));await wolf.waitForTimeout(120);await wolf.locator('.viewport').screenshot({path:'qa-screenshots/greywolf-dark-pact.png'});
+assert.equal(wolfErrors.length,0,wolfErrors.join('\n'));await wolf.close();console.log('PASS Grey Wolf all ranks / three contacts / miss / Pounce / Dark Pact');
+
 }finally{await browser?.close();server.close()}
