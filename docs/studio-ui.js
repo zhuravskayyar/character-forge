@@ -1457,7 +1457,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* CRAYFISH_SANDKING_V4 — low broad crayfish abdomen, articulated tail attacks + Burrowstrike */
+/* CRAYFISH_SANDKING_V5 — low broad crayfish abdomen, articulated tail attacks + Burrowstrike */
 (function sandKingCrayfish(){
 'use strict';
 const H='crayfish',model=MODELS[H],data=info[H],legacyPose=crayPose,legacyIK=crayFootIK;
@@ -1478,8 +1478,8 @@ for(let i=0;i<N;i++){let j=tailNames[i],f=i/(N-1),w=.53-.29*f,h=.19-.095*f;
 }
 // Five broad, flat overlapping uropod/telson lobes; no pointed stinger.
 for(let l=-2;l<=2;l++)for(let k=0;k<5;k++){let u=k/4,x=l*(.085+.059*u),z=-.035-.066*k+Math.abs(l)*.025;B('Fan',[x,.012,z],[.14+.025*u,.065,.09],k===4?'#dca460':l%2?'#a95334':'#c87943');B('Fan',[x,.051,z],[.085,.024,.075],'#e0a254');}
-Object.assign(data,{q:'Підземний прорив (Burrowstrike)',qt:'Заривається, проривається крізь ворогів на лінії та підкидає їх. Магічна шкода 1.8 ATK × сила заклять, оглушення 1.1/1.3/1.5 с; накладає їдку отруту. Прототип дальності 5.2 сценічних одиниць.',p:'Їдка отрута (Caustic Finale)',pt:'Успішна автоатака або Q позначає ціль на 3.5 с; повторне влучання оновлює тривалість. Позначена ціль має −15/20/25% швидкості атаки. При смерті — магічний вибух 1.2 ATK у радіусі 1 клітини, без рекурсивних вибухів.',e2:'Посилює сповільнення й оглушення прориву.',e3:'Епіцентр: три сейсмічні імпульси після виходу з землі; кожен 0.45 ATK магічної шкоди, радіус 2 клітини. Не накладають повторно отруту.',notes:'Sand King V4 · Рак із коротким широким 10-сегментним черевцем і плоским віялом, ліва клешня → права клешня → хвіст, 8 опорних лап, підземний рух, Caustic Finale та Епіцентр. Числа прототипні; існуючі базові характеристики, клас, ціна та ID збережені. Стенд демонструє події, не є повним рушієм автобою.'});
-model.meta={...(model.meta||{}),id:H,archetype:'Sand King (Underlords) + Epicenter (Chees ★3)',version:'sandking-v4',tailSegments:N,tailLinkLength:L,attackCycle:['ClawL','ClawR','Fan'],skills:{q:{id:'burrowstrike',damageATK:1.8,stun:[1.1,1.3,1.5],rangePreview:5.2,poison:true},p:{id:'caustic_finale',duration:3.5,attackSpeedReduction:[.15,.20,.25],deathDamageATK:1.2,radiusCells:1,recursive:false},star3:{id:'epicenter',pulses:3,damageATK:.45,radiusCells:2,poison:false}}};
+Object.assign(data,{q:'Підземний прорив (Burrowstrike)',qt:'Заривається, проривається крізь ворогів на лінії та підкидає їх. Магічна шкода 1.8 ATK × сила заклять, оглушення 1.1/1.3/1.5 с; накладає їдку отруту. Прототип дальності 5.2 сценічних одиниць.',p:'Їдка отрута (Caustic Finale)',pt:'Успішна автоатака або Q позначає ціль на 3.5 с; повторне влучання оновлює тривалість. Позначена ціль має −15/20/25% швидкості атаки. При смерті — магічний вибух 1.2 ATK у радіусі 1 клітини, без рекурсивних вибухів.',e2:'Посилює сповільнення й оглушення прориву.',e3:'Епіцентр: три сейсмічні імпульси після виходу з землі; кожен 0.45 ATK магічної шкоди, радіус 2 клітини. Не накладають повторно отруту.',notes:'Sand King V5 · Рак із коротким широким 10-сегментним черевцем і плоским віялом, ліва клешня → права клешня → хвіст, 8 опорних лап, підземний рух, Caustic Finale та Епіцентр. Числа прототипні; існуючі базові характеристики, клас, ціна та ID збережені. Стенд демонструє події, не є повним рушієм автобою.'});
+model.meta={...(model.meta||{}),id:H,archetype:'Sand King (Underlords) + Epicenter (Chees ★3)',version:'sandking-v5',tailSegments:N,tailLinkLength:L,attackCycle:['ClawL','ClawR','Fan'],skills:{q:{id:'burrowstrike',damageATK:1.8,stun:[1.1,1.3,1.5],rangePreview:5.2,poison:true},p:{id:'caustic_finale',duration:3.5,attackSpeedReduction:[.15,.20,.25],deathDamageATK:1.2,radiusCells:1,recursive:false},star3:{id:'epicenter',pulses:3,damageATK:.45,radiusCells:2,poison:false}}};
 let cache=null,deathDemo=false,deathRequest=false,poisonMark=null;
 const V=()=>((attackIndex||0)%3+3)%3;
 const tailAttack=()=>V()===2,clawSide=()=>V()===0?'L':'R';
@@ -1517,8 +1517,9 @@ function pose(t){
  if(A==='cast'){
   let b=burrow(t);if(!a.reach)b={z:0,y:0,sink:0};rootShift=b.z;sink=b.y;
   let p=viewer.pose,I=viewer.jidx,wind=wave((t-.02)/.40),rise=wave((t-.93)/.45);
-  p[I.Root].t[1]-=.13*wind;p[I.Body].r[0]+=19*wind-14*rise;p[I.Head].r[0]+=12*wind-7*rise;
-  for(let n of ['L','R']){let sign=n==='L'?1:-1;p[I['Arm'+n]].r[0]+=28*wind-17*rise;p[I['Arm'+n]].r[1]+=sign*10*wind;}
+  let pulse=0,anticipation=0;if(star===3&&a.reach)for(let i=0;i<3;i++){let age=t-(1.48+i*.48);anticipation+=wave((age+.19)/.19)*(.65+.17*i);pulse+=E(age/.065)*(1-E((age-.065)/.29))*(.75+.125*i);}
+  p[I.Root].t[1]-=.13*wind+.10*anticipation+.08*pulse;p[I.Body].r[0]+=19*wind-14*rise-7*anticipation+10*pulse;p[I.Head].r[0]+=12*wind-7*rise+5*pulse;
+  for(let n of ['L','R']){let sign=n==='L'?1:-1;p[I['Arm'+n]].r[0]+=28*wind-17*rise-14*anticipation+19*pulse;p[I['Arm'+n]].r[1]+=sign*10*wind;}
   viewer._fk(0);legacyIK(t);for(let m of viewer.W){m[14]+=rootShift;m[13]+=sink;}
  }
  let base=vfxPoint(viewer.W[viewer.jidx.Body],0,-.015,-.58),rest=vfxPoint(viewer.W[viewer.jidx.Body],.08*Math.sin(t*2.7),-.30,-2.83),tip=rest,curveSide=.13*s;
@@ -1557,6 +1558,34 @@ crayEvents=function(t){
 };
 function trail(pts,w,c,em=.8){for(let i=1;i<pts.length;i++){let u=i/(pts.length-1),taper=.20+.80*Math.sin(Math.PI*u*.83);fxLine(pts[i-1],pts[i],w*taper,c,em*taper);}}
 function dust(p,r,a,seed){if(a<=.01)return;for(let i=0;i<6;i++){let th=i*2.399+seed,rr=r*(.45+.50*vfxRand(i+seed)),q=[p[0]+Math.cos(th)*rr,p[1]+.08+.22*vfxRand(i+4),p[2]+Math.sin(th)*rr];vfxP(q,.24*a,'#8e6d4e',.05,[.60*a,.26*a,.49*a]);}}
+// Three equal gameplay radii, progressively stronger visual impacts. Time is in seconds.
+function epicenterFX(t,z){
+ const center=[0,.07,z],radius=1.7;
+ const charge=E((t-1.10)/.30)*(1-E((t-1.46)/.10));
+ if(charge>.01){fxRing(0,z,.045,.58+.22*charge,.11*charge,'#c18343',.65*charge);vfxP(center,.36*charge,'#f3bb66',.68*charge,[.80*charge,.12,.80*charge]);for(let k=0;k<8;k++){let an=k*Math.PI/4+t*.6,rr=.80-.50*charge;fxLine([Math.cos(an)*rr,.06,z+Math.sin(an)*rr],[Math.cos(an)*(rr-.16),.09,z+Math.sin(an)*(rr-.16)],.035*charge,'#ffe2ac',.75*charge);}}
+ for(let i=0;i<3;i++){
+  const age=t-(1.48+i*.48);if(age<0||age>.76)continue;
+  const u=C(age/.76),f=(1-u)**1.4,power=.75+i*.125,r=.16+(radius-.16)*(1-(1-u)**2.5),flash=1-E(age/.17);
+  if(flash>.01){vfxP(center,(.34+.20*i)*flash,'#ffe9b1',.93*flash);vfxP([0,.27,z],.21*flash,'#fff5d5',.95*flash);}
+  fxRing(0,z,.045,r,.20*f*power,'#9b6036',.48*f);
+  fxRing(0,z,.070,r,.095*f*power,'#e3a65b',.86*f);
+  fxRing(0,z,.082,r*.96,.026*f,'#fff1c8',.96*f);
+  fxRing(0,z,.036,Math.max(.06,r-.19),.20*f,'#b28254',.24*f);
+  // Jagged radial fissures stay on the ground; dust expands in an organic rolling front.
+  for(let k=0;k<10;k++){
+   const an=k*Math.PI/5+i*.19,rr=r*(.84+.13*vfxRand(k+73*i)),side=k%2?1:-1;
+   let pts=Array.from({length:5},(_,j)=>{let q=j/4,theta=an+side*.12*Math.sin(q*7+k),d=rr*(.23+.77*q);return [Math.cos(theta)*d,.045,z+Math.sin(theta)*d]});
+   trail(pts,.055*f,'#583b28',.35*f);trail(pts,.019*f,'#eac084',.68*f);
+   if(k%2===0){let p=pts[3],q=[p[0]+Math.cos(an+side*.8)*.21,.047,p[2]+Math.sin(an+side*.8)*.21];fxLine(p,q,.022*f,'#c69558',.58*f);}
+   const p=[Math.cos(an)*rr,.09+.13*Math.sin(Math.PI*u),z+Math.sin(an)*rr];
+   vfxP(p,.22*f*power,'#a1825c',.06*f,[.52*f,.25*f,.48*f]);
+   const h=Math.sin(Math.PI*u)*(.20+.20*i+.34*vfxRand(k+33)),d=rr+.12*u;
+   const q=[Math.cos(an)*d,.07+h,z+Math.sin(an)*d];
+   fxLine(q,add(q,[-Math.cos(an)*.13*f,-.12*f,-Math.sin(an)*.13*f]),.035*f,'#e0ad71',.65*f);
+  }
+  if(i===2&&age<.32){let q=1-age/.32;fxRing(0,z,.12,Math.max(.1,r*.72),.06*q,'#ffe7b0',.85*q);dust(center,.30+r*.45,q*.8,97);}
+ }
+}
 function rupture(z,u){let f=1-C(u);if(f<=0)return;fxRing(0,z,.045,.15+u*1.17,.085*f,'#e1ac68',.72);fxRing(0,z,.055,.10+u*.88,.025*f,'#fff0bf',.85);dust([0,.05,z],.35+u*.65,f,19);for(let i=0;i<8;i++){let a=i*2.399,r=.19+u*.70,p=[Math.cos(a)*r,.07,z+Math.sin(a)*r],q=add(p,[.09*Math.cos(a),.70*Math.sin(Math.PI*C(u))*(.4+.6*vfxRand(i)),.09*Math.sin(a)]);fxLine(p,q,.055*f,'#ddb071',.65);}}
 crayVFX=function(){
  const t=clock,a=timing(),poison='#9edf54',pale='#e8ffb7',earth='#ce9552',dark='#65462d';
@@ -1574,7 +1603,7 @@ crayVFX=function(){
   if(t>.35&&t<1.15){let end=b.z,start=Math.max(0,end-1.45),pts=Array.from({length:25},(_,i)=>{let z=start+(end-start)*i/24;return [Math.sin(z*12)*.10,.045,z];});trail(pts,.30,dark,.22);trail(pts,.075,earth,.72);for(let side of [-1,1]){let bank=pts.map((p,i)=>add(p,[side*(.14+.09*Math.sin(i*1.7)),.012,0]));trail(bank,.035,'#edc28a',.57);for(let i=4;i<bank.length;i+=6){let p=bank[i];fxLine(p,add(p,[side*.22,.01,-.15]),.024,earth,.60);}}for(let j=0;j<5;j++){let z=Math.max(0,end-j*.29);dust([0,.04,z],.24,.6*(1-j/5),23+j);}}
   if(h)for(let z of targets()){let age=t-crossing(z,a.goal);if(age>=0&&age<.57)rupture(z,age/.57);}
   if(t>=1.04&&t<1.64)rupture(a.goal,(t-1.04)/.60);
-  if(star===3)for(let i=0;i<3;i++){let age=t-(1.48+i*.48);if(age<0||age>.62)continue;let u=age/.62,f=1-u,r=.20+1.5*E(u);fxRing(0,a.goal,.045,r,.16*f,earth,.55);fxRing(0,a.goal,.065,r,.035*f,'#fff1c1',.88);fxRing(0,a.goal,.035,r*.82,.20*f,'#986035',.24);for(let k=0;k<6;k++){let an=k*2.399,p=[Math.cos(an)*r,.04,a.goal+Math.sin(an)*r];dust(p,.24,f*.48,k+10);fxLine(p,add(p,[Math.cos(an)*.23,.035,Math.sin(an)*.23]),.026*f,'#edc28a',.65);}}
+  if(star===3)epicenterFX(t,a.goal);
  }
  if(clip==='attack'&&training.enabled){let serial=attackIndex||0,now=serial*1.40+t;if(poisonMark&&(poisonMark.z!==a.z||now<poisonMark.start))poisonMark=null;if(h&&t>=h.time){let start=serial*1.40+h.time;if(!poisonMark||start>=poisonMark.start)poisonMark={start,z:a.z};}}const marks=clip==='cast'&&h?targets().map(z=>({z,age:t-crossing(z,a.goal)})):clip==='attack'&&poisonMark?[{z:poisonMark.z,age:(attackIndex||0)*1.40+t-poisonMark.start}]:[];for(let {z,age} of marks){if(age<0||age>=3.5||(deathDemo&&age>1.38))continue;
   const fade=1-E((age-3.15)/.35),live=deathDemo&&age>=.70?0:fade,pulse=.78+.22*Math.sin(age*7);if(live>0){fxRing(0,z,.045,.53+.035*Math.sin(age*5),.115*live,'#64a82c',.68*live);fxRing(0,z,.06,.47,.035*live,'#d4ff83',.85*live);vfxP([0,.075,z],.42*live,'#426d22',.14,[.95*live,.055,.82*live]);for(let i=0;i<12;i++){let u=(age*.52+i/12)%1,an=i*2.399+age*1.4,p=[Math.cos(an)*(.35+.08*u),.22+u*1.38,z+Math.sin(an)*.34],q=add(p,[.10*Math.sin(an+.8),.22,.08*Math.cos(an)]);vfxP(p,(.16+.09*u)*live,'#567f25',.12,[.38*live,.46*live,.38*live]);fxLine(p,q,.055*live,'#8edb38',.72*live*pulse);vfxP(q,.055*live,'#c7ff70',.72*live);}for(let i=0;i<3;i++){let y=.35+i*.38;vfxP([0,y,z],.25*live,'#79bf31',.24*live*pulse);}}
