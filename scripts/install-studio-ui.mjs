@@ -14,7 +14,7 @@ if(!h.includes('MAGPIE_NATIVE_VFX_HOOK_V1')){
 }
 
 // MAVKA_INSTANCED_V1: dense botanical meshes use the existing instance batch.
-if(!h.includes('MAVKA_INSTANCED_V1')){
+if(!h.includes('MAVKA_INSTANCED_V1')&&!h.includes('makeVoxelBatch')){
  const from="if(id==='ramrider'){items=[];ramBatch=makeRamBatch();}else items=viewer.parts.map";
  if(h.split(from).length!==2)throw Error('Mavka batching anchor mismatch');
  h=h.replace(from,"/* MAVKA_INSTANCED_V1 */ if(id==='ramrider'||id==='mavka'){items=[];ramBatch=makeRamBatch();}else items=viewer.parts.map");
