@@ -2763,7 +2763,7 @@ window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEven
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* EMELIA_NATIVE_V3 — weighted combat timing, coherent blade contact and rolling firefront. */
+/* EMELIA_NATIVE_V4 — articulated elbow-first saber fencing, controlled wrist and continuous grip. */
 (function installEmelia(){
 'use strict';
 const H='emelia';if(MODELS[H])return;
@@ -2784,9 +2784,16 @@ for(const d of [-1,1]){
  for(let i=0;i<5;i++){B('Coat'+k,[d*.021*i,-.05-.092*i,-.03],[.32+.015*i,.10,.46+.01*i],i%2?navy:blue);B('Coat'+k,[d*(.12+.03*i),-.05-.092*i,.21],[.04,.10,.034],gold,[2,3]);}
  B('Coat'+k,[d*.07,-.46,-.03],[.39,.10,.54],fur);for(let i=0;i<4;i++)B('Coat'+k,[d*.09+(i-1.5)*.084,-.51,.19],[.075,.055,.10],i%2?furShade:fur);
  J('Arm'+k,'Body',[d*.405,.36,0]);J('Elbow'+k,'Arm'+k,[0,-.32,0]);J('Hand'+k,'Elbow'+k,[0,-.28,0]);
- B('Arm'+k,[0,-.12,0],[.27,.31,.29],navy);B('Arm'+k,[0,-.018,0],[.32,.13,.34],fur);
- B('Elbow'+k,[0,-.10,0],[.245,.24,.25],blue);B('Elbow'+k,[0,-.21,0],[.27,.095,.28],fur);B('Elbow'+k,[0,-.12,.14],[.18,.13,.04],hair);
- B('Hand'+k,[0,-.026,.018],[.19,.18,.19],skin);B('Hand'+k,[-d*.077,-.012,.075],[.075,.11,.10],skinLight);for(let i=0;i<4;i++)B('Hand'+k,[(i-1.5)*.042,-.067,.105],[.037,.075,.045],skinLight);
+ B('Arm'+k,[0,-.135,0],[.25,.285,.27],navy);B('Arm'+k,[0,-.018,0],[.32,.13,.34],fur);
+ B('Arm'+k,[0,-.265,0],[.215,.105,.23],navy);
+ B('Elbow'+k,[0,0,0],[.225,.125,.23],navy);B('Elbow'+k,[0,-.023,0],[.248,.095,.245],blue);
+ B('Elbow'+k,[0,-.123,0],[.226,.215,.235],blue);B('Elbow'+k,[0,-.228,0],[.25,.084,.26],fur);B('Elbow'+k,[0,-.12,.125],[.16,.13,.038],hair);
+ if(k==='R'){
+  // Fist closes around the actual Z-axis of the hilt; no open fingers away from the handle.
+  B('HandR',[0,.018,0],[.15,.115,.14],skin);B('HandR',[0,.008,.025],[.18,.14,.155],skin);
+  for(let i=0;i<4;i++)B('HandR',[.057,-.039,-.042+i*.038],[.068,.075,.041],skinLight);
+  B('HandR',[-.072,-.018,.043],[.074,.095,.10],skinLight);
+ }else{B('Hand'+k,[0,-.026,.018],[.19,.18,.19],skin);B('Hand'+k,[-d*.077,-.012,.075],[.075,.11,.10],skinLight);for(let i=0;i<4;i++)B('Hand'+k,[(i-1.5)*.042,-.067,.105],[.037,.075,.045],skinLight);}
  J('Hip'+k,'Root',[d*.19,.61,0]);J('Knee'+k,'Hip'+k,[0,-.29,0]);J('Foot'+k,'Knee'+k,[0,-.25,0]);
  B('Hip'+k,[0,-.12,0],[.26,.31,.28],ink);B('Knee'+k,[0,-.08,0],[.23,.26,.25],hair);B('Knee'+k,[0,.045,0],[.26,.105,.28],furShade);
  B('Foot'+k,[0,-.02,.083],[.26,.13,.35],hair);B('Foot'+k,[0,-.069,.08],[.27,.038,.36],ink);B('Foot'+k,[0,.04,.06],[.24,.09,.26],hair);B('Foot'+k,[0,.046,.183],[.22,.045,.095],gold,[2,3]);
@@ -2818,17 +2825,17 @@ for(const d of [-1,1]){
 for(let i=0;i<4;i++){B('Saber',[0,0,-.145+i*.046],[.088,.088,.017],i%2?gold:ink);}
 J('Satchel','Body',[-.31,-.08,-.08]);B('Satchel',[0,-.06,0],[.19,.25,.18],hair);B('Satchel',[0,.03,.01],[.20,.075,.20],furShade);B('Satchel',[0,-.025,.10],[.055,.066,.027],gold);
 B('Body',[0,.23,.287],[.13,.14,.037],red);B('Body',[0,.23,.315],[.065,.076,.025],gold,[2,3]);
-const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V3 · біла розписана піч, вогняний вал з палаючим шлейфом, три важкі удари з акцентами, контррухом лівої руки, перевіркою фактичного контакту шаблі й опорною ногою. Стенд, баланс попередній.'};
+const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V4 · анатомічний згин ліктя, керована площина плеча й передпліччя, поворот кисті відносно клинка, три фехтувальні фрази з різними траєкторіями. Вогняна піч і фактичний контакт шаблі збережені.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#30251e"/><text x="320" y="160" fill="#f3c98e" text-anchor="middle" font-size="35">Ємеля</text><text x="320" y="210" fill="#ff9851" text-anchor="middle" font-size="19">№22 · Вогняний мандрівник</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
 const D=()=>({idle:3.2,walk:.94,attack:1.16,cast:3.1,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){const a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
 function ik(o,target,a,b,pole,j1,j2,j3,q){const W=viewer.W,I=viewer.jidx,d=sub(target,o),l=clamp(Math.hypot(...d),.04,a+b-.002),v=norm(d),end=add(o,mul(v,l)),along=(a*a-b*b+l*l)/(2*l),h=Math.sqrt(Math.max(0,a*a-along*along)),perp=norm(sub(pole,mul(v,dot(pole,v)))),mid=add(add(o,mul(v,along)),mul(perp,h));W[I[j1]]=mvTRS(o,mvSwing([0,-1,0],norm(sub(mid,o))));W[I[j2]]=mvTRS(mid,mvSwing([0,-1,0],norm(sub(end,mid))));W[I[j3]]=mvTRS(end,q);return end;}
-const guard=[.68,.04,.22],guardDir=[.38,.15,.95];
+const guard=[.66,.08,.23],guardDir=[.34,.19,.95];
 const phrases=[
- {name:'Діагональний розтин',step:'R',dx:.065,dz:.20,body:[[0,0,0,0,0,0,0],[.15,.045,-.065,-.045,-9,-24,-6],[.26,.07,-.09,-.07,-14,-44,-10],[.46,-.04,-.055,.14,18,31,9],[.58,-.06,-.075,.10,12,39,11],[.76,-.015,-.03,.035,3,8,2],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.26,.74,.40,-.13],[.35,.76,.35,.13],[.46,.39,.09,.49],[.58,.15,-.06,.49],[.75,.58,.02,.31],[1,...guard]],dir:[[0,...guardDir],[.26,.46,.88,-.24],[.35,.44,.60,.72],[.46,-.34,-.36,1],[.58,-.87,-.25,.62],[.75,.34,.12,.92],[1,...guardDir]]},
- {name:'Боковий cleave',step:'L',dx:-.15,dz:.13,body:[[0,0,0,0,0,0,0],[.13,.045,-.04,-.02,3,-23,-5],[.26,.09,-.08,-.04,5,-56,-10],[.46,-.08,-.05,.10,10,49,10],[.58,-.06,-.075,.07,6,56,7],[.78,-.01,-.02,.02,3,8,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.26,.84,.12,-.17],[.35,.82,.16,.15],[.46,.42,.12,.49],[.58,.13,.06,.52],[.78,.66,.05,.22],[1,...guard]],dir:[[0,...guardDir],[.26,.94,.13,-.45],[.35,.95,.08,.28],[.46,-.24,.06,1],[.58,-1,.10,.26],[.78,.38,.15,.95],[1,...guardDir]]},
- {name:'Висхідний розтин',step:'R',dx:.06,dz:.23,body:[[0,0,0,0,0,0,0],[.15,.035,-.08,-.025,12,-16,4],[.26,.06,-.13,-.06,20,-28,9],[.46,-.025,-.03,.15,-12,24,-6],[.58,-.04,-.04,.10,-8,32,-7],[.78,0,-.025,.03,3,5,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.26,.75,-.10,-.04],[.35,.77,-.05,.20],[.46,.52,.25,.42],[.58,.62,.40,.26],[.78,.70,.09,.22],[1,...guard]],dir:[[0,...guardDir],[.26,.65,-.48,.46],[.35,.65,-.18,.87],[.46,.04,.72,1],[.58,.30,1,.28],[.78,.38,.15,.95],[1,...guardDir]]}
+ {name:'Діагональний розтин',step:'R',dx:.065,dz:.20,body:[[0,0,0,0,0,0,0],[.15,.045,-.065,-.045,-9,-24,-6],[.26,.07,-.09,-.07,-14,-44,-10],[.46,-.04,-.055,.14,18,31,9],[.58,-.06,-.075,.10,12,39,11],[.76,-.015,-.03,.035,3,8,2],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.19,.08],[.26,.64,.45,-.02],[.35,.69,.36,.19],[.46,.49,.11,.46],[.58,.30,-.015,.40],[.75,.59,.055,.29],[1,...guard]],dir:[[0,...guardDir],[.13,.60,.57,.45],[.26,.40,.91,-.21],[.35,.41,.53,.74],[.46,-.22,-.27,1],[.58,-.73,-.37,.64],[.75,.30,.15,.95],[1,...guardDir]]},
+ {name:'Боковий cleave',step:'L',dx:-.15,dz:.13,body:[[0,0,0,0,0,0,0],[.13,.045,-.04,-.02,3,-23,-5],[.26,.09,-.08,-.04,5,-56,-10],[.46,-.08,-.05,.10,10,49,10],[.58,-.06,-.075,.07,6,56,7],[.78,-.01,-.02,.02,3,8,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.72,.15,.04],[.26,.78,.20,-.11],[.35,.75,.19,.22],[.46,.50,.15,.47],[.58,.27,.12,.44],[.78,.64,.08,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.73,.22,.46],[.26,.94,.13,-.45],[.35,.83,.08,.51],[.46,-.14,.08,1],[.58,-.86,.13,.46],[.78,.34,.19,.95],[1,...guardDir]]},
+ {name:'Висхідний розтин',step:'R',dx:.06,dz:.23,body:[[0,0,0,0,0,0,0],[.15,.035,-.08,-.025,12,-16,4],[.26,.06,-.13,-.06,20,-28,9],[.46,-.025,-.03,.15,-12,24,-6],[.58,-.04,-.04,.10,-8,32,-7],[.78,0,-.025,.03,3,5,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.025,.13],[.26,.71,-.045,.04],[.35,.72,.005,.23],[.46,.54,.26,.44],[.58,.61,.43,.27],[.78,.68,.11,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.61,-.23,.71],[.26,.66,-.42,.47],[.35,.51,-.14,.89],[.46,.10,.66,1],[.58,.29,.97,.35],[.78,.34,.19,.95],[1,...guardDir]]}
 ];
 const pathAt=(u,keys)=>keys[0].slice(1).map((_,i)=>K(u,keys.map(k=>[k[0],k[i+1]])));
 // Anticipation holds, then a short acceleration into contact and slower weighted follow-through.
@@ -2845,7 +2852,35 @@ function footTarget(A,k,u){const d=k==='L'?-1:1,base=[d*.21,.089,k==='L'?.025:-.
  if(A==='walk'){let ph=(u+(k==='L'?0:.5))%1,swing=ph>.58,f=swing?(ph-.58)/.42:ph/.58;return [base[0],.089+(swing?.10*Math.sin(Math.PI*E(f)):0),swing?-.21+.42*E(f):.21-.42*f];}
  return base;
 }
-function saberMatrix(end,d){return mvMul(mvTRS(end,mvSwing([0,0,1],d)),mvTRS([0,0,.06],[0,0,0,1]));}
+// Shoulder leads, a deliberately bent elbow follows, then the wrist and blade.
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const reject=(a,n)=>sub(a,mul(n,dot(a,n)));
+const vector=(m,v)=>sub(vfxPoint(m,...v),vfxPoint(m,0,0,0));
+const basis=(p,x,y,z)=>[x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,p[0],p[1],p[2],1];
+const poleKeys=[
+ [[0,.95,-.46,-.22],[.26,.98,.18,-.46],[.35,1,-.28,-.35],[.46,.94,-.68,-.08],[.58,.85,-.83,-.17],[1,.95,-.46,-.22]],
+ [[0,.95,-.46,-.22],[.26,.98,-.38,-.50],[.35,1,-.37,-.29],[.46,1,-.42,-.33],[.58,.93,-.62,-.28],[1,.95,-.46,-.22]],
+ [[0,.95,-.46,-.22],[.26,1,-.08,-.43],[.35,1,-.21,-.35],[.46,.95,-.70,-.34],[.58,.85,-.66,-.49],[1,.95,-.46,-.22]]
+];
+function solveSaberArm(o,target,pole,reach){
+ const a=.32,b=.28,d=sub(target,o),axis=norm(d),l=clamp(Math.hypot(...d),.285,reach),end=add(o,mul(axis,l)),along=(a*a-b*b+l*l)/(2*l),h=Math.sqrt(Math.max(0,a*a-along*along));
+ let perp=reject(pole,axis);if(Math.hypot(...perp)<.001)perp=reject([0,-1,0],axis);
+ const elbow=add(add(o,mul(axis,along)),mul(norm(perp),h)),upper=norm(sub(elbow,o)),lower=norm(sub(end,elbow)),plane=norm(cross(upper,lower));
+ return {o,elbow,end,upper,lower,plane,bend:Math.acos(clamp(dot(upper,lower),-1,1))*180/Math.PI};
+}
+function limbMatrix(p,d,plane){const y=mul(d,-1),x=norm(reject(plane,y)),z=norm(cross(x,y));return basis(p,x,y,z);}
+function wristMatrix(arm,desired,Bm){
+ const z=norm(desired);
+ // The fist's downward axis follows the forearm as far as the saber grip allows.
+ // A fixed body-relative fallback prevents roll flips when the sword is almost parallel.
+ let down=reject(arm.lower,z),fallback=reject(vector(Bm,[0,-1,.16]),z);
+ if(Math.hypot(...fallback)<.04)fallback=reject(vector(Bm,[1,0,0]),z);
+ const len=Math.hypot(...down),blend=E((.30-len)/.30);
+ down=add(down,mul(norm(fallback),blend*.32));
+ if(Math.hypot(...down)<.001)down=fallback;
+ const y=mul(norm(down),-1),x=norm(cross(y,z));return basis(arm.end,x,norm(cross(z,x)),z);
+}
+function saberMatrix(hand){return mvMul(hand,mvTRS([0,0,.06],[0,0,0,1]));}
 function bladeClearance(M,W,I){let score=Infinity;
  for(const p of blade){const q=vfxPoint(M,...p);score=Math.min(score,q[1]-.08);for(const [n,o,r] of [['Body',[0,.19,0],[.46,.46,.32]],['Head',[0,.025,0],[.35,.35,.32]]]){let m=W[I[n]],v=sub(q,vfxPoint(m,...o)),x=[dot(v,[m[0],m[1],m[2]]),dot(v,[m[4],m[5],m[6]]),dot(v,[m[8],m[9],m[10]])];score=Math.min(score,(Math.sqrt(x.reduce((z,a,i)=>z+(a/r[i])**2,0))-1)*.30-.065);}}return score;}
 function pose(t,initial=false){
@@ -2871,11 +2906,24 @@ function pose(t,initial=false){
  if(A==='attack'){g=pathAt(u,phrases[v].grip);dir=pathAt(u,phrases[v].dir);}
  if(A==='cast'){g=pathAt(u,[[0,...guard],[.19,.76,.41,-.09],[.24,.53,.18,.44],[.43,.67,.12,.34],[.72,.70,.05,.22],[1,...guard]]);dir=pathAt(u,[[0,...guardDir],[.19,.46,.88,-.24],[.24,.18,.20,1],[.43,.54,.42,.80],[.72,...guardDir],[1,...guardDir]]);}
  if(A==='walk'){g=add(g,[0,.025*s,.045*s]);dir=add(dir,[.08*s,.10*s,0]);}
- let desired=norm(sub(vfxPoint(Bm,...dir),vfxPoint(Bm,0,0,0))),q=mvSwing([0,0,1],desired);
- const end=ik(o,vfxPoint(Bm,...g),.32,.28,[1,-.2,0],'ArmR','ElbowR','HandR',q);
- let best=desired,score=bladeClearance(saberMatrix(end,desired),W,I);
- if(score<.015){for(const f of [.25,.5,.75,1]){for(const safe of [[.85,.18,.65],[.42,.64,.85],[.95,.38,.2]]){const bias=norm(sub(vfxPoint(Bm,...safe),vfxPoint(Bm,0,0,0))),candidate=norm(mix(desired,bias,f)),gap=bladeClearance(saberMatrix(end,candidate),W,I);if(gap>score){best=candidate;score=gap;}if(score>=.015)break;}if(score>=.015)break;}}
- W[I.HandR]=mvTRS(end,mvSwing([0,0,1],best));W[I.Saber]=saberMatrix(end,best);
+ const desired=norm(vector(Bm,dir)),pole=vector(Bm,A==='attack'?pathAt(u,poleKeys[v]):[.95,-.46,-.22]);
+ // 0.60 is the full bone length. Never allow the IK to flatten the elbow.
+ // Wind-up stays compact; contact opens the arm but retains a visible bend.
+ const maxReach=A==='attack'?K(u,[[0,.49],[.26,.46],[.35,.51],[.46,.552],[.58,.49],[1,.49]]):.51;
+ const arm=solveSaberArm(o,vfxPoint(Bm,...g),pole,maxReach);
+ W[I.ArmR]=limbMatrix(o,arm.upper,arm.plane);W[I.ElbowR]=limbMatrix(arm.elbow,arm.lower,arm.plane);
+ let hand=wristMatrix(arm,desired,Bm),score=bladeClearance(saberMatrix(hand),W,I);
+ if(score<.015){
+  const biases=[[.85,.18,.65],[.42,.64,.85],[.95,.38,.2]];
+  let best=desired,bestScore=score;
+  for(const d of biases){const candidate=norm(vector(Bm,d)),gap=bladeClearance(saberMatrix(wristMatrix(arm,candidate,Bm)),W,I);if(gap>bestScore){bestScore=gap;best=candidate;}}
+  if(bestScore>score){
+   // Find the least angular correction needed, leaving the authored swing intact.
+   let lo=0,hi=1;for(let j=0;j<7;j++){const f=(lo+hi)*.5,trial=wristMatrix(arm,norm(mix(desired,best,f)),Bm);if(bladeClearance(saberMatrix(trial),W,I)>=.015)hi=f;else lo=f;}
+   const f=bestScore>=.015?hi:1;hand=wristMatrix(arm,norm(mix(desired,best,f)),Bm);
+  }
+ }
+ W[I.HandR]=hand;W[I.Saber]=saberMatrix(hand);
  if(A==='attack'||A==='walk'||A==='cast')for(const k of ['L','R']){const d=k==='L'?-1:1;ik(vfxPoint(W[I.Root],d*.19,.61,0),footTarget(A,k,u),.29,.25,[d*.1,0,1],'Hip'+k,'Knee'+k,'Foot'+k,mvQeuler(0,d*8,0));}
  }
  if(['idle','walk','attack','cast'].includes(A)){let floor=Infinity;for(const p of parts){if(!p.j.startsWith('Foot'))continue;const m=W[I[p.j]],y=vfxPoint(m,...p.c)[1],h=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;floor=Math.min(floor,y-h);}if(Number.isFinite(floor))for(const m of W)m[13]-=floor;}
@@ -2973,6 +3021,6 @@ const oldSync=syncTraining;syncTraining=function(){if(id!==H)return oldSync();co
 const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.08,clip==='cast'?dist()*.38:training.enabled?dist()*.25:0];viewer.dist=(clip==='cast'?8.4+dist()*.5:6.1)*Math.max(1,.95/(rect.width/Math.max(1,rect.height)));}return oldCam(dt);};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.querySelector('[data-id="emelia"] .avatar');if(a)a.textContent='ЄМ';};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
-window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footTarget,bladeClearance,meleeContact,combatPhase,commands:()=>clip==='death'?[]:commands.slice(),props:()=>clip==='cast'?props.slice():[]};
+window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footTarget,bladeClearance,meleeContact,combatPhase,solveSaberArm,poleKeys,wristMatrix,commands:()=>clip==='death'?[]:commands.slice(),props:()=>clip==='cast'?props.slice():[]};
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
