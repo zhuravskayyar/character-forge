@@ -3248,7 +3248,7 @@ window.pikeQA={model:MODELS[H],pose,art,duration:D,phrases,castKeys,mouth,chain,
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* IVAN_DURNYK_NATIVE_V2 — one-headed bruiser, articulated club, layered fireblast, target stun and multicast. */
+/* IVAN_DURNYK_NATIVE_V3 — one-headed bruiser, articulated club, layered fireblast, target stun and multicast. */
 (function installIvanDurnyk(){
 'use strict';
 const H='ivan';if(MODELS[H])return;
@@ -3300,9 +3300,61 @@ for(let i=0;i<5;i++)for(let d of [-1,1]){
  B('Club',[.025,d*w*.5,z],[.05,.019,.081],i%2?'#b37b44':'#a16a38');
 }
 for(let z of [.48,.87])for(let d of [-1,1]){B('Club',[0,d*.17,z],[.085,.025,.039],gold,[2,3]);B('Club',[d*.17,0,z],[.025,.058,.039],iron);}
-const data={name:'Іван-дурник',no:24,price:2,role:'melee',class:'Воїн / Маг',origin:'Казкові',hp:[800,1440,2592],atk:[45,81,146],range:1,as:1,move:2,mana:100,colors:[cloth,skin,leather,iron,gold,fire],q:'Вогняний спалах',qt:'Fireblast: вогняний вибух у точці цілі. Стенд: оглушення 1,05 с після останнього влучання; інтервал повторів 0,48 с. Баланс попередній.',p:'Мультикаст',pt:'Повторне спрацювання Fireblast ×1–×4; у кузні кількість задається вручну.',e2:'Міцніші металеві накладки.',e3:'Золоті накладки дубини та посилений жар.',notes:'V2 · деталізований одноголовий боєць, три удари, вогняний вибух, видиме оглушення цілі та синхронізований Multicast. Баланс попередній.'};
+// IVAN_REFERENCE_MODEL_V3 — warm, stocky human peasant, not an armoured ogre.
+const linen='#dfcbb1',linenShade='#b6a08a',vest='#754a30',fur='#b49261',sashRed='#a34a37',redLight='#ca7550',denim='#475365',denimLight='#596778',blond='#b9843c',blondLight='#e5bb6a',blondDark='#805323',pink='#b96e5a';
+parts.length=0; // Rebuild geometry only. Existing 18 joints and tested motion remain intact.
+const hash=(a,b)=>((a*17+b*31)%11+11)%11;
+const P=(j,c,s,col,st=[1,3],em=0)=>B(j,c,s,col,st,em);
+// Rounded belly, broad shoulders, cream linen under an open sheepskin vest.
+shell('Body',[0,.24,0],[.52,.42,.33],10,12,(x,y,d,i,k)=>d<0||Math.abs(x)>.23+(y+.1)*.14? (hash(i,k)<3?'#855839':vest):hash(i,k)<2?linenShade:linen);
+for(let d of [-1,1]){
+ for(let i=0;i<8;i++){let y=.50-i*.077,x=d*(.205+i*.011),z=.305-Math.max(0,i-5)*.016;P('Body',[x,y,z],[.082,.085,.075],i%3===0?'#d0ac76':fur);P('Body',[d*(.36-i*.005),y,.245],[.13,.089,.075],i%2?vest:'#825436');}
+ for(let i=0;i<6;i++)P('Body',[d*(.13+i*.057),.004,.305-i*.014],[.063,.073,.065],i%2?fur:'#a18055');
+ // Embroidered V neck and chest stitching, not armour.
+ for(let i=0;i<5;i++){P('Body',[d*(.115-i*.020),.49-i*.041,.326],[.043,.044,.024],sashRed);P('Body',[d*(.142-i*.020),.49-i*.041,.326],[.022,.025,.025],redLight);}
+ // Cloth patches and visible stitch seams.
+ for(let i=0;i<4;i++){let x=d*.33,y=.24-i*.03;P('Body',[x,y,.323],[.105,.036,.025],denim);P('Body',[x+d*.06,y,.339],[.018,.021,.015],fur);}
+ for(let i=0;i<4;i++)P('Body',[d*(.19+i*.045),.28-i*.018,-.326],[.051,.075,.025],i%2?denim:'#6b6c71');
+}
+P('Body',[0,.02,0],[.85,.10,.55],sashRed);for(let i=0;i<3;i++){P('Body',[0,.058-i*.037,.287],[.75,.026,.057],i%2?redLight:sashRed);for(let k=0;k<8;k++)P('Body',[-.31+k*.087,.058-i*.037,.323],[.035,.020,.013],i%2?'#7b392d':'#ce7650');}
+P('Body',[.27,.005,.327],[.17,.13,.11],redLight);P('Body',[0,-.08,.12],[.70,.13,.35],linen);for(let i=0;i<9;i++)P('Body',[(i-4)*.068,-.11,.304],[.041,.035,.023],i%2?sashRed:redLight);
+// Head: rounded cheeks, strong chin, wide friendly grin, visible whites and warm blue eyes.
+shell('Head',[0,.015,0],[.34,.33,.31],12,12,(x,y,d,i,k)=>y>.205||d<0&&y>.09?blondDark:y<-.18?'#c08c69':hash(i,k)<2?'#d6a078':'#e0ad85');
+P('Head',[0,-.22,.19],[.32,.12,.19],'#d09a74');P('Head',[0,-.027,.307],[.134,.115,.145],'#e1a47d');P('Head',[0,-.06,.372],[.13,.054,.047],pink);
+for(let d of [-1,1]){
+ P('Head',[d*.328,-.005,0],[.115,.15,.13],'#d6a078');P('Head',[d*.369,-.005,.046],[.047,.082,.045],pink);
+ P('Head',[d*.196,-.07,.258],[.145,.125,.095],'#e5af85');P('Head',[d*.226,-.055,.309],[.076,.054,.023],'#cb856d');
+ P('Head',[d*.125,.067,.286],[.16,.104,.05],'#b77f5c');P('Head',[d*.125,.072,.317],[.132,.075,.034],'#f8e8d0');P('Head',[d*.109,.073,.341],[.051,.061,.018],'#7696a2');P('Head',[d*.104,.074,.353],[.024,.045,.013],'#302e2a');P('Head',[d*.101,.091,.361],[.012,.013,.008],'#fff4d8');
+ P('Head',[d*.135,.157,.306],[.158,.048,.045],blondDark);P('Head',[d*.195,.173,.29],[.065,.044,.042],blond);
+ P('Head',[d*.132,-.13,.323],[.055,.047,.03],pink);
+}
+P('Head',[0,-.145,.316],[.252,.086,.055],'#63392c');P('Head',[0,-.119,.349],[.204,.037,.020],'#fff1d0');for(let i=0;i<4;i++)P('Head',[(i-1.5)*.052,-.119,.361],[.042,.037,.008],'#f3dfb7');P('Head',[0,-.183,.342],[.17,.035,.022],'#c97e64');
+// Tousled, asymmetrical golden hair; chunky locks with separate light tips.
+for(let i=0;i<9;i++){let x=(i-4)*.061,y=.225+.043*Math.sin(i*1.7),z=.15+.026*Math.cos(i);P('Head',[x,y,z],[.094,.14,.23],i%3===0?blondDark:blond);P('Head',[x+.014,y+.062,z+.024],[.072,.068,.15],i%2?blondLight:'#cf9b4e');}
+for(let d of [-1,1])for(let i=0;i<5;i++){let x=d*(.26+.021*(i%2)),y=.20-i*.043,z=.012+i*.024;P('Head',[x,y,z],[.094,.102,.15],i%2?blond:blondDark);P('Head',[x+d*.024,y+.014,z+.036],[.052,.065,.09],blondLight);}
+for(let i=0;i<5;i++)P('Head',[(i-2)*.10,.28+.023*Math.sin(i*2),-.105],[.14,.095,.23],i%2?blond:'#c2934d');
+for(let i=0;i<4;i++){let x=-.18+i*.105,y=.31+.025*Math.sin(i*2.1);P('Head',[x,y,.035],[.15,.095,.22],i%2?blond:'#c2934d');P('Head',[x+.028,y+.045,.10],[.095,.055,.13],blondLight);}
+// Rolled linen sleeves, bare thick forearms, blue patched trousers, wrapped boots.
+for(let d of [-1,1]){let k=d<0?'L':'R';
+ P('Arm'+k,[0,-.09,0],[.39,.27,.39],linen);P('Arm'+k,[0,-.218,0],[.36,.095,.36],linenShade);P('Arm'+k,[0,-.245,0],[.35,.052,.35],linen);P('Arm'+k,[0,-.32,0],[.29,.17,.29],'#d6a078');
+ for(let i=0;i<5;i++)P('Arm'+k,[(i-2)*.055,-.235,.184],[.034,.037,.020],sashRed);
+ P('Elbow'+k,[0,-.10,0],[.31,.27,.30],'#d6a078');P('Elbow'+k,[0,-.245,0],[.28,.13,.27],'#c58e69');if(k==='R')P('ElbowR',[0,-.26,0],[.30,.09,.29],vest);
+ P('Hand'+k,[0,0,0],[.23,.21,.23],'#d6a078');for(let i=0;i<4;i++)P('Hand'+k,[(i-1.5)*.047,-.075,.10],[.047,.09,.078],'#e2af85');P('Hand'+k,[-d*.105,-.012,.075],[.075,.13,.13],'#d09b76');
+ shell('Hip'+k,[0,-.105,0],[.19,.18,.19],5,6,(x,y,f,i,j)=>hash(i,j)<3?denimLight:denim);P('Hip'+k,[d*.055,-.14,.173],[.15,.12,.035],d<0?'#a16a58':'#927e61');for(let i=0;i<4;i++)P('Hip'+k,[d*.055+(i-1.5)*.036,-.205,.193],[.018,.026,.017],linenShade);
+ P('Knee'+k,[0,-.045,0],[.31,.17,.31],denim);P('Knee'+k,[0,-.15,0],[.28,.19,.28],linenShade);for(let i=0;i<4;i++)P('Knee'+k,[0,-.09-i*.043,0],[.30,.025,.30],i%2?'#c5ad84':'#9e8866');
+ P('Foot'+k,[0,-.025,.075],[.34,.13,.44],'#79563a');P('Foot'+k,[0,-.081,.075],[.35,.045,.45],ink);P('Foot'+k,[0,.02,.15],[.30,.075,.28],'#94734e');for(let i=0;i<3;i++)P('Foot'+k,[0,.043,.03+i*.05],[.27,.035,.034],linenShade);
+}
+// Tapered rough wooden cudgel, iron hoops rather than golden armour. Same collision length.
+P('Club',[0,0,.03],[.105,.105,.34],vest);P('Club',[0,0,-.15],[.14,.14,.09],iron);for(let i=0;i<5;i++)P('Club',[0,0,-.09+i*.049],[.12,.12,.021],i%2?vest:'#3f3026');
+for(let i=0;i<10;i++){let z=.24+i*.083,w=.135+.018*i;P('Club',[0,0,z],[w,w,.092],i%3?'#936238':'#80522f');for(let d of [-1,1]){P('Club',[d*w*.45,0,z],[.028,w*.80,.087],i%2?'#ad7948':'#68452c');P('Club',[0,d*w*.45,z],[w*.80,.028,.087],i%2?'#ae7a49':'#754e2f');}}
+for(let z of [.48,.87]){let w=z<.6?.25:.31;P('Club',[0,0,z],[w,w,.077],'#585b58');for(let d of [-1,1]){P('Club',[d*w*.51,0,z],[.035,.050,.045],'#b2b1a2');P('Club',[0,d*w*.51,z],[.050,.035,.045],'#b2b1a2');P('Club',[d*w*.39,d*w*.39,z],[.04,.04,.05],'#827e70',[2,3]);}}
+P('Club',[0,0,1.02],[.28,.28,.12],'#8c5c37');P('Club',[0,0,1.09],[.19,.19,.05],'#b88851');
+P('Pouch',[0,-.07,0],[.24,.25,.23],'#795337');P('Pouch',[0,.025,.02],[.20,.085,.20],'#a17a4d');P('Pouch',[0,.055,.02],[.13,.042,.14],linenShade);
+P('BeltTail',[0,-.14,0],[.13,.30,.055],sashRed);for(let i=0;i<5;i++)P('BeltTail',[0,-.055-i*.045,.035],[.10,.020,.018],redLight);for(let i=0;i<3;i++)P('BeltTail',[(i-1)*.045,-.30,.005],[.032,.073,.045],redLight);
+
+const data={name:'Іван-дурник',no:24,price:2,role:'melee',class:'Воїн / Маг',origin:'Казкові',hp:[800,1440,2592],atk:[45,81,146],range:1,as:1,move:2,mana:100,colors:[linen,blond,vest,sashRed,denim,fire],q:'Вогняний спалах',qt:'Fireblast: вогняний вибух у точці цілі. Стенд: оглушення 1,05 с після останнього влучання; інтервал повторів 0,48 с. Баланс попередній.',p:'Мультикаст',pt:'Повторне спрацювання Fireblast ×1–×4; у кузні кількість задається вручну.',e2:'Посилені заклепки дубини.',e3:'Міцніша дубина та посилений жар.',notes:'V3 · кремезний добродушний селянин за референсом, світле волосся, вишита сорочка, хутряний жилет, латки та червоний пояс, три удари, вогняний вибух, видиме оглушення цілі та синхронізований Multicast. Баланс попередній.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#302820"/><text x="320" y="180" fill="#f1c48b" text-anchor="middle" font-size="36">Іван-дурник</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Ogre Magi',skills:{q:{id:'fireblast',element:'fire',impact:'stun',previewStunSeconds:1.05,previewRepeatSeconds:.48},p:{id:'multicast',min:1,max:4}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Ogre Magi',skills:{q:{id:'fireblast',element:'fire',impact:'stun',previewStunSeconds:1.05,previewRepeatSeconds:.48},p:{id:'multicast',min:1,max:4}}}};
 let count=1,commands=[];const durations={idle:3.2,walk:1.04,attack:1.22,cast:2.8,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95};
 const D=()=>clip==='cast'?2.15+.48*(count-1):durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 function key(u,ks){if(u<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(u<=ks[i][0])return mix(ks[i-1][1],ks[i][1],S((u-ks[i-1][0])/(ks[i][0]-ks[i-1][0])));return ks.at(-1)[1]}
