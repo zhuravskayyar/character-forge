@@ -1,0 +1,36 @@
+name: Ivan V2 staging QA
+on:
+  push:
+    branches:
+      - qa/ivan-durnyk-v2
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and verify actual studio
+        run: |
+          node scripts/install-studio-ui.mjs
+          node --check docs/studio-ui.js
+          node scripts/verify.mjs
+          node scripts/test-ivan-math.mjs
+      - name: Install browser QA
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Ivan desktop and mobile WebGL regression
+        run: node scripts/test-ivan-browser.mjs
+      - name: Full studio regression
+        run: node scripts/test-studio-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ivan-v2-visual-qa
+          path: qa-screenshots/
+          if-no-files-found: warn
