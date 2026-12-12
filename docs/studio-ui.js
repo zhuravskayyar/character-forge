@@ -3068,7 +3068,7 @@ for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){let x=i*.09,z=k*.09;if(Math.hypot(x
 for(const d of [-1,1]){J('Handle'+d,'Bucket',[d*.423,.48,0]);B('Handle'+d,[0,0,0],[.072,.13,.10],iron);B('Handle'+d,[d*.044,.01,-.013],[.048,.08,.048],brass);}
 J('Bail','Bucket',[0,.48,-.10]);
 for(let i=0;i<11;i++){const a=(i/10)*Math.PI;B('Bail',[Math.cos(a)*.44,Math.sin(a)*.34,-.10],[.095,.055,.06],iron);}
-J('Fish','Bucket',[0,.84,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.18,0]);J('Tail2','Tail1',[0,-.17,0]);J('TailFan','Tail2',[0,-.13,0]);J('Head','Fish',[0,.23,.025]);J('Jaw','Head',[0,.02,.17]);
+J('Fish','Bucket',[0,1.04,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.14,0]);J('Tail2','Tail1',[0,-.13,0]);J('TailFan','Tail2',[0,-.10,0]);J('Head','Fish',[0,.23,.025]);J('Jaw','Head',[0,.02,.17]);
 // Tapered olive-silver body, asymmetric pale bars and lighter belly. Voxel geometry is physical only.
 function section(j,y,rx,rz,h,seed){const n=7,dx=rx*2/n;for(let i=0;i<n;i++){const x=-rx+(i+.5)*dx,k=Math.sqrt(Math.max(.05,1-(x/rx)**2)),z=rz*k;B(j,[x,y,-z*.43],[dx+.003,h,z*1.14],(i+seed)%4===0?olive:jade);B(j,[x,y,z*.57],[dx+.003,h,z*.86],Math.abs(x)<rx*.45?belly:silver);}}
 for(let i=0;i<5;i++)section('Fish',-.14+i*.079,.177+.031*Math.sin(i*Math.PI/4),.15+.022*Math.sin(i*Math.PI/4),.081,i);
@@ -3095,8 +3095,8 @@ J('Dorsal','Fish',[0,-.10,-.13]);for(let i=0;i<4;i++)B('Dorsal',[0,-.05+i*.07,-.
 for(let i=0;i<4;i++){B('Dorsal',[0,-.05+i*.07,-.095-.037*i],[.043,.051,.041],ice,[2,3],.17);B('Dorsal',[0,-.05+i*.07,-.135-.037*i],[.034,.045,.045],core,[3,3],.32);}
 const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V1 · фізично порожнисте відро, стрибки, три різні повітряні атаки, повернення крізь отвір, крижаний ланцюг між трьома цілями. Стенд, баланс попередній.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16383e"/><text x="320" y="160" fill="#d2f5ee" text-anchor="middle" font-size="35">Чарівна щука</text><text x="320" y="210" fill="#7ee5ef" text-anchor="middle" font-size="19">№23 · Щука у відрі</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
-const D=()=>({idle:3.2,walk:.90,attack:1.42,cast:3.85,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.1.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
+const D=()=>({idle:3.2,walk:.90,attack:1.42,cast:4.15,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 const phrases=[
  {name:'Прямий виплиг',keys:[[0,0,0,0,0,0,0],[.12,0,-.07,0,0,0,0],[.28,0,.91,.025,-12,0,0],[.40,.035,1.08,.20,-54,8,-8],[.48,.06,1.07,.23,-66,12,-15],[.59,.04,.91,.12,-34,5,-10],[.74,0,.70,0,0,0,0],[.91,0,-.035,0,0,0,0],[1,0,0,0,0,0,0]]},
  {name:'Боковий розворот',keys:[[0,0,0,0,0,0,0],[.12,0,-.07,0,0,0,0],[.28,.04,.96,0,0,0,-10],[.40,.26,1.16,.11,-40,-32,-33],[.48,.29,1.12,.21,-61,-6,-37],[.59,.17,.94,.13,-28,18,-22],[.74,0,.72,0,0,0,0],[.91,0,-.035,0,0,0,0],[1,0,0,0,0,0,0]]},
@@ -3107,8 +3107,8 @@ function pose(t,initial=false){
  const A=initial?'idle':clip,u=C(t/(initial?3.2:D())),a=u*TAU,P=viewer.pose,I=viewer.jidx;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let bx=0,by=0,bz=0,pitch=0,roll=0,fx=0,fy=.013*Math.sin(a),fz=0,fp=2*Math.sin(a),yaw=4*Math.sin(a),fr=0,tail=8*Math.sin(a),jaw=3+2*Math.sin(a),splash=0;
- if(A==='walk'||A==='jump'){let phase=A==='walk'?u:u,air=Math.sin(Math.PI*phase)**2;by=.29*air;bz=.11*Math.sin(a);pitch=9*Math.sin(a)*air;roll=5*Math.sin(a)*air;fy=-.04*air;fp=-10*Math.sin(a)*air;tail=18*Math.sin(a);splash=air;}
+ let bx=0,by=0,bz=0,pitch=0,roll=0,fx=0,fy=.013*Math.sin(a),fz=0,fp=1.5*Math.sin(a),yaw=3*Math.sin(a),fr=0,tail=2*Math.sin(a),jaw=3+2*Math.sin(a),splash=0;
+ if(A==='walk'||A==='jump'){let phase=A==='walk'?u:u,air=Math.sin(Math.PI*phase)**2;by=.29*air;bz=.11*Math.sin(a);pitch=9*Math.sin(a)*air;roll=5*Math.sin(a)*air;fy=-.04*air;fp=-3*Math.sin(a)*air;tail=3*Math.sin(a);splash=air;}
  if(A==='attack'||A==='cast'){
   const cast=A==='cast',keys=cast?castKeys:phrases[V()].keys;[fx,fy,fz,fp,yaw,fr]=VAt(u,keys);
   const lash=cast?K(u,[[0,0],[.18,-.55],[.25,-1],[.30,1],[.37,-.35],[.44,0],[1,0]]):K(u,[[0,0],[.28,-.45],[.40,-1],[.48,1],[.60,-.32],[.74,0],[1,0]]);
@@ -3118,8 +3118,8 @@ function pose(t,initial=false){
  }
  if(A==='hit'||A==='knock'){let f=Math.sin(Math.PI*u);roll=12*f;pitch=-9*f;fy=-.06*f;by=A==='knock'?.16*f:0;}
  if(A==='stun'){roll=6*Math.sin(a);fy=-.035;}
- if(A==='victory'){by=.16*Math.sin(Math.PI*u)**2;fy=.05*Math.sin(a)**2;tail=25*Math.sin(a);}
- tr('Root',bx,by,bz);r('Bucket',pitch,0,roll);r('Bail',pitch*-.6+6*Math.sin(a)*splash,0,0);r('Water',-pitch*.35,0,-roll*.35);
+ if(A==='victory'){by=.16*Math.sin(Math.PI*u)**2;fy=.05*Math.sin(a)**2;tail=3*Math.sin(a);}
+ if(A==='attack'||A==='cast'){const free=E((fy-.73)/.24);tail*=free;fp*=free;yaw*=free;fr*=free;fx*=free;fz*=free;}tr('Root',bx,by,bz);r('Bucket',pitch,0,roll);r('Bail',-72+pitch*-.6+6*Math.sin(a)*splash,0,0);r('Water',-pitch*.35,0,-roll*.35);
  tr('Fish',fx,fy,fz);r('Fish',fp,yaw,fr);r('Spine',tail*.26,tail*.22,tail*.30);r('Tail1',tail*.60,tail*.34,tail*.44);r('Tail2',tail*.85,tail*.32,tail*.50);r('TailFan',tail*.50,0,tail*.18);
  r('Head',-fp*.14,-yaw*.16,-fr*.12);r('Jaw',jaw,0,0);
  for(const d of [-1,1])r('Fin'+d,10*Math.sin(a+d)*(.4+Math.abs(tail)/60),d*tail*.20,d*(16+14*Math.sin(a*2+d)*Math.min(1,Math.abs(tail)/25)));r('Dorsal',0,tail*.2,tail*.1);
@@ -3137,6 +3137,7 @@ function layers(pts,w,a){ribbon(pts,w*2.6,'#267fba',a*.25);ribbon(pts,w,'#71d8ed
 function socket(n,p){return vfxPoint(viewer.W[viewer.jidx[n]],...p);}
 function mouth(){return socket('Head',[0,.025,.40]);}
 function sampleSocket(u,n,p){const key=[clip,V(),star,Math.round(u*96),n,...p].join('/');if(socketCache.has(key))return socketCache.get(key);let W=viewer.W,P=viewer.pose,value;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*Math.round(u*96)/96);value=socket(n,p);}finally{viewer.W=W;viewer.pose=P;}if(socketCache.size>350)socketCache.clear();socketCache.set(key,value);return value;}
+function exactSocket(u,n,p){const key=[clip,V(),star,'exact',u,n,...p].join('/');if(socketCache.has(key))return socketCache.get(key);let W=viewer.W,P=viewer.pose,value;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*u);value=socket(n,p);}finally{viewer.W=W;viewer.pose=P;}socketCache.set(key,value);return value;}
 function frame(a,b){const f=norm(sub(b,a)),right=norm(cross(Math.abs(f[1])>.94?[1,0,0]:[0,1,0],f)),up=norm(cross(f,right));return {f,right,up};}
 function splash(p,f,power=1){if(f<0||f>=1)return;const a=(1-f)**1.5;
  for(let i=0;i<8;i++){const th=i*TAU/8+.12,rad=(.15+.72*f)*power,hh=(.27+.54*Math.sin(Math.PI*f))*power;
@@ -3164,15 +3165,15 @@ function art(t){
  if(clip==='attack'){
   splash(rim,(u-.13)/.24,.90);splash(rim,(u-.86)/.14,1.05);
   const lash=E((u-.34)/.08)*(1-E((u-.52)/.13));if(lash>.006){for(let j=0;j<2;j++){const pts=path(k=>sampleSocket(C(u-.15*(1-k)),'TailFan',[j===0?-.18:.18,-.20,0]),10);layers(pts,.048*lash,lash);}glow(p,.21,ice,.6*lash);}
-  const from=sampleSocket(.48,'Head',[0,.025,.40]),to=[0,.99,Math.min(z,7.5)],f=(u-.48)/.26;
+  const from=exactSocket(.48,'Head',[0,.025,.40]),to=[0,.99,Math.min(z,7.5)],f=(u-.48)/.26;
   if(f>=0&&f<1)projectile(from,to,f,.72+(star-1)*.12);if(reach)frostHit(to,(u-.74)/.24,.72+(star-1)*.12);return;
  }
  if(clip!=='cast')return;
  splash(rim,(u-.065)/.18,1.1);splash(rim,(u-.51)/.18,1.15);
  const charge=E((u-.13)/.10)*(1-E((u-.30)/.025));if(charge>.005){glow(p,.37,ice,.65*charge);glow(p,.16,core,.95*charge);for(let n=0;n<5;n++){const pts=path(k=>{let th=n*TAU/5+k*TAU*.7+u*20,r=.35*(1-k*.7);return [p[0]+Math.cos(th)*r,p[1]+Math.sin(th)*r,p[2]-.27*(1-k)];},20);layers(pts,.04*charge,charge);}}
  const list=chain(Math.min(z,7.5)),start=.30,end=.92,leg=(end-start)/list.length,i=Math.floor((u-start)/leg);
- if(i>=0&&i<list.length){const a=i===0?sampleSocket(.30,'Head',[0,.025,.40]):list[i-1],b=list[i],f=C((u-start-i*leg)/leg);projectile(a,b,f,1.12+(star-1)*.16);}
- if(reach)for(let k=0;k<list.length;k++){let f=(u-start-(k+1)*leg)/.12;if(f>=0&&f<1)frostHit(list[k],f,1.05+(star-1)*.14);}
+ if(i>=0&&i<list.length){const a=i===0?exactSocket(.30,'Head',[0,.025,.40]):list[i-1],b=list[i],f=C((u-start-i*leg)/leg);projectile(a,b,f,1.12+(star-1)*.16);}
+ if(reach)for(let k=Math.max(0,i-1);k<Math.min(list.length,i+1);k++){let f=(u-start-(k+1)*leg)/.10;if(f>=0&&f<1)frostHit(list[k],f,1.05+(star-1)*.14);}
 }
 function scene(){
  if(!training.enabled&&clip!=='cast')return [];const out=[],ts=clip==='cast'?targets(dist()):[[0,.99,dist()]],events=clip==='cast'?chainEvents(dist()):[];
