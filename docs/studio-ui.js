@@ -2763,7 +2763,7 @@ window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEven
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* EMELIA_NATIVE_V4 — articulated elbow-first saber fencing, controlled wrist and continuous grip. */
+/* EMELIA_NATIVE_V5 — broad shoulder-led cuts, full extension at contact and target-aware blade reach. */
 (function installEmelia(){
 'use strict';
 const H='emelia';if(MODELS[H])return;
@@ -2825,17 +2825,17 @@ for(const d of [-1,1]){
 for(let i=0;i<4;i++){B('Saber',[0,0,-.145+i*.046],[.088,.088,.017],i%2?gold:ink);}
 J('Satchel','Body',[-.31,-.08,-.08]);B('Satchel',[0,-.06,0],[.19,.25,.18],hair);B('Satchel',[0,.03,.01],[.20,.075,.20],furShade);B('Satchel',[0,-.025,.10],[.055,.066,.027],gold);
 B('Body',[0,.23,.287],[.13,.14,.037],red);B('Body',[0,.23,.315],[.065,.076,.025],gold,[2,3]);
-const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V4 · анатомічний згин ліктя, керована площина плеча й передпліччя, поворот кисті відносно клинка, три фехтувальні фрази з різними траєкторіями. Вогняна піч і фактичний контакт шаблі збережені.'};
+const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V5 · розмашисті удари, майже повне розгинання руки при контакті, широкий замах і природне повернення; фактична досяжність клинка та вогняна піч.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#30251e"/><text x="320" y="160" fill="#f3c98e" text-anchor="middle" font-size="35">Ємеля</text><text x="320" y="210" fill="#ff9851" text-anchor="middle" font-size="19">№22 · Вогняний мандрівник</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
 const D=()=>({idle:3.2,walk:.94,attack:1.16,cast:3.1,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){const a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
 function ik(o,target,a,b,pole,j1,j2,j3,q){const W=viewer.W,I=viewer.jidx,d=sub(target,o),l=clamp(Math.hypot(...d),.04,a+b-.002),v=norm(d),end=add(o,mul(v,l)),along=(a*a-b*b+l*l)/(2*l),h=Math.sqrt(Math.max(0,a*a-along*along)),perp=norm(sub(pole,mul(v,dot(pole,v)))),mid=add(add(o,mul(v,along)),mul(perp,h));W[I[j1]]=mvTRS(o,mvSwing([0,-1,0],norm(sub(mid,o))));W[I[j2]]=mvTRS(mid,mvSwing([0,-1,0],norm(sub(end,mid))));W[I[j3]]=mvTRS(end,q);return end;}
 const guard=[.66,.08,.23],guardDir=[.34,.19,.95];
 const phrases=[
- {name:'Діагональний розтин',step:'R',dx:.065,dz:.20,body:[[0,0,0,0,0,0,0],[.15,.045,-.065,-.045,-9,-24,-6],[.26,.07,-.09,-.07,-14,-44,-10],[.46,-.04,-.055,.14,18,31,9],[.58,-.06,-.075,.10,12,39,11],[.76,-.015,-.03,.035,3,8,2],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.19,.08],[.26,.64,.45,-.02],[.35,.69,.36,.19],[.46,.49,.11,.46],[.58,.30,-.015,.40],[.75,.59,.055,.29],[1,...guard]],dir:[[0,...guardDir],[.13,.60,.57,.45],[.26,.40,.91,-.21],[.35,.41,.53,.74],[.46,-.22,-.27,1],[.58,-.73,-.37,.64],[.75,.30,.15,.95],[1,...guardDir]]},
- {name:'Боковий cleave',step:'L',dx:-.15,dz:.13,body:[[0,0,0,0,0,0,0],[.13,.045,-.04,-.02,3,-23,-5],[.26,.09,-.08,-.04,5,-56,-10],[.46,-.08,-.05,.10,10,49,10],[.58,-.06,-.075,.07,6,56,7],[.78,-.01,-.02,.02,3,8,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.72,.15,.04],[.26,.78,.20,-.11],[.35,.75,.19,.22],[.46,.50,.15,.47],[.58,.27,.12,.44],[.78,.64,.08,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.73,.22,.46],[.26,.94,.13,-.45],[.35,.83,.08,.51],[.46,-.14,.08,1],[.58,-.86,.13,.46],[.78,.34,.19,.95],[1,...guardDir]]},
- {name:'Висхідний розтин',step:'R',dx:.06,dz:.23,body:[[0,0,0,0,0,0,0],[.15,.035,-.08,-.025,12,-16,4],[.26,.06,-.13,-.06,20,-28,9],[.46,-.025,-.03,.15,-12,24,-6],[.58,-.04,-.04,.10,-8,32,-7],[.78,0,-.025,.03,3,5,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.025,.13],[.26,.71,-.045,.04],[.35,.72,.005,.23],[.46,.54,.26,.44],[.58,.61,.43,.27],[.78,.68,.11,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.61,-.23,.71],[.26,.66,-.42,.47],[.35,.51,-.14,.89],[.46,.10,.66,1],[.58,.29,.97,.35],[.78,.34,.19,.95],[1,...guardDir]]}
+ {name:'Діагональний розтин',step:'R',dx:.065,dz:.28,body:[[0,0,0,0,0,0,0],[.15,.045,-.065,-.045,-9,-24,-6],[.26,.07,-.09,-.07,-14,-44,-10],[.46,-.045,-.07,.23,16,6,6],[.58,-.06,-.075,.17,12,38,10],[.76,-.015,-.03,.035,3,8,2],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.19,.08],[.26,.75,.50,-.22],[.35,.84,.40,.22],[.46,.42,.16,.63],[.58,.12,-.035,.52],[.75,.59,.055,.29],[1,...guard]],dir:[[0,...guardDir],[.13,.60,.57,.45],[.26,.52,.73,-.70],[.35,.65,.56,.52],[.46,-.20,-.25,1],[.58,-.96,-.24,.23],[.75,.30,.15,.95],[1,...guardDir]]},
+ {name:'Боковий cleave',step:'L',dx:-.13,dz:.25,body:[[0,0,0,0,0,0,0],[.13,.045,-.04,-.02,3,-23,-5],[.26,.09,-.08,-.04,5,-56,-10],[.46,-.065,-.065,.23,12,9,7],[.58,-.08,-.075,.16,8,47,10],[.78,-.01,-.02,.02,3,8,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.72,.15,.04],[.26,.91,.20,-.25],[.35,.92,.16,.12],[.46,.40,.13,.64],[.58,.04,.12,.50],[.78,.64,.08,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.73,.22,.46],[.26,.93,.12,-.85],[.35,1,.08,.30],[.46,-.13,.02,1],[.58,-1,.10,.08],[.78,.34,.19,.95],[1,...guardDir]]},
+ {name:'Висхідний розтин',step:'R',dx:.06,dz:.29,body:[[0,0,0,0,0,0,0],[.15,.035,-.08,-.025,12,-16,4],[.26,.06,-.13,-.06,20,-28,9],[.46,-.025,-.045,.24,7,5,-4],[.58,-.04,-.04,.16,-10,28,-7],[.78,0,-.025,.03,3,5,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.13,.70,.025,.13],[.26,.82,-.10,-.19],[.35,.82,-.06,.27],[.46,.43,.20,.63],[.58,.39,.57,.32],[.78,.68,.11,.23],[1,...guard]],dir:[[0,...guardDir],[.13,.61,-.23,.71],[.26,.70,-.60,-.20],[.35,.70,-.32,.81],[.46,-.13,.22,1],[.58,.05,1,.22],[.78,.34,.19,.95],[1,...guardDir]]}
 ];
 const pathAt=(u,keys)=>keys[0].slice(1).map((_,i)=>K(u,keys.map(k=>[k[0],k[i+1]])));
 // Anticipation holds, then a short acceleration into contact and slower weighted follow-through.
@@ -2906,12 +2906,18 @@ function pose(t,initial=false){
  if(A==='attack'){g=pathAt(u,phrases[v].grip);dir=pathAt(u,phrases[v].dir);}
  if(A==='cast'){g=pathAt(u,[[0,...guard],[.19,.76,.41,-.09],[.24,.53,.18,.44],[.43,.67,.12,.34],[.72,.70,.05,.22],[1,...guard]]);dir=pathAt(u,[[0,...guardDir],[.19,.46,.88,-.24],[.24,.18,.20,1],[.43,.54,.42,.80],[.72,...guardDir],[1,...guardDir]]);}
  if(A==='walk'){g=add(g,[0,.025*s,.045*s]);dir=add(dir,[.08*s,.10*s,0]);}
- const desired=norm(vector(Bm,dir)),pole=vector(Bm,A==='attack'?pathAt(u,poleKeys[v]):[.95,-.46,-.22]);
- // 0.60 is the full bone length. Never allow the IK to flatten the elbow.
- // Wind-up stays compact; contact opens the arm but retains a visible bend.
- const maxReach=A==='attack'?K(u,[[0,.49],[.26,.46],[.35,.51],[.46,.552],[.58,.49],[1,.49]]):.51;
- const arm=solveSaberArm(o,vfxPoint(Bm,...g),pole,maxReach);
+ let desired=norm(vector(Bm,dir));const pole=vector(Bm,A==='attack'?pathAt(u,poleKeys[v]):[.95,-.46,-.22]);
+ // Near-full extension at contact without stretching bones or hyperextending.
+ const maxReach=A==='attack'?K(u,[[0,.51],[.26,.54],[.35,.58],[.46,.596],[.54,.59],[.68,.56],[1,.51]]):.54;
+ let gripTarget=vfxPoint(Bm,...g);
+ if(A==='attack'){
+  const a=K(u,[[0,0],[.34,0],[.46,1],[.54,.52],[.64,0],[1,0]]);
+  const forward=norm(sub([0,1.10,Math.min(dist(),2.1)],o));
+  gripTarget=mix(gripTarget,add(o,mul(forward,.596)),a*.90);
+ }
+ const arm=solveSaberArm(o,gripTarget,pole,maxReach);
  W[I.ArmR]=limbMatrix(o,arm.upper,arm.plane);W[I.ElbowR]=limbMatrix(arm.elbow,arm.lower,arm.plane);
+ if(A==='attack'){const a=K(u,[[0,0],[.35,0],[.46,1],[.54,.48],[.64,0],[1,0]]);desired=norm(mix(desired,norm(sub([0,1.07,Math.min(dist(),2.1)],arm.end)),a*.95));}
  let hand=wristMatrix(arm,desired,Bm),score=bladeClearance(saberMatrix(hand),W,I);
  if(score<.015){
   const biases=[[.85,.18,.65],[.42,.64,.85],[.95,.38,.2]];
@@ -2993,17 +2999,17 @@ function blast(p,f,big=false){const a=(1-C(f))**1.5,scale=big?1.75:1;
  cmd({kind:'ground',p:[p[0],.065,p[2]],rx:(.25+1.25*f)*scale,rz:(.25+1.25*f)*scale,col:hot,a:.35*a,smoke:false});
 }
 let trailCache=new Map();
-function bladeAt(u){const phase=Math.round(C(u)*64)/64,key=[star,V(),phase].join('/');if(trailCache.has(key))return trailCache.get(key);const W=viewer.W,P=viewer.pose;let pts;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*phase);let M=viewer.W[viewer.jidx.Saber];pts=[vfxPoint(M,...blade[4]),vfxPoint(M,...blade.at(-1))];}finally{viewer.W=W;viewer.pose=P;}if(trailCache.size>100)trailCache.clear();trailCache.set(key,pts);return pts;}
+function bladeAt(u){const phase=Math.round(C(u)*64)/64,key=[star,V(),phase,dist()].join('/');if(trailCache.has(key))return trailCache.get(key);const W=viewer.W,P=viewer.pose;let pts;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*phase);let M=viewer.W[viewer.jidx.Saber];pts=[vfxPoint(M,...blade[0]),vfxPoint(M,...blade.at(-1)),vfxPoint(M,...blade[4])];}finally{viewer.W=W;viewer.pose=P;}if(trailCache.size>100)trailCache.clear();trailCache.set(key,pts);return pts;}
 let contactCache=new Map();
 function meleeContact(z){if(z>2.1)return null;const key=[star,V(),z].join('/');if(contactCache.has(key))return contactCache.get(key);let h=null;
- for(let i=22;i<=43&&!h;i++){const u=i/64,cur=bladeAt(u),prev=bladeAt((i-1)/64);for(let a=0;a<=5&&!h;a++)for(let b=0;b<=5&&!h;b++){const p=mix(mix(prev[0],prev[1],a/5),mix(cur[0],cur[1],a/5),b/5);if(Math.abs(p[0])<.43&&Math.abs(p[2]-z)<.38&&p[1]>.40&&p[1]<1.62)h={time:D()*u,point:p,preview:true};}}
+ for(let i=20;i<=47&&!h;i++){const u=i/64,cur=bladeAt(u),prev=bladeAt((i-1)/64);for(let a=0;a<=5&&!h;a++)for(let b=0;b<=5&&!h;b++){const p=mix(mix(prev[0],prev[1],a/5),mix(cur[0],cur[1],a/5),b/5);if(Math.abs(p[0])<.43&&Math.abs(p[2]-z)<.38&&p[1]>.40&&p[1]<1.62)h={time:D()*u,point:p,preview:true};}}
  if(contactCache.size>64)contactCache.clear();contactCache.set(key,h);return h;}
 function art(t){
  commands=[];props=[];particles=[];flash=0;const u=C(t/D()),z=dist(),reach=z<=2.1,mat=viewer.W[viewer.jidx.Saber],tip=vfxPoint(mat,...blade.at(-1));
  if(clip==='idle'){if(star>=2)glow(tip,.09,hot,.17);return;}
  if(clip==='attack'){
  const a=K(u,[[0,0],[.29,0],[.46,1],[.68,0],[1,0]]);
- if(a>.005){for(let j=0;j<2;j++){const pts=path(k=>bladeAt(u-.17*(1-k))[j],11);layers(pts,(j===1?.11:.055)*a,a);}glow(tip,.24,hot,.56*a);}
+ if(a>.005){for(let j=0;j<2;j++){const pts=path(k=>bladeAt(u-.17*(1-k))[j===0?2:1],11);layers(pts,(j===1?.11:.055)*a,a);}glow(tip,.24,hot,.56*a);}
  const contact=meleeContact(z),at=contact?contact.time/D():Infinity;if(reach&&u>=at&&u<at+.33){const f=(u-at)/.33;blast(contact.point,f);if(V()===2){const a=(1-f)**1.4;for(let n=0;n<3;n++)layers(path(k=>{const th=(-.53+1.06*k)*Math.PI,r=.65+1.45*f+n*.14;return [Math.sin(th)*r,.15+.30*Math.sin(Math.PI*k)+n*.10,.50+Math.cos(th)*r];},38),(.13-n*.03)*a,a);}}return;}
  if(clip!=='cast')return;
  if(u>=.12&&u<.24){const f=E((u-.12)/.12);const spawn=stovePosition(.24,z);glow([0,.22,spawn],.62*f,hot,.7*f);for(let n=0;n<5;n++)layers(path(k=>[Math.sin(n*TAU/5+k*1.3)*.65*k,.08+.65*Math.sin(Math.PI*k),spawn+Math.cos(n*TAU/5+k*1.3)*.55*k],24),.05*f,f*.8);}
