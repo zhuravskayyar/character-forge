@@ -2763,7 +2763,7 @@ window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEven
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* EMELIA_NATIVE_V2 — white ornamental stove, fire tsunami and full-body saber choreography. */
+/* EMELIA_NATIVE_V3 — weighted combat timing, coherent blade contact and rolling firefront. */
 (function installEmelia(){
 'use strict';
 const H='emelia';if(MODELS[H])return;
@@ -2818,9 +2818,9 @@ for(const d of [-1,1]){
 for(let i=0;i<4;i++){B('Saber',[0,0,-.145+i*.046],[.088,.088,.017],i%2?gold:ink);}
 J('Satchel','Body',[-.31,-.08,-.08]);B('Satchel',[0,-.06,0],[.19,.25,.18],hair);B('Satchel',[0,.03,.01],[.20,.075,.20],furShade);B('Satchel',[0,-.025,.10],[.055,.066,.027],gold);
 B('Body',[0,.23,.287],[.13,.14,.037],red);B('Body',[0,.23,.315],[.065,.076,.025],gold,[2,3]);
-const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V2 · біла орнаментована піч на хвилі полум’я; три бойові фрази з опорною ногою та поворотом тулуба; шлейф за реальною траєкторією шаблі. Стенд, баланс попередній.'};
+const data={name:'Ємеля',no:22,price:2,role:'melee',class:'Воїн / Контроль',origin:'Казкові',hp:[650,1170,2106],atk:[50,83,137],range:1,as:1,move:2,mana:100,colors:[navy,fur,red,gold,hot,ink],q:'Зачарована піч',qt:'Піч мчить у напрямку ворога, розкидає жарини, у кінці шляху вибухає та оглушує. Числа балансу TBD.',p:'Розпечений замах',pt:'Періодичний посилений удар шаблею, що створює вогняний cleave. Інтервал та шкода TBD.',e2:'Міцніше спорядження, посилений жар.',e3:'Золоті накладки, розпечена шабля та піч із посиленою топкою.',notes:'V3 · біла розписана піч, вогняний вал з палаючим шлейфом, три важкі удари з акцентами, контррухом лівої руки, перевіркою фактичного контакту шаблі й опорною ногою. Стенд, баланс попередній.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#30251e"/><text x="320" y="160" fill="#f3c98e" text-anchor="middle" font-size="35">Ємеля</text><text x="320" y="210" fill="#ff9851" text-anchor="middle" font-size="19">№22 · Вогняний мандрівник</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Kunkka',skills:{q:{id:'enchanted_stove',element:'fire',impact:'aoe_stun'},p:{id:'ember_cleave',interval:null}}}};
 const D=()=>({idle:3.2,walk:.94,attack:1.16,cast:3.1,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){const a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
 function ik(o,target,a,b,pole,j1,j2,j3,q){const W=viewer.W,I=viewer.jidx,d=sub(target,o),l=clamp(Math.hypot(...d),.04,a+b-.002),v=norm(d),end=add(o,mul(v,l)),along=(a*a-b*b+l*l)/(2*l),h=Math.sqrt(Math.max(0,a*a-along*along)),perp=norm(sub(pole,mul(v,dot(pole,v)))),mid=add(add(o,mul(v,along)),mul(perp,h));W[I[j1]]=mvTRS(o,mvSwing([0,-1,0],norm(sub(mid,o))));W[I[j2]]=mvTRS(mid,mvSwing([0,-1,0],norm(sub(end,mid))));W[I[j3]]=mvTRS(end,q);return end;}
@@ -2831,6 +2831,13 @@ const phrases=[
  {name:'Висхідний розтин',step:'R',dx:.06,dz:.23,body:[[0,0,0,0,0,0,0],[.15,.035,-.08,-.025,12,-16,4],[.26,.06,-.13,-.06,20,-28,9],[.46,-.025,-.03,.15,-12,24,-6],[.58,-.04,-.04,.10,-8,32,-7],[.78,0,-.025,.03,3,5,0],[1,0,0,0,0,0,0]],grip:[[0,...guard],[.26,.75,-.10,-.04],[.35,.77,-.05,.20],[.46,.52,.25,.42],[.58,.62,.40,.26],[.78,.70,.09,.22],[1,...guard]],dir:[[0,...guardDir],[.26,.65,-.48,.46],[.35,.65,-.18,.87],[.46,.04,.72,1],[.58,.30,1,.28],[.78,.38,.15,.95],[1,...guardDir]]}
 ];
 const pathAt=(u,keys)=>keys[0].slice(1).map((_,i)=>K(u,keys.map(k=>[k[0],k[i+1]])));
+// Anticipation holds, then a short acceleration into contact and slower weighted follow-through.
+const combatPhase=u=>K(u,[[0,0],[.13,.14],[.23,.245],[.31,.27],[.39,.35],[.46,.46],[.51,.55],[.66,.68],[.83,.81],[1,1]]);
+const leftPhrases=[
+ [[0,-12,-14,-22],[.26,22,-33,-48],[.46,-36,-24,-36],[.58,-21,-31,-45],[.80,-12,-14,-22],[1,-12,-14,-22]],
+ [[0,-12,-14,-22],[.26,-34,-48,-55],[.46,12,-31,-22],[.58,20,-42,-35],[.80,-12,-14,-22],[1,-12,-14,-22]],
+ [[0,-12,-14,-22],[.26,8,-29,-65],[.46,-52,-36,-25],[.58,-31,-46,-44],[.80,-12,-14,-22],[1,-12,-14,-22]]
+];
 function footTarget(A,k,u){const d=k==='L'?-1:1,base=[d*.21,.089,k==='L'?.025:-.025];
  if(A==='attack'||A==='cast'){const p=A==='attack'?phrases[V()]:{step:'L',dx:-.09,dz:.16};if(k!==p.step)return base;
  const step=K(u,[[0,0],[.12,0],[.36,1],[.65,1],[.91,0],[1,0]]),lift=K(u,[[0,0],[.12,0],[.24,.075],[.36,0],[.65,0],[.78,.06],[.91,0],[1,0]]);
@@ -2842,12 +2849,12 @@ function saberMatrix(end,d){return mvMul(mvTRS(end,mvSwing([0,0,1],d)),mvTRS([0,
 function bladeClearance(M,W,I){let score=Infinity;
  for(const p of blade){const q=vfxPoint(M,...p);score=Math.min(score,q[1]-.08);for(const [n,o,r] of [['Body',[0,.19,0],[.46,.46,.32]],['Head',[0,.025,0],[.35,.35,.32]]]){let m=W[I[n]],v=sub(q,vfxPoint(m,...o)),x=[dot(v,[m[0],m[1],m[2]]),dot(v,[m[4],m[5],m[6]]),dot(v,[m[8],m[9],m[10]])];score=Math.min(score,(Math.sqrt(x.reduce((z,a,i)=>z+(a/r[i])**2,0))-1)*.30-.065);}}return score;}
 function pose(t,initial=false){
- const A=initial?'idle':clip,u=C(t/(initial?3.2:D())),a=u*TAU,s=Math.sin(a),P=viewer.pose,I=viewer.jidx,W=viewer.W;
+ const A=initial?'idle':clip,raw=C(t/(initial?3.2:D())),u=A==='attack'?combatPhase(raw):raw,a=u*TAU,s=Math.sin(a),P=viewer.pose,I=viewer.jidx,W=viewer.W;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
  let wind=0,hit=0,rx=0,ry=.008*s,rz=0,yaw=2*s,lean=1.5*s,roll=1.4*s,hop=0,v=V();
  if(A==='attack'){wind=K(u,[[0,0],[.26,1],[.46,0],[1,0]]);hit=K(u,[[0,0],[.26,0],[.46,1],[.65,.55],[1,0]]);[rx,ry,rz,lean,yaw,roll]=pathAt(u,phrases[v].body);}
- if(A==='cast'){wind=K(u,[[0,0],[.19,1],[.34,0],[1,0]]);hit=K(u,[[0,0],[.19,0],[.34,1],[.59,.48],[1,0]]);yaw=-24*wind+14*hit;lean=-9*wind+14*hit;ry=-.08*wind-.04*hit;rz=.09*hit;}
+ if(A==='cast'){wind=K(u,[[0,0],[.14,.65],[.19,1],[.24,0],[1,0]]);hit=K(u,[[0,0],[.19,0],[.24,1],[.40,.64],[.70,.20],[1,0]]);yaw=-30*wind+23*hit;lean=-14*wind+20*hit;roll=-7*wind+5*hit;rx=-.04*wind+.03*hit;ry=-.09*wind-.055*hit;rz=-.045*wind+.13*hit;}
  if(A==='walk'){yaw=8*s;lean=6;roll=4*s;ry=-.035+.018*(1-Math.cos(2*a));rx=.02*s;}
  if(A==='hit'||A==='knock'){let f=Math.sin(Math.PI*u);lean=-16*f;roll=10*f;rz=-.09*f;hop=A==='knock'?.16*f:0;}
  if(A==='stun'){lean=5*s;roll=7*s;}
@@ -2856,12 +2863,13 @@ function pose(t,initial=false){
  tr('Root',rx,ry+hop,rz);r('Body',lean,yaw,roll);r('Head',-lean*.7,-yaw*.7,-roll*.5);
  const lag=A==='attack'||A==='cast'?K(u,[[0,0],[.26,-.6],[.42,-1],[.59,1],[.78,-.25],[1,0]]):0;r('Scarf',8+24*hit+5*s,10*wind-24*hit+15*lag,4*s+9*lag);r('ScarfEnd',10+25*hit+6*Math.sin(a-.5),-20*hit+16*lag,6*s-7*lag);r('Satchel',4*s+10*lag,0,6*s+8*lag);
  for(let k of ['L','R']){let d=k==='L'?-1:1;r('Arm'+k,-12-(k==='L'?30*wind-15*hit:0),k==='L'?12*lag:0,d*(14+(k==='L'?16*wind+14*hit:0)));r('Elbow'+k,-22-(k==='L'?20*wind:0),0,0);r('Coat'+k,7+19*hit+(A==='walk'?10*s*d:0)+8*lag,9*lag,d*(5+8*wind));}
+ if(A==='attack'){const [p,z,e]=pathAt(u,leftPhrases[v]);r('ArmL',p,12*lag,z);r('ElbowL',e,0,0);}
  r('Saber',-60,0,0);viewer._fk(0);
  if(A!=='death'){
  const Bm=W[I.Body],o=vfxPoint(Bm,.405,.36,0);
  let g=guard.slice(),dir=guardDir.slice();
  if(A==='attack'){g=pathAt(u,phrases[v].grip);dir=pathAt(u,phrases[v].dir);}
- if(A==='cast'){g=add(g,[.06*wind,.18*wind,.10*hit]);dir=norm([.65,.28+wind*.65,.75]);}
+ if(A==='cast'){g=pathAt(u,[[0,...guard],[.19,.76,.41,-.09],[.24,.53,.18,.44],[.43,.67,.12,.34],[.72,.70,.05,.22],[1,...guard]]);dir=pathAt(u,[[0,...guardDir],[.19,.46,.88,-.24],[.24,.18,.20,1],[.43,.54,.42,.80],[.72,...guardDir],[1,...guardDir]]);}
  if(A==='walk'){g=add(g,[0,.025*s,.045*s]);dir=add(dir,[.08*s,.10*s,0]);}
  let desired=norm(sub(vfxPoint(Bm,...dir),vfxPoint(Bm,0,0,0))),q=mvSwing([0,0,1],desired);
  const end=ik(o,vfxPoint(Bm,...g),.32,.28,[1,-.2,0],'ArmR','ElbowR','HandR',q);
@@ -2874,12 +2882,12 @@ function pose(t,initial=false){
 }
 const dist=()=>training.preset==='far'?6:training.preset==='custom'?training.distance:training.preset==='near'?1.5:clip==='cast'?4.2:1.5;
 let commands=[],props=[];
-function cmd(o){if(o.a>.004&&commands.length<150)commands.push(o);}
+function cmd(o){if(o.a>.004&&commands.length<200)commands.push(o);}
 function glow(p,r,col,a,smoke=false){if(r>.002)cmd({kind:'glow',p,r,col,a:C(a),smoke});}
 function ribbon(pts,w,col,a){if(pts.length>1&&w>.001)cmd({kind:'ribbon',pts,w,col,a:C(a)});}
 function layers(pts,w,a){ribbon(pts,w*2.7,'#c74419',a*.25);ribbon(pts,w,'#ff8536',a*.8);ribbon(pts,w*.28,cream,a*.94);}
 function path(fn,n=32){return Array.from({length:n+1},(_,i)=>fn(i/n));}
-function stovePosition(u,z){return -.75+(z+.75)*E((u-.24)/.48);}
+function stovePosition(u,z){const f=C((u-.24)/.48),start=Math.min(.98,z*.55);return start+(z-start)*(f*f*(2-f));}
 function oven(z,u){
  const fade=1-E((u-.73)/.10),rank=star,scale=1+(rank-1)*.075;
  if(fade<=.01)return;
@@ -2916,11 +2924,14 @@ function fireWave(z,u,scale=1){
   return [x*wide,.13+h*curve*(.84+.16*Math.sin(k*14+t)),z+front+.44*curve-.20*Math.sin(k*9-t)*curve];},42);
   layers(pts,(.115-.055*layer)*power,a*(.82-.18*layer));
  }
+ // Thick rolling flame skirts beneath the crest, bright at the base and transparent at the edge.
+ for(let d of [-1,1])for(let n=0;n<3;n++){const h=n/2,pts=path(k=>{const x=d*(.22+1.48*k)*power,y=.12+(.42+.75*h)*Math.sin(Math.PI*k*.85),zz=z+.85-.9*k-.45*h;return [x,y,zz];},36);ribbon(pts,.27*power,'#b53517',.30*a);ribbon(pts,.12*power,'#ff7b2c',.66*a);ribbon(pts,.025*power,cream,.72*a);}
  // Flame tongues curl from the base toward the crest, with brighter centers.
  for(let n=0;n<9;n++){let x=(n-4)*.26*power,amp=(.8+.45*Math.sin(n*2.3+u*19)**2)*power,pts=path(k=>[x+Math.sin(k*5+n+u*13)*.14*k,.08+amp*k,z+.45+.62*Math.sin(Math.PI*k)-.32*k],24);layers(pts,.055*power,a*.76);}
  glow([0,.50,z+.66],.94*power,hot,.45*a);glow([0,.36,z+.75],.39*power,cream,.46*a);
 }
 function wake(u,z){
+ const age=Math.min(.28,Math.max(0,u-.24)),fade=1-E((u-.75)/.24);if(age>.005&&fade>.005)for(const d of [-1,1])for(let n=0;n<2;n++){const pts=path(k=>{const p=stovePosition(u-age*(1-k),z);return [d*(.43+.75*(1-k)+.13*n),.10+.15*n+.13*Math.sin(Math.PI*k),p-.54];},32);ribbon(pts,.25,'#c64417',.32*fade);ribbon(pts,.085,'#ff8b38',.66*fade);}
  for(let n=0;n<12;n++){const age=.018+n*.024,at=u-age;if(at<.24||at>.72)continue;const f=C(age/.31),p=stovePosition(at,z),d=n%2?-1:1,spread=.40+f*1.35,fade=(1-f)**1.35;
   const pts=path(k=>[d*spread*k,.08+(.30+.50*Math.sin(n*2.1)**2)*Math.sin(Math.PI*k)*fade,p-.18-.62*k],23);layers(pts,.095*fade,.85*fade);
   glow([d*spread,.12+.7*Math.sin(Math.PI*f),p-.24],.09*fade+.015,cream,.85*fade);
@@ -2935,15 +2946,19 @@ function blast(p,f,big=false){const a=(1-C(f))**1.5,scale=big?1.75:1;
 }
 let trailCache=new Map();
 function bladeAt(u){const phase=Math.round(C(u)*64)/64,key=[star,V(),phase].join('/');if(trailCache.has(key))return trailCache.get(key);const W=viewer.W,P=viewer.pose;let pts;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*phase);let M=viewer.W[viewer.jidx.Saber];pts=[vfxPoint(M,...blade[4]),vfxPoint(M,...blade.at(-1))];}finally{viewer.W=W;viewer.pose=P;}if(trailCache.size>100)trailCache.clear();trailCache.set(key,pts);return pts;}
+let contactCache=new Map();
+function meleeContact(z){if(z>2.1)return null;const key=[star,V(),z].join('/');if(contactCache.has(key))return contactCache.get(key);let h=null;
+ for(let i=22;i<=43&&!h;i++){const u=i/64,cur=bladeAt(u),prev=bladeAt((i-1)/64);for(let a=0;a<=5&&!h;a++)for(let b=0;b<=5&&!h;b++){const p=mix(mix(prev[0],prev[1],a/5),mix(cur[0],cur[1],a/5),b/5);if(Math.abs(p[0])<.43&&Math.abs(p[2]-z)<.38&&p[1]>.40&&p[1]<1.62)h={time:D()*u,point:p,preview:true};}}
+ if(contactCache.size>64)contactCache.clear();contactCache.set(key,h);return h;}
 function art(t){
  commands=[];props=[];particles=[];flash=0;const u=C(t/D()),z=dist(),reach=z<=2.1,mat=viewer.W[viewer.jidx.Saber],tip=vfxPoint(mat,...blade.at(-1));
  if(clip==='idle'){if(star>=2)glow(tip,.09,hot,.17);return;}
  if(clip==='attack'){
  const a=K(u,[[0,0],[.29,0],[.46,1],[.68,0],[1,0]]);
  if(a>.005){for(let j=0;j<2;j++){const pts=path(k=>bladeAt(u-.17*(1-k))[j],11);layers(pts,(j===1?.11:.055)*a,a);}glow(tip,.24,hot,.56*a);}
- if(reach&&u>=.46&&u<.79){const f=(u-.46)/.33;blast([0,.87,z],f);if(V()===2){const a=(1-f)**1.4;for(let n=0;n<3;n++)layers(path(k=>{const th=(-.53+1.06*k)*Math.PI,r=.65+1.45*f+n*.14;return [Math.sin(th)*r,.15+.30*Math.sin(Math.PI*k)+n*.10,.50+Math.cos(th)*r];},38),(.13-n*.03)*a,a);}}return;}
+ const contact=meleeContact(z),at=contact?contact.time/D():Infinity;if(reach&&u>=at&&u<at+.33){const f=(u-at)/.33;blast(contact.point,f);if(V()===2){const a=(1-f)**1.4;for(let n=0;n<3;n++)layers(path(k=>{const th=(-.53+1.06*k)*Math.PI,r=.65+1.45*f+n*.14;return [Math.sin(th)*r,.15+.30*Math.sin(Math.PI*k)+n*.10,.50+Math.cos(th)*r];},38),(.13-n*.03)*a,a);}}return;}
  if(clip!=='cast')return;
- if(u>=.12&&u<.24){const f=E((u-.12)/.12);glow([0,.22,-.75],.62*f,hot,.7*f);for(let n=0;n<5;n++)layers(path(k=>[Math.sin(n*TAU/5+k*1.3)*.65*k,.08+.65*Math.sin(Math.PI*k),-.75+Math.cos(n*TAU/5+k*1.3)*.55*k],24),.05*f,f*.8);}
+ if(u>=.12&&u<.24){const f=E((u-.12)/.12);const spawn=stovePosition(.24,z);glow([0,.22,spawn],.62*f,hot,.7*f);for(let n=0;n<5;n++)layers(path(k=>[Math.sin(n*TAU/5+k*1.3)*.65*k,.08+.65*Math.sin(Math.PI*k),spawn+Math.cos(n*TAU/5+k*1.3)*.55*k],24),.05*f,f*.8);}
  if(u>=.24&&u<.83){const pz=stovePosition(u,z);oven(pz,u);fireWave(pz,u,1+(star-1)*.08);glow([0,.61,pz+.55],.32,hot,.73);glow([0,.60,pz+.57],.14,cream,.92);}
  if(u>=.24&&u<.99)wake(u,z);
  if(u>=.72&&u<.99)blast([0,.48,z],(u-.72)/.27,true);
@@ -2953,11 +2968,11 @@ const oldPose=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldPo
 const oldEffects=effects;effects=function(dt){if(id===H)art(clock);else oldEffects(dt);};
 const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD();};
 const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist();};
-const oldContact=trainingContact;trainingContact=function(){if(id!==H)return oldContact();return training.contact=training.enabled&&(clip==='cast'||clip==='attack'&&dist()<=2.1)?{time:D()*(clip==='cast'?.72:.46),point:[0,.9,dist()],preview:true}:null;};
+const oldContact=trainingContact;trainingContact=function(){if(id!==H)return oldContact();return training.contact=training.enabled?(clip==='cast'?{time:D()*.72,point:[0,.9,dist()],preview:true}:clip==='attack'?meleeContact(dist()):null):null;};
 const oldSync=syncTraining;syncTraining=function(){if(id!==H)return oldSync();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=clip==='cast'?(clock<D()*.24?'ВИКЛИК ПЕЧІ':clock<D()*.72?'ПІЧ · РОЗСИПАЄ ЖАРИНИ':'УДАР · ОГЛУШЕННЯ'):clip==='attack'?(V()===2?'РОЗПЕЧЕНИЙ CLEAVE':'УДАР ШАБЛЕЮ'):'ЄМЕЛЯ';el.style.color=hot;trainingContact();};
 const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.08,clip==='cast'?dist()*.38:training.enabled?dist()*.25:0];viewer.dist=(clip==='cast'?8.4+dist()*.5:6.1)*Math.max(1,.95/(rect.width/Math.max(1,rect.height)));}return oldCam(dt);};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.querySelector('[data-id="emelia"] .avatar');if(a)a.textContent='ЄМ';};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
-window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footTarget,bladeClearance,commands:()=>clip==='death'?[]:commands.slice(),props:()=>clip==='cast'?props.slice():[]};
+window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footTarget,bladeClearance,meleeContact,combatPhase,commands:()=>clip==='death'?[]:commands.slice(),props:()=>clip==='cast'?props.slice():[]};
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
