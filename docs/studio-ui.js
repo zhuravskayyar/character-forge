@@ -3040,7 +3040,7 @@ window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footT
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* PIKE_NATIVE_V2 — Esox silhouette, elongated flat jaws, olive mottling and vertical forked caudal fin. */
+/* PIKE_NATIVE_V3 — forward-facing pike, expressive scanning and target-tracked head articulation. */
 (function installPike(){
 'use strict';
 const H='pike';if(MODELS[H])return;
@@ -3068,7 +3068,7 @@ for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){let x=i*.09,z=k*.09;if(Math.hypot(x
 for(const d of [-1,1]){J('Handle'+d,'Bucket',[d*.423,.48,0]);B('Handle'+d,[0,0,0],[.072,.13,.10],iron);B('Handle'+d,[d*.044,.01,-.013],[.048,.08,.048],brass);}
 J('Bail','Bucket',[0,.48,-.10]);
 for(let i=0;i<11;i++){const a=(i/10)*Math.PI;B('Bail',[Math.cos(a)*.44,Math.sin(a)*.34,-.10],[.095,.055,.06],iron);}
-J('Fish','Bucket',[0,1.04,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.14,0]);J('Tail2','Tail1',[0,-.13,0]);J('TailFan','Tail2',[0,-.10,0]);J('Head','Fish',[0,.16,0],[-76,0,0]);J('Jaw','Head',[0,-.045,.075]);
+J('Fish','Bucket',[0,1.04,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.14,0]);J('Tail2','Tail1',[0,-.13,0]);J('TailFan','Tail2',[0,-.10,0]);J('Head','Fish',[0,.16,0],[-18,0,0]);J('Jaw','Head',[0,-.045,.075]);
 // Esox lucius: long narrow body, flattened continuous head profile, rear-set dorsal and anal fins.
 // Coordinates: fish longitudinal axis +Y, head's +Z follows that axis; belly faces +Z.
 const back='#354d32',sideGreen='#536b3b',moss='#667c45',pale='#b4c58a',flank='#82986b',creamBelly='#d6d9bd',mouthDark='#392e2b',lip='#7d9060',finBronze='#887550',finRays='#c4ac75';
@@ -3124,9 +3124,9 @@ for(const [name,d] of [['Dorsal',-1],['Anal',1]]){
  B(name,[0,y,d*(len+.006)],[.034,.025,.030],ice,[2,3],.20);
  B(name,[0,y,d*(len+.026)],[.027,.023,.024],core,[3,3],.34);}
 }
-const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V2 · видовжена голова щуки, широка пласка паща, оливкова плямиста луска, вертикальний роздвоєний хвіст, задній спинний і анальний плавники. Відро, стрибки та крижаний ланцюг збережені.'};
+const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V3 · голова дивиться вперед, оглядається, компенсує нахили відра та при пострілі супроводжує ціль. Анатомія щуки, стрибки та крижаний ланцюг збережені.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16383e"/><text x="320" y="160" fill="#d2f5ee" text-anchor="middle" font-size="35">Чарівна щука</text><text x="320" y="210" fill="#7ee5ef" text-anchor="middle" font-size="19">№23 · Щука у відрі</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
 const D=()=>({idle:3.2,walk:.90,attack:1.42,cast:4.15,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 const phrases=[
  {name:'Прямий виплиг',keys:[[0,0,0,0,0,0,0],[.12,0,-.07,0,0,0,0],[.28,0,.91,.025,-12,0,0],[.40,.035,1.08,.20,-54,8,-8],[.48,.06,1.07,.23,-66,12,-15],[.59,.04,.91,.12,-34,5,-10],[.74,0,.70,0,0,0,0],[.91,0,-.035,0,0,0,0],[1,0,0,0,0,0,0]]},
@@ -3152,9 +3152,29 @@ function pose(t,initial=false){
  if(A==='victory'){by=.16*Math.sin(Math.PI*u)**2;fy=.05*Math.sin(a)**2;tail=3*Math.sin(a);}
  if(A==='attack'||A==='cast'){const free=E((fy-.73)/.24);tail*=free;fp*=-free;yaw*=free;fr*=free;fx*=free;fz*=free;}tr('Root',bx,by,bz);r('Bucket',pitch,0,roll);r('Bail',-72+pitch*-.6+6*Math.sin(a)*splash,0,0);r('Water',-pitch*.35,0,-roll*.35);
  tr('Fish',fx,fy,fz);r('Fish',fp,yaw,fr);r('Spine',tail*.26,tail*.22,tail*.30);r('Tail1',tail*.60,tail*.34,tail*.44);r('Tail2',tail*.85,tail*.32,tail*.50);r('TailFan',tail*.50,0,tail*.18);
- r('Head',-76-fp*.12,-yaw*.12,-fr*.10);r('Jaw',jaw,0,0);
+ // Resting gaze is almost horizontal, not parallel to the upright trunk.
+ let headPitch=-18-fp*.82-pitch*.75,headYaw=-yaw*.60,headRoll=-fr*.75-roll*.70;
+ if(A==='idle'){headPitch=-12+5*Math.sin(a*2-.5);headYaw=17*Math.sin(a)+5*Math.sin(a*2);headRoll=2*Math.sin(a);}
+ if(A==='walk'||A==='jump'){headPitch=-11-fp-pitch*.85+4*Math.sin(a);headYaw=7*Math.sin(a);}
+ if(A==='hit'||A==='knock'){headPitch=-15-pitch*.8+8*Math.sin(Math.PI*u);headYaw=-10*Math.sin(Math.PI*u);}
+ if(A==='stun'){headPitch=-9+5*Math.sin(a*2);headYaw=10*Math.sin(a);}
+ r('Head',headPitch,headYaw,headRoll);r('Jaw',jaw,0,0);
  for(const d of [-1,1])r('Fin'+d,10*Math.sin(a+d)*(.4+Math.abs(tail)/60),d*tail*.20,d*(16+14*Math.sin(a*2+d)*Math.min(1,Math.abs(tail)/25)));r('Dorsal',0,tail*.10,tail*.08);r('Anal',0,-tail*.10,-tail*.08);
  viewer._fk(0);
+ // Aim the head and jaw together at the actual projectile destination during the release.
+ // Smoothly enter and leave tracking; the whole fish retains its authored tail choreography.
+ if(A==='attack'||A==='cast'){
+  const cast=A==='cast',weight=cast?K(u,[[0,0],[.17,0],[.25,.84],[.30,1],[.36,.70],[.45,0],[1,0]]):K(u,[[0,0],[.28,0],[.40,.80],[.48,1],[.57,.72],[.72,0],[1,0]]);
+  if(weight>.0001){
+   const W=viewer.W,M=W[I.Head],p=M.slice(12,15),target=[0,.99,Math.min(dist(),7.5)],desired=norm(sub(target,p)),base=M.slice(8,11),forward=norm(mix(base,desired,weight));
+   // Stable right/up vectors keep the pike's eyes and teeth upright as it rolls in the air.
+   let right=norm(cross([0,1,0],forward));if(Math.hypot(...right)<.01)right=M.slice(0,3);
+   const up=norm(cross(forward,right)),oldRight=M.slice(0,3),projected=norm(sub(oldRight,mul(forward,oldRight.reduce((n,x,i)=>n+x*forward[i],0))));
+   right=norm(mix(projected,right,weight));const y=norm(cross(forward,right));
+   W[I.Head]=[right[0],right[1],right[2],0,y[0],y[1],y[2],0,forward[0],forward[1],forward[2],0,p[0],p[1],p[2],1];
+   const j=viewer.J[I.Jaw],jp=P[I.Jaw];W[I.Jaw]=mvMul(W[I.Head],mvTRS(add(j.t,jp.t),mvQeuler(...jp.r)));
+  }
+ }
  // Keep solid staves/handle/water attached to the same bucket root; no scaling or floating origin.
  if(A==='walk'||A==='jump'){const W=viewer.W;let floor=Infinity;for(const p of parts){if(!p.j.startsWith('Stave')&&p.j!=='Bucket')continue;const m=W[I[p.j]],y=vfxPoint(m,...p.c)[1],h=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;floor=Math.min(floor,y-h);}if(floor<0)for(const m of W)m[13]-=floor;}
 }
