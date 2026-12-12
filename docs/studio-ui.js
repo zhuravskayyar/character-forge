@@ -3040,7 +3040,7 @@ window.emeliaQA={model:MODELS[H],pose,art,duration:D,stovePosition,phrases,footT
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* PIKE_NATIVE_V1 — living bucket, articulated pike, airborne tail-casts and chain frost. */
+/* PIKE_NATIVE_V2 — Esox silhouette, elongated flat jaws, olive mottling and vertical forked caudal fin. */
 (function installPike(){
 'use strict';
 const H='pike';if(MODELS[H])return;
@@ -3068,34 +3068,65 @@ for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){let x=i*.09,z=k*.09;if(Math.hypot(x
 for(const d of [-1,1]){J('Handle'+d,'Bucket',[d*.423,.48,0]);B('Handle'+d,[0,0,0],[.072,.13,.10],iron);B('Handle'+d,[d*.044,.01,-.013],[.048,.08,.048],brass);}
 J('Bail','Bucket',[0,.48,-.10]);
 for(let i=0;i<11;i++){const a=(i/10)*Math.PI;B('Bail',[Math.cos(a)*.44,Math.sin(a)*.34,-.10],[.095,.055,.06],iron);}
-J('Fish','Bucket',[0,1.04,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.14,0]);J('Tail2','Tail1',[0,-.13,0]);J('TailFan','Tail2',[0,-.10,0]);J('Head','Fish',[0,.23,.025]);J('Jaw','Head',[0,.02,.17]);
-// Tapered olive-silver body, asymmetric pale bars and lighter belly. Voxel geometry is physical only.
-function section(j,y,rx,rz,h,seed){const n=7,dx=rx*2/n;for(let i=0;i<n;i++){const x=-rx+(i+.5)*dx,k=Math.sqrt(Math.max(.05,1-(x/rx)**2)),z=rz*k;B(j,[x,y,-z*.43],[dx+.003,h,z*1.14],(i+seed)%4===0?olive:jade);B(j,[x,y,z*.57],[dx+.003,h,z*.86],Math.abs(x)<rx*.45?belly:silver);}}
-for(let i=0;i<5;i++)section('Fish',-.14+i*.079,.177+.031*Math.sin(i*Math.PI/4),.15+.022*Math.sin(i*Math.PI/4),.081,i);
-for(let i=0;i<3;i++)section('Spine',-.02-i*.055,.155-i*.018,.128-i*.012,.057,i);
-for(let i=0;i<3;i++)section('Tail1',-.025-i*.05,.104-i*.013,.088-i*.01,.052,i);
-for(let i=0;i<2;i++)section('Tail2',-.02-i*.055,.062-i*.013,.05-i*.008,.057,i);
+J('Fish','Bucket',[0,1.04,0]);J('Spine','Fish',[0,-.17,0]);J('Tail1','Spine',[0,-.14,0]);J('Tail2','Tail1',[0,-.13,0]);J('TailFan','Tail2',[0,-.10,0]);J('Head','Fish',[0,.16,0],[-76,0,0]);J('Jaw','Head',[0,-.045,.075]);
+// Esox lucius: long narrow body, flattened continuous head profile, rear-set dorsal and anal fins.
+// Coordinates: fish longitudinal axis +Y, head's +Z follows that axis; belly faces +Z.
+const back='#354d32',sideGreen='#536b3b',moss='#667c45',pale='#b4c58a',flank='#82986b',creamBelly='#d6d9bd',mouthDark='#392e2b',lip='#7d9060',finBronze='#887550',finRays='#c4ac75';
+function section(j,y,rx,rz,h,seed){const n=7,dx=rx*2/n;for(let i=0;i<n;i++){const x=-rx+(i+.5)*dx,k=Math.sqrt(Math.max(.05,1-(x/rx)**2)),z=rz*k;B(j,[x,y,-z*.43],[dx+.003,h,z*1.14],(i+seed)%4===0?moss:back);B(j,[x,y,z*.57],[dx+.003,h,z*.86],Math.abs(x)<rx*.45?creamBelly:flank);}}
+for(let i=0;i<6;i++)section('Fish',-.15+i*.064,.135+.023*Math.sin(i*Math.PI/5),.136+.023*Math.sin(i*Math.PI/5),.066,i);
+for(let i=0;i<3;i++)section('Spine',-.02-i*.045,.133-i*.014,.125-i*.009,.048,i);
+for(let i=0;i<3;i++)section('Tail1',-.02-i*.043,.092-i*.012,.086-i*.012,.046,i);
+for(let i=0;i<2;i++)section('Tail2',-.02-i*.043,.058-i*.013,.055-i*.010,.046,i);
+// Pale elongated irregular markings on the flanks, not dolphin-like smooth skin.
 for(const d of [-1,1]){
- for(let i=0;i<4;i++){B('Fish',[d*(.192-.009*Math.abs(i-1.5)),-.12+i*.079,-.027+(i%2)*.064],[.027,.043,.10],i%2?olive:deep);B('Fish',[d*.183,-.09+i*.075,.087],[.022,.025,.040],silver);}
- for(let i=0;i<4;i++){B('TailFan',[d*(.04+i*.040),-.052-i*.048,0],[.063,.09,.037],i%2?fin:finDark);B('TailFan',[d*(.047+i*.044),-.035-i*.05,.022],[.019,.063,.018],silver);}
- B('TailFan',[d*.206,-.23,0],[.055,.065,.037],fin);
- B('TailFan',[d*.20,-.23,.021],[.025,.052,.025],ice,[2,3],.24);
- J('Fin'+d,'Fish',[d*.17,-.04,.03],[0,0,d*16]);for(let i=0;i<4;i++){B('Fin'+d,[d*(.043+i*.04),-.035-i*.028,0],[.067,.084,.028],i%2?fin:finDark);B('Fin'+d,[d*(.045+i*.039),-.017-i*.029,.017],[.02,.062,.015],silver);}
- // Pike gill plates, swept cheek and amber eyes, long flattened snout.
- B('Head',[d*.13,.018,-.015],[.12,.22,.21],jade);B('Head',[d*.153,-.055,.078],[.075,.12,.13],silver);
- B('Head',[d*.18,.015,.065],[.025,.12,.035],deep);
- B('Head',[d*.174,.102,.107],[.046,.10,.12],deep);B('Head',[d*.198,.104,.118],[.029,.073,.085],'#d5bb5a');B('Head',[d*.215,.105,.137],[.012,.052,.030],'#102b31');B('Head',[d*.222,.124,.135],[.010,.018,.018],core,[1,3],.1);
- B('Head',[d*.092,.038,.24],[.14,.11,.26],olive);B('Head',[d*.095,.081,.235],[.14,.05,.22],jade);
- B('Jaw',[d*.084,-.057,.085],[.14,.066,.235],belly);
- for(let i=0;i<4;i++)B('Head',[d*.105,-.023,.18+i*.052],[.023,.043,.023],'#eee9d6');
- B('Head',[d*.08,.039,.368],[.024,.018,.012],deep);
+ for(let i=0;i<7;i++){const y=-.145+i*.046,w=.136+.022*Math.sin(i*Math.PI/6);for(let n=0;n<2;n++){const z=n===0?-.045+(i%3)*.016:.046-(i%2)*.018;B('Fish',[d*(w-.016),y,z],[.026,.018+(i%3)*.008,.033+(i%2)*.021],pale);}}
+ for(let i=0;i<3;i++)for(let n=0;n<2;n++)B('Spine',[d*(.133-i*.014-.016),-.025-i*.043,n===0?-.034:.034],[.023,.022,.035],pale);
+ for(let i=0;i<3;i++)B('Tail1',[d*(.092-i*.012-.012),-.02-i*.043,.008],[.019,.025,.038],pale);
+ // Caudal fin lobes are vertical in swimming orientation, in the YZ plane.
+ for(let i=0;i<5;i++){const z=d*(.024+i*.036),y=-.035-i*.027;B('TailFan',[0,y,z],[.031,.076,.056],i%2?finBronze:finDark);B('TailFan',[0,y-.045,z],[.026,.047,.040],finBronze);B('TailFan',[d*.012,y-.02,z],[.011,.052,.019],finRays);}
+ B('TailFan',[0,-.172,d*.184],[.030,.068,.047],finBronze);
+ B('TailFan',[0,-.194,d*.19],[.034,.035,.030],ice,[2,3],.28);
+ J('Fin'+d,'Fish',[d*.12,.028,.052],[0,0,d*16]);
+ for(let i=0;i<4;i++){B('Fin'+d,[d*(.025+i*.028),-.028-i*.030,.012],[.052,.075,.026],i%2?finBronze:finDark);B('Fin'+d,[d*(.026+i*.028),-.019-i*.03,.027],[.012,.055,.013],finRays);}
 }
-B('Head',[0,.04,.025],[.26,.235,.25],jade);B('Head',[0,.145,.035],[.23,.057,.22],olive);B('Head',[0,.04,.30],[.22,.10,.18],jade);B('Jaw',[0,-.05,.12],[.19,.074,.23],belly);B('Jaw',[0,-.008,.105],[.18,.025,.19],'#553d42');
-J('Dorsal','Fish',[0,-.10,-.13]);for(let i=0;i<4;i++)B('Dorsal',[0,-.05+i*.07,-.04-.037*i],[.042,.09,.11],i%2?fin:finDark);
-for(let i=0;i<4;i++){B('Dorsal',[0,-.05+i*.07,-.095-.037*i],[.043,.051,.041],ice,[2,3],.17);B('Dorsal',[0,-.05+i*.07,-.135-.037*i],[.034,.045,.045],core,[3,3],.32);}
-const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V1 · фізично порожнисте відро, стрибки, три різні повітряні атаки, повернення крізь отвір, крижаний ланцюг між трьома цілями. Стенд, баланс попередній.'};
+B('TailFan',[0,-.025,0],[.045,.078,.115],sideGreen);
+// Low wedge-shaped skull with no domed forehead or dolphin-like beak constriction.
+const skull=[[-.055,.128,.120,.070], [.025,.143,.126,.094],[.115,.143,.107,.095],[.205,.139,.080,.095],[.295,.134,.061,.095],[.385,.127,.046,.095],[.468,.116,.037,.075]];
+for(const [z,w,h,l] of skull){
+ B('Head',[0,.004+h*.39,z],[w*1.68,h*.80,l],sideGreen);
+ for(const d of [-1,1]){B('Head',[d*w*.72,.004+h*.28,z],[w*.56,h*.60,l],moss);B('Head',[d*w*.82,-.008,z],[w*.33,.026,l],lip);}
+ B('Head',[0,.010,z],[w*1.65,.027,l],back);
+}
+// Long lower jaw hinges behind eye and follows the entire upper jaw length.
+for(const [z,w,h,l] of skull.slice(1)){
+ const jz=z-.075;B('Jaw',[0,-.012,jz],[w*1.80,.056,l],creamBelly);
+ B('Jaw',[0,.018,jz],[w*1.64,.018,l],mouthDark);
+ for(const d of [-1,1])B('Jaw',[d*w*.83,-.004,jz],[w*.32,.042,l],lip);
+}
+for(const d of [-1,1]){
+ // Gill cover, jaw articulation, side-facing predatory eye behind the snout.
+ B('Head',[d*.133,-.015,-.035],[.035,.13,.105],flank);
+ B('Head',[d*.153,-.014,-.066],[.012,.11,.025],back);
+ B('Head',[d*.144,.072,.036],[.036,.075,.092],back);
+ B('Head',[d*.165,.070,.045],[.018,.061,.071],'#c7a84c');
+ B('Head',[d*.176,.070,.048],[.010,.041,.039],'#1b2419');
+ B('Head',[d*.183,.083,.061],[.009,.013,.013],core,[1,3],.08);
+ B('Head',[d*.076,.044,.427],[.025,.012,.030],back);
+ // Small backward-facing teeth along the full jaw, rather than a mammalian grin.
+ for(let i=0;i<7;i++){let z=.13+i*.050;B('Head',[d*(.120-i*.002),-.024,z],[.014,.028,.018],'#e8e4c8');B('Jaw',[d*(.111-i*.002),.029,z-.075],[.013,.018,.016],'#e8e4c8');}
+}
+J('Dorsal','Tail1',[0,.025,-.066]);
+J('Anal','Tail1',[0,.005,.063]);
+for(const [name,d] of [['Dorsal',-1],['Anal',1]]){
+ for(let i=0;i<5;i++){const len=.045+.105*Math.sin(Math.PI*(i+1)/6),y=.005-i*.032;
+ B(name,[0,y,d*len*.50],[.030,.046,len],i%2?finBronze:finDark);
+ B(name,[0,y,d*(len-.01)],[.034,.027,.025],finRays);
+ B(name,[0,y,d*(len+.006)],[.034,.025,.030],ice,[2,3],.20);
+ B(name,[0,y,d*(len+.026)],[.027,.023,.024],core,[3,3],.34);}
+}
+const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V2 · видовжена голова щуки, широка пласка паща, оливкова плямиста луска, вертикальний роздвоєний хвіст, задній спинний і анальний плавники. Відро, стрибки та крижаний ланцюг збережені.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16383e"/><text x="320" y="160" fill="#d2f5ee" text-anchor="middle" font-size="35">Чарівна щука</text><text x="320" y="210" fill="#7ee5ef" text-anchor="middle" font-size="19">№23 · Щука у відрі</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.1.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
 const D=()=>({idle:3.2,walk:.90,attack:1.42,cast:4.15,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 const phrases=[
  {name:'Прямий виплиг',keys:[[0,0,0,0,0,0,0],[.12,0,-.07,0,0,0,0],[.28,0,.91,.025,-12,0,0],[.40,.035,1.08,.20,-54,8,-8],[.48,.06,1.07,.23,-66,12,-15],[.59,.04,.91,.12,-34,5,-10],[.74,0,.70,0,0,0,0],[.91,0,-.035,0,0,0,0],[1,0,0,0,0,0,0]]},
@@ -3119,10 +3150,10 @@ function pose(t,initial=false){
  if(A==='hit'||A==='knock'){let f=Math.sin(Math.PI*u);roll=12*f;pitch=-9*f;fy=-.06*f;by=A==='knock'?.16*f:0;}
  if(A==='stun'){roll=6*Math.sin(a);fy=-.035;}
  if(A==='victory'){by=.16*Math.sin(Math.PI*u)**2;fy=.05*Math.sin(a)**2;tail=3*Math.sin(a);}
- if(A==='attack'||A==='cast'){const free=E((fy-.73)/.24);tail*=free;fp*=free;yaw*=free;fr*=free;fx*=free;fz*=free;}tr('Root',bx,by,bz);r('Bucket',pitch,0,roll);r('Bail',-72+pitch*-.6+6*Math.sin(a)*splash,0,0);r('Water',-pitch*.35,0,-roll*.35);
+ if(A==='attack'||A==='cast'){const free=E((fy-.73)/.24);tail*=free;fp*=-free;yaw*=free;fr*=free;fx*=free;fz*=free;}tr('Root',bx,by,bz);r('Bucket',pitch,0,roll);r('Bail',-72+pitch*-.6+6*Math.sin(a)*splash,0,0);r('Water',-pitch*.35,0,-roll*.35);
  tr('Fish',fx,fy,fz);r('Fish',fp,yaw,fr);r('Spine',tail*.26,tail*.22,tail*.30);r('Tail1',tail*.60,tail*.34,tail*.44);r('Tail2',tail*.85,tail*.32,tail*.50);r('TailFan',tail*.50,0,tail*.18);
- r('Head',-fp*.14,-yaw*.16,-fr*.12);r('Jaw',jaw,0,0);
- for(const d of [-1,1])r('Fin'+d,10*Math.sin(a+d)*(.4+Math.abs(tail)/60),d*tail*.20,d*(16+14*Math.sin(a*2+d)*Math.min(1,Math.abs(tail)/25)));r('Dorsal',0,tail*.2,tail*.1);
+ r('Head',-76-fp*.12,-yaw*.12,-fr*.10);r('Jaw',jaw,0,0);
+ for(const d of [-1,1])r('Fin'+d,10*Math.sin(a+d)*(.4+Math.abs(tail)/60),d*tail*.20,d*(16+14*Math.sin(a*2+d)*Math.min(1,Math.abs(tail)/25)));r('Dorsal',0,tail*.10,tail*.08);r('Anal',0,-tail*.10,-tail*.08);
  viewer._fk(0);
  // Keep solid staves/handle/water attached to the same bucket root; no scaling or floating origin.
  if(A==='walk'||A==='jump'){const W=viewer.W;let floor=Infinity;for(const p of parts){if(!p.j.startsWith('Stave')&&p.j!=='Bucket')continue;const m=W[I[p.j]],y=vfxPoint(m,...p.c)[1],h=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;floor=Math.min(floor,y-h);}if(floor<0)for(const m of W)m[13]-=floor;}
@@ -3135,7 +3166,7 @@ function glow(p,r,col,a,smoke=false){if(r>.002)cmd({kind:'glow',p,r,col,a:C(a),s
 function ribbon(pts,w,col,a){if(pts.length>1&&w>.001)cmd({kind:'ribbon',pts,w,col,a:C(a)});}
 function layers(pts,w,a){ribbon(pts,w*2.6,'#267fba',a*.25);ribbon(pts,w,'#71d8ed',a*.85);ribbon(pts,w*.26,core,a*.9);}
 function socket(n,p){return vfxPoint(viewer.W[viewer.jidx[n]],...p);}
-function mouth(){return socket('Head',[0,.025,.40]);}
+function mouth(){return socket('Head',[0,-.024,.51]);}
 function sampleSocket(u,n,p){const key=[clip,V(),star,Math.round(u*96),n,...p].join('/');if(socketCache.has(key))return socketCache.get(key);let W=viewer.W,P=viewer.pose,value;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*Math.round(u*96)/96);value=socket(n,p);}finally{viewer.W=W;viewer.pose=P;}if(socketCache.size>350)socketCache.clear();socketCache.set(key,value);return value;}
 function exactSocket(u,n,p){const key=[clip,V(),star,'exact',u,n,...p].join('/');if(socketCache.has(key))return socketCache.get(key);let W=viewer.W,P=viewer.pose,value;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*u);value=socket(n,p);}finally{viewer.W=W;viewer.pose=P;}socketCache.set(key,value);return value;}
 function frame(a,b){const f=norm(sub(b,a)),right=norm(cross(Math.abs(f[1])>.94?[1,0,0]:[0,1,0],f)),up=norm(cross(f,right));return {f,right,up};}
@@ -3164,15 +3195,15 @@ function art(t){
  if(clip==='walk'||clip==='jump'){splash(socket('Bucket',[0,.58,0]),(u-.64)/.36,.63);if(u>.20&&u<.70)glow(socket('Bucket',[0,.03,0]),.24,ice,.13);return;}
  if(clip==='attack'){
   splash(rim,(u-.13)/.24,.90);splash(rim,(u-.86)/.14,1.05);
-  const lash=E((u-.34)/.08)*(1-E((u-.52)/.13));if(lash>.006){for(let j=0;j<2;j++){const pts=path(k=>sampleSocket(C(u-.15*(1-k)),'TailFan',[j===0?-.18:.18,-.20,0]),10);layers(pts,.048*lash,lash);}glow(p,.21,ice,.6*lash);}
-  const from=exactSocket(.48,'Head',[0,.025,.40]),to=[0,.99,Math.min(z,7.5)],f=(u-.48)/.26;
+  const lash=E((u-.34)/.08)*(1-E((u-.52)/.13));if(lash>.006){for(let j=0;j<2;j++){const pts=path(k=>sampleSocket(C(u-.15*(1-k)),'TailFan',[0,-.19,j===0?-.19:.19]),10);layers(pts,.048*lash,lash);}glow(p,.21,ice,.6*lash);}
+  const from=exactSocket(.48,'Head',[0,-.024,.51]),to=[0,.99,Math.min(z,7.5)],f=(u-.48)/.26;
   if(f>=0&&f<1)projectile(from,to,f,.72+(star-1)*.12);if(reach)frostHit(to,(u-.74)/.24,.72+(star-1)*.12);return;
  }
  if(clip!=='cast')return;
  splash(rim,(u-.065)/.18,1.1);splash(rim,(u-.51)/.18,1.15);
  const charge=E((u-.13)/.10)*(1-E((u-.30)/.025));if(charge>.005){glow(p,.37,ice,.65*charge);glow(p,.16,core,.95*charge);for(let n=0;n<5;n++){const pts=path(k=>{let th=n*TAU/5+k*TAU*.7+u*20,r=.35*(1-k*.7);return [p[0]+Math.cos(th)*r,p[1]+Math.sin(th)*r,p[2]-.27*(1-k)];},20);layers(pts,.04*charge,charge);}}
  const list=chain(Math.min(z,7.5)),start=.30,end=.92,leg=(end-start)/list.length,i=Math.floor((u-start)/leg);
- if(i>=0&&i<list.length){const a=i===0?exactSocket(.30,'Head',[0,.025,.40]):list[i-1],b=list[i],f=C((u-start-i*leg)/leg);projectile(a,b,f,1.12+(star-1)*.16);}
+ if(i>=0&&i<list.length){const a=i===0?exactSocket(.30,'Head',[0,-.024,.51]):list[i-1],b=list[i],f=C((u-start-i*leg)/leg);projectile(a,b,f,1.12+(star-1)*.16);}
  if(reach)for(let k=Math.max(0,i-1);k<Math.min(list.length,i+1);k++){let f=(u-start-(k+1)*leg)/.10;if(f>=0&&f<1)frostHit(list[k],f,1.05+(star-1)*.14);}
 }
 function scene(){
