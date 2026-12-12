@@ -3420,7 +3420,7 @@ function blast(p,t,power,seed=0,melee=false){
 // IVAN_FIREBLAST_V5: direct unit-target ignition, no travelling missile or beam.
 function fireblastTarget(p,dt,power,seed){
  if(dt<0||dt>=.78)return;
- const x=p[0],z=p[2],f=C(dt/.38),fade=(1-f)**1.35,exp=S(dt/.15),hot=Math.exp(-((dt-.035)/.053)**2);
+ const x=p[0],z=p[2],f=C(dt/.38),fade=(1-f)**1.35,exp=S(dt/.15),hot=Math.exp(-(((dt-.035)/.053)**2));
  // Immediate bright detonation envelops the victim, expanding vertically rather than moving from caster.
  if(dt<.38){
   glow([x,.88,z],( .51+.66*exp)*power,red,.94*fade);
