@@ -2036,7 +2036,7 @@ full.onclick=()=>expand(!document.body.classList.contains('forge-expanded'));doc
 q('#download').textContent='Експорт JSON ↓';q('#search').placeholder='Пошук за назвою…';
 for(const b of qa('.stars button'))b.setAttribute('aria-label','Рівень '+b.dataset.star+' зірки');
 const section=document.createElement('div');section.className='forge-section-title';section.innerHTML='<span>Бойове тестування</span><small>Манекен / VFX</small>';q('.training').before(section);
-const play=document.createElement('div');play.className='forge-section-title';play.innerHTML='<span>Таймлайн і відтворення</span><small>30 FPS</small>';q('.timeline-meta').before(play);
+const play=document.createElement('div');play.className='forge-section-title';play.innerHTML='<span>Таймлайн і відтворення</span><small>60 FPS</small>';q('.timeline-meta').before(play);
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',()=>{if(!mq.matches)tab('viewer',false);expand(false)});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
