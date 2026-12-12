@@ -1830,8 +1830,8 @@ function compact(axis){
  parts.splice(0,parts.length,...out);
 }
 for(let axis of [2,0,1])compact(axis);
-const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'До 6 найбільш поранених союзників у радіусі 2,8. Кожен метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V7 · витончений образ за референсом, коротша шия, об’ємна зачіска спереду, природна міміка, довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
-const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'7.0.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:6,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
+const data=info[H]={name:'Мавка',no:20,price:2,role:'ranged',class:'Містик / Цілитель',origin:'Лісові',hp:[540,972,1750],atk:[42,69,114],range:3.6,as:1,move:2,mana:75,colors:[dark,deep,leaf,lime,pale,ivory,bark,skin],q:'Лісове цілення',qt:'Одна найбільш поранена ціль (Мавка або союзник) у радіусі 2,8. Метелик лікує при прильоті на (60 + 3 × ATK) × множник заклять.',p:'Духи лісу',pt:'Зцілені цілі тимчасово отримують менше шкоди. Поріг 2 — довше; поріг 3 — також Мавка.',e2:'Метелики додатково відновлюють ману цілі.',e3:'Під час польоту метеликів вороги не обирають Мавку новою ціллю, якщо є інші доступні герої.',notes:'V7.1 · витончений образ за референсом, коротша шия, об’ємна зачіска спереду, природна міміка, довгі ноги, вузький корсет, об’ємна хвиляста грива, асиметрична сукня, розгалужена корона, три магічні жести. Стати та числові параметри захисту/мани — демонстраційні значення стенда; чинний баланс гри не змінено.',ref:''};
+const model=MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'7.1.0',name:data.name,archetype:'Enchantress / Dazzle',skills:{q:{id:'forest_heal',radius:2.8,maxTargets:1,includeCaster:true,selection:'most_wounded_allies',healBase:60,healAtk:3,apply:'on_arrival',spellMultiplier:true},p:{id:'forest_spirits',effect:'damage_reduction',tiers:['base','longer','also_caster']},star2:{manaOnArrival:true},star3:{avoidNewTargetDuringFlight:true,onlyIfAlternative:true}},animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],previewStats:true}};
 const duration=()=>({idle:3.8,walk:1.12,attack:1.45,cast:5.3,hit:.72,stun:1.8,knock:1.18,jump:1.12,victory:3.2,death:2.2})[clip]||1.2;
 const variant=()=>((attackIndex-1)%3+3)%3,release=()=>[.43,.54,.48][variant()];
 let tier=0,mult=1,cache=new Map(),refCache=new Map();
@@ -1876,8 +1876,9 @@ function pose(t,initial=false){
   let neutral=['idle','cast','attack','stun'].includes(cl),stance=neutral?(i?.105:-.12):0;leg(k,[(i?1:-1)*(neutral?.145:.125),.086+up,z+stance],(i?1:-1)*8);
  }
 }
-const allies=[[-1.28,1.02,210],[1.32,1.03,260],[-2.05,-.36,180],[2.04,-.35,310],[-.89,-1.89,380],[.90,-1.9,410],[0,2.52,580],[0,-3.15,30]];
-const candidates=()=>allies.map(([x,z,hp],i)=>({id:i,x,z,hp,max:600})).filter(o=>Math.hypot(o.x,o.z)<=2.8&&o.hp<o.max).sort((a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id).slice(0,6);
+const allies=[[-1.28,1.02,210],[1.32,1.03,260],[0,2.2,180],[2.04,-.35,310],[-.89,-1.89,380],[.90,-1.9,410],[0,2.52,580],[0,-3.15,30]];
+let healPreview='ally';
+const candidates=()=>[...allies.map(([x,z,hp],i)=>({id:i,x,z,hp,max:600})),{id:-1,x:0,z:0,hp:healPreview==='self'?90:600,max:600}].filter(o=>Math.hypot(o.x,o.z)<=2.8&&o.hp<o.max).sort((a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id).slice(0,1);
 function events(t,rank=star){return candidates().map((o,i)=>({...o,launch:.82+i*.085,arrive:1.60+i*.15,amount:Math.min(o.max-o.hp,Math.round((60+3*data.atk[rank-1])*mult))})).filter(o=>t>=o.arrive).map(o=>({...o,type:'heal',mana:rank>=2?15:0,protectUntil:o.arrive+(tier>=1?2.8:1.8),reduction:.15}));}
 function status(t){let e=events(t),fly=candidates().some((o,i)=>t>=.82+i*.085&&t<1.60+i*.15);return {events:e,flight:fly,avoid:star===3&&fly,selfProtect:tier===2&&e.some(o=>t<o.protectUntil)};}
 function source(t,k){
@@ -1907,7 +1908,7 @@ function butterfly(p,t,size,seed,alpha=1){
  for(let sg of [-1,1])ribbon([loc(0,.25,0),loc(sg*.18,.44,0),loc(sg*.27,.49,0)],.006,mint,.8*alpha);
 }
 function aura(x,z,t,f){
- ring(x,z,.34+.06*Math.sin(t*5),.07,green,.62*f);ring(x,z,.34,.015,white,.8*f,.075);
+ ring(x,z,.34+.025*Math.sin(t*5),.045,green,.62*f);
  for(let k=0;k<3;k++){let a=k*2.094+t*1.7;ribbon(arc(u=>[x+(.35-.14*u)*Math.cos(a+u*1.6),.10+u*.95,z+(.35-.14*u)*Math.sin(a+u*1.6)],15),.026,green,.48*f);}
  glow([x,.11,z],.41,green,.16*f);
 }
@@ -1925,16 +1926,20 @@ function art(t){
   let w=K(t,[[0,0],[.23,.25],[.72,1],[1.18,.5],[1.65,0],[4.7,0]]);
   if(w>0){
    for(let k of ['L','R']){let p=vfxPoint(viewer.W[viewer.jidx['Palm'+k]],0,-.04,.025);glow(p,.25*w,green,.8*w);for(let i=0;i<2;i++)ribbon(arc(v=>[p[0]+.20*Math.cos(v*5+t*6+i*3),p[1]+.19*Math.sin(v*5+t*6+i*3),p[2]+.16*v],20),.027*w,mint,.82*w);}
-   ring(0,0,.25+1.00*E(t/.8),.05*w,green,.66*w);
+
   }
   for(let [i,o] of candidates().entries()){
    let launch=.82+i*.085,arrive=1.60+i*.15,age=t-arrive,k=i%2?'R':'L',A=source(launch,k),B=[o.x,1.04,o.z];
    const fn=v=>{let q=Math.sin(Math.PI*v),p=mix(A,B,v),d=vfxNorm([B[2]-A[2],0,A[0]-B[0]]);return [p[0]+d[0]*q*.36*Math.sin(v*6+i),p[1]+q*(.42+.07*i)+.055*q*Math.sin(v*13+i),p[2]+d[2]*q*.36*Math.sin(v*6+i)];};
+   const fromFlight=commands.length;
    if(t>=launch&&t<arrive){let u=C((t-launch)/(arrive-launch));trail(fn,u,.045,green,mint,.36);butterfly(fn(u),t,.18+(star-1)*.018,i);for(let j=1;j<=4;j++)glow(fn(Math.max(0,u-j*.075)),.052*(1-j/5),mint,.6*(1-j/5));}
-   if(age>=0&&age<.55){let u=age/.55,f=1-u;glow(B,.43*f,white,.9*f);ring(o.x,o.z,.10+.55*E(u),.055*f,green,.85*f);for(let j=0;j<5;j++){let a=j*2.399+t*1.2;glow([o.x+.25*Math.cos(a),.48+u*.9,o.z+.25*Math.sin(a)],.075*f,mint,.85*f);}let y=1.58+.35*u;ribbon([[o.x-.085,y,o.z],[o.x+.085,y,o.z]],.026,green,.9*f);ribbon([[o.x,y-.085,o.z],[o.x,y+.085,o.z]],.026,green,.9*f);if(star>=2)glow([o.x,1.74+.18*u,o.z],.14*f,'#83baff',.85*f);}
+   for(let j=fromFlight;j<commands.length;j++)commands[j].healScope='flight';
+   const fromTarget=commands.length;
+   if(age>=0&&age<.55){let u=age/.55,f=1-u;glow(B,.43*f,white,.9*f);for(let j=0;j<5;j++){let a=j*2.399+t*1.2;glow([o.x+.25*Math.cos(a),.48+u*.9,o.z+.25*Math.sin(a)],.075*f,mint,.85*f);}let y=1.58+.35*u;ribbon([[o.x-.085,y,o.z],[o.x+.085,y,o.z]],.026,green,.9*f);ribbon([[o.x,y-.085,o.z],[o.x,y+.085,o.z]],.026,green,.9*f);if(star>=2)glow([o.x,1.74+.18*u,o.z],.14*f,'#83baff',.85*f);}
    if(age>=0&&age<(tier>=1?2.8:1.8))aura(o.x,o.z,t,1-E((age-(tier>=1?2.45:1.45))/.35));
+   for(let j=fromTarget;j<commands.length;j++)commands[j].healScope='target';
   }
-  let st=status(t);if(st.selfProtect)aura(0,0,t,.8);
+  let st=status(t); // Passive self protection does not create a second healing marker.
   if(st.avoid)for(let i=0;i<3;i++)ribbon(arc(u=>{let a=u*4.5+t*1.5+i*2.094,r=.55+.16*Math.sin(u*Math.PI);return [Math.cos(a)*r,.32+1.78*u,Math.sin(a)*r];},28),.048,green,.32);
  }
 }
@@ -1992,18 +1997,18 @@ const pcam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport
 const pst=syncTraining;syncTraining=function(){
  if(id!==H)return pst();for(let name of ['mouseLab','mashaPoisonLab','sirkoGuardTest']){let e=document.getElementById(name);if(e)e.hidden=true;}
  $('#dummyDistance').min='1.5';$('#dummyDistance').value=dist();$('#dummyValue').textContent=dist().toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));
- let el=$('#trainingStatus'),st=status(clock);el.hidden=!training.enabled&&clip!=='cast';el.style.color='#a9efaa';el.textContent=clip==='cast'?'Q · '+st.events.length+'/6 зцілено · '+(st.flight?'МЕТЕЛИКИ В ПОЛЬОТІ':'')+(st.avoid?' · ПОКРОВ ЛІСУ':''):clip==='attack'?(contact()?'МАГІЧНИЙ ПАГІН':'ПОЗА ДАЛЬНІСТЮ'):'Духи лісу';
- let p=$('#mavkaStatus');if(p)p.textContent=clip==='cast'?'HP +'+st.events.reduce((s,o)=>s+o.amount,0)+' · мана +'+st.events.reduce((s,o)=>s+o.mana,0)+' · під захистом '+st.events.filter(o=>clock<o.protectUntil).length+(st.selfProtect?' + Мавка':''):'Оберіть Q для перевірки 8 союзників.';
+ let el=$('#trainingStatus'),st=status(clock);el.hidden=!training.enabled&&clip!=='cast';el.style.color='#a9efaa';el.textContent=clip==='cast'?'Q · '+st.events.length+'/1 зцілено · '+(st.flight?'МЕТЕЛИКИ В ПОЛЬОТІ':'')+(st.avoid?' · ПОКРОВ ЛІСУ':''):clip==='attack'?(contact()?'МАГІЧНИЙ ПАГІН':'ПОЗА ДАЛЬНІСТЮ'):'Духи лісу';
+ let p=$('#mavkaStatus');if(p)p.textContent=clip==='cast'?'HP +'+st.events.reduce((s,o)=>s+o.amount,0)+' · мана +'+st.events.reduce((s,o)=>s+o.mana,0)+' · під захистом '+st.events.filter(o=>clock<o.protectUntil).length+(st.selfProtect?' + Мавка':''):'Оберіть Q для перевірки однієї цілі.';
 };
 const pi=renderInfo;renderInfo=function(){
  pi();if(id!==H)return;let src=refCache.get(star);if(!src){src=reference();refCache.set(star,src);}$('#ref').src=src;$('#bigref').src=src;$('#refnote').textContent='Три ракурси нової моделі поточної зірки.';
- let lab=document.createElement('div');lab.innerHTML='<hr><strong>Стенд лісового лікування</strong><div class="controls"><button id="mavkaHeal">Q · 8 союзників</button></div><label class="hint">Поріг пасивки <select id="mavkaTier"><option value="0">База</option><option value="1">2</option><option value="2">3</option></select></label><label class="hint">Множник заклять <select id="mavkaMult"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><p class="hint" id="mavkaStatus"></p>';$('#abilities').append(lab);
+ let lab=document.createElement('div');lab.innerHTML='<hr><strong>Стенд лісового лікування</strong><div class="controls"><button id="mavkaHeal">Q · один союзник</button><button id="mavkaSelf">Q · самолікування</button></div><label class="hint">Поріг пасивки <select id="mavkaTier"><option value="0">База</option><option value="1">2</option><option value="2">3</option></select></label><label class="hint">Множник заклять <select id="mavkaMult"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><p class="hint" id="mavkaStatus"></p>';$('#abilities').append(lab);
  lab.querySelector('#mavkaTier').value=String(tier);lab.querySelector('#mavkaMult').value=String(mult);
- lab.querySelector('#mavkaTier').onchange=e=>{tier=+e.target.value;syncTraining();};lab.querySelector('#mavkaMult').onchange=e=>{mult=+e.target.value;syncTraining();};lab.querySelector('button').onclick=()=>setClip('cast');
+ lab.querySelector('#mavkaTier').onchange=e=>{tier=+e.target.value;syncTraining();};lab.querySelector('#mavkaMult').onchange=e=>{mult=+e.target.value;syncTraining();};lab.querySelector('#mavkaHeal').onclick=()=>{healPreview='ally';setClip('cast');};lab.querySelector('#mavkaSelf').onclick=()=>{healPreview='self';setClip('cast');};
 };
 const pl=load;load=function(n){if(n===H){tier=0;mult=1;cache.clear();}pl(n);if(n===H){viewer._forgeCamera=null;state.yaw=28;state.pitch=13;}};
 const pcl=setClip;setClip=function(c){if(id===H){cache.clear();if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=43;viewer._forgeCamera=null;}}pcl(c);};
-window.mavkaQA={originalParts,model,pose,art,commands:()=>commands.slice(),scene,candidates,events,status,contact,reference,setTier:t=>{tier=t;},setMultiplier:m=>{mult=m;}};
+window.mavkaQA={originalParts,model,pose,art,commands:()=>commands.slice(),scene,candidates,events,status,contact,reference,setTier:t=>{tier=t;},setMultiplier:m=>{mult=m;},setHealPreview:m=>{healPreview=m==='self'?'self':'ally';}};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';if(!$('#mobilePick').querySelector('[value="'+H+'"]'))$('#mobilePick').append(opt);renderCatalog();
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
