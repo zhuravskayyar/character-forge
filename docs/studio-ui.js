@@ -1443,7 +1443,7 @@ function captureSmooth(){
   if(prev&&prev.pts.length<96&&Math.abs(prev.a-o.a)<.12){bins.delete(k);prev.pts.push(o.pts[1]);prev.a=(prev.a+o.a)*.5;bins.set(key(o.pts[1],o.col,o.w,o.smoke),prev);}
   else{joined.push(o);bins.set(key(o.pts[1],o.col,o.w,o.smoke),o);}
  }
- if(id==='mavka'&&window.mavkaQA)joined.push(...window.mavkaQA.commands());commonFX=joined;commonSolid=solid.length;
+ if(id==='mavka'&&window.mavkaQA)joined.push(...window.mavkaQA.commands());if(id==='mykyta'&&window.mykytaQA)joined.push(...window.mykytaQA.commands());commonFX=joined;commonSolid=solid.length;
  window.forgeSmoothFXAudit={hero:id,source:all.length,physical:solid.length,commands:joined.length,boxEffects:0,kindCounts:joined.reduce((o,p)=>(o[p.kind]=(o[p.kind]||0)+1,o),{})};
  return solid;
 }
@@ -2393,7 +2393,7 @@ window.forgeDeathQA={spec,collect,sample,audit:()=>window.forgeDeathAudit,roster
 })();
 
 
-/* MYKYTA_NATIVE_V1 — separate fox spell thief, hand-bound staff, continuous emerald magic. */
+/* MYKYTA_NATIVE_V2 — staff-only attack, articulated arcane costume and native ribbon VFX. */
 (function installMykyta(){
 'use strict';
 const H='mykyta';if(MODELS[H])return;
@@ -2442,15 +2442,41 @@ B('CapeEnd',[0,-.355,-.035],[.60,.045,.09],lightGold,[3,3]);
 J('Tail0','Root',[0,.81,-.22],[18,0,0]);for(let i=1;i<7;i++)J('Tail'+i,'Tail'+(i-1),[0,0,-.135],[i<3?10:-12,0,0]);
 for(let i=0;i<7;i++){let w=[.15,.25,.34,.36,.29,.19,.085][i],h=w*.85,col=i>4?cream:i===0?fur:orange;B('Tail'+i,[0,0,-.062],[w*.75,h,.16],col);B('Tail'+i,[0,0,-.062],[w,h*.64,.16],col);}
  // Staff's grip stays fixed in right palm. Crown and physical crystal are geometry, not VFX.
-J('Staff','HandR',[0,-.025,.035],[0,0,0]);
+J('Staff','HandR',[0,-.025,.068],[0,0,0]);
 B('Staff',[0,.17,0],[.065,1.30,.065],leather);B('Staff',[0,-.49,0],[.09,.095,.09],gold);B('Staff',[0,.53,0],[.095,.12,.095],gold);
 for(let i=0;i<5;i++){let y=.63+i*.075,w=[.08,.14,.18,.13,.065][i];B('Staff',[0,y,0],[w,.084,w],i%2?'#76d696':'#2b8a58',[1,3],.24);}
 for(const s of [-1,1])for(let i=0;i<6;i++){let u=i/5,ang=Math.PI*u;B('Staff',[s*(.055+.16*Math.sin(ang)),.58+.40*u,0],[.075,.083,.086],i>3?lightGold:gold);}
 for(const s of [-1,1]){B('Staff',[s*.19,.77,0],[.054,.16,.11],gold,[2,3]);B('Staff',[s*.22,.80,0],[.046,.10,.075],lightGold,[3,3]);B('Body',[s*.28,.40,.09],[.13,.12,.22],gold,[2,3]);}
 J('Pouch','Body',[-.27,-.095,.12]);B('Pouch',[0,-.055,0],[.19,.18,.15],leather);B('Pouch',[0,.021,.015],[.20,.055,.16],gold);B('Pouch',[0,-.03,.09],[.045,.05,.025],lightGold);
-const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V1 · самостійний герой №21. Характеристики стенда попередні, числовий баланс пасивок TBD. Три ранги, повний набір кліпів, різні автоатаки; Q є демонстрацією бойових подій, не інтеграцією в автобій.'};
-data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V1</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
+// V2: layered high collar, cloth seams, gold filigree and gem settings.
+for(const side of [-1,1]){
+ const k=side<0?'L':'R';
+ J('Collar'+k,'Body',[side*.23,.47,-.07],[0,side*18,-side*18]);
+ B('Collar'+k,[0,.065,0],[.15,.22,.115],dark);
+ B('Collar'+k,[0,.16,.008],[.15,.032,.12],gold);
+ for(let i=0;i<5;i++){
+  const y=-.09-i*.093, x=side*(.04+.026*i);
+  B('Skirt'+k,[x,y,.207],[.024,.062,.025],jade);
+  B('Skirt'+k,[x+side*.037,y-.018,.211],[.049,.021,.022],gold,[2,3]);
+  B('Skirt'+k,[x-side*.024,y+.014,.211],[.038,.017,.022],lightGold,[3,3]);
+ }
+ for(let i=0;i<3;i++){B('Elbow'+k,[side*.063,-.176-i*.022,.121],[.022,.013,.025],gold);B('Arm'+k,[side*.055,-.065-i*.021,.146],[.028,.013,.023],lightGold,[2,3]);}
+ B('Head',[side*.22,-.085,.229],[.14,.055,.065],cream);
+ B('Head',[side*.274,-.11,.196],[.105,.043,.074],'#e8c498');
+ B('HandR',[side*.065,-.028,.068],[.035,.13,.087],leather);
+ B('Staff',[side*.084,.585,0],[.038,.095,.105],gold);
+ B('Staff',[side*.125,.941,0],[.041,.115,.085],lightGold,[2,3]);
+ B('Staff',[side*.156,.99,0],[.034,.095,.067],lightGold,[3,3]);
+}
+B('Body',[0,.36,.25],[.105,.13,.04],gold);
+B('Body',[0,.36,.278],[.065,.085,.023],emerald,[1,3],.3);
+for(let i=0;i<5;i++){const y=-.05-i*.064;B('Cape',[0,y,-.083],[.023,.042,.023],gold,[2,3]);for(const d of [-1,1])B('Cape',[d*(.023+i*.021),y,-.083],[.044,.019,.023],gold,[2,3]);}
+for(let i=0;i<5;i++){const y=-.05-i*.064;B('CapeEnd',[0,y,-.087],[.022,.043,.023],lightGold,[3,3]);for(const d of [-1,1])B('CapeEnd',[d*(.12-i*.022),y,-.087],[.047,.022,.023],gold,[3,3]);}
+for(let i=0;i<4;i++)B('Staff',[0,-.19+i*.049,0],[.085,.018,.085],i%2?gold:ink);
+B('Staff',[0,.83,0],[.065,.16,.065],mint,[3,3],.6);
+const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V2 · три автоатаки виключно посохом; нерухома точка запуску снаряда, детальні мантія, комір і навершя, плавні арканні стрічки. Характеристики стенда попередні; Q демонструє бойові події, не інтеграцію в автобій.'};
+data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V2</text></svg>');
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
 const C=x=>clamp(x,0,1),E=x=>forgeEase(C(x)),D=()=>({idle:3.2,walk:.90,attack:1.16,cast:star===3?3.5:2.55,hit:.56,stun:1.65,knock:1.05,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){let a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
@@ -2458,16 +2484,28 @@ function pose(t,initial=false){
  const A=initial?'idle':clip,u=C(t/(initial?3.2:D())),a=u*Math.PI*2,s=Math.sin(a),P=viewer.pose,I=viewer.jidx;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
  const r=(n,x,y,z)=>{P[I[n]].r=[x,y,z];},tr=(n,x,y,z)=>{P[I[n]].t=[x,y,z];};
- let yaw=3*s,lean=1.6*s,roll=1.4*s,ry=.008*s,rz=0,ar=-13,al=-8,er=-52,el=-12,sr=65,wind=0,hit=0,hop=0;
+ let yaw=3*s,lean=1.6*s,roll=1.4*s,ry=.008*s,rz=0,ar=-13,al=-8,er=-52,el=-12,sr=65,wind=0,hit=0,hop=0,ay=0,az=12,sy=0,sz=0;
  if(A==='walk'){yaw=5*s;lean=5;roll=2*s;ry=.018*(1-Math.cos(2*a));ar+=7*s;er-=7*s;al-=24*s;el-=12*Math.max(0,-s);}
- if(A==='attack'){const v=V(),sign=v===1?-1:1;wind=K(u,[[0,0],[.24,1],[.44,0],[1,0]]);hit=K(u,[[0,0],[.24,0],[.44,1],[.66,.48],[1,0]]);yaw=sign*(19*wind-17*hit);lean=-7*wind+11*hit;rz=.065*hit;ar+=v===2?-24*wind-35*hit:18*wind-34*hit;er-=24*wind;sr+=v===2?34*wind-22*hit:-18*wind-32*hit;al-=v===1?52*wind+38*hit:20*wind+22*hit;el-=24*wind;}
+ if(A==='attack'){
+  const v=V(),side=v===1?-1:1,recoil=K(u,[[0,0],[.44,0],[.51,1],[.66,0],[1,0]]);
+  wind=K(u,[[0,0],[.23,1],[.44,0],[1,0]]);
+  hit=K(u,[[0,0],[.23,0],[.44,1],[.62,.68],[1,0]]);
+  yaw=side*(14*wind-8*hit);lean=-5*wind+7*hit-4*recoil;roll=side*3*wind;rz=.065*hit;
+  // Three staff accents: overhead dip, lateral flourish, direct thrust. Left arm only counterbalances.
+  ar+=(v===0?-27:v===1?12:-12)*wind-24*hit+7*recoil;
+  er+=(v===0?-18:v===1?-26:-9)*wind+29*hit-9*recoil;
+  sr+=(v===0?37:v===1?19:12)*wind+52*hit-11*recoil;
+  ay=side*(v===1?24:11)*wind-5*hit;az=12+(v===1?25:8)*wind-3*hit;
+  sy=side*(v===1?20:5)*wind;sz=side*(v===1?-27:9)*wind;
+  al+=10*wind+6*hit;el-=8*wind;
+ }
  if(A==='cast'){wind=K(u,[[0,0],[.19,1],[.38,.2],[1,0]]);hit=K(u,[[0,0],[.32,0],[.53,1],[.70,.65],[1,0]]);let repeat=star===3?K(u,[[0,0],[.72,0],[.82,1],[1,0]]):0;yaw=8*wind-12*hit;lean=-7*wind+8*hit;ar-=24*wind+35*hit+24*repeat;er-=20*wind;sr+=20*wind-32*hit-15*repeat;al-=52*wind+42*hit+22*repeat;el-=24*wind;rz=.035*hit;}
  if(A==='hit'||A==='knock'){let f=K(u,[[0,0],[.2,1],[.5,.4],[1,0]]);lean=-16*f;roll=10*f;rz=-.08*f;hop=A==='knock'?.16*Math.sin(Math.PI*u):0;}
  if(A==='stun'){lean=5*s;roll=7*s;yaw=6*Math.cos(a);}
  if(A==='jump'||A==='victory'){hop=(A==='jump'?Math.sin(Math.PI*u):Math.sin(2*Math.PI*u)**2)*.22;ar-=24*hop/.22;al-=48*hop/.22;}
  if(A==='death'){let f=K(u,[[0,0],[.28,.48],[1,1]]);r('Root',0,0,-64*f);ry=.23*f;lean=15*f;ar+=25*f;al-=25*f;}
  tr('Root',0,ry+hop,rz);r('Body',lean,yaw,roll);r('Head',-lean*.55,-yaw*.58,-roll*.50);
- r('ArmR',ar,10*wind-8*hit,12+12*wind);r('ArmL',al,-12*wind,-12-16*wind-10*hit);r('ElbowR',er,0,0);r('ElbowL',el,0,0);r('Staff',sr,0,-9*wind+9*hit);
+ r('ArmR',ar,A==='attack'?ay:10*wind-8*hit,A==='attack'?az:12+12*wind);r('ArmL',al,A==='attack'?0:-12*wind,A==='attack'?-12-5*wind:-12-16*wind-10*hit);r('ElbowR',er,0,0);r('ElbowL',el,0,0);r('Staff',sr,A==='attack'?sy:0,A==='attack'?sz:-9*wind+9*hit);
  for(const k of ['L','R']){let d=k==='L'?-1:1,step=A==='walk'?s*d:0,lift=Math.max(0,step);r('Hip'+k,-25*step+7*wind-6*hit,0,0);r('Knee'+k,31*lift+7*wind,0,0);r('Foot'+k,13*step-31*lift,0,0);r('Skirt'+k,4+10*lift+5*hit,0,d*(7+3*wind));r('Ear'+k,3*Math.sin(a+d),0,-d*(16+5*wind));r('Brow'+k,0,d*15,d*(10+8*wind));}
  r('Cape',12+8*wind+10*hit+(A==='walk'?7+3*s:0),3*s,0);r('CapeEnd',8+4*Math.sin(a-.6)+8*hit,0,2*s);
  for(let i=0;i<7;i++)r('Tail'+i,i===0?18: i<3?10:-12,Math.sin(a-i*.52)*(i===0?10:4)+yaw*.18,2*Math.sin(a-i*.6));
@@ -2480,26 +2518,81 @@ function recordEnemyCast(event){if(!event||!spellTypes[event.id]||!Number.isFini
 function previewEvents(){const spell=lastCast.id,events=[{type:'spell_steal',spell,time:.38},{type:'copied_cast',spell,time:.53}];if(star===3)events.push({type:'copied_recast',spell,time:.82,reducedPower:true});return events.map(e=>({...e,time:e.time*D(),preview:true}));}
 const dist=()=>training.preset==='far'?9.5:training.preset==='custom'?training.distance:training.preset==='near'?2.4:4.2;
 const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
-const tip=()=>vfxPoint(viewer.W[viewer.jidx.Staff],0,.91,0),palm=()=>vfxPoint(viewer.W[viewer.jidx.HandL],0,0,.14);
-function beam(a,b,u,fade,col,core,seed){if(fade<=.005)return;let pts=[];const n=24;for(let i=0;i<=n;i++){let k=i/n,s=C(u-.31+.31*k),p=mix(a,b,s),bend=Math.sin(Math.PI*k)*Math.sin(Math.PI*s);p[0]+=.22*bend*Math.sin(k*7+seed);p[1]+=.22*bend;pts.push(p);}for(let i=1;i<pts.length;i++){let w=(.022+.045*i/n)*fade;fxLine(pts[i-1],pts[i],w*2,col,.32*fade);fxLine(pts[i-1],pts[i],w*.68,core,.90*fade);}vfxP(pts[n],.15*fade,core,.88*fade);}
-function orb(p,r,a,col,core,t){if(a<=.005)return;vfxP(p,r*1.65,col,.22*a);vfxP(p,r*.73,core,.85*a);for(let n=0;n<3;n++){let prev=null;for(let i=0;i<=20;i++){let f=i/20,ang=f*Math.PI*1.6+t*3+n*2.094,rr=r*(1.15+.18*Math.sin(f*6+n)),q=[p[0]+rr*Math.cos(ang),p[1]+rr*Math.sin(ang)*.72,p[2]+rr*Math.sin(ang+n)*.58];if(prev)fxLine(prev,q,.026*a,col,.72*a);prev=q;}}}
+// Native smooth VFX commands: one continuous strip per strand, not per-segment boxes.
+const tip=()=>vfxPoint(viewer.W[viewer.jidx.Staff],0,.91,0);
+let commands=[],launchCache=new Map();
+const TAU=Math.PI*2;
+function cmd(o){if(o.a>.004&&commands.length<100)commands.push(o);}
+function glow(p,r,col,a,smoke=false){if(r>.002)cmd({kind:'glow',p,r,col,a:C(a),smoke});}
+function ribbon(pts,w,col,a){if(pts.length>1&&w>.001)cmd({kind:'ribbon',pts,w,col,a:C(a)});}
+function ring(p,r,w,col,a){if(r>.025)cmd({kind:'ring',p,r,w,col,a:C(a),n:56});}
+function pointAt(phase){
+ const key=[clip,V(),star,phase].join('/');
+ if(launchCache.has(key))return launchCache.get(key).slice();
+ const W=viewer.W,P=viewer.pose;let p;
+ try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(D()*phase);p=tip();}
+ finally{viewer.W=W;viewer.pose=P;}
+ if(launchCache.size>40)launchCache.clear();launchCache.set(key,p.slice());return p;
+}
+function orb(p,r,a,col,core,t){
+ if(a<=.005)return;
+ glow(p,r*2.7,col,a*.23);glow(p,r*1.35,col,a*.64);glow(p,r*.52,core,a*.95);
+ for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=32;i++){
+  const f=i/32,ang=f*TAU*.84+t*4+n*2.094,rr=r*(1.15+.22*Math.sin(f*TAU+n));
+  pts.push([p[0]+rr*Math.cos(ang),p[1]+rr*Math.sin(ang)*Math.cos(n*1.05),p[2]+rr*Math.sin(ang)*Math.sin(n*1.05)]);
+ }ribbon(pts,r*.12,col,a*.72);ribbon(pts,r*.032,core,a*.85);}
+}
+function flight(from,to,u,power,col,core,seed,steal=false){
+ const f=C(u),head=mix(from,to,f),amp=(steal?.23:.12)*Math.sin(Math.PI*f);
+ head[0]+=amp*Math.sin(f*7+seed);head[1]+=amp;
+ const fade=(.65+.35*Math.sin(Math.PI*f))*power;
+ for(let n=0;n<3;n++){const pts=[],len=steal?.48:.31;for(let i=0;i<=30;i++){
+  const k=i/30,v=Math.max(0,f-len*(1-k)),p=mix(from,to,v),env=Math.sin(Math.PI*v),ang=TAU*(v*1.8+k*.7)+n*TAU/3+seed,rad=(steal?.20:.105)*env*(.40+.60*k);
+  p[0]+=Math.cos(ang)*rad+(steal?.23:.12)*env*Math.sin(v*7+seed);p[1]+=Math.sin(ang)*rad+(steal?.23:.12)*env;pts.push(p);
+ }ribbon(pts,(n===0?.12:.048)*power,col,fade*(n===0?.38:.66));ribbon(pts,(n===0?.035:.013)*power,core,fade*.9);}
+ orb(head,(steal?.11:.14)*power,fade,col,core,seed+f);return head;
+}
+function impact(p,u,power,col,core,ground=false){
+ const f=C(u),fade=(1-f)**1.5*power;if(fade<=.005)return;
+ glow(p,.24+.40*f,col,fade*.63);glow(p,.16*(1-f),core,fade);
+ for(let i=0;i<13;i++){const angle=i*2.399963,reach=(.16+.56*f)*(1+.3*Math.sin(i*12.7)),dy=.10+(.23+.28*Math.sin(i*3.1))*f,pts=[];
+  for(let k=0;k<=7;k++){let q=k/7,rad=reach*(.45+.55*q);pts.push([p[0]+Math.cos(angle)*rad,p[1]+dy*q-.10*f*q*q,p[2]+Math.sin(angle)*rad]);}
+  ribbon(pts,.019*fade,i%3===0?core:col,fade*.86);
+ }
+ if(ground){ring([p[0],.065,p[2]],.14+.92*f,.06*(1-f)*power,col,fade*.65);ring([p[0],.079,p[2]],.12+.80*f,.015*(1-f)*power,core,fade*.8);}
+}
 function art(t){
- particles=[];flash=0;
+ commands=[];particles=[];flash=0;
  if(!['attack','cast','idle'].includes(clip))return;
- let u=C(t/D()),p=tip(),z=dist(),reach=z<=7.0,target=[0,1.12,reach?z:7.0];
- if(clip==='idle'){if(star>=2)vfxP(p,.075,emerald,.18);return;}
+ const u=C(t/D()),p=tip(),z=dist(),reach=z<=7,target=[0,1.12,reach?z:7];
+ if(clip==='idle'){if(star>=2)glow(p,.11,emerald,.18);return;}
  if(clip==='attack'){
-  let q=V()===1?palm():p,charge=E((u-.12)/.19)*(1-E((u-.42)/.10));orb(q,.11+.07*charge,charge,emerald,mint,t);
-  let fly=C((u-.44)/.28);if(u>.44&&u<.72)beam(q,target,fly,Math.sin(Math.PI*C((u-.40)/.38)),emerald,mint,V()+t);
-  if(reach&&u>=.72&&u<.94){let f=C((u-.72)/.22);vfxP(target,.25*(1-f),mint,.85);fxBurst(target,f,41,[mint,emerald,'#f1ffce'],14);}
+  const charge=E((u-.08)/.22)*(1-E((u-.36)/.08));
+  orb(p,.105+.075*charge,charge,emerald,mint,t);
+  if(u>=.44&&u<.72)flight(pointAt(.44),target,(u-.44)/.28,1,emerald,'#dcffe9',V());
+  if(reach&&u>=.72&&u<.94)impact(target,(u-.72)/.22,.8,emerald,mint);
   return;
  }
- const spell=spellTypes[lastCast.id],charge=E((u-.06)/.18)*(1-E((u-.38)/.12));
- orb(p,.17+.08*charge,charge,emerald,mint,t);
+ const spell=spellTypes[lastCast.id],charge=E((u-.04)/.16)*(1-E((u-.34)/.06));
+ orb(p,.15+.11*charge,charge,emerald,mint,t);
  if(!reach)return;
- if(u>.20&&u<.39){let k=C((u-.20)/.19);beam(target,p,k,Math.sin(Math.PI*k),emerald,mint,t);vfxP(target,.20*(1-k),spell.color,.45);}
- if(u>.36&&u<.53){let k=Math.sin(Math.PI*C((u-.36)/.17));orb(p,.19+.12*k,k,spell.color,mint,t);}
- for(const start of star===3?[.53,.82]:[.53]){const k=(u-start)/.15,power=start>.8?.65:1;if(k>=0&&k<1){beam(p,target,C(k),power*Math.sin(Math.PI*C(k)),spell.color,spell.core,t);}const f=(u-start-.15)/.12;if(f>=0&&f<1){vfxP(target,.32*power*(1-f),spell.core,.90*power);fxBurst(target,f,73,[spell.core,spell.color,emerald],16);fxRing(0,z,.07,.17+.63*f,.065*(1-f)*power,spell.color,.68*power);}}
+ if(u>=.14&&u<.39){
+  const k=C((u-.14)/.25),a=E(k*5);
+  // A continuous tightening vortex on the enemy; the stolen energy flows back into the crystal.
+  for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=40;i++){const f=i/40,ang=f*TAU*1.25+n*TAU/3-t*4,r=(.49-.30*k)*(1-.32*f);pts.push([target[0]+Math.cos(ang)*r,target[1]-.46+f*.92,target[2]+Math.sin(ang)*r]);}ribbon(pts,.045,emerald,a*(1-k)*.65);ribbon(pts,.012,mint,a*(1-k)*.85);}
+  flight(target,p,k,.94,emerald,mint,1,true);glow(target,.25,spell.color,(1-k)*.55);
+ }
+ if(u>=.36&&u<.53){
+  const a=Math.sin(Math.PI*C((u-.36)/.17));
+  orb(p,.17+.16*a,a,spell.color,spell.core,t);
+  glow(p,.48,emerald,a*.28);
+ }
+ for(const start of star===3?[.53,.82]:[.53]){
+  const k=(u-start)/.15,power=start>.8?.65:1;
+  if(k>=0&&k<1)flight(pointAt(start),target,k,power,spell.color,spell.core,2+start);
+  const f=(u-start-.15)/.12;
+  if(f>=0&&f<1)impact(target,f,power,spell.color,spell.core,true);
+ }
 }
 const oldUpdate=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return;}return oldUpdate.call(this,dt);};
 const oldPose=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldPose(t);};
@@ -2512,6 +2605,6 @@ const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewpo
 const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(id!==H)return;$('#refnote').textContent='Нативна модель за концептом Лиса Микити; текстова заглушка ескізу.';let box=document.createElement('div');box.innerHTML='<hr><label for="mykytaSpell">Тестове вороже закляття</label><select id="mykytaSpell"><option value="arcane">Магічний імпульс</option><option value="fire">Вогняна хвиля</option><option value="ice">Крижаний імпульс</option></select><button id="mykytaSteal">Записати каст і перевірити Q</button><p class="hint" id="mykytaSpellStatus"></p>';$('#abilities').append(box);$('#mykytaSpell').value=lastCast.id;$('#mykytaSteal').onclick=()=>{recordEnemyCast({id:$('#mykytaSpell').value,time:lastCast.time+1});setClip('cast');syncTraining();};};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.querySelector('[data-id="mykyta"] .avatar');if(a)a.textContent='ЛМ';};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
-window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes};
+window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes,commands:()=>clip==='death'?[]:commands.slice(),launchPoint:pointAt,staffTip:tip};
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
