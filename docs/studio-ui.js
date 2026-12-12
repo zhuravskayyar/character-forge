@@ -2393,7 +2393,7 @@ window.forgeDeathQA={spec,collect,sample,audit:()=>window.forgeDeathAudit,roster
 })();
 
 
-/* MYKYTA_NATIVE_V4 — three full-body combat phrases, planted-foot IK, staff follow-through. */
+/* MYKYTA_NATIVE_V5 — signature fade-bolt silhouettes, spell extraction and distinct copied magic. */
 (function installMykyta(){
 'use strict';
 const H='mykyta';if(MODELS[H])return;
@@ -2474,9 +2474,9 @@ for(let i=0;i<5;i++){const y=-.05-i*.064;B('Cape',[0,y,-.083],[.023,.042,.023],g
 for(let i=0;i<5;i++){const y=-.05-i*.064;B('CapeEnd',[0,y,-.087],[.022,.043,.023],lightGold,[3,3]);for(const d of [-1,1])B('CapeEnd',[d*(.12-i*.022),y,-.087],[.047,.022,.023],gold,[3,3]);}
 for(let i=0;i<4;i++)B('Staff',[0,-.19+i*.049,0],[.085,.018,.085],i%2?gold:ink);
 B('Staff',[0,.83,0],[.065,.16,.065],mint,[3,3],.6);
-const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V4 · три різні бойові фрази всім тілом, кроки з опорною ногою, перенесення ваги, IK ніг і посоха, інерція хвоста й мантії, синхронізований магічний шлейф. Характеристики стенда попередні; Q демонструє бойові події, не інтеграцію в автобій.'};
-data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V4</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
+const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V5 · фірмові арканні болти: розгалужена блискавка, вигнутий клинок і пронизуючий спис. Q: видиме вилучення чужої магії, її поглинання та три окремі стилі копії. Хореографія й IK V4 збережені. Характеристики стенда попередні; Q демонструє бойові події, не інтеграцію в автобій.'};
+data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V5</text></svg>');
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
 const C=x=>clamp(x,0,1),E=x=>forgeEase(C(x)),D=()=>({idle:3.2,walk:.90,attack:1.16,cast:star===3?3.5:2.55,hit:.56,stun:1.65,knock:1.05,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){let a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
@@ -2634,31 +2634,88 @@ function impact(p,u,power,col,core,ground=false){
  }
  if(ground){ring([p[0],.065,p[2]],.14+.92*f,.06*(1-f)*power,col,fade*.65);ring([p[0],.079,p[2]],.12+.80*f,.015*(1-f)*power,core,fade*.8);}
 }
-// Attack-only V3 art. Continuous curved filaments, elongated core and restrained impact wave.
+// V5 — arcane shapes rather than interchangeable glowing spheres. No boxes, dots or dashed circles.
+const jadeFX='#00bc79', acidFX='#b7ff55', whiteFX='#f1ffce', tealFX='#126c65';
+const crossFX=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frameFX(a,b){const d=norm(sub(b,a)),r=norm(crossFX(Math.abs(d[1])>.94?[0,0,1]:[0,1,0],d)),up=norm(crossFX(d,r));return {d,r,up};}
+function layers(pts,w,a,col=jadeFX,core=whiteFX){ribbon(pts,w*2.7,col,a*.19);ribbon(pts,w,col,a*.86);ribbon(pts,w*.26,core,a);}
+function pathFX(fn,n=32){return Array.from({length:n+1},(_,i)=>fn(i/n));}
+function around(p,F,x,y,z=0){return add(add(add(p,mul(F.r,x)),mul(F.up,y)),mul(F.d,z));}
+function fork(p,F,angle,len,w,a,col=jadeFX,core=whiteFX,seed=0){
+ const pts=pathFX(k=>{const bend=Math.sin(Math.PI*k)*(.13*Math.sin(k*17+seed)+.055*Math.sin(k*35+seed));return around(p,F,Math.cos(angle)*len*k-Math.sin(angle)*bend,Math.sin(angle)*len*k+Math.cos(angle)*bend,-len*.24*k);},24);
+ layers(pts,w,a,col,core);
+}
 function attackCharge(p,u,t){
- const a=E((u-.065)/.22)*(1-E((u-.405)/.045));if(a<=.005)return;
- const r=.11+.12*a;orb(p,r,a,emerald,'#e4ffb9',t);
- for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=36;i++){
-  const k=i/36,ang=k*TAU*1.1+t*5+n*TAU/3,rr=(.48-.28*k)*(1-.35*a);
-  pts.push([p[0]+Math.cos(ang)*rr,p[1]+Math.sin(ang)*rr*.68,p[2]+(.5-k)*.30+Math.sin(ang)*rr*.50]);
- }ribbon(pts,.028*a,'#39df85',a*.7);ribbon(pts,.009*a,'#d7ffb2',a*.86);}
- glow(p,.52*a,'#1ea961',a*.28);
+ const a=E((u-.055)/.23)*(1-E((u-.40)/.044));if(a<=.005)return;
+ const M=viewer.W[viewer.jidx.Staff],axis=norm([M[4],M[5],M[6]]),F=frameFX(p,add(p,axis)),v=V(),radius=.20+.22*a;
+ glow(p,.46*a,jadeFX,.36*a);glow(p,.14,whiteFX,.86*a);
+ // Four luminous curved petals fold inward into the crystal, readable as a unique casting gesture.
+ for(let n=0;n<4;n++){let angle=n*TAU/4+t*4+v*.45;const pts=pathFX(k=>{const q=angle+1.32*k,rr=radius*(1-k)*(.85+.15*Math.sin(Math.PI*k));return around(p,F,Math.cos(q)*rr,Math.sin(q)*rr,-.29*(1-k));},26);layers(pts,.030*a,a*.83,jadeFX,acidFX);}
+ for(let n=0;n<3;n++)fork(p,F,t*5+n*TAU/3,.16+.15*a,.013,a*.55,acidFX,whiteFX,n);
 }
 function attackBolt(from,to,u,v){
- const f=C(u),delta=sub(to,from),axis=norm(delta),right=norm([axis[2],0,-axis[0]]),up=norm([right[1]*axis[2]-right[2]*axis[1],right[2]*axis[0]-right[0]*axis[2],right[0]*axis[1]-right[1]*axis[0]]);
- function track(t){const q=C(t),env=Math.sin(Math.PI*q),b=v===1?-.36:v===2?.18:.36;return add(add(mix(from,to,q),mul(right,b*env)),mul(up,(v===2?.12:.29)*env));}
- const h=track(f),tail=Math.min(.38,.09+f*.42),fade=1-E((f-.93)/.07)*.22,pts=[];
- for(let i=0;i<=42;i++)pts.push(track(f-tail*(1-i/42)));
- ribbon(pts,.24,'#116a4a',.36*fade);ribbon(pts,.12,'#35ed8b',.72*fade);ribbon(pts,.035,'#eaffba',.98*fade);
- for(let n=0;n<3;n++){const strand=[];for(let i=0;i<=40;i++){const k=i/40,q=C(f-tail*(1-k)),env=Math.sin(Math.PI*k)*(.13+.055*Math.sin(f*TAU)),ang=TAU*(k*1.6+f*2.0)+n*TAU/3;strand.push(add(add(track(q),mul(right,Math.cos(ang)*env)),mul(up,Math.sin(ang)*env)));}ribbon(strand,.042,'#54ff9d',.73*fade);ribbon(strand,.012,'#dfffcb',.93*fade);}
- orb(h,.17,fade,emerald,'#eaffba',f*2.4+v);glow(h,.48,'#45e995',.33*fade);
- for(let n=0;n<7;n++){const q=C(f-tail*(.2+.11*n)),a=n*2.399+f*8,rr=.09+.055*n,pt=add(add(track(q),mul(right,Math.cos(a)*rr)),mul(up,Math.sin(a)*rr));glow(pt,.065*(1-n*.07),'#7cffbc',.48*(1-n*.10));}
+ const f=C(u),F=frameFX(from,to),amp=[.27,-.32,.08][v],env=Math.sin(Math.PI*f);
+ function track(k){const q=C(k),e=Math.sin(Math.PI*q);return around(mix(from,to,q),F,amp*e+.075*Math.sin(q*16+v)*e,v===1?.36*e:.14*e);}
+ const h=track(f),tail=Math.min(.40,.07+f*.42),fade=1-E((f-.93)/.07)*.18;
+ const trail=pathFX(k=>track(f-tail*(1-k)),44);
+ layers(trail,v===2?.061:.045,fade,jadeFX,whiteFX);
+ // Side flares follow the bolt, not the caster. A tapered glyph-like head is formed by flowing ribbons.
+ for(let side of [-1,1]){
+  const wing=pathFX(k=>{const q=Math.max(0,f-tail*.75*k),e=Math.sin(Math.PI*k)*Math.min(1,f*9),width=(v===1?.29:v===2?.18:.23)*e;return around(track(q),F,side*width,(v===1?.17:side*.085)*e);},32);
+  layers(wing,.032,fade*.9,acidFX,whiteFX);
+ }
+ if(v===0){ // Fade-bolt-style branching lightning: one continuous backbone and two snapping branches.
+  for(let n=0;n<3;n++){const q=Math.max(0,f-tail*(.25+.23*n)),base=track(q),sg=n%2?-1:1,pts=pathFX(k=>{const x=sg*(.22+.04*n)*k+.07*Math.sin(k*19+n)*Math.sin(Math.PI*k),y=.15*Math.sin(k*8+n)*k;return around(base,F,x,y,-.28*k);},26);layers(pts,.020,fade*.8,acidFX,whiteFX);}
+ }else if(v===1){ // Crescent spell: a sweeping asymmetrical blade of light.
+  for(let n=0;n<2;n++){const pts=pathFX(k=>{const angle=(-.95+1.9*k)*Math.PI,r=(.18+.10*n)*Math.min(1,f*8);return around(h,F,Math.sin(angle)*r,Math.cos(angle)*r*.55,-.16*(1-Math.cos(angle)));},32);layers(pts,.027,fade*(n?.48:.93),jadeFX,acidFX);}
+ }else{ // A focused dart, two trailing vanes and an extended bright needle.
+  const needle=pathFX(k=>around(h,F,0,0,-.32*k),16);layers(needle,.075,fade,acidFX,whiteFX);
+  for(let n=0;n<2;n++){const sign=n?1:-1;layers(pathFX(k=>around(h,F,sign*.15*Math.sin(Math.PI*k),.08*Math.sin(Math.PI*k),-.40*k),28),.026,fade,tealFX,acidFX);}
+ }
+ glow(h,.33,jadeFX,.48*fade);glow(h,.095,whiteFX,.98*fade);
+ for(let n=0;n<5;n++){const q=Math.max(0,f-tail*(.17+.16*n));glow(around(track(q),F,.10*Math.sin(f*13+n*2.4),.09*Math.cos(f*13+n*2.4)),.045*(1-n*.11),acidFX,.47*fade*(1-n*.12));}
 }
 function attackImpact(p,u){
- const f=C(u),fade=(1-f)**1.35;
- impact(p,f,1.15,emerald,'#f1ffbf',true);
- glow(p,.55+.25*f,'#42f192',.5*fade);
- for(let n=0;n<5;n++){const pts=[],a=n*TAU/5;for(let i=0;i<=25;i++){const k=i/25,ang=a+k*1.6,r=(.08+.55*f)*Math.sin(Math.PI*k);pts.push([p[0]+Math.cos(ang)*r,p[1]+(.13+.45*f)*k,p[2]+Math.sin(ang)*r]);}ribbon(pts,.047*fade,'#30dc7d',.75*fade);ribbon(pts,.014*fade,'#deffbb',.86*fade);}
+ const f=C(u),fade=(1-f)**1.55, F=frameFX([p[0],p[1],p[2]-1],p);
+ glow(p,.31+.57*f,jadeFX,.58*fade);glow(p,.20*(1-f),whiteFX,fade);
+ // A short branching shock rather than a persistent ground circle.
+ for(let n=0;n<7;n++)fork(p,F,n*TAU/7+f*.5,(.16+.67*E(f))*(.8+.2*Math.sin(n*2.3)),.028*fade,fade,jadeFX,whiteFX,n);
+ cmd({kind:'ground',p:[p[0],.065,p[2]],rx:.22+.55*f,rz:.16+.40*f,col:jadeFX,a:.25*fade,smoke:false});
+}
+function stealFX(from,to,k,spell,t){
+ const f=C(k),F=frameFX(from,to),inward=E(f*5),fade=1-E((f-.75)/.25)*.35;
+ // The victim's spell signature visibly peels away and is carried into the staff.
+ if(f<.60){for(let n=0;n<3;n++){const a=n*TAU/3+t*4,pts=pathFX(q=>{const angle=a+q*TAU*.62,r=(.51-.25*f)*(1-.55*q);return [from[0]+Math.cos(angle)*r,from[1]-.43+.86*q,from[2]+Math.sin(angle)*r];},38);layers(pts,.04,inward*(1-f)*.94,jadeFX,spell.core);}}
+ function track(q){const v=C(q),e=Math.sin(Math.PI*v);return around(mix(from,to,v),F,.18*e*Math.sin(v*TAU*1.3),.58*e);}
+ const head=track(f),tail=Math.min(.57,.08+f*.62);
+ const body=pathFX(q=>track(f-tail*(1-q)),44);layers(body,.082,fade,jadeFX,acidFX);
+ for(let side of [-1,1]){const pt=pathFX(q=>{const v=Math.max(0,f-tail*(1-q)),e=Math.sin(Math.PI*q),ang=q*TAU*1.8+f*TAU;return around(track(v),F,side*.18*e*Math.cos(ang),side*.17*e*Math.sin(ang));},38);layers(pt,.036,fade,side===1?spell.color:acidFX,spell.core);}
+ // Distinct spell-colored seed held between two curling emerald tendrils.
+ glow(head,.34,jadeFX,.55*fade);glow(head,.16,spell.color,.91*fade);glow(head,.064,spell.core,fade);
+ for(let n=0;n<3;n++){const a=t*7+n*TAU/3,pts=pathFX(q=>{const ang=a+q*2.6,r=.18*(1-.65*q);return around(head,F,Math.cos(ang)*r,Math.sin(ang)*r,-.23*q);},24);layers(pts,.021,fade*.85,jadeFX,spell.core);}
+ if(f>.78)glow(to,.25+.28*E((f-.78)/.22),jadeFX,.8*E((f-.78)/.22));
+}
+function copiedFX(from,to,k,power,kind,spell){
+ const f=C(k),F=frameFX(from,to),h=mix(from,to,f),tail=Math.min(.38,.09+f*.42),fade=power*(.86+.14*Math.sin(Math.PI*f));
+ if(kind==='fire'){ // Broad, living flame tongue with heated center and embers.
+  for(let n=0;n<5;n++){const a=n*TAU/5,pts=pathFX(q=>{const v=Math.max(0,f-tail*(1-q)),r=Math.sin(Math.PI*q)*(.12+.16*Math.sin(f*8+n)**2);return around(mix(from,to,v),F,Math.cos(a+q*3)*r,Math.sin(a+q*3)*r);},32);layers(pts,.065*power,fade*.78,n%2?'#ff6436':'#ffb451','#fff3ba');}
+  glow(h,.42*power,spell.color,fade*.65);glow(h,.12,spell.core,fade);
+ }else if(kind==='ice'){ // Tight crystalline-looking lances drawn as continuous tapered streaks, never cube particles.
+  for(let n=-2;n<=2;n++){const pts=pathFX(q=>{const v=Math.max(0,f-tail*(1-q)),e=Math.sin(Math.PI*v),r=n*.12*e;return around(mix(from,to,v),F,r,.11*e*Math.abs(n));},30);layers(pts,(n===0?.073:.038)*power,fade,'#63d9ef','#e5fcff');}
+  glow(h,.29*power,'#90eeff',fade*.6);glow(h,.085,spell.core,fade);
+ }else{ // Purple arcane pulse folds three crossing ribbons into an expanding spear.
+  for(let n=0;n<3;n++){const pts=pathFX(q=>{const v=Math.max(0,f-tail*(1-q)),e=Math.sin(Math.PI*v)*Math.sin(Math.PI*q),a=q*TAU+f*5+n*TAU/3;return around(mix(from,to,v),F,.26*e*Math.cos(a),.26*e*Math.sin(a));},36);layers(pts,.055*power,fade,spell.color,spell.core);}
+  glow(h,.36*power,spell.color,.7*fade);glow(h,.11,spell.core,fade);
+ }
+ // Green casting signature stays present, but does not erase the copied element.
+ layers(pathFX(q=>mix(from,to,Math.max(0,f-tail*.55*(1-q))),22),.018*power,fade*.64,jadeFX,spell.core);
+}
+function copiedImpact(p,f,power,kind,spell){
+ const a=(1-C(f))**1.4*power,F=frameFX([p[0],p[1],p[2]-1],p);
+ glow(p,.32+.43*f,spell.color,.63*a);glow(p,.14,spell.core,.92*a);
+ const n=kind==='ice'?5:kind==='fire'?9:7;
+ for(let i=0;i<n;i++){const angle=i*TAU/n,reach=(.16+.62*f)*(kind==='fire'?1.1:1);fork(p,F,angle,reach,.026*a,a,spell.color,spell.core,i);}
+ cmd({kind:'ground',p:[p[0],.065,p[2]],rx:.18+.54*f,rz:.18+.50*f,col:spell.color,a:.21*a,smoke:false});
 }
 function art(t){
  commands=[];particles=[];flash=0;
@@ -2677,21 +2734,18 @@ function art(t){
  orb(p,.15+.11*charge,charge,emerald,mint,t);
  if(!reach)return;
  if(u>=.14&&u<.39){
-  const k=C((u-.14)/.25),a=E(k*5);
-  // A continuous tightening vortex on the enemy; the stolen energy flows back into the crystal.
-  for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=40;i++){const f=i/40,ang=f*TAU*1.25+n*TAU/3-t*4,r=(.49-.30*k)*(1-.32*f);pts.push([target[0]+Math.cos(ang)*r,target[1]-.46+f*.92,target[2]+Math.sin(ang)*r]);}ribbon(pts,.045,emerald,a*(1-k)*.65);ribbon(pts,.012,mint,a*(1-k)*.85);}
-  flight(target,p,k,.94,emerald,mint,1,true);glow(target,.25,spell.color,(1-k)*.55);
+  const k=C((u-.14)/.25);stealFX(target,p,k,spell,t);
  }
  if(u>=.36&&u<.53){
-  const a=Math.sin(Math.PI*C((u-.36)/.17));
-  orb(p,.17+.16*a,a,spell.color,spell.core,t);
-  glow(p,.48,emerald,a*.28);
+  const a=Math.sin(Math.PI*C((u-.36)/.17)),F=frameFX(p,add(p,[0,1,0]));
+  glow(p,.47,jadeFX,.43*a);glow(p,.22,spell.color,.85*a);glow(p,.08,spell.core,a);
+  for(let n=0;n<4;n++){const pts=pathFX(q=>{const angle=n*TAU/4+t*5+q*TAU*.75,r=(.34-.18*q)*a;return around(p,F,Math.cos(angle)*r,Math.sin(angle)*r,-.22*(1-q));},30);layers(pts,.035,a,n%2?jadeFX:spell.color,spell.core);}
  }
  for(const start of star===3?[.53,.82]:[.53]){
   const k=(u-start)/.15,power=start>.8?.65:1;
-  if(k>=0&&k<1)flight(pointAt(start),target,k,power,spell.color,spell.core,2+start);
+  if(k>=0&&k<1)copiedFX(pointAt(start),target,k,power,lastCast.id,spell);
   const f=(u-start-.15)/.12;
-  if(f>=0&&f<1)impact(target,f,power,spell.color,spell.core,true);
+  if(f>=0&&f<1)copiedImpact(target,f,power,lastCast.id,spell);
  }
 }
 const oldUpdate=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return;}return oldUpdate.call(this,dt);};
@@ -2705,6 +2759,6 @@ const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewpo
 const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(id!==H)return;$('#refnote').textContent='Нативна модель за концептом Лиса Микити; текстова заглушка ескізу.';let box=document.createElement('div');box.innerHTML='<hr><label for="mykytaSpell">Тестове вороже закляття</label><select id="mykytaSpell"><option value="arcane">Магічний імпульс</option><option value="fire">Вогняна хвиля</option><option value="ice">Крижаний імпульс</option></select><button id="mykytaSteal">Записати каст і перевірити Q</button><p class="hint" id="mykytaSpellStatus"></p>';$('#abilities').append(box);$('#mykytaSpell').value=lastCast.id;$('#mykytaSteal').onclick=()=>{recordEnemyCast({id:$('#mykytaSpell').value,time:lastCast.time+1});setClip('cast');syncTraining();};};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.querySelector('[data-id="mykyta"] .avatar');if(a)a.textContent='ЛМ';};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
-window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes,commands:()=>clip==='death'?[]:commands.slice(),launchPoint:pointAt,staffTip:tip,staffClearance,phrases,stanceFoot};
+window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes,commands:()=>clip==='death'?[]:commands.slice(),launchPoint:pointAt,staffTip:tip,staffClearance,phrases,stanceFoot,fxStyles:['forked_bolt','crescent','arcane_dart','spell_siphon','fire','ice','arcane']};
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
