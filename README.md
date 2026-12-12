@@ -26,7 +26,11 @@ Original export runtime artifacts are preserved at their existing V9 version; th
 - Inspect actual rendered front/side/back views and key action frames, check collision, range and mobile/crowded-combat performance where available, fix visible defects, and report any unavailable visual checks honestly. Do not equate syntax or unit tests with artistic approval.
 - Preserve the agreed archetype and mechanics; work on the latest GitHub main docs/ snapshot. Do not touch Vercel. Commit the improved version and verify publication status; no promise of asynchronous work.
 
-## Shared combat VFX renderer — V1
+## Combat VFX V2
+
+Use the [combat art and QA standard](docs/design/combat-vfx.md) for all new heroes and revisions. Each live hero registers an attack and skill profile in `docs/studio-ui.js`. Run `node scripts/install-studio-ui.mjs` before local preview to enable the same Three.js hook as Pages. Run `node scripts/test-combat-vfx.mjs --extra` with Playwright and Chromium for the roster check and visual samples. Set `THREE_JS` to a local Three r160 browser bundle to exercise the native renderer. The existing versioned exports remain separate.
+
+### Base renderer — V1
 
 All runtime heroes now route legacy combat particle descriptors into smooth gradient ribbons, radial sprites and continuous ground waves. Per-character palettes, combat event times, target selection and physical objects are preserved. Native Magpie, Grey Wolf and water/hammer/axe-specific effects remain in place. The physical scene pool is reserved for dummy bodies, summons, health bars and physical pie parts. Canvas fallback uses rounded strokes and gradients. Versioned export runtimes are unchanged; the game renderer must implement the same visual policy independently. The optional Playwright suite enumerates the live roster across stars and clips; synthetic renderer checks alone do not constitute artistic approval.
 
