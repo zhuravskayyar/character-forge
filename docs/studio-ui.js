@@ -2393,7 +2393,7 @@ window.forgeDeathQA={spec,collect,sample,audit:()=>window.forgeDeathAudit,roster
 })();
 
 
-/* MYKYTA_NATIVE_V2 — staff-only attack, articulated arcane costume and native ribbon VFX. */
+/* MYKYTA_NATIVE_V3 — side-carried staff IK, clear head silhouette, layered emerald bolts. */
 (function installMykyta(){
 'use strict';
 const H='mykyta';if(MODELS[H])return;
@@ -2474,12 +2474,44 @@ for(let i=0;i<5;i++){const y=-.05-i*.064;B('Cape',[0,y,-.083],[.023,.042,.023],g
 for(let i=0;i<5;i++){const y=-.05-i*.064;B('CapeEnd',[0,y,-.087],[.022,.043,.023],lightGold,[3,3]);for(const d of [-1,1])B('CapeEnd',[d*(.12-i*.022),y,-.087],[.047,.022,.023],gold,[3,3]);}
 for(let i=0;i<4;i++)B('Staff',[0,-.19+i*.049,0],[.085,.018,.085],i%2?gold:ink);
 B('Staff',[0,.83,0],[.065,.16,.065],mint,[3,3],.6);
-const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V2 · три автоатаки виключно посохом; нерухома точка запуску снаряда, детальні мантія, комір і навершя, плавні арканні стрічки. Характеристики стенда попередні; Q демонструє бойові події, не інтеграцію в автобій.'};
-data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V2</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
+const data={name:'Лис Микита',no:21,price:2,role:'ranged',class:'Містик / Хитрун',origin:'Лісові',hp:[550,990,1782],atk:[40,66,109],range:4,as:1,move:2,mana:80,colors:[fur,cream,dark,green,gold,emerald],q:'Крадіжка закляття',qt:'Копіює останнє сумісне вороже закляття та застосовує його. Стенд демонструє три тестові типи магії.',p:'Майстер ілюзій',pt:'Посилює скопійовані закляття.',e2:'Отримує ману, коли вороги застосовують здібності.',e3:'Повторно застосовує вкрадене закляття зі зниженою силою.',notes:'V3 · посох збоку, дволанкова IK правої руки, запас від голови, три види магічних снарядів із виразним зарядом та імпактом. Характеристики стенда попередні; Q демонструє бойові події, не інтеграцію в автобій.'};
+data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#172c25"/><text x="320" y="156" fill="#eac981" text-anchor="middle" font-size="35">Лис Микита</text><text x="320" y="204" fill="#a6e6bc" text-anchor="middle" font-size="18">№21 · Містик / Хитрун</text><text x="320" y="240" fill="#a6e6bc" text-anchor="middle" font-size="14">Native model preview · V3</text></svg>');
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Rubick',skills:{q:{id:'spell_steal',source:'last_compatible_enemy_cast'},p:{id:'copied_spell_amp'},star2:{id:'enemy_cast_mana'},star3:{id:'recast_reduced_power'}}}};
 const C=x=>clamp(x,0,1),E=x=>forgeEase(C(x)),D=()=>({idle:3.2,walk:.90,attack:1.16,cast:star===3?3.5:2.55,hit:.56,stun:1.65,knock:1.05,jump:1.05,victory:2.8,death:1.95})[clip]||1.2;
 const V=()=>((attackIndex||0)%3+3)%3;
 function K(u,keys){if(u<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(u<=keys[i][0]){let a=keys[i-1],b=keys[i];return a[1]+(b[1]-a[1])*E((u-a[0])/(b[0]-a[0]));}return keys.at(-1)[1];}
+// The entire right arm follows a side-local grip target. No detached staff offset or head-crossing swing.
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((z,v,i)=>z+v*b[i],0),norm=a=>mul(a,1/(Math.hypot(...a)||1));
+const staffPieces=parts.filter(p=>p.j==='Staff');
+function staffClearance(){
+ const W=viewer.W,I=viewer.jidx,B=W[I.Body],M=W[I.Staff],o=vfxPoint(B,0,0,0),x=[B[0],B[1],B[2]],y=[B[4],B[5],B[6]],z=[B[8],B[9],B[10]];
+ let gap=Infinity;
+ for(const p of staffPieces){
+  const q=sub(vfxPoint(M,...p.c),o),r=[x,y,z].map(axis=>.5*(Math.abs(dot(axis,[M[0],M[1],M[2]]))*p.s[0]+Math.abs(dot(axis,[M[4],M[5],M[6]]))*p.s[1]+Math.abs(dot(axis,[M[8],M[9],M[10]]))*p.s[2]));
+  const xx=dot(q,x),yy=dot(q,y),zz=dot(q,z);
+  // Conservative envelope around head, muzzle, ears and collar, expressed in body space.
+  if(yy+r[1]>=.23&&yy-r[1]<=1.40&&zz+r[2]>=-.40&&zz-r[2]<=.72)gap=Math.min(gap,xx-r[0]-.49);
+ }
+ return Number.isFinite(gap)?gap:1;
+}
+function sideStaff(A,phase,wind,hit){
+ const W=viewer.W,I=viewer.jidx,B=W[I.Body],v=V(),wave=Math.sin(phase*Math.PI*2);
+ const origin=vfxPoint(B,.345,.40,.005),walk=A==='walk',attack=A==='attack',cast=A==='cast';
+ const grip=[.765+(attack?.035*wind:0),.105+(attack?.10*wind:cast?.065*wind:walk?.025*wave:0),.20+(attack?.13*hit:cast?.10*hit:walk?.025*wave:0)];
+ const aim=[.32+(attack?.20*wind:0),.94-(attack?.56*hit:cast?.28*hit:0),.16+(attack?(.68+.10*v)*hit+(v===0?-.22:v===1?.12:0)*wind:cast?.48*hit:0)];
+ function apply(extra){
+  const target=vfxPoint(B,grip[0]+extra*.08,grip[1],grip[2]),delta=sub(target,origin),len=clamp(Math.hypot(...delta),.045,.594),axis=norm(delta),end=add(origin,mul(axis,len)),a=.31,b=.285,k=(a*a-b*b+len*len)/(2*len),h=Math.sqrt(Math.max(0,a*a-k*k));
+  const pole=sub(vfxPoint(B,.99,-.10,.02),origin),perp=norm(sub(pole,mul(axis,dot(pole,axis)))),elbow=add(add(origin,mul(axis,k)),mul(perp,h));
+  const d=norm(sub(vfxPoint(B,aim[0]+extra*.40,aim[1],aim[2]),vfxPoint(B,0,0,0))),q=mvSwing([0,1,0],d);
+  W[I.ArmR]=mvTRS(origin,mvSwing([0,-1,0],norm(sub(elbow,origin))));
+  W[I.ElbowR]=mvTRS(elbow,mvSwing([0,-1,0],norm(sub(end,elbow))));
+  W[I.HandR]=mvTRS(end,q);
+  W[I.Staff]=mvMul(W[I.HandR],mvTRS([0,-.025,.068],[0,0,0,1]));
+ }
+ // Keep a positive clearance even during anticipation, release, hit and recovery.
+ apply(0);
+ if(staffClearance()<.035){for(let i=1;i<=8;i++){apply(i/8);if(staffClearance()>=.035)break;}}
+}
 function pose(t,initial=false){
  const A=initial?'idle':clip,u=C(t/(initial?3.2:D())),a=u*Math.PI*2,s=Math.sin(a),P=viewer.pose,I=viewer.jidx;
  for(let i=0;i<P.length;i++){P[i].r=(viewer.J[i].br||[0,0,0]).slice();P[i].t=[0,0,0];P[i].w=0;}
@@ -2509,7 +2541,7 @@ function pose(t,initial=false){
  for(const k of ['L','R']){let d=k==='L'?-1:1,step=A==='walk'?s*d:0,lift=Math.max(0,step);r('Hip'+k,-25*step+7*wind-6*hit,0,0);r('Knee'+k,31*lift+7*wind,0,0);r('Foot'+k,13*step-31*lift,0,0);r('Skirt'+k,4+10*lift+5*hit,0,d*(7+3*wind));r('Ear'+k,3*Math.sin(a+d),0,-d*(16+5*wind));r('Brow'+k,0,d*15,d*(10+8*wind));}
  r('Cape',12+8*wind+10*hit+(A==='walk'?7+3*s:0),3*s,0);r('CapeEnd',8+4*Math.sin(a-.6)+8*hit,0,2*s);
  for(let i=0;i<7;i++)r('Tail'+i,i===0?18: i<3?10:-12,Math.sin(a-i*.52)*(i===0?10:4)+yaw*.18,2*Math.sin(a-i*.6));
- r('Pouch',4*s,0,5*s);viewer._fk(0);
+ r('Pouch',4*s,0,5*s);viewer._fk(0);if(A!=='death')sideStaff(A,u,wind,hit);
  if(A==='idle'||A==='walk'||A==='attack'||A==='cast'){let floor=Infinity;for(const p of parts){if(!p.j.startsWith('Foot'))continue;const m=viewer.W[I[p.j]],y=vfxPoint(m,...p.c)[1],h=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;floor=Math.min(floor,y-h);}if(Number.isFinite(floor))for(const m of viewer.W)m[13]-=floor;}
 }
 const spellTypes={fire:{name:'Вогняна хвиля',color:'#f9a84d',core:'#fff0af'},ice:{name:'Крижаний імпульс',color:'#67bdec',core:'#dafaff'},arcane:{name:'Магічний імпульс',color:'#b18cf6',core:'#efe1ff'}};
@@ -2561,16 +2593,42 @@ function impact(p,u,power,col,core,ground=false){
  }
  if(ground){ring([p[0],.065,p[2]],.14+.92*f,.06*(1-f)*power,col,fade*.65);ring([p[0],.079,p[2]],.12+.80*f,.015*(1-f)*power,core,fade*.8);}
 }
+// Attack-only V3 art. Continuous curved filaments, elongated core and restrained impact wave.
+function attackCharge(p,u,t){
+ const a=E((u-.065)/.22)*(1-E((u-.405)/.045));if(a<=.005)return;
+ const r=.11+.12*a;orb(p,r,a,emerald,'#e4ffb9',t);
+ for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=36;i++){
+  const k=i/36,ang=k*TAU*1.1+t*5+n*TAU/3,rr=(.48-.28*k)*(1-.35*a);
+  pts.push([p[0]+Math.cos(ang)*rr,p[1]+Math.sin(ang)*rr*.68,p[2]+(.5-k)*.30+Math.sin(ang)*rr*.50]);
+ }ribbon(pts,.028*a,'#39df85',a*.7);ribbon(pts,.009*a,'#d7ffb2',a*.86);}
+ glow(p,.52*a,'#1ea961',a*.28);
+}
+function attackBolt(from,to,u,v){
+ const f=C(u),delta=sub(to,from),axis=norm(delta),right=norm([axis[2],0,-axis[0]]),up=norm([right[1]*axis[2]-right[2]*axis[1],right[2]*axis[0]-right[0]*axis[2],right[0]*axis[1]-right[1]*axis[0]]);
+ function track(t){const q=C(t),env=Math.sin(Math.PI*q),b=v===1?-.36:v===2?.18:.36;return add(add(mix(from,to,q),mul(right,b*env)),mul(up,(v===2?.12:.29)*env));}
+ const h=track(f),tail=Math.min(.38,.09+f*.42),fade=1-E((f-.93)/.07)*.22,pts=[];
+ for(let i=0;i<=42;i++)pts.push(track(f-tail*(1-i/42)));
+ ribbon(pts,.24,'#116a4a',.36*fade);ribbon(pts,.12,'#35ed8b',.72*fade);ribbon(pts,.035,'#eaffba',.98*fade);
+ for(let n=0;n<3;n++){const strand=[];for(let i=0;i<=40;i++){const k=i/40,q=C(f-tail*(1-k)),env=Math.sin(Math.PI*k)*(.13+.055*Math.sin(f*TAU)),ang=TAU*(k*1.6+f*2.0)+n*TAU/3;strand.push(add(add(track(q),mul(right,Math.cos(ang)*env)),mul(up,Math.sin(ang)*env)));}ribbon(strand,.042,'#54ff9d',.73*fade);ribbon(strand,.012,'#dfffcb',.93*fade);}
+ orb(h,.17,fade,emerald,'#eaffba',f*2.4+v);glow(h,.48,'#45e995',.33*fade);
+ for(let n=0;n<7;n++){const q=C(f-tail*(.2+.11*n)),a=n*2.399+f*8,rr=.09+.055*n,pt=add(add(track(q),mul(right,Math.cos(a)*rr)),mul(up,Math.sin(a)*rr));glow(pt,.065*(1-n*.07),'#7cffbc',.48*(1-n*.10));}
+}
+function attackImpact(p,u){
+ const f=C(u),fade=(1-f)**1.35;
+ impact(p,f,1.15,emerald,'#f1ffbf',true);
+ glow(p,.55+.25*f,'#42f192',.5*fade);
+ for(let n=0;n<5;n++){const pts=[],a=n*TAU/5;for(let i=0;i<=25;i++){const k=i/25,ang=a+k*1.6,r=(.08+.55*f)*Math.sin(Math.PI*k);pts.push([p[0]+Math.cos(ang)*r,p[1]+(.13+.45*f)*k,p[2]+Math.sin(ang)*r]);}ribbon(pts,.047*fade,'#30dc7d',.75*fade);ribbon(pts,.014*fade,'#deffbb',.86*fade);}
+}
 function art(t){
  commands=[];particles=[];flash=0;
  if(!['attack','cast','idle'].includes(clip))return;
  const u=C(t/D()),p=tip(),z=dist(),reach=z<=7,target=[0,1.12,reach?z:7];
  if(clip==='idle'){if(star>=2)glow(p,.11,emerald,.18);return;}
  if(clip==='attack'){
-  const charge=E((u-.08)/.22)*(1-E((u-.36)/.08));
-  orb(p,.105+.075*charge,charge,emerald,mint,t);
-  if(u>=.44&&u<.72)flight(pointAt(.44),target,(u-.44)/.28,1,emerald,'#dcffe9',V());
-  if(reach&&u>=.72&&u<.94)impact(target,(u-.72)/.22,.8,emerald,mint);
+  attackCharge(p,u,t);
+  if(u>=.44&&u<.72)attackBolt(pointAt(.44),target,(u-.44)/.28,V());
+  if(u>=.44&&u<.52){const f=C((u-.44)/.08);glow(pointAt(.44),.38*(1-f)+.04,'#dfffba',.88*(1-f));}
+  if(reach&&u>=.72&&u<.96)attackImpact(target,(u-.72)/.24);
   return;
  }
  const spell=spellTypes[lastCast.id],charge=E((u-.04)/.16)*(1-E((u-.34)/.06));
@@ -2605,6 +2663,6 @@ const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewpo
 const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(id!==H)return;$('#refnote').textContent='Нативна модель за концептом Лиса Микити; текстова заглушка ескізу.';let box=document.createElement('div');box.innerHTML='<hr><label for="mykytaSpell">Тестове вороже закляття</label><select id="mykytaSpell"><option value="arcane">Магічний імпульс</option><option value="fire">Вогняна хвиля</option><option value="ice">Крижаний імпульс</option></select><button id="mykytaSteal">Записати каст і перевірити Q</button><p class="hint" id="mykytaSpellStatus"></p>';$('#abilities').append(box);$('#mykytaSpell').value=lastCast.id;$('#mykytaSteal').onclick=()=>{recordEnemyCast({id:$('#mykytaSpell').value,time:lastCast.time+1});setClip('cast');syncTraining();};};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.querySelector('[data-id="mykyta"] .avatar');if(a)a.textContent='ЛМ';};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);renderCatalog();
-window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes,commands:()=>clip==='death'?[]:commands.slice(),launchPoint:pointAt,staffTip:tip};
+window.mykytaQA={model:MODELS[H],pose,art,duration:D,recordEnemyCast,previewEvents,spellTypes,commands:()=>clip==='death'?[]:commands.slice(),launchPoint:pointAt,staffTip:tip,staffClearance};
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
