@@ -3248,7 +3248,7 @@ window.pikeQA={model:MODELS[H],pose,art,duration:D,phrases,castKeys,mouth,chain,
 if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* IVAN_DURNYK_NATIVE_V4 — one-headed bruiser, articulated club, layered fireblast, target stun and multicast. */
+/* IVAN_DURNYK_NATIVE_V5 — one-headed bruiser, articulated club, layered fireblast, target stun and multicast. */
 (function installIvanDurnyk(){
 'use strict';
 const H='ivan';if(MODELS[H])return;
@@ -3357,9 +3357,9 @@ P('Club',[0,0,1.02],[.28,.28,.12],'#8c5c37');P('Club',[0,0,1.09],[.19,.19,.05],'
 P('Pouch',[0,-.07,0],[.24,.25,.23],'#795337');P('Pouch',[0,.025,.02],[.20,.085,.20],'#a17a4d');P('Pouch',[0,.055,.02],[.13,.042,.14],linenShade);
 P('BeltTail',[0,-.14,0],[.13,.30,.055],sashRed);for(let i=0;i<5;i++)P('BeltTail',[0,-.055-i*.045,.035],[.10,.020,.018],redLight);for(let i=0;i<3;i++)P('BeltTail',[(i-1)*.045,-.30,.005],[.032,.073,.045],redLight);
 
-const data={name:'Іван-дурник',no:24,price:2,role:'melee',class:'Воїн / Маг',origin:'Казкові',hp:[800,1440,2592],atk:[45,81,146],range:1,as:1,move:2,mana:100,colors:[linen,blond,vest,sashRed,denim,fire],q:'Вогняний спалах',qt:'Fireblast: вогняний вибух у точці цілі. Стенд: оглушення 1,05 с після останнього влучання; інтервал повторів 0,48 с. Баланс попередній.',p:'Мультикаст',pt:'Повторне спрацювання Fireblast ×1–×4; у кузні кількість задається вручну.',e2:'Посилені заклепки дубини.',e3:'Міцніша дубина та посилений жар.',notes:'V4 · важкий замах, реакція голови, посилений Fireblast;  кремезний добродушний селянин за референсом, світле волосся, вишита сорочка, хутряний жилет, латки та червоний пояс, три удари, вогняний вибух, видиме оглушення цілі та синхронізований Multicast. Баланс попередній.'};
+const data={name:'Іван-дурник',no:24,price:2,role:'melee',class:'Воїн / Маг',origin:'Казкові',hp:[800,1440,2592],atk:[45,81,146],range:1,as:1,move:2,mana:100,colors:[linen,blond,vest,sashRed,denim,fire],q:'Вогняний спалах',qt:'Fireblast: вогняний вибух у точці цілі. Стенд: оглушення 1,05 с після останнього влучання; інтервал повторів 0,48 с. Баланс попередній.',p:'Мультикаст',pt:'Повторне спрацювання Fireblast ×1–×4; у кузні кількість задається вручну.',e2:'Посилені заклепки дубини.',e3:'Міцніша дубина та посилений жар.',notes:'V5 · миттєвий вибух Fireblast на цілі, без снаряда, вогняна колона та ударні імпульси Multicast;  кремезний добродушний селянин за референсом, світле волосся, вишита сорочка, хутряний жилет, латки та червоний пояс, три удари, вогняний вибух, видиме оглушення цілі та синхронізований Multicast. Баланс попередній.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#302820"/><text x="320" y="180" fill="#f1c48b" text-anchor="middle" font-size="36">Іван-дурник</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Ogre Magi',skills:{q:{id:'fireblast',element:'fire',impact:'stun',previewStunSeconds:1.05,previewRepeatSeconds:.48},p:{id:'multicast',min:1,max:4}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Ogre Magi',skills:{q:{id:'fireblast',element:'fire',impact:'stun',previewStunSeconds:1.05,previewRepeatSeconds:.48},p:{id:'multicast',min:1,max:4}}}};
 let count=1,commands=[];const durations={idle:3.2,walk:1.04,attack:1.42,cast:2.8,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95};
 const D=()=>clip==='cast'?2.15+.48*(count-1):durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
 function key(u,ks){if(u<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(u<=ks[i][0])return mix(ks[i-1][1],ks[i][1],S((u-ks[i-1][0])/(ks[i][0]-ks[i-1][0])));return ks.at(-1)[1]}
@@ -3417,6 +3417,46 @@ function blast(p,t,power,seed=0,melee=false){
  let ring=path(k=>[p[0]+Math.cos(k*T)*radius,.045,p[2]+Math.sin(k*T)*radius],48);ribbon(ring,.075*power*a,amber,.83*a);ribbon(ring,.024*power*a,white,.88*a);const r2=radius*.77;ribbon(path(k=>[p[0]+Math.cos(k*T)*r2,.05,p[2]+Math.sin(k*T)*r2],36),.035*power*a,red,.64*a);
  for(let i=0;i<8;i++){let th=i*2.4+seed;glow([p[0]+Math.cos(th)*r*.48,p[1]+(.12+.85*f)*power+(i%3)*.10,p[2]+Math.sin(th)*r*.48],(.30+.34*f)*power,soot,.30*Math.sin(Math.PI*f)*S((f-.18)/.30),true);}
 }
+// IVAN_FIREBLAST_V5: direct unit-target ignition, no travelling missile or beam.
+function fireblastTarget(p,dt,power,seed){
+ if(dt<0||dt>=.78)return;
+ const x=p[0],z=p[2],f=C(dt/.38),fade=(1-f)**1.35,exp=S(dt/.15),hot=Math.exp(-((dt-.035)/.053)**2);
+ // Immediate bright detonation envelops the victim, expanding vertically rather than moving from caster.
+ if(dt<.38){
+  glow([x,.88,z],( .51+.66*exp)*power,red,.94*fade);
+  glow([x,.99,z],(.35+.54*exp)*power,amber,.96*fade);
+  glow([x,1.04,z],.49*power,white,hot);
+  glow([x,.24,z],(.44+.58*exp)*power,fire,.84*fade);
+  const height=(.72+1.50*S(dt/.19))*power;
+  for(let n=0;n<6;n++){
+   const angle=n*T/6+seed*.83,rr=(.15+.62*exp)*power;
+   const pts=path(k=>{const a=angle+.67*Math.sin(k*Math.PI+seed)*k,rad=rr*(.35+.85*Math.sin(Math.PI*k)-.18*k);return [x+Math.cos(a)*rad,.10+height*k,z+Math.sin(a)*rad]},22);
+   layered(pts,(.15+.08*Math.sin(n+1))*power*fade,.92*fade);
+   glow(pts[12],(.25+.10*exp)*power,n%2?fire:amber,.72*fade);
+  }
+  for(let n=0;n<4;n++){
+   const a=n*2.399963+seed,rad=(.26+.43*exp)*power;
+   glow([x+Math.cos(a)*rad,.47+n*.29+exp*.42,z+Math.sin(a)*rad],(.26+.22*exp)*power,n%2?red:amber,.78*fade);
+  }
+  const radius=(.16+1.30*S(dt/.23))*power;
+  emit({kind:'ground',p:[x,.035,z],rx:radius,rz:radius,col:fire,a:.38*fade});
+  const ring=path(k=>[x+Math.cos(k*T)*radius,.055,z+Math.sin(k*T)*radius],48);
+  ribbon(ring,.095*power*fade,red,.78*fade);ribbon(ring,.033*power*fade,white,.92*fade);
+ }
+ // Independent ballistic embers and dark rising smoke, allowed to survive the next multicast.
+ const age=dt/.78,rem=(1-age)**1.3;
+ for(let n=0;n<8;n++){
+  const a=n*2.399963+seed*.6,rad=(.12+1.40*age)*power*(.65+(n%4)*.14);
+  const y=Math.max(.08,.30+power*(2.9*age-2.65*age*age)+(n%3)*.10);
+  const q=[x+Math.cos(a)*rad,y,z+Math.sin(a)*rad];
+  ribbon([[q[0]-Math.cos(a)*.19*power,q[1]-.12*power,q[2]-Math.sin(a)*.19*power],q],.024*power*rem,amber,.88*rem);
+  if(n%2===0)glow(q,.055*power*rem+.01,white,.76*rem);
+ }
+ for(let n=0;n<5;n++){
+  const a=n*2.4+seed,rad=(.16+.42*age)*power;
+  glow([x+Math.cos(a)*rad,.52+1.65*age+(n%3)*.15,z+Math.sin(a)*rad],(.28+.40*age)*power,soot,.37*Math.sin(Math.PI*age),true);
+ }
+}
 function stunArt(t,e){if(!e)return;let f=(t-e.time)/STUN,a=S((t-e.time)/.09)*(1-S((f-.76)/.24)),p=e.point;
  // Orbiting warm glyphs above the actual victim's head, never at the caster or under the floor.
  const center=[p[0],1.68,p[2]],r=.36;
@@ -3431,15 +3471,23 @@ function clubAt(u){return vfxPoint(clubMatrix(u),0,0,1.05)}
 function meleeContact(z){if(z>2.1)return null;const key=[star,V(),z].join('/');if(hitCache.has(key))return hitCache.get(key);let result=null;for(let i=58;i<=164&&!result;i++){let u=i/240,m=clubMatrix(u);for(let n=.32;n<=1.09;n+=.035){let p=vfxPoint(m,0,0,n);if(Math.abs(p[0])<.43&&Math.abs(p[2]-z)<.35&&p[1]>.40&&p[1]<1.68){result={type:'hit',time:D()*u,point:p,preview:true};break;}}}if(hitCache.size>=64)hitCache.clear();hitCache.set(key,result);return result;}
 function art(t){commands=[];particles=[];flash=0;let u=C(t/D()),z=dist(),p=[0,.96,z];
  if(clip==='attack'){let a=S((u-.30)/.07)*(1-S((u-.65)/.16));if(a>.004){let pts=path(k=>clubAt(u-.14*(1-k)),14);layered(pts,.145*a,a*.92);let inner=path(k=>vfxPoint(clubMatrix(u-.12*(1-k)),0,0,.74),12);ribbon(inner,.055*a,'#ffd7a0',a*.47);}let hit=meleeContact(z);if(hit)blast(hit.point,t-hit.time,.72,0,true);}
- if(clip==='cast'){let h=vfxPoint(viewer.W[viewer.jidx.HandL],0,-.02,.1),charge=0;for(const u0 of impacts()){let dt=t-u0*D();charge=Math.max(charge,S((dt+.47)/.20)*(1-S((dt+.14)/.14)));}glow(h,.63,fire,.82*charge);glow(h,.32,amber,.93*charge);glow(h,.21,white,.99*charge);
-  if(charge>.005)for(let i=0;i<4;i++){const pts=path(k=>{let th=i*T/4+k*T*.85+t*8,r=.30*(1-.65*k);return [h[0]+Math.cos(th)*r,h[1]+Math.sin(th)*r,h[2]-.23*(1-k)]},16);layered(pts,.052*charge,charge*.94);}
-  for(const e of events()){let dt=t-e.time;if(dt>=-.12&&dt<0){let q=S((dt+.12)/.12),pts=path(k=>{let v=mix(h,p,k*q);v[1]+=.22*Math.sin(Math.PI*k)*q;return v},22);layered(pts,.085,.93);glow(pts.at(-1),.32,amber,.95);glow(pts.at(-1),.14,white,.98);}if(dt>=0)blast(p,dt,1+(star-1)*.10,e.index);}
+ if(clip==='cast'){
+  const h=vfxPoint(viewer.W[viewer.jidx.HandL],0,-.02,.10);
+  // Brief palm ignition, then a short casting flash. Nothing travels between the actors.
+  let charge=0,snap=0;
+  for(const u0 of impacts()){const dt=t-u0*D();charge=Math.max(charge,S((dt+.25)/.15)*(1-S((dt+.055)/.055)));snap=Math.max(snap,pulse(dt+.028,.075));}
+  glow(h,.27,fire,.72*charge);glow(h,.14,amber,.85*charge);glow(h,.24,white,.95*snap);
+  for(let n=0;n<3;n++){const th=n*T/3+t*12;const pts=path(k=>[h[0]+Math.cos(th+k*2.1)*.18*k,h[1]+Math.sin(th+k*2.1)*.18*k,h[2]+.16*k],12);ribbon(pts,.028,amber,.65*charge);}
+  // Status effect gets priority over residual particles when the command budget is tight.
   stunArt(t,stunAt(t));
+  const recent=events().filter(e=>t>=e.time&&t-e.time<.78).reverse();
+  for(const e of recent)fireblastTarget(e.point,t-e.time,1+(star-1)*.10,e.index);
+
  }
 }
 function scene(){if(!training.enabled&&clip!=='cast')return [];const z=dist(),t=clock,e=clip==='cast'?stunAt(t):null,hits=clip==='cast'?events().filter(v=>v.time<=t).length:clip==='attack'&&meleeContact(z)&&t>=meleeContact(z).time?1:0,out=[];
- const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});let wob=e?.035*Math.sin(t*18):0;
- box([0,.055,z],[.48,.11,.46],'#424644');box([0,.44,z],[.13,.68,.15],'#766650');box([0,.96,z],[.44,.55,.33],e?'#b77a48':'#9e7659');box([wob,1.36,z],[.30,.28,.29],e?'#dda878':'#c6af91');
+ const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});let wob=e?.045*Math.sin(t*18):0;const recoil=e?Math.exp(-(t-e.time)/.075)*Math.sin(Math.min(1,(t-e.time)/.035)*Math.PI/2):0;
+ box([0,.055,z],[.48,.11,.46],'#424644');box([0,.44,z],[.13,.68,.15],'#766650');box([0,.96-.055*recoil,z+.075*recoil],[.44,.55,.33],e?'#b77a48':'#9e7659');box([wob,1.36-.10*recoil,z+.11*recoil],[.30,.28,.29],e?'#dda878':'#c6af91');
  for(let d of [-1,1])box([d*.32,.96,z],[.19,.40,.23],'#81634e');const hp=Math.max(.08,1-hits*.19);box([0,1.58,z],[.49,.045,.055],'#35434a');box([-.245*(1-hp),1.585,z],[.49*hp,.049,.058],e?'#edb34d':'#c86b61');return out;
 }
 const oldUpdate=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return;}return oldUpdate.call(this,dt)};
