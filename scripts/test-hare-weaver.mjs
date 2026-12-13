@@ -52,3 +52,9 @@ const test = function(studio,index){
  return new Function(setup+code+tests)();
 };
 console.log(JSON.stringify(test(fs.readFileSync('docs/studio-ui.js','utf8'),fs.readFileSync('docs/index.html','utf8')),null,2));
+
+// Regression: R3/R4 native rigs have no ScarfTip; the legacy secondary-motion wrapper must skip them.
+const source = fs.readFileSync('docs/studio-ui.js','utf8');
+const secondary = source.slice(source.indexOf('/* FORGE_SECONDARY_MOTION_V1'),source.indexOf('/* SIVKA_NATIVE_V4_1'));
+const calls = new Function("let id='hare',clip='attack',calls=0,viewer={jidx:{EarL:0,EarR:1}};let forgeRawPose=()=>calls++;"+secondary+";forgeRawPose(.4);clip='cast';forgeRawPose(.9);if(calls!==2)throw Error('native pose not called');return calls;")();
+console.log('Native hare secondary-motion regression:',calls);

@@ -4806,7 +4806,8 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
  forgeRawPose=function(t){
   base(t);
   if(clip!=='attack'&&clip!=='cast')return;
-  if(id==='hare')hare(t,clip==='cast');
+  // Native quadruped/thread-runner rigs own their secondary motion; no legacy scarf.
+  if(id==='hare'&&viewer.jidx.ScarfTip!==undefined)hare(t,clip==='cast');
   else if(id==='fox')fox(t,clip==='cast');
   else if(id==='kotsky')kotsky(t,clip==='cast');
  };
