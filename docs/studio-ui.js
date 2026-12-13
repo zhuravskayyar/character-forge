@@ -8926,127 +8926,57 @@ window.r23QA={reload:M.reloadState,arrowRig:I.arrowRig};
 ;(function refreshR1Labels(){const p=document.getElementById('mobilePick');if(p)for(const h of ['masha','ivasyk']){const o=Array.from(p.options).find(x=>x.value===h);if(o)o.textContent=info[h].name+' · '+info[h].price+' золота';}const old=syncTraining;syncTraining=function(){const r=old.apply(this,arguments);if(['masha','ivasyk','kotsky'].includes(id)){const lab=document.getElementById('forgePassiveLogicV7');if(lab)lab.hidden=true;}return r;};})();
 
 
-/* HARE_WEAVER_R3 — complete weaponless thread-runner rebuild for the active hare ID. */
+/* HARE_WEAVER_R4 — quadrupedal voxel chitin runner, natural-paw reference. */
 ;(()=>{'use strict';
-const H='hare',m=MODELS[H],V='HARE_WEAVER_R3',PI=Math.PI;
+const H='hare',m=MODELS[H],V='HARE_WEAVER_R4',PI=Math.PI;
 if(!m||m.meta?.version===V)return;
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);},bell=x=>Math.sin(PI*clamp(x));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),add=(a,b)=>a.map((v,i)=>v+b[i]),path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
-const palette={
- fur:['#c9bdc3','#ddd1dc','#f0e2e8'],cream:['#e8dadd','#f3e7e4','#fff4eb'],
- shade:['#786c83','#655772','#4f4167'],plum:['#352843','#47325d','#594070'],
- violet:['#77549d','#9468b7','#b282ce'],gold:['#aa8051','#c49b5c','#e4c176'],
- mint:['#5f9e9d','#65c5bc','#8ff3df'],pink:['#a76d79','#c58894','#e4a2ae'],
- ink:['#302731','#252331','#1e2133'],white:['#eee7e7','#f7f1ee','#fffaf4']
-};
-const joints=[],parts=[],baseEuler={};
+const palette={fur:['#aaa1af','#c4b8cb','#d8ccdc'],cream:['#ded1d3','#e9dfe0','#fff0e8'],shade:['#665e77','#777087','#827792'],plum:['#26203e','#30234f','#322356'],violet:['#59419b','#7854c2','#9571e8'],edge:['#8c69d8','#a77cf1','#be9bff'],mint:['#43cebf','#39e7dc','#72fff0'],pink:['#9e607e','#b77497','#d890b4']};
+const joints=[],parts=[],baseEuler={},sides=[['L',1],['R',-1]];
 function J(n,p,t,br=[0,0,0]){joints.push({n,p,t,q:[0,0,0,1],br});baseEuler[n]=br.slice();}
-function B(n,j,c,s,col,st=[1,3],em=0,form='round'){parts.push({n:'HWR3_'+n+'_'+parts.length,j,c,s,col,st,em,form});}
-function Voxel(n,j,c,s,rank,col,em=0,form='round'){B(n,j,c,s,col,[rank,rank],em,form);}
-function fur(n,j,c,s){for(let r=1;r<=3;r++)Voxel(n,j,c,s,r,palette.fur[r-1]);}
-function lightFur(n,j,c,s){for(let r=1;r<=3;r++)Voxel(n,j,c,s,r,palette.cream[r-1]);}
-function armor(n,j,c,s,em=0,form='round'){for(let r=1;r<=3;r++)Voxel(n,j,c,s,r,palette.plum[r-1],em,form);}
-function accent(n,j,c,s,em=0,form='round'){for(let r=1;r<=3;r++)Voxel(n,j,c,s,r,palette.gold[r-1],em,form);}
-function runes(n,j,c,s){for(let r=1;r<=3;r++)Voxel(n,j,c,s,r,palette.mint[r-1],r===3?.62:.08,'taper');}
-
-/* New compact runner rig: no blade joints, sockets, or legacy weapon geometry. */
-J('Root',null,[0,1.02,0]);
-J('Body','Root',[0,.02,0]);
-J('Head','Body',[0,.56,.05]);
-J('Jaw','Head',[0,-.17,.30]);
-J('EyeL','Head',[.205,.045,.335]);
-J('EyeR','Head',[-.205,.045,.335]);
-J('EarL','Head',[.19,.25,-.035]);
-J('EarTipL','EarL',[0,.37,-.10]);
-J('EarR','Head',[-.19,.25,-.035]);
-J('EarTipR','EarR',[0,.37,-.10]);
-J('LUpperArm','Body',[.31,.40,.015]);
-J('LLowerArm','LUpperArm',[0,-.25,.04]);
-J('LHand','LLowerArm',[0,-.19,.12]);
-J('EmitterL','LHand',[0,-.015,.15]);
-J('RUpperArm','Body',[-.31,.40,.015]);
-J('RLowerArm','RUpperArm',[0,-.25,.04]);
-J('RHand','RLowerArm',[0,-.19,.12]);
-J('EmitterR','RHand',[0,-.015,.15]);
-J('LUpperLeg','Root',[.235,-.11,-.005]);
-J('LLowerLeg','LUpperLeg',[0,-.39,-.025]);
-J('LFoot','LLowerLeg',[0,-.29,.17]);
-J('RUpperLeg','Root',[-.235,-.11,-.005]);
-J('RLowerLeg','RUpperLeg',[0,-.39,-.025]);
-J('RFoot','RLowerLeg',[0,-.29,.17]);
-J('Tail','Root',[0,.025,-.36]);
-J('TailTip','Tail',[0,.015,-.15]);
-J('Mantle','Body',[0,.43,-.255]);
-J('MantleL','Mantle',[.12,0,-.18]);
-J('MantleR','Mantle',[-.12,0,-.18]);
-
-/* Ivory fur, tapered muzzle, large readable eyes, and swept-back ears. */
-fur('rump','Root',[0,-.015,-.055],[.60,.39,.50]);
-fur('torso','Body',[0,.12,-.015],[.59,.48,.48]);
-lightFur('chest bib','Body',[0,.06,.265],[.39,.46,.115]);
-lightFur('neck','Body',[0,.48,.025],[.38,.22,.35]);
-fur('skull','Head',[0,.035,.005],[.57,.49,.48]);
-fur('cheek L','Head',[.245,-.10,.145],[.29,.27,.31]);
-fur('cheek R','Head',[-.245,-.10,.145],[.29,.27,.31]);
-lightFur('muzzle L','Jaw',[.105,-.005,.055],[.22,.16,.22]);
-lightFur('muzzle R','Jaw',[-.105,-.005,.055],[.22,.16,.22]);
-B('nose','Head',[0,-.095,.421],[.115,.08,.075],'#6f5361');
-B('mouth line','Jaw',[0,-.072,.22],[.095,.024,.025],'#533b49');
-lightFur('incisors','Jaw',[0,-.108,.222],[.082,.065,.028]);
-for(const [side,d] of [['L',1],['R',-1]]){
- B('eye socket '+side,'Eye'+side,[0,0,.005],[.218,.183,.072],palette.ink[0]);
- B('eye pearl '+side,'Eye'+side,[0,0,.045],[.157,.13,.048],'#f4d38b');
- B('iris '+side,'Eye'+side,[-d*.012,0,.073],[.091,.108,.031],'#9c5b61');
- B('pupil '+side,'Eye'+side,[-d*.018,-.003,.094],[.045,.087,.021],'#241e30');
- B('eye glint '+side,'Eye'+side,[-d*.041,.031,.11],[.026,.028,.012],'#fff4e5');
- fur('brow '+side,'Head',[d*.22,.17,.274],[.22,.075,.12]);
- fur('ear base '+side,'Ear'+side,[0,.15,-.075],[.235,.34,.15]);
- fur('ear sail '+side,'Ear'+side,[0,.35,-.18],[.20,.43,.105]);
- B('ear velvet '+side,'Ear'+side,[0,.37,-.105],[.125,.39,.028],palette.pink[0]);
- fur('ear tip '+side,'EarTip'+side,[0,.17,-.08],[.17,.28,.09]);
- B('ear light '+side,'EarTip'+side,[0,.17,-.025],[.095,.25,.022],palette.pink[1],[1,3]);
- fur('shoulder '+side,side+'UpperArm',[0,-.045,0],[.31,.27,.31]);
- fur('arm '+side,side+'UpperArm',[0,-.16,.025],[.235,.32,.235]);
- lightFur('forearm '+side,side+'LowerArm',[0,-.12,.025],[.205,.27,.22]);
- fur('paw palm '+side,side+'Hand',[0,-.045,.035],[.205,.19,.19]);
- for(let i=0;i<3;i++)fur('paw digit '+side,side+'Hand',[(i-1)*.067,-.112,.105],[.064,.105,.10]);
- /* Wrist couplers are decorative emitters. They are not held weapons. */
- armor('wrist cuff '+side,side+'LowerArm',[0,-.205,.025],[.285,.12,.275]);
- accent('cuff seam '+side,side+'LowerArm',[0,-.205,.169],[.19,.034,.032],.20,'taper');
- B('thread bead '+side,'Emitter'+side,[0,0,.004],[.125,.12,.07],palette.violet[1],[1,3],.38);
- for(let r=1;r<=3;r++)Voxel('thread core '+side,'Emitter'+side,[0,0,.043],[.052,.055,.022],r,palette.mint[r-1],r===3?.9:.24,'round');
- fur('haunch '+side,side+'UpperLeg',[0,-.135,-.025],[.39,.43,.39]);
- fur('thigh '+side,side+'UpperLeg',[0,-.285,.045],[.29,.32,.28]);
- fur('shin '+side,side+'LowerLeg',[0,-.18,.005],[.205,.34,.23]);
- armor('ankle band '+side,side+'LowerLeg',[0,-.30,.015],[.255,.095,.25]);
- fur('heel '+side,side+'Foot',[0,-.045,-.015],[.25,.16,.28]);
- fur('long paw '+side,side+'Foot',[0,-.07,.145],[.29,.15,.37]);
- for(let i=0;i<3;i++)lightFur('toe '+side,side+'Foot',[(i-1)*.083,-.075,.30],[.085,.10,.15]);
+function B(n,j,c,s,col,st=[1,3],em=0){parts.push({n:'HWR4_'+n+'_'+parts.length,j,c,s,col,st,em,form:'box'});}
+function part(n,j,c,s,key,lo=1,hi=3,em=0){for(let r=lo;r<=hi;r++)B(n,j,c,s,palette[key][r-1],[r,r],key==='mint'?.42+.16*r:em);}
+const fur=(n,j,c,s)=>part(n,j,c,s,'fur'),cream=(n,j,c,s)=>part(n,j,c,s,'cream'),shade=(n,j,c,s)=>part(n,j,c,s,'shade');
+const armor=(n,j,c,s,lo=1,hi=3)=>part(n,j,c,s,'plum',lo,hi),plate=(n,j,c,s,lo=1,hi=3)=>part(n,j,c,s,'violet',lo,hi,.035),rim=(n,j,c,s,lo=1,hi=3)=>part(n,j,c,s,'edge',lo,hi,.13),rune=(n,j,c,s,lo=1,hi=3)=>part(n,j,c,s,'mint',lo,hi);
+/* Four-legged, stepped voxel anatomy. All extremities and shell pieces have attached pivots. */
+J('Root',null,[0,.70,0]);J('Body','Root',[0,.045,.02]);J('Chest','Body',[0,.025,.32]);J('Neck','Chest',[0,.14,.21],[-12,0,0]);J('Head','Neck',[0,.12,.17],[12,0,0]);J('Jaw','Head',[0,-.085,.25]);J('Crown','Head',[0,.19,.015],[-9,0,0]);
+for(const [s,k] of sides){
+ J('Eye'+s,'Head',[k*.19,.027,.206],[0,k*34,0]);J('Ear'+s,'Head',[k*.17,.19,-.08],[-21,0,-k*10]);J('EarTip'+s,'Ear'+s,[0,.37,0],[-13,0,-k*4]);
+ J(s+'UpperArm','Chest',[k*.235,-.035,.04]);J(s+'LowerArm',s+'UpperArm',[0,-.32,0]);J(s+'Hand',s+'LowerArm',[0,-.32,0]);J('Emitter'+s,s+'Hand',[0,.015,.15]);
+ J(s+'UpperLeg','Root',[k*.245,.035,-.40]);J(s+'LowerLeg',s+'UpperLeg',[0,-.36,0]);J(s+'Foot',s+'LowerLeg',[0,-.36,0]);
+ J('ShoulderPlate'+s,s+'UpperArm',[k*.075,.055,0],[0,0,-k*14]);J('HipPlate'+s,s+'UpperLeg',[k*.13,.05,-.015],[-16,0,-k*12]);J('Mantle'+s,'Body',[k*.16,.22,-.07],[-14,k*15,k*14]);J('Fin'+s,'Mantle'+s,[k*.05,.03,-.21],[-15,k*9,k*10]);
 }
-fur('tail puff','Tail',[0,.005,-.065],[.25,.24,.25]);
-lightFur('tail tip','TailTip',[0,0,-.035],[.16,.15,.16]);
-/* Practical runner harness: star forms add different readable layers and silhouettes. */
-armor('cross chest harness L','Body',[.225,.25,.235],[.14,.37,.075],0,'taper');
-armor('cross chest harness R','Body',[-.225,.25,.235],[.14,.37,.075],0,'taper');
-accent('harness clasp','Body',[0,.19,.323],[.14,.12,.042],.10);
-for(let s of [-1,1]){
- B('back seam','Body',[s*.30,.20,-.28],[.07,.33,.06],'#40304e');
- B('hip flap','Body',[s*.38,-.16,.06],[.20,.30,.13],palette.plum[0],[1,1],0,'taper');
- Voxel('rank2 mantle panel','Mantle'+(s===1?'L':'R'),[s*.03,-.01,-.06],[.19,.13,.32],2,palette.violet[0],0,'taper');
- Voxel('rank2 gold pip','Body',[s*.36,.03,.20],[.085,.09,.04],2,palette.gold[1],.12);
- Voxel('rank2 thigh guard',s===1?'LUpperLeg':'RUpperLeg',[0,-.12,.198],[.22,.18,.075],2,palette.plum[2],0,'taper');
- Voxel('rank2 thread stitch',s===1?'LUpperArm':'RUpperArm',[s*.06,-.12,.18],[.035,.13,.023],2,palette.gold[1],.08);
- Voxel('rank3 mantle fin','Mantle'+(s===1?'L':'R'),[s*.055,-.015,-.18],[.19,.12,.42],3,palette.violet[2],.10,'taper');
- Voxel('rank3 collar guard','Body',[s*.22,.47,.12],[.19,.14,.22],3,palette.plum[2],0,'taper');
- Voxel('rank3 gold ear cuff','Ear'+(s===1?'L':'R'),[0,.13,.035],[.22,.07,.085],3,palette.gold[2],.18);
- Voxel('rank3 thigh crest',s===1?'LUpperLeg':'RUpperLeg',[0,-.08,.22],[.20,.14,.075],3,palette.mint[2],.74,'taper');
+J('Tail','Root',[0,.16,-.60],[-28,0,0]);J('TailTip','Tail',[0,.045,-.11],[-16,0,0]);
+for(const [n,j,c,s,k] of [
+ ['rump core','Root',[0,.015,-.37],[.54,.41,.53],'fur'],['rump bevel','Root',[0,.185,-.37],[.42,.14,.43],'fur'],['rump underside','Root',[0,-.175,-.36],[.43,.10,.39],'shade'],
+ ['torso','Body',[0,-.015,-.04],[.52,.40,.73],'fur'],['back step','Body',[0,.16,-.03],[.43,.13,.61],'fur'],['belly','Body',[0,-.18,.00],[.39,.12,.63],'cream'],
+ ['chest','Chest',[0,.005,.01],[.47,.40,.47],'fur'],['breast','Chest',[0,-.11,.16],[.36,.24,.22],'cream'],['neck','Neck',[0,0,.03],[.36,.33,.32],'fur'],['bib','Neck',[0,-.115,.105],[.30,.16,.21],'cream'],
+ ['head','Head',[0,0,0],[.48,.39,.45],'fur'],['forehead step','Head',[0,.155,.05],[.39,.13,.34],'fur'],['skull back','Head',[0,.09,-.18],[.38,.21,.17],'fur'],['chin','Head',[0,-.155,.10],[.34,.13,.32],'cream'],
+ ['tail base','Tail',[0,.01,-.035],[.22,.18,.22],'fur'],['tail puff','TailTip',[0,.012,-.035],[.185,.17,.18],'cream'],['tail tip','TailTip',[0,.056,-.12],[.115,.11,.09],'cream']
+])part(n,j,c,s,k);
+for(const [s,k] of sides){
+ fur('cheek '+s,'Head',[k*.197,-.064,.099],[.16,.22,.29]);cream('muzzle '+s,'Jaw',[k*.073,.018,.036],[.155,.15,.19]);shade('cheek edge '+s,'Head',[k*.253,-.11,-.005],[.045,.08,.20]);
+ B('eye socket '+s,'Eye'+s,[0,0,.003],[.15,.135,.06],'#23152f');B('iris '+s,'Eye'+s,[0,-.003,.038],[.105,.096,.025],'#a96bfa',[1,3],.38);B('pupil '+s,'Eye'+s,[-k*.012,-.004,.054],[.043,.08,.015],'#211431');B('eye glint '+s,'Eye'+s,[-k*.028,.026,.064],[.023,.022,.010],'#f4ebff',[1,3],.32);
+ shade('brow '+s,'Head',[k*.174,.10,.217],[.17,.043,.08]);
+ fur('ear base '+s,'Ear'+s,[0,.085,0],[.17,.22,.14]);fur('ear shaft '+s,'Ear'+s,[0,.26,0],[.20,.31,.115]);part('ear inner '+s,'Ear'+s,[0,.26,.061],[.12,.28,.018],'pink');fur('ear distal '+s,'EarTip'+s,[0,.095,0],[.17,.23,.10]);fur('ear end '+s,'EarTip'+s,[0,.225,-.004],[.105,.10,.075]);part('ear inner tip '+s,'EarTip'+s,[0,.095,.054],[.096,.18,.016],'pink');rune('ear vein '+s,'Ear'+s,[k*.018,.26,.074],[.023,.18,.010],2);rune('ear vein tip '+s,'EarTip'+s,[k*.018,.064,.064],[.018,.12,.01],3);
+ const U=s+'UpperArm',A=s+'LowerArm',P=s+'Hand',H=s+'UpperLeg',K=s+'LowerLeg',F=s+'Foot',S='ShoulderPlate'+s,I='HipPlate'+s,M='Mantle'+s,N='Fin'+s;
+ fur('front shoulder '+s,U,[0,-.052,0],[.245,.19,.25]);fur('front upper '+s,U,[0,-.174,0],[.175,.28,.18]);shade('front elbow '+s,U,[0,-.303,0],[.145,.105,.15]);fur('front shin '+s,A,[0,-.138,0],[.145,.28,.15]);cream('front wrist '+s,A,[0,-.265,.008],[.15,.13,.15]);fur('front paw heel '+s,P,[0,-.033,.036],[.19,.13,.20]);cream('front paw toes '+s,P,[0,-.038,.12],[.19,.12,.13]);
+ fur('haunch '+s,H,[0,-.071,.015],[.34,.27,.39]);fur('haunch step '+s,H,[0,-.22,.005],[.26,.23,.30]);shade('hind knee '+s,H,[0,-.325,.004],[.19,.11,.21]);fur('hock '+s,K,[0,-.16,0],[.16,.32,.19]);fur('hock ankle '+s,K,[0,-.31,0],[.17,.12,.17]);fur('rear paw heel '+s,F,[0,-.032,.02],[.21,.13,.21]);cream('long rabbit paw '+s,F,[0,-.038,.17],[.215,.125,.25]);
+ for(let i=0;i<3;i++){B('front toe '+s,P,[(i-1)*.059,-.014,.184],[.035,.06,.021],palette.shade[0]);B('rear toe '+s,F,[(i-1)*.066,-.013,.301],[.039,.061,.018],palette.shade[0]);}
+ armor('shoulder shell '+s,S,[k*.025,.005,0],[.255,.16,.34]);plate('shoulder cap '+s,S,[k*.035,.066,-.035],[.205,.09,.27]);rim('shoulder edge '+s,S,[k*.04,.095,.064],[.17,.035,.075]);rune('shoulder vein '+s,S,[k*.04,.117,-.027],[.026,.018,.19]);
+ armor('wrist shell '+s,A,[0,-.21,.015],[.19,.13,.19]);plate('wrist dorsal '+s,A,[0,-.20,.109],[.14,.095,.047]);rune('wrist vein '+s,A,[0,-.20,.137],[.034,.073,.018]);
+ armor('hip shell '+s,I,[k*.015,.015,0],[.17,.25,.38]);plate('hip ridge '+s,I,[k*.09,.065,-.01],[.062,.17,.31]);rune('hip seam '+s,I,[k*.127,.055,.006],[.016,.028,.22]);
+ armor('hock cuff '+s,K,[0,-.235,.008],[.19,.11,.22],2);rune('hock seam '+s,K,[0,-.235,.124],[.035,.09,.014],2);
+ armor('mantle root '+s,M,[k*.017,0,-.05],[.24,.13,.31]);plate('mantle upper '+s,M,[k*.035,.076,-.086],[.20,.058,.24]);rim('mantle edge '+s,M,[k*.10,.042,-.13],[.047,.048,.24]);rune('mantle vein '+s,M,[k*.02,.112,-.093],[.029,.015,.20],2);
+ armor('rank2 swept shell '+s,N,[k*.025,0,-.09],[.19,.10,.26],2,2);plate('rank2 shell face '+s,N,[k*.045,.052,-.07],[.15,.043,.22],2,2);rune('rank2 shell seam '+s,N,[k*.045,.078,-.07],[.022,.013,.18],2,2);
+ armor('rank3 long fin '+s,N,[k*.025,.015,-.13],[.18,.09,.36],3);plate('rank3 stepped fin '+s,N,[k*.065,.075,-.21],[.13,.052,.23],3);rim('rank3 terminal vane '+s,N,[k*.08,.09,-.35],[.08,.044,.10],3);rune('rank3 fin channel '+s,N,[k*.045,.108,-.13],[.024,.018,.29],3);plate('rank3 shoulder '+s,S,[k*.034,.14,-.07],[.15,.10,.17],3);rim('rank3 shoulder edge '+s,S,[k*.034,.19,-.10],[.09,.043,.10],3);
+ plate('crown side '+s,'Crown',[k*.15,.065,-.035],[.105,.13,.21],2);rim('crown tine '+s,'Crown',[k*.16,.145,-.079],[.066,.15,.106],3);rune('cheek line '+s,'Head',[k*.21,-.055,.231],[.065,.024,.016],2);
 }
-for(let r=1;r<=3;r++){
- Voxel('sternum hourglass','Body',[0,.23,.337],[.12,.18,.046],r,palette.violet[r-1],r===3?.56:.16,'taper');
- Voxel('sternum core','Body',[0,.23,.365],[.047,.082,.018],r,palette.gold[r-1],r===3?.90:.34);
- Voxel('back mantle stitch','Body',[0,.34,-.351],[.12,.025,.018],r,palette.mint[r-1],r===3?.5:.08);
-}
-m.joints=joints;m.parts=parts;m.baseEuler=baseEuler;m.meta={...(m.meta||{}),version:V,rig:'HareThreadRunner',weapons:0};m.version=V;
+B('nose','Jaw',[0,.066,.132],[.092,.061,.046],'#8c5a77');B('mouth seam','Jaw',[0,-.054,.129],[.11,.018,.018],'#45314d');B('incisors','Jaw',[0,-.075,.122],[.068,.047,.027],'#f2e5df');
+armor('crown core','Crown',[0,.015,.035],[.35,.105,.29]);plate('crown ridge','Crown',[0,.087,.015],[.22,.07,.22]);rune('forehead diamond upper','Head',[0,.145,.228],[.045,.071,.016]);rune('forehead diamond lower','Head',[0,.093,.239],[.024,.043,.014]);armor('chest carapace','Chest',[0,-.055,.216],[.33,.23,.085]);plate('chest upper shield','Chest',[0,.035,.252],[.25,.09,.055]);rune('chest core','Chest',[0,-.045,.266],[.072,.115,.023]);
+for(let i=0;i<3;i++){const z=.20-i*.21;armor('spinal plate '+i,'Body',[0,.204,z],[.32,.11,.235]);plate('spinal ridge '+i,'Body',[0,.275,z-.02],[.20,.06,.17]);rune('spinal seam '+i,'Body',[0,.309,z-.02],[.027,.014,.14],2);}
+m.joints=joints;m.parts=parts;m.baseEuler=baseEuler;m.meta={...(m.meta||{}),version:V,rig:'HareQuadrupedChitin',weapons:0,voxel:true};m.version=V;
 
 const priorDistance=trainingDistance,dist=()=>training.enabled?trainingDistance():4.5;
 trainingDistance=function(){
@@ -9069,21 +8999,18 @@ function hareDuration(){return durations[clip]||1.2;}
 function hareLanding(z){return [0,0,z+1.35];}
 function harePath(t,z){
  const u=clamp((t-.23)/.55),v=smooth(u),end=hareLanding(z)[2];
- return [.11*Math.sin(2*PI*u)*Math.sin(PI*u),.88*Math.sin(PI*u),end*v];
+ return [.15*Math.sin(2*PI*u)*Math.sin(PI*u),.43*Math.sin(PI*u),end*v];
 }
 function hareGround(t){
  let low=Infinity,W=viewer.W;
  for(const p of viewer.model.parts){
   if(p.st&&(star<p.st[0]||star>p.st[1]))continue;
-  if(clip!=='death'&&!p.j.endsWith('Foot'))continue;
+  if(clip!=='death'&&!/(Hand|Foot)$/.test(p.j))continue;
   const M=W[viewer.jidx[p.j]];if(!M)continue;
   const cy=vfxPoint(M,...p.c)[1],extent=(Math.abs(M[1])*p.s[0]+Math.abs(M[5])*p.s[1]+Math.abs(M[9])*p.s[2])*.5;
   low=Math.min(low,cy-extent);
  }
- if(!Number.isFinite(low))return;
- const flying=(clip==='cast'&&t>.23&&t<.78&&(training.enabled?trainingDistance():4.5)<=9)||clip==='jump'||clip==='walk'||clip==='victory';
- const shift=flying?Math.max(0,.026-low):.026-low;
- for(const M of W)M[13]+=shift;
+ if(Number.isFinite(low)){const dy=Math.max(0,.015-low);for(const M of W)M[13]+=dy;}
 }
 function poseSample(t,read){
  const P=viewer.pose,W=viewer.W,A=viewer.amb;
@@ -9101,17 +9028,18 @@ function shotPath(shot,u,sideIndex=0){
 }
 function threadShots(){
  if(!['attack','cast'].includes(clip))return [];
- const z=training.enabled?trainingDistance():4.5,isCast=clip==='cast';
+ const z=training.enabled?trainingDistance():(clip==='cast'?4.5:2.55),isCast=clip==='cast';
+ const sig=[star,clip,z,variant(),training.enabled].join('/');if(viewer.hareR4Shots?.sig===sig)return viewer.hareR4Shots.shots;
  if(isCast&&z>9)return [];
  const base=pattern(),specs=isCast?[
   {sides:['R'],release:.80,flight:.12,seed:.3},
   {sides:['L'],release:1.02,flight:.13,seed:1.1}
  ]:[{sides:base.sides,release:base.release,flight:.105+Math.min(z,3)*.035,seed:variant()+.4}];
- return specs.map((s,i)=>{
-  const endZ=isCast?z-.36:Math.min(z-.36,2.64),end=targetPoint(endZ);
+ const shots=specs.map((s,i)=>{
+  const endZ=isCast?z+.36:Math.max(.15,Math.min(z-.36,2.64)),end=targetPoint(endZ);
   return {...s,side:s.sides[0],mode:isCast?'cast':'attack',end,starts:s.sides.map(side=>emitter(side,s.release)),
    impact:s.release+s.flight,hit:training.enabled&&(isCast?z<=9:z<=3),seed:s.seed,idx:i};
- });
+ });viewer.hareR4Shots={sig,shots};return shots;
 }
 function hareV3Contacts(){
  if(!training.enabled||!['attack','cast'].includes(clip))return [];
@@ -9133,104 +9061,79 @@ function hareEvents(t){
  return events;
 }
 
-/* Three different wrist releases: a snap, a cross-body flick, then converging paired threads. */
+/* Two-segment sagittal IK: planted forepaws and hocks keep their natural bend direction.
+   For aerial phases the same target tracks follow the root; nothing detaches. */
 function harePose(t){
- for(const p of viewer.pose){p.r=(m.baseEuler[p.n]||[0,0,0]).slice();p.t=[0,0,0];p.w=0;}
- const J=n=>viewer.pose[viewer.jidx[n]],R=(n,i,x)=>{const j=J(n);if(j)j.r[i]+=x;},T=(n,i,x)=>{const j=J(n);if(j)j.t[i]+=x;},K=(...keys)=>KF(t,keys);
- const d=hareDuration(),u=clamp(t/d),s=Math.sin(2*PI*t/d),phase=2*PI*t/d;
- R('Body',0,3*Math.sin(t*2.7));R('Body',1,2.4*Math.sin(t*1.6));R('Head',0,-2+2*Math.sin(t*2.2));
- R('Tail',1,11*Math.sin(t*5.2));R('Tail',0,7*Math.sin(t*4.1));R('TailTip',1,13*Math.sin(t*5.2-.45));
- R('EarL',0,5*Math.sin(t*3.1));R('EarR',0,4*Math.sin(t*2.8+.3));
- R('EarTipL',0,4*Math.sin(t*4.2-.6));R('EarTipR',0,5*Math.sin(t*3.7+.4));
- R('Mantle',0,6*Math.sin(t*3.2));R('MantleL',1,5*Math.sin(t*4.3));R('MantleR',1,-5*Math.sin(t*4.1));
+ for(let i=0;i<viewer.pose.length;i++){const p=viewer.pose[i];p.r=(m.baseEuler[viewer.J[i].n]||[0,0,0]).slice();p.t=[0,0,0];p.w=0;}
+ const P=n=>viewer.pose[viewer.jidx[n]],R=(n,i,x)=>{const j=P(n);if(j)j.r[i]+=x;},T=(n,i,x)=>{const j=P(n);if(j)j.t[i]+=x;},K=(...keys)=>KF(t,keys);
+ const d=hareDuration(),u=clamp(t/d),a=2*PI*u;
+ let flight=0,skipIK=false;
+ const goals={L:{front:[.48,.11],hind:[-.47,.11]},R:{front:[.48,.11],hind:[-.47,.11]}};
+ const set=(s,which,z,y)=>{goals[s][which]=[z,y];};
+ R('Body',0,1.8*Math.sin(a));R('Head',0,-2*Math.sin(a));R('Neck',0,1.7*Math.sin(a));R('Tail',1,5*Math.sin(a*2));R('TailTip',1,7*Math.sin(a*2-.5));
+ for(const [s,k] of sides){R('Ear'+s,0,3*Math.sin(a+k*.2));R('EarTip'+s,0,4*Math.sin(a-.5+k*.2));R('Mantle'+s,0,2*Math.sin(a+k*.5));R('Fin'+s,0,4*Math.sin(a-.5+k*.5));}
  if(clip==='idle'){
-  T('Root',1,.018*Math.sin(t*2.8));R('Body',1,3*Math.sin(t*1.9));
-  R('LHand',1,8*Math.sin(t*2.3));R('RHand',1,-7*Math.sin(t*2.1));
-  if(t%d>.88*d&&t%d<.94*d){R('EarL',0,-11);R('EarTipL',0,13);}
+  T('Root',1,.012*Math.sin(a));R('Head',1,3*Math.sin(a));R('EarL',2,5*Math.sin(a*2));R('EarR',2,-4*Math.sin(a*2+.5));
  }
  if(clip==='walk'){
-  const a=phase;
-  T('Root',1,.075*Math.max(0,Math.sin(a*2)));
-  R('Body',0,7+7*Math.abs(Math.sin(a)));R('Body',1,4*Math.sin(a));
-  for(const [side,k] of [['L',1],['R',-1]]){
-   const w=Math.sin(a)*k,load=Math.max(0,-w),lift=Math.max(0,w);
-   R(side+'UpperLeg',0,33*w-8*load);R(side+'LowerLeg',0,40*load-12*lift);R(side+'Foot',0,-20*w+12*load);
-   R(side+'UpperArm',0,-24*w);R(side+'LowerArm',0,13*load);
-   R('Ear'+side,0,-12+7*Math.cos(a+k*.35));
+  /* Paired rabbit gallop: fore landing, folded hocks swing through, rear push, suspension. */
+  const hop=bell(u)*.15;T('Root',1,hop-.055*bell(u));R('Body',0,12*Math.sin(a));R('Neck',0,-7*Math.sin(a));R('Head',0,-5*Math.sin(a));R('Tail',0,16*Math.sin(a-.8));
+  for(const [s,k] of sides){
+   const f=(u+(k===1?.035:0))%1,h=(u+.46+(k===1?.035:0))%1;
+   const step=(p,z,span)=>p<.48?[z+span*(1-2*p/.48),.11]:[z-span+2*span*smooth((p-.48)/.52),.11+.20*bell((p-.48)/.52)];
+   set(s,'front',...step(f,.48,.22));set(s,'hind',...step(h,-.42,.26));
+   R('Ear'+s,0,-15-11*Math.sin(a-.6));R('EarTip'+s,0,-8-9*Math.sin(a-.9));R('Mantle'+s,0,-12*Math.sin(a-.5));R('Fin'+s,0,-10*Math.sin(a-.85));
   }
-  R('Mantle',0,-16);R('Tail',1,12*Math.sin(a-.45));
  }
  if(clip==='attack'){
-  const q=pattern(),v=variant(),lead=v===1?'L':'R',sign=lead==='L'?1:-1,wind=K([0,0],[q.release-.17,.48],[q.release-.055,1],[q.release,0],[q.release+.10,0],[d,0]);
-  const drive=K([0,0],[q.release-.04,0],[q.release+.04,1],[q.release+.14,.45],[q.release+.34,0],[d,0]);
-  const follow=K([0,0],[q.release+.06,0],[q.release+.20,1],[q.release+.42,.36],[q.release+.60,0],[d,0]);
-  T('Root',2,.08*wind+.22*drive-.06*follow);T('Root',0,sign*(-.035*wind+.09*drive));
-  T('Root',1,-.055*wind-.075*drive);
-  R('Root',1,sign*(v===2?16*wind-18*drive:9*wind-15*drive));
-  R('Body',0,-13*wind+21*drive+9*follow);R('Body',1,sign*(v===2?23*wind-28*drive:18*wind-24*drive));
-  R('Head',0,-5*wind+7*drive);R('Head',1,-sign*12*wind+sign*7*drive);
-  for(const side of ['L','R']){
-   const leadSide=q.sides.includes(side),sd=side==='L'?1:-1,amount=leadSide?1:.22;
-   R(side+'UpperArm',0,amount*(-45*wind+78*drive+24*follow));
-   R(side+'UpperArm',1,sd*amount*(v===2?27:-16)*wind);
-   R(side+'UpperArm',2,sd*amount*(v===1?-31:28)*wind);
-   R(side+'LowerArm',0,amount*(v===2?-46:-24)*wind+amount*34*drive);
-   R(side+'Hand',1,sd*(leadSide?20:9)*drive);
-   R(side+'UpperLeg',0,-12*drive+7*wind);R(side+'LowerLeg',0,18*drive);
+  const q=pattern(),v=variant(),sign=v===1?1:-1,w=K([0,0],[q.release-.10,1],[q.release,0],[d,0]),hit=K([0,0],[q.release-.06,0],[q.release,1],[q.release+.10,.7],[q.release+.32,0],[d,0]),tail=K([0,0],[q.release+.04,0],[q.release+.16,1],[d,0]);
+  T('Root',1,-.095*w+.08*hit);T('Root',2,-.08*w+.15*hit);R('Root',1,sign*(7*w-7*hit));R('Body',0,-10*w+9*hit);R('Chest',0,-8*w+5*hit);R('Head',0,7*w-8*hit);R('Head',1,-sign*7*w);
+  for(const [s,k] of sides){
+   const active=q.sides.includes(s),w0=active?w:0,h0=active?hit:0;
+   set(s,'front',.48-.12*w0+(v===2?.30:.24)*h0,.11+.14*w0+(v===1?.35:.26)*h0);
+   set(s,'hind',-.47-.10*hit,.11);
+   R('Ear'+s,0,-20*hit+7*tail);R('EarTip'+s,0,-15*hit+7*tail);R('Fin'+s,0,-15*w+21*tail);R('Mantle'+s,2,k*9*hit);
   }
-  R('EarL',0,-25*drive+9*follow);R('EarR',0,-21*drive+7*follow);
-  R('Tail',1,-16*wind+25*follow);R('Mantle',0,28*follow-12*wind);
+  R('Tail',1,sign*(-16*w+18*tail));
  }
  if(clip==='cast'){
-  const z=training.enabled?trainingDistance():4.5,crouch=bell(t/.23),flight=bell((t-.23)/.55),land=bell((t-.77)/.22),out=bell((t-.78)/.52);
-  if(z<=9&&t<.80){
-   const p=harePath(t,z),next=harePath(Math.min(.78,t+.018),z),prev=harePath(Math.max(.23,t-.018),z);
-   T('Root',0,p[0]);T('Root',1,p[1]-.14*crouch-.12*land);T('Root',2,p[2]);
-   let yaw=t<.23?0:Math.atan2(next[0]-prev[0],next[2]-prev[2])*180/PI;
-   if(t>.62)yaw+=180*smooth((t-.62)/.16);
-   R('Root',1,yaw);R('Body',0,28*crouch+24*flight+20*land+14*out);R('Body',1,-22*flight+16*land);
-   R('Head',0,-18*crouch-11*flight+8*land);R('Head',1,12*flight);
-   for(const side of ['L','R']){
-    const sd=side==='L'?1:-1;
-    R(side+'UpperArm',0,-20*crouch-72*flight+35*land-25*out);
-    R(side+'UpperArm',1,sd*(14*crouch-22*flight));R(side+'UpperArm',2,sd*(24*flight-18*land));
-    R(side+'LowerArm',0,35*crouch+27*flight-18*land);R(side+'Hand',1,sd*(15*flight-12*land));
-    R(side+'UpperLeg',0,-36*crouch-49*flight-20*land);
-    R(side+'LowerLeg',0,48*crouch+44*flight+21*land);
-    R(side+'Foot',0,-17*flight+21*land);
-    R('Ear'+side,0,-38*flight+18*land);R('EarTip'+side,0,-20*flight+12*land);
+  const z=training.enabled?trainingDistance():4.5,crouch=bell(t/.23),air=bell((t-.23)/.55),land=bell((t-.78)/.22);
+  if(z<=9){
+   const p=harePath(t,z);T('Root',0,p[0]);T('Root',1,p[1]-.14*crouch-.12*land);T('Root',2,p[2]);flight=p[1];
+   R('Root',1,180*smooth((t-.62)/.16));R('Body',0,18*crouch-12*air+17*land);R('Neck',0,-14*crouch+8*air);R('Head',0,-6*land);
+   for(const [s,k] of sides){
+    const rel=s==='R'?.80:1.02,release=K([0,0],[Math.max(.72,rel-.09),0],[rel,1],[rel+.10,.65],[rel+.30,0],[d,0]);
+    set(s,'front',.48+.18*air+.23*release,.11+flight+.09*air+.27*release);set(s,'hind',-.47-.17*air,.11+flight+.15*air);
+    R('Ear'+s,0,-43*air+15*land);R('EarTip'+s,0,-22*air+12*land);R('Mantle'+s,0,-24*air+13*land);R('Mantle'+s,2,k*18*air);R('Fin'+s,0,-28*air+18*land);R('Tail',0,-9*air);
    }
-   R('Mantle',0,-47*flight+17*land);R('MantleL',1,25*flight);R('MantleR',1,-25*flight);R('Tail',0,-18*flight+23*land);
-  }else if(z<=9){const p=hareLanding(z);T('Root',0,p[0]);T('Root',1,p[1]);T('Root',2,p[2]);R('Root',1,180);}
-  else{R('Head',1,8*Math.sin(t*5));}
-  if(t>=.78){R('Body',0,13*out);R('LUpperArm',0,-34*out);R('RUpperArm',0,-34*out);R('Tail',1,12*out);}
+  }else{R('Head',1,8*Math.sin(t*5));R('EarL',0,10*crouch);}
  }
- if(clip==='hit'){
-  const a=Math.sin(PI*u);T('Root',2,-.20*a);T('Root',1,-.04*a);R('Body',1,20*a);R('Head',0,-21*a);R('EarL',0,-34*a);R('EarR',0,-29*a);R('LUpperArm',0,-25*a);R('RUpperArm',0,-18*a);
- }
- if(clip==='stun'){
-  const a=Math.sin(t*13),b=Math.sin(t*8);R('Head',1,12*a);R('Body',2,6*b);R('EarL',0,12*a);R('EarR',0,-10*a);R('Tail',1,10*b);
- }
- if(clip==='knock'){
-  const a=Math.sin(PI*u),slide=K([0,0],[.25,0],[.82,-.36],[1.22,0]);
-  T('Root',2,slide);T('Root',1,.20*a-.20*u);R('Body',0,-28*a);R('Root',1,14*a);R('LUpperArm',0,-38*a);R('RUpperArm',0,-48*a);R('EarL',0,-44*a);R('EarR',0,-40*a);
- }
- if(clip==='jump'){
-  const a=Math.sin(PI*u);T('Root',1,.62*a);R('Body',0,18*a);R('Tail',0,-25*a);
-  for(const side of ['L','R']){R(side+'UpperLeg',0,-38*a);R(side+'LowerLeg',0,52*a);R(side+'UpperArm',0,-35*a);R('Ear'+side,0,-28*a);}
- }
- if(clip==='victory'){
-  const hop=Math.max(0,Math.sin(t*4.8));T('Root',1,.22*hop);R('Body',1,11*Math.sin(t*2.4));
-  R('LUpperArm',0,-52*hop);R('RUpperArm',0,-52*hop);R('LHand',1,23*hop);R('RHand',1,-23*hop);
-  R('EarL',0,-18*hop);R('EarR',0,-15*hop);R('Tail',1,18*Math.sin(t*4));
+ if(clip==='hit'){const k=bell(u);T('Root',2,-.13*k);T('Root',1,-.06*k);R('Body',0,-10*k);R('Head',0,18*k);R('Head',1,12*k);for(const [s] of sides){R('Ear'+s,0,-28*k);R('EarTip'+s,0,15*k);}}
+ if(clip==='stun'){R('Head',1,15*Math.sin(4*a));R('Body',0,4*Math.sin(3*a));R('EarL',0,-15+8*Math.sin(3*a));R('EarR',0,-15-8*Math.sin(3*a));}
+ if(clip==='knock'){const k=bell(u);flight=.22*k;T('Root',2,-.42*k);T('Root',1,flight);R('Root',1,16*k);R('Body',0,-22*k);R('Head',0,16*k);for(const [s] of sides){set(s,'front',.45+.13*k,.11+flight+.11*k);set(s,'hind',-.42-.15*k,.11+flight+.10*k);R('Ear'+s,0,-34*k);}}
+ if(clip==='jump'||clip==='victory'){
+  const k=clip==='jump'?bell(u):Math.pow(Math.sin(a),2)*.55;flight=(clip==='jump'?.49:.27)*k;T('Root',1,flight-.07*bell(u));R('Body',0,-16*k);R('Head',0,10*k);R('Tail',0,-24*k);
+  for(const [s] of sides){set(s,'front',.48+.10*k,.11+flight+.13*k);set(s,'hind',-.47-.13*k,.11+flight+.18*k);R('Ear'+s,0,-30*k);R('EarTip'+s,0,-13*k);}
  }
  if(clip==='death'){
-  const brace=K([0,0],[.22,.4],[.58,1],[.94,.2],[d,0]),fall=K([0,0],[.64,0],[1.15,.85],[1.55,1],[d,1]);
-  T('Root',1,-.08*brace-.62*fall);T('Root',2,-.16*fall);R('Body',0,31*brace+52*fall);R('Root',1,-24*fall);
-  R('Head',0,-19*brace-24*fall);R('LUpperArm',0,-49*brace+26*fall);R('RUpperArm',0,-42*brace+24*fall);
-  R('EarL',0,-38*fall);R('EarR',0,-32*fall);R('Tail',1,-18*fall);
+  const brace=K([0,0],[.25,1],[.62,0],[d,0]),fall=K([0,0],[.32,0],[.62,1],[d,1]);T('Root',1,-.09*brace-.43*fall);R('Root',2,78*fall);R('Body',0,15*brace);R('Head',0,21*brace-24*fall);
+  if(fall>.04){skipIK=true;for(const [s] of sides){R(s+'UpperArm',0,-18*fall);R(s+'LowerArm',0,-36*fall);R(s+'UpperLeg',0,-42*fall);R(s+'LowerLeg',0,70*fall);R('Ear'+s,0,-45*fall);}}
  }
- viewer.amb=t;viewer._fk(0);hareGround(t);
+ viewer.amb=t;viewer._fk(0);
+ if(!skipIK){
+  const root=viewer.W[viewer.jidx.Root],yaw=Math.atan2(root[8],root[10]),cs=Math.cos(yaw),sn=Math.sin(yaw);
+  for(const [s,k] of sides)for(const rear of [false,true]){
+   const U=s+(rear?'UpperLeg':'UpperArm'),A=s+(rear?'LowerLeg':'LowerArm'),F=s+(rear?'Foot':'Hand'),parent=rear?'Root':'Chest',par=viewer.W[viewer.jidx[parent]],pivot=viewer.W[viewer.jidx[U]],l=rear?.36:.32;
+   const [z,y]=goals[s][rear?'hind':'front'],x=k*(rear?.245:.235);
+   const target=[root[12]+cs*x+sn*z,y,root[14]-sn*x+cs*z],v=target.map((n,i)=>n-pivot[12+i]);
+   let ly=v[0]*par[4]+v[1]*par[5]+v[2]*par[6],lz=v[0]*par[8]+v[1]*par[9]+v[2]*par[10];
+   const dist=Math.max(.08,Math.min(2*l-.006,Math.hypot(ly,lz))),bend=(rear?1:-1)*Math.acos(Math.max(-1,Math.min(1,(dist*dist-2*l*l)/(2*l*l))));
+   const theta=Math.atan2(-lz,-ly)-Math.atan2(l*Math.sin(bend),l+l*Math.cos(bend));
+   const pitch=Math.atan2(par[6],par[5]);P(U).r[0]=theta*180/PI;P(A).r[0]=bend*180/PI;P(F).r[0]=(-pitch-theta-bend)*180/PI;
+  }
+  viewer._fk(0);
+ }
+ hareGround(t);
 }
 function shotAt(t,shot,sideIndex){
  const age=t-shot.release;if(age<0||t>shot.impact+.06)return null;
@@ -9238,13 +9141,14 @@ function shotAt(t,shot,sideIndex){
  for(let i=7;i>=0;i--){const q=Math.max(0,u-i*.045),p=shotPath(shot,q,sideIndex);tail.push(p);}
  return {p:end,tail,progress:u,alpha:Math.min(1,(1-u)*7+.16)};
 }
-function hareColor(){return star===3?'#8ff3df':star===2?'#c198e4':'#9e7ac3';}
+function hareColor(){return star===3?'#72fff0':star===2?'#55e8df':'#8c78f0';}
 function hareVFX(){/* All attack and phase effects are drawn by the deterministic registered V2 profile. */}
 function paint(f){
  const {t,clip:kind,star:rank,joint,ribbon,glow,ground,small}=f,z=training.enabled?trainingDistance():4.5;
- const main=rank===3?'#9ff8df':rank===2?'#c98dea':'#a882d0',core='#fff1db',gold='#e4c176',dark='#523b75';
+ const main=rank===3?'#72fff0':rank===2?'#55e8df':'#8c78f0',core='#eaffff',gold='#43cebf',dark='#51318e';
  const add3=(p,x,y,z0)=>[p[0]+x,p[1]+y,p[2]+z0];
  const shotList=threadShots();
+
  function flare(p,power,col=main){if(!p||power<=.01)return;glow(p,.20*power,col,.7*power);glow(p,.075*power,core,.92*power);}
  function drawShot(s){
   const age=t-s.release;
@@ -9282,7 +9186,7 @@ function paint(f){
   if(c){const orb=path(u=>add3(c,.20*Math.cos(u*PI*2+t*6),.15*Math.sin(u*PI*2+t*6),.02),12);ribbon(orb,.034,rank===3?'#8ff3df':gold,.62*charge);}
  }
  if(move>.01){
-  const pts=path(u=>{const p=harePath(Math.max(.23,t-.24*(1-u)),z);return [p[0],p[1]+.88,p[2]];},14);
+  const pts=path(u=>{const p=harePath(Math.max(.23,t-.24*(1-u)),z);return [p[0],p[1]+.84,p[2]];},14);
   ribbon(pts,.19,rank===3?'#8560bb':dark,.44*move);ribbon(pts,.078,main,.76*move);ribbon(pts,.028,core,.9*move);
   for(let side of [-1,1]){
    const wake=path(u=>{const tt=Math.max(.23,t-.20*(1-u)),p=harePath(tt,z),w=.22*Math.sin(PI*u);return [p[0]+side*w,p[1]+.48+side*.12,p[2]];},11);
@@ -9312,7 +9216,7 @@ window.forgeVfxV2.replace(H,paint);
 
 /* Reused shader plane pool: a soft vertical time seam; the Canvas V2 painter is the fallback. */
 const phaseVertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-const phaseFragment='precision mediump float; varying vec2 vUv; uniform float tm; uniform float power; uniform float rank; uniform float seed; void main(){vec2 p=vUv*2.0-1.0;float taper=pow(max(0.0,1.0-p.y*p.y),0.72);float wave=0.025*sin(p.y*18.0+tm*10.0+seed)+0.014*sin(p.y*31.0-tm*7.0);float width=0.018+0.12*taper+wave;float x=abs(p.x);float core=1.0-smoothstep(width*0.12,width*0.78,x);float edge=exp(-pow((x-width)*42.0,2.0));float halo=exp(-x*15.0)*taper;float detail=0.72+0.28*sin(p.y*30.0-tm*13.0+seed);float alpha=(core*0.24+edge*0.66+halo*0.12)*detail*power*(1.0-0.18*abs(p.y));vec3 violet=vec3(0.39,0.22,0.67);vec3 mint=vec3(0.32,0.92,0.78);vec3 col=mix(violet,mint,smoothstep(0.35,0.9,rank)*0.72+0.12*sin(p.y*5.0+tm));gl_FragColor=vec4(col,clamp(alpha,0.0,0.86));}';
+const phaseFragment='precision mediump float; varying vec2 vUv; uniform float tm; uniform float power; uniform float rank; uniform float seed; void main(){vec2 p=vUv*2.0-1.0;float taper=pow(max(0.0,1.0-p.y*p.y),0.7);float x=p.x+0.12*sin(p.y*6.0+tm*11.0+seed);float strands=0.0;for(int i=0;i<3;i++){float k=float(i)-1.0;float wave=x-k*0.19*taper-0.045*sin(p.y*17.0-tm*12.0+k);strands+=exp(-pow(wave*22.0,2.0));}float halo=exp(-abs(x)*5.0)*taper;float pulse=0.65+0.35*sin(p.y*17.0-tm*15.0+seed);float alpha=(strands*0.32+halo*0.12)*power*taper*pulse;vec3 col=mix(vec3(0.37,0.19,0.81),vec3(0.25,0.95,0.87),clamp(0.5+0.24*sin(p.y*8.0+tm*7.0)+0.12*(rank-1.0),0.0,1.0));gl_FragColor=vec4(col,clamp(alpha,0.0,0.65));}';
 let phasePool=null;
 function clearPhasePool(){if(!phasePool)return;for(const entry of phasePool.entries){entry.mesh.removeFromParent();entry.material.dispose();}phasePool.geometry.dispose();phasePool=null;}
 const native=window.magpieNativeDraw;
@@ -9330,18 +9234,18 @@ window.magpieNativeDraw=function(T,scene,camera,renderer){
  const z=dist(),p=harePath(clock,z);
  for(const e of phasePool.entries){
   const back=e.index*.105,at=harePath(Math.max(.23,clock-back),z),age=clock-.23-back,fade=(1-e.index*.24)*bell((clock-.20)/.78);
-  e.mesh.visible=fade>.01;e.mesh.position.set(at[0]+.02*(e.index-1),.98+at[1],at[2]-.16);e.mesh.scale.set(.56-e.index*.07,1.84-e.index*.10,1);
+  e.mesh.visible=fade>.01;e.mesh.position.set(at[0]+.02*(e.index-1),.98+at[1],at[2]-.16);e.mesh.scale.set(.72-e.index*.09,.68-e.index*.06,1);e.mesh.quaternion.copy(camera.quaternion);
   e.material.uniforms.tm.value=clock;e.material.uniforms.power.value=fade*.72;e.material.uniforms.rank.value=star;e.material.uniforms.seed.value=e.index*2.1+age*2;
  }
 };
 syncTimeline=function(){const r=oldTimeline.apply(this,arguments);if(id===H&&clip==='cast'){const e=document.getElementById('phase');if(e)e.textContent='КАДР '+Math.round(clock*60)+' / '+Math.round(hareDuration()*60)+' · '+(clock<.23?'ЗАРЯД НИТКИ':clock<.78?'ФАЗОВИЙ РИВОК':clock<1.40?'ВИХІД / НИТЯНІ ПОСТРІЛИ':'ВІДНОВЛЕННЯ');}return r;};
 info[H].range=3;info[H].q='Фазовий ривок';info[H].qt='Прослизає крізь простір за ворога, виходить із фази й випускає дві часові нитки. На ★3 залишає приманку.';
-info[H].notes='Weaver-inspired R3: повністю новий беззбройний риг, три різні нитяні автоатаки, дальність 3, фазовий ривок і рангові часові шари. Бойові події стенда залишаються візуальним прев’ю.';
+info[H].notes='Weaver R4: чотирилапий воксельний заєць, шарнірна хітинова броня, природні лапи, три нитяні автоатаки, фазовий галоп і процедурний шейдер. Дальність 3; бойові події стенда — прев’ю. Візуальний QA ще не завершено.';info[H].colors=['#aaa1af','#ded1d3','#30234f','#7854c2','#a77cf1','#43cebf','#72fff0','#9e607e'];
 window.harePose=harePose;window.hareDuration=hareDuration;window.hareLanding=hareLanding;window.harePath=harePath;window.hareV3Contacts=hareV3Contacts;window.hareContact=hareContact;window.hareEvents=hareEvents;window.hareColor=hareColor;window.hareVFX=hareVFX;
 window.hareWeaverQA={
- version:V,model:()=>m,variant,path:harePath,landing:hareLanding,shots:threadShots,contacts:hareV3Contacts,contact:hareContact,events:hareEvents,paint,
+ version:V,model:()=>m,pose:harePose,variant,path:harePath,landing:hareLanding,shots:threadShots,contacts:hareV3Contacts,contact:hareContact,events:hareEvents,paint,
  forms:()=>[1,2,3].map(r=>parts.filter(p=>r>=p.st[0]&&r<=p.st[1]).length),
- reset:()=>{if(viewer)viewer.hareContactCache=null;},
+ reset:()=>{if(viewer){viewer.hareContactCache=null;viewer.hareR4Shots=null;}},
  range:()=>info[H].range
 };
 if(id===H)load(H);

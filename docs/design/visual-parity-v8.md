@@ -56,7 +56,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | zmey | Distinct multi-head fire | Confirm all secondary-head contacts |
 | vovkulaka | Strong claw arc; selected Q frame late/quiet | Review leap/roar and bleed-heal proc sequence |
 | mouse | Readable crystal slash; Q selected frame subdued | Crystal travel/impact and mana transfer |
-| hare | R3 candidate: weaponless ivory-violet runner; wrist-launched temporal thread; phased dash and model-silhouette echoes | Pending live visual QA at all stars, near/far range, mobile and no-proc dodge case |
+| hare | R4 candidate: quadrupedal box-voxel anatomy, attached chitin plates, natural paws, sagittal limb IK, teal-violet thread and phase shader; R3 combat events retained | Source FK/trajectory QA: 2220 frames, 21462 assertions. Live WebGL, screenshot comparison, mobile and passive lab remain pending. |
 | frog | Small figure and weak attack impact at selected frame | Stronger projectile silhouette and camera fit |
 | crayfish | Bright poison/contact and burrow ground rupture | Full underground/exit sequence, no persistent marks |
 | goats | Ring removal visible; compact swarm | Summon impact still modest; spread/camera and early spawn shots |
