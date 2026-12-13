@@ -9,7 +9,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | zmey · Змій Горинич | R | R | P | R burn | D | Differentiate secondary heads and their confirmed contacts |
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
-| hare · Зайчик | W | W | P/S | R movement window | D | Twin blade trails, leap afterimage, speed; don't fake dodge |
+| hare · Зайчик | R V5 | R V5 | L ★3 Mana Break | R Shukuchi transit | D | Chest-origin braid, transit contact, no blade or paw gun; visual QA pending |
 | frog · Жабка | R | R | P | R mana | D | Mana reward distinct from projectile impact |
 | crayfish · Рак-неборак | R | R V5 | P | R poison | D | 3.5 s mark, toxic death burst, ground rupture |
 | goats · Семеро козенят | R | R V5 | P | R live brothers | D | Summon/death change reflected on leader; no guide rings |

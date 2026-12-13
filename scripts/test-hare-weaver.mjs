@@ -23,6 +23,8 @@ const test = function(studio,index){
  assert(m.joints.every(j=>!j.p||m.joints.findIndex(k=>k.n===j.p)<m.joints.indexOf(j)),'parent order');
  assert(!m.joints.some(j=>/blade/i.test(j.n)),'blade');
  assert(q.range()===3,'range');
+ assert(m.joints.filter(j=>/^Emitter/.test(j.n)).every(j=>j.p==='Chest'),'carapace source');
+ assert(q.phaseVisibility(.5,4.5)<.01&&q.phaseVisibility(.1,4.5)===1&&q.phaseVisibility(.9,4.5)===1,'phase visibility');
  viewer=new DomViewer();viewer.J=m.joints;viewer.model=m;viewer.jidx={};viewer.W=[];viewer.pos=[0,0];viewer.lift=0;viewer.face=0;viewer.physics=false;
  viewer.J.forEach((j,i)=>{viewer.jidx[j.n]=i;j.pi=j.p===null?-1:viewer.jidx[j.p]});
  viewer._emptyPose=()=>viewer.J.map(()=>({r:[0,0,0],t:[0,0,0],w:0}));viewer.pose=viewer._emptyPose();
@@ -40,13 +42,15 @@ const test = function(studio,index){
  let n=0;const p=(x)=>{assert(valid(x),'invalid VFX point');n++;};
  window.painter({t:clock,clip:cl,star,small:true,joint:(name,x=0,y=0,z=0)=>{const M=viewer.W[viewer.jidx[name]];return M?vfxPoint(M,x,y,z):null},glow:(x,r,c,a)=>{p(x);assert(Number.isFinite(r)&&Number.isFinite(a),'glow')},ground:(x,rx,rz,c,a)=>{p(x);assert(Number.isFinite(rx)&&Number.isFinite(rz)&&Number.isFinite(a),'ground')},ribbon:(xs,w,c,a)=>{assert(xs.every(valid)&&Number.isFinite(w)&&Number.isFinite(a),'ribbon');n++}});
  maxCommands=Math.max(n,maxCommands);
- if(cl==='attack'||cl==='cast'){const contacts=q.contacts();assert(contacts.length===(cl==='attack'?(z<=3?1:0):(z<=9?2:0)),'range events '+cl+' '+z);assert(q.shots().every(s=>s.starts.every(valid)&&valid(s.end)&&s.release<s.impact),'projectile');}
+ if(cl==='attack'||cl==='cast'){const contacts=q.contacts();assert(contacts.length===(cl==='attack'?(z<=3?1:0):(z<=9?1:0)),'range events '+cl+' '+z);assert(q.shots().every(s=>s.starts.every(valid)&&valid(s.end)&&s.release<s.impact),'projectile');
+ if(cl==='cast'){assert(q.shots().length===(star===3&&z<=9?1:0),'only rank3 followup preview');if(z<=9){assert(Math.abs(q.path(contacts[0].time,z)[2]-z)<.00001&&contacts[0].method==='shukuchi','contact during transit');const e=q.events(1.45);assert(e.some(x=>x.type==='mana_break_preview')===(star===3),'mana break preview');assert(!e.some(x=>x.type==='decoy'||x.type==='attack_speed_buff'),'no legacy effects');}}}
  }
  }
  }
  }
  }
  assert(counts[0]<counts[1]&&counts[1]<counts[2],'distinct star geometry');
+ assert(maxCommands<=26,'mobile budget');
  return {checks,frames,maxCommands,counts,version:q.version};
  `;
  return new Function(setup+code+tests)();
