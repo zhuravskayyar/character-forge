@@ -8097,40 +8097,8 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   }
   if(hit){const age=f.t-hit.time;if(age>=0&&age<.20){const k=1-age/.20,p=hit.point;glow(p,.20*k,core,.76*k);ribbon(curve(v=>[p[0]+(v-.5)*.28*k,p[1]+.12*Math.sin(v*Math.PI)*k,p[2]],6),.028*k,color,.68*k);}}
  }
- let poseDeltaState=null;
- function undoPoseDelta(){
-  const state=poseDeltaState;poseDeltaState=null;if(!state||state.viewer!==viewer||state.pose!==viewer?.pose)return;
-  for(const d of state.deltas){const value=state.pose[d.index]?.[d.channel];if(Array.isArray(value))value[d.axis]-=d.value;}
- }
- const ease01=x=>{x=sat(x);return x*x*(3-2*x)};
- const pulse=(t,a,b,c)=>ease01((t-a)/(b-a||.001))*(1-ease01((t-b)/(c-b||.001)));
- function addPoseDelta(P,deltas,index,channel,axis,value){
-  const target=P[index]?.[channel];if(!Array.isArray(target)||!Number.isFinite(target[axis])||!Number.isFinite(value)||Math.abs(value)<.0001)return;
-  target[axis]+=value;deltas.push({index,channel,axis,value});
- }
- function applyPoseDelta(t){
-  if(clip!=='attack'||!specs[id]||!viewer?.pose||!viewer?.jidx)return;
-  const model=MODELS[id],joints=Array.isArray(model?.joints)?model.joints:[],rootDef=joints.find(j=>j.n==='Root'&&j.p===null),bodyDef=joints.find(j=>j.n==='Body'&&j.p==='Root');
-  const rootIndex=rootDef?viewer.jidx.Root:undefined,bodyIndex=bodyDef?viewer.jidx.Body:undefined;
-  if(rootIndex===undefined&&bodyIndex===undefined)return;
-  const duration=Math.max(.2,clipDuration()),hit=contact(),release=sat((Number.isFinite(hit?.time)?hit.time:duration*specs[id][4])/duration)*duration;
-  const prep=pulse(t,release-.21,release-.075,release+.012),strike=pulse(t,release-.045,release+.055,release+.24),follow=pulse(t,release+.08,release+.23,release+.46);
-  if(prep<.001&&strike<.001&&follow<.001)return;
-  const rank=Math.max(1,Math.min(3,Number(star)||1)),power=1+.09*(rank-1),side=attackIndex%2?-1:1,P=viewer.pose,deltas=[];
-  if(rootIndex!==undefined){
-   addPoseDelta(P,deltas,rootIndex,'t',1,-.018*prep*power+.026*strike*power-.006*follow*power);
-   if(bodyIndex===undefined){addPoseDelta(P,deltas,rootIndex,'r',0,-2.0*prep*power+2.7*strike*power+.9*follow*power);addPoseDelta(P,deltas,rootIndex,'r',2,side*(.8*prep+1.2*strike+.5*follow)*power);}
-  }
-  if(bodyIndex!==undefined){
-   addPoseDelta(P,deltas,bodyIndex,'r',0,-4.8*prep*power+5.6*strike*power+1.8*follow*power);
-   addPoseDelta(P,deltas,bodyIndex,'r',2,side*(1.6*prep+2.5*strike+1.0*follow)*power);
-   if(ranged.has(id))addPoseDelta(P,deltas,bodyIndex,'r',1,side*(.7*prep+1.5*strike+.5*follow)*power);
-  }
-  if(!deltas.length)return;
-  poseDeltaState={viewer,pose:P,deltas};
-  if(typeof viewer._fk==='function')viewer._fk(0);
- }
- const rawPose=forgeRawPose;forgeRawPose=function(t){undoPoseDelta();const result=rawPose(t);applyPoseDelta(t);return result;};
+ // V9.1: VFX only. Native pose/IK/world-matrix corrections are authoritative.
+ // Never recompute FK after a hero's final pose or mutate its local channels here.
  const api=window.forgeParityV8;if(api){api.paint=paint;api.material=(hero,o)=>{if(o?.smoke)return oldMaterial?.(hero,o)??9;const s=specs[hero];if(!s)return oldMaterial?.(hero,o)??19;const rank=Math.max(1,Math.min(3,typeof star==='number'?star:1));return 15+((s[3]-15+(rank-1)*2)%7);};}
- window.forgeParityV9={version:9,roster:Object.keys(specs),coverage:()=>Object.keys(info).map(id=>{const joints=Array.isArray(MODELS[id]?.joints)?MODELS[id].joints:[],root=joints.some(j=>j.n==='Root'&&j.p===null),body=joints.some(j=>j.n==='Body'&&j.p==='Root');return{id,covered:!!specs[id],profile:window.forgeVfxV2?.ids().includes(id),pose:body?'body':root?'root':'unsupported'};})};
+ window.forgeParityV9={version:9,revision:1,posePolicy:'native-authoritative',roster:Object.keys(specs),coverage:()=>Object.keys(info).map(id=>{const joints=Array.isArray(MODELS[id]?.joints)?MODELS[id].joints:[],root=joints.some(j=>j.n==='Root'&&j.p===null),body=joints.some(j=>j.n==='Body'&&j.p==='Root');return{id,covered:!!specs[id],profile:window.forgeVfxV2?.ids().includes(id),pose:'native-authoritative'};})};
 })();
