@@ -8109,7 +8109,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  window.forgeParityV9={version:9,revision:1,posePolicy:'native-authoritative',roster:Object.keys(specs),coverage:()=>Object.keys(info).map(id=>{const joints=Array.isArray(MODELS[id]?.joints)?MODELS[id].joints:[],root=joints.some(j=>j.n==='Root'&&j.p===null),body=joints.some(j=>j.n==='Body'&&j.p==='Root');return{id,covered:!!specs[id],profile:window.forgeVfxV2?.ids().includes(id),pose:'native-authoritative'};})};
 })();
 
-/* FROG_ASTRAL_R1 — visual-only rework; existing combat values and status events retained. */
+/* FROG_ASTRAL_R2 — visible projectile, phase-shift preview and distinct cast choreography. */
 (function installFrogAstral(){
 'use strict';
 const H='frog', M=MODELS[H];if(!M||M.meta?.frogAstral)return;
@@ -8183,9 +8183,19 @@ for(let i=0;i<5;i++){
 B('Head',[0,.53,.015],[.16,.19,.13],pink,[3,3],.22);
 B('Body',[0,.19,.39],[.11,.13,.06],violet,[2,3],.12);
 for(let i=0;i<5;i++)B('Cloak',[0,.13-i*.07,-.12-i*.035],[.15-.012*i,.08,.08],i%2?mint:deep,[1,3]);
-M.meta={...(M.meta||{}),frogAstral:'R1'};
+M.meta={...(M.meta||{}),frogAstral:'R2'};
 
-const oldPose=frogPose,oldEvents=frogEvents;
+const oldPose=frogPose,baseDuration=frogDuration;
+let phaseMode='proc';
+const phaseTimes={start:.37,hidden:.55,return:1.04,end:1.25};
+function phaseAmount(t){if(clip!=='hit'||phaseMode!=='proc')return 0;const a=phaseTimes;return S((t-a.start)/(a.hidden-a.start))*S((a.end-t)/(a.end-a.return));}
+frogDuration=function(){return clip==='cast'?2.90:clip==='attack'?1.32:clip==='hit'?1.95:baseDuration();};
+frogTiming=function(){
+ const cast=clip==='cast',z=training.enabled?trainingDistance():cast?5.4:3.4,range=cast?8:6;
+ const release=cast?.74:[.42,.48,.54][variant()],end=cast?Math.min(range,z+.75):Math.min(range,z);
+ const finish=release+(cast?1.12:.52);
+ return {z,range,end,release,finish,impact:finish};
+};
 const variant=()=>((attackIndex-1)%3+3)%3;
 const joint=(n,x=0,y=0,z=0)=>{const m=viewer.W[viewer.jidx[n]];return m?vfxPoint(m,x,y,z):null;};
 const mouth=()=>joint('Head',0,-.12,.64);
@@ -8193,6 +8203,16 @@ frogPose=function(t){
  const combat=clip==='attack'||clip==='cast';
  if(!combat){
   oldPose(t);
+  if(clip==='hit'&&phaseMode==='proc'){
+   const P=viewer.pose,j=n=>P[viewer.jidx[n]],a=phaseAmount(t),rise=S((t-.18)/.19)*S((1.43-t)/.18);
+   j('Root').t[2]=0;j('Root').t[1]=.20*rise+.25*a;
+   j('Body').r[0]=-12*rise;j('Head').r[0]=-7*rise;j('Jaw').r[0]=4*rise;
+   for(const [h,sgn] of [['L',1],['R',-1]]){
+    j(h+'Arm').r[0]=-40*rise;j(h+'Arm').r[2]=sgn*32*rise;
+    j(h+'Fore').r[0]=-27*rise;j(h+'Thigh').r[0]=-25*rise;j(h+'Shin').r[0]=34*rise;
+    j('Leaf'+h).r[0]=-24*rise;j('Leaf'+h).r[2]=sgn*24*rise;
+   }
+  }
   const a=viewer.pose[viewer.jidx.RArm];
   // Remove staff-carrying shoulder bias now that the hands are free.
   if(a){a.r[2]+=32+(['idle','walk','victory'].includes(clip)?25:0);}
@@ -8201,29 +8221,29 @@ frogPose=function(t){
   const P=viewer.pose;for(const p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0;}
   const j=n=>P[viewer.jidx[n]],r=(n,i,v)=>j(n).r[i]+=v,tr=(n,i,v)=>j(n).t[i]+=v,K=(...frames)=>KF(t,frames);
   const {release,finish,z,range}=frogTiming(),cast=clip==='cast',D=frogDuration(),v=variant(),side=v===1?-1:1;
-  const wind=K([0,0],[release*.48,.6],[release-.065,1],[release,0],[D,0]);
-  const snap=K([0,0],[release-.09,0],[release,1],[release+.09,.72],[release+.27,0],[D,0]);
+  const wind=K([0,0],[release*.37,.55],[release-.105,1],[release-.035,.88],[release+.035,0],[D,0]);
+  const snap=K([0,0],[release-.12,0],[release,1],[release+.14,.80],[release+.37,0],[D,0]);
   const follow=K([0,0],[release,0],[release+.12,1],[release+.31,.35],[D,0]);
   const charge=cast?1.35:1,turn=cast?0:v===2?0:side;
-  tr('Root',1,-.15*wind+.11*snap+(v===2&&!cast?.16*follow:0));
+  tr('Root',1,-(cast?.23:.15)*wind+(cast?.32:.13)*snap+(v===2&&!cast?.24*follow:0));
   tr('Root',2,-.10*wind+.16*snap);tr('Root',0,-.065*turn*wind+.05*turn*snap);
-  r('Body',0,15*wind-23*snap+9*follow);r('Body',1,turn*(19*wind-15*snap));
+  r('Body',0,(cast?26:19)*wind-(cast?36:28)*snap+12*follow);r('Body',1,turn*(29*wind-23*snap));
   r('Head',0,-12*wind+10*snap-6*follow);r('Head',1,-turn*(16*wind-10*snap));
-  r('Jaw',0,12*wind+29*snap*charge+5*follow);tr('Throat',2,.10*wind*charge);tr('Throat',1,.065*wind);
+  r('Jaw',0,9*wind+43*snap*charge+8*follow);tr('Throat',2,.14*wind*charge);tr('Throat',1,.08*wind);
   r('Cloak',0,17*wind-26*snap+9*follow);
   for(const [h,sgn] of [['L',1],['R',-1]]){
    const lead=sgn===side||cast||v===2;
-   r(h+'Arm',0,(lead?35:18)*wind-(lead?62:34)*snap+12*follow);
+   r(h+'Arm',0,(lead?47:22)*wind-(lead?90:48)*snap+15*follow);
    r(h+'Arm',2,sgn*(14+18*wind-14*snap));
    r(h+'Fore',0,-35*wind-16*snap+14*follow);
    r(h+'Thigh',0,22*wind-15*snap);r(h+'Shin',0,-26*wind+11*snap);
    r('Leaf'+h,0,-12*wind+34*snap-14*follow);r('Leaf'+h,2,sgn*(8*wind-15*snap));
   }
-  if(cast&&star>=2&&z>=2.6&&z<=range){
-   const u=C((t-finish-.035)/.52),air=Math.sin(PI*u),land=K([0,0],[finish+.53,0],[finish+.63,1],[finish+.80,0],[D,0]);
-   tr('Root',2,(z-1.6)*S(u));tr('Root',1,1.08*air-.14*land);
-   r('Body',0,22*air+16*land);r('Head',0,-16*air);
-   for(const h of ['L','R']){r(h+'Thigh',0,-45*air+21*land);r(h+'Shin',0,52*air-28*land);r(h+'Arm',0,-35*air);}
+  // Hold a readable casting stance as the orb travels, then recover in place.
+  if(cast){
+   const focus=K([0,0],[release,0],[release+.18,1],[finish-.08,.7],[finish+.36,0],[D,0]);
+   r('Body',0,-9*focus);r('Head',0,6*focus);
+   for(const h of ['L','R']){r(h+'Arm',0,-25*focus);r('Leaf'+h,0,-12*focus);}
   }
   viewer.amb=t;viewer._fk(0);
  }
@@ -8240,20 +8260,88 @@ frogSocket=function(t){
  try{viewer.pose=viewer._emptyPose();viewer.W=[];frogPose(t);return mouth();}
  finally{viewer.pose=P;viewer.W=W;viewer.amb=A;}
 };
-frogEvents=function(t){return oldEvents(t).map(e=>e.type==='projectile_release'?{...e,source:'mouth'}:e);};
+frogEvents=function(t){
+ const e=[];
+ if(clip==='hit'&&phaseMode==='proc'){
+  const a=phaseTimes;
+  if(t>=a.start)e.push({type:'phase_enter',time:a.start,preview:true});
+  if(t>=a.hidden)e.push({type:'phase_shift',time:a.hidden,duration:a.return-a.hidden,invulnerable:true,preview:true});
+  if(t>=a.return)e.push({type:'phase_exit',time:a.return,preview:true});
+  if(star===3&&t>=a.end){const z=trainingDistance(),to=[0,1.04,Math.min(6,z)];e.push({type:'projectile_release',time:a.end,source:'phase_exit',to,preview:true});if(training.enabled&&z<=6&&t>=a.end+.45)e.push({type:'hit',time:a.end+.45,point:to,preview:true});}
+  return e;
+ }
+ if(!['attack','cast'].includes(clip))return e;
+ const {z,release,finish,end,range}=frogTiming(),cast=clip==='cast',from=frogSocket(release),goal=frogV2Goal(from,z,end,cast),h=frogContact();
+ if(t>=release)e.push({type:'projectile_release',time:release,source:'mouth',from,to:goal,flightTime:finish-release,piercing:cast,range});
+ if(h&&t>=h.time)e.push(h);
+ if(cast&&t>=finish)e.push({type:'aoe',time:finish,point:goal,radius:1.65,preview:true});
+ return e;
+};
+const previousVisibility=forgePiePartVisible;
+forgePiePartVisible=function(v,p){
+ if(!previousVisibility(v,p))return false;
+ if(id!==H||clip!=='hit')return true;
+ const a=phaseAmount(clock);
+ if(a<=.001)return true;if(a>=.999)return false;
+ const m=v.W[p.ji],y=m?m[13]+(p.mat?.[13]||0):0;
+ const hash=Math.abs(Math.sin((p.ji+1)*81.81+(p.mat?.[12]||0)*37.12+(p.mat?.[14]||0)*91.73)*43758.5453)%1;
+ return .70*hash+.30*C(y/2.1)>a;
+};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)frogPose(t);else prevP(t);};
 const prevE=effects;effects=function(dt){if(id===H&&clip!=='death'){particles=[];flash=0;}else prevE(dt);};
-const oldLoad=load;load=function(n){const result=oldLoad(n);return result;};
+const oldSetClip=setClip;setClip=function(c){
+ if(id===H&&['attack','cast','hit'].includes(c)){
+  if(c!=='hit'){training.enabled=true;if(training.preset==='auto')training.cache='';}
+  state.yaw=77;state.pitch=13;state.zoom=1;auto=false;viewer._forgeCamera=null;
+  document.getElementById('auto')?.classList.remove('active');
+ }
+ return oldSetClip(c);
+};
+const oldCamera=forgeCamera;
+forgeCamera=function(dt){
+ if(id===H&&['attack','cast','hit'].includes(clip)){
+  const z=clip==='hit'?Math.min(4,training.enabled?trainingDistance():3.4):frogTiming().end;
+  const rect=document.getElementById('viewport').getBoundingClientRect();
+  const aspect=rect.width/Math.max(1,rect.height);
+  viewer.target=[0,1.10,z*.49];viewer.dist=(5.4+z*.65)*Math.max(1,1.12/aspect);
+ }
+ return oldCamera(dt);
+};
+Object.assign(info[H],{q:'Астральна сфера',qt:'Магічна сфера летить крізь ворогів і вибухає наприкінці польоту.',p:'Фазовий зсув',pt:'При спрацюванні жабка тимчасово виходить в астрал і стає невразливою. У кузні обирай сценарій пасивки нижче.',e2:'Передбачено скорочення перезарядки фази; числове значення не затверджено.',e3:'Після матеріалізації випускає додаткову малу сферу.',colors:[deep,jade,mint,cream,violet,pink,white],notes:'Astral R2: анімація фазового зсуву та снарядів; пасивка демонстраційна, реальний тригер і cooldown визначає бойовий рушій.'});
+const oldInfo=renderInfo;
+renderInfo=function(){
+ const result=oldInfo.apply(this,arguments);if(id!==H)return result;
+ const panel=document.getElementById('abilities');if(!panel)return result;
+ const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
+ const select=document.createElement('select');
+ for(const [v,label] of [['proc','Фаза: спрацювання'],['no','Фаза: немає проку'],['break','Фаза: Break']]){const opt=document.createElement('option');opt.value=v;opt.textContent=label;select.append(opt);}
+ select.value=phaseMode;select.onchange=()=>{phaseMode=select.value;setClip('hit');};
+ const btn=document.createElement('button');btn.textContent='P · Показати астрал';btn.onclick=()=>{phaseMode=select.value;setClip('hit');};
+ controls.append(select,btn);panel.append(controls);return result;
+};
+const oldTimeline=syncTimeline;syncTimeline=function(){
+ oldTimeline();if(id!==H)return;
+ const t=clock,T=frogTiming(),a=phaseTimes;
+ let label=clip==='hit'?(phaseMode==='proc'?(t<a.start?'ВХІДНИЙ УДАР':t<a.hidden?'РОЗЧИНЕННЯ':t<a.return?'АСТРАЛ · НЕВРАЗЛИВІСТЬ':t<a.end?'МАТЕРІАЛІЗАЦІЯ':star===3&&t<a.end+.45?'КОНТР-СФЕРА':'ВІДНОВЛЕННЯ'):phaseMode==='break'?'BREAK · ФАЗА ВИМКНЕНА':'УДАР · БЕЗ ПРОКУ'):['attack','cast'].includes(clip)?(t<T.release?'НАКОПИЧЕННЯ':t<T.finish?'ПОЛІТ СФЕРИ':clip==='cast'&&t<T.finish+.48?'ВИБУХ':'ВІДНОВЛЕННЯ'):'';
+ if(label){const el=document.getElementById('phase');if(el)el.textContent='КАДР '+Math.round(t*60)+' / '+Math.round(clipDuration()*60)+' · '+label;}
+};
 const path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 function flight(t){
  const {z,release,finish,end}=frogTiming(),cast=clip==='cast',from=frogSocket(release),goal=frogV2Goal(from,z,end,cast);
- const at=u=>{u=C(u);return frogV2Path(from,goal,u,cast?0:.18);};
+ const at=u=>{u=C(u);const p=frogV2Path(from,goal,u,cast?0:[.18,.32,.48][variant()]);if(!cast)p[0]+=[.16,-.16,0][variant()]*Math.sin(PI*u);return p;};
  return {from,goal,at,u:(t-release)/(finish-release),release,finish,cast};
 }
 function orbState(t){
+ if(clip==='hit'){
+  if(phaseMode==='proc'&&star===3&&t>=phaseTimes.end&&t<phaseTimes.end+.45){
+   const u=C((t-phaseTimes.end)/.45),from=mouth(),to=[0,1.04,Math.min(6,trainingDistance())];
+   return {p:mix(from,to,u),r:.20,a:1};
+  }
+  return null;
+ }
  if(!['attack','cast'].includes(clip))return null;
- const f=flight(t),size=f.cast?.31+.055*(star-1):.115+.018*(star-1);
- if(t<f.release){let k=S(t/f.release);return {p:mouth(),r:size*(.24+.76*k),a:k};}
+ const f=flight(t),size=f.cast?.49+.07*(star-1):.18+.025*(star-1);
+ if(t<f.release){let k=S((t-.06)/(f.release-.06));const p=mouth();return {p,r:size*(.28+.72*k),a:k};}
  if(f.u>=0&&f.u<1)return {p:f.at(f.u),r:size,a:1};
  return null;
 }
@@ -8262,14 +8350,34 @@ window.frogAstralPaint=function(f){
  const glow=(p,r,c,a)=>{if(p)f.glow(p,r,c,a);};
  const ribbon=(p,w,c,a)=>{if(p.every(Boolean))f.ribbon(p,w,c,a);};
  if(f.clip==='hit'){
-  const p=f.joint('Body',0,.22,.07),u=C(t/.48),k=Math.sin(PI*u);
-  if(p&&k>.02){glow(p,.49,pal[1],.30*k);for(let j=0;j<3;j++)ribbon(path(v=>{let a=v*TAU*.82+j*TAU/3+t*4;return add(p,.55*Math.cos(a),.58*(v-.5),.40*Math.sin(a));},n),.035,pal[1],.65*k);}
+  const p=f.joint('Body',0,.22,.07),a=phaseTimes,ph=phaseAmount(t);
+  if(!p)return;
+  // Incoming attack passes through the visible location during the phase window.
+  if(t>.06&&t<a.hidden+.18){
+   const u=C((t-.06)/(.67-.06)),from=[0,1.12,Math.min(4,training.enabled?trainingDistance():3.4)],to=[p[0],p[1],-1.1];
+   const q=mix(from,to,u),trail=path(v=>mix(from,to,Math.max(0,u-(1-v)*.28)),n);
+   ribbon(trail,.055,'#fa9768',.82);glow(q,.17,'#ffd9a8',.95);
+  }
+  if(phaseMode==='proc'){
+   const env=S((t-.23)/.17)*S((1.44-t)/.19);
+   if(env>.001){
+    glow(p,.92,'#7655c8',.37*env);glow(p,.39,white,.70*env);
+    for(let j=0;j<(f.small?4:6);j++){
+     const alpha=env*(.62+.31*ph),angle=t*(j%2?7:-6)+j*TAU/6;
+     ribbon(path(v=>{let r=(.18+.54*Math.sin(PI*v))*(.8+.35*ph),h=angle+v*TAU*1.35;return add(p,r*Math.cos(h),1.28*(v-.5),r*Math.sin(h));},n),.055,j%2?white:violet,alpha);
+    }
+    for(let i=0;i<(f.small?4:8);i++){let h=i*2.399+t*7,r=.38+.25*Math.sin(t*5+i);glow(add(p,r*Math.cos(h),.65*Math.sin(h*.75),r*Math.sin(h)),.043,white,.75*env);}
+   }
+   for(const time of [a.start,a.return])if(t>=time&&t<time+.25){let u=(t-time)/.25;glow(p,.75*(1-u)+.16,white,.83*(1-u));f.ground([p[0],.06,p[2]],.2+.65*u,.2+.65*u,violet,.33*(1-u));}
+   const o=orbState(t);if(o){glow(o.p,.34,violet,.75);glow(o.p,.13,white,.92);const from=mouth();ribbon(path(v=>mix(from,o.p,v),n),.065,violet,.84);}
+   if(star===3&&t>=a.end+.45&&t<a.end+.69&&training.enabled&&trainingDistance()<=6){const k=1-(t-a.end-.45)/.24;glow([0,1.04,trainingDistance()],.40,white,.82*k);}
+  }else if(t>.32&&t<.67){const k=1-C((t-.32)/.35);glow(p,.28,phaseMode==='break'?'#d18aee':'#ffc194',.55*k);}
   return;
  }
  if(!['attack','cast'].includes(f.clip))return;
  const F=flight(t),o=orbState(t);
  if(o&&o.p){
-  glow(o.p,o.r*1.95,pal[1],.40*o.a);glow(o.p,o.r*.65,pal[2],.80*o.a);
+  glow(o.p,o.r*1.85,pal[1],.63*o.a);glow(o.p,o.r*.85,pal[2],.96*o.a);
   for(let j=0;j<(cast?3:2);j++){
    const a=t*7+j*TAU/3;
    ribbon(path(v=>{let h=(v-.5)*PI*1.5;return add(o.p,o.r*Math.cos(h)*Math.cos(a),o.r*Math.sin(h),o.r*Math.cos(h)*Math.sin(a));},n),o.r*.12,pal[j%2?1:2],.70*o.a);
@@ -8277,9 +8385,9 @@ window.frogAstralPaint=function(f){
   if(t<F.release){
    const k=S(t/F.release);for(let i=0;i<(cast?4:2);i++){let a=t*5+i*TAU/4;ribbon(path(v=>{let d=(1-v)*(.49+.12*star)+o.r*.7;return add(o.p,d*Math.cos(a+v*2),d*.58*Math.sin(a+v*2),-d*.31);},n),.025,pal[1],.66*k);}
   }else{
-   const u=F.u,tail=v=>F.at(Math.max(0,u-(1-v)*(cast?.50:.43)));
+   const u=F.u,tail=v=>F.at(Math.max(0,u-(1-v)*(cast?.64:.52)));
    const spine=path(tail,n);
-   ribbon(spine,cast?.19:.075,pal[0],.48);ribbon(spine,cast?.105:.042,pal[1],.88);ribbon(spine,cast?.027:.014,pal[2],.92);
+   ribbon(spine,cast?.29:.12,pal[0],.63);ribbon(spine,cast?.17:.07,pal[1],.95);ribbon(spine,cast?.047:.025,pal[2],.97);
    for(let j=0;j<(cast?3:1);j++)ribbon(path(v=>{const p=tail(v),a=v*TAU*1.4-t*10+j*TAU/3,r=o.r*Math.sin(PI*v);return add(p,r*Math.cos(a),r*Math.sin(a),0);},n),cast?.033:.017,pal[1],.78);
    for(let i=0;i<(f.small?3:6);i++){const p=F.at(Math.max(0,u-i*.043));glow(add(p,.07*Math.cos(i*2.4+t*14),.06*Math.sin(i*2.4+t*14),0),.035,pal[2],.60*(1-i/7));}
   }
@@ -8294,7 +8402,7 @@ window.frogAstralPaint=function(f){
 };
 let kit=null;
 const vs='varying vec3 n; varying vec3 p; void main(){n=normalize(normalMatrix*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const fs='varying vec3 n;varying vec3 p;uniform float tm;uniform float alpha;uniform vec3 tint;void main(){float rim=pow(1.-abs(normalize(n).z),2.1);float w=.5+.5*sin(p.y*18.+p.x*11.+sin(p.z*9.+tm*4.)*2.-tm*5.);float band=pow(w,5.);vec3 c=mix(tint,vec3(.95,.99,1.),clamp(rim*.83+band*.38,0.,1.));gl_FragColor=vec4(c,alpha*(.17+.66*rim+.17*band));}';
+const fs='varying vec3 n;varying vec3 p;uniform float tm;uniform float alpha;uniform vec3 tint;void main(){float rim=pow(1.-abs(normalize(n).z),2.1);float w=.5+.5*sin(p.y*18.+p.x*11.+sin(p.z*9.+tm*4.)*2.-tm*5.);float band=pow(w,5.);vec3 c=mix(tint,vec3(.95,.99,1.),clamp(rim*.83+band*.38,0.,1.));gl_FragColor=vec4(c,alpha*(.49+.40*rim+.11*band));}';
 function cleanup(){if(kit){kit.group.removeFromParent();kit.geo.dispose();kit.mat.dispose();kit=null;}}
 function skinShader(scene,t){
  scene.traverse(o=>{
@@ -8322,10 +8430,10 @@ window.magpieNativeDraw=function(TH,scene,camera,renderer){
    cleanup();const group=new TH.Group(),geo=new TH.SphereGeometry(1,32,20),mat=new TH.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.NormalBlending,toneMapped:false,uniforms:{tm:{value:0},alpha:{value:0},tint:{value:new TH.Color(mint)}}});
    const mesh=new TH.Mesh(geo,mat);group.add(mesh);scene.add(group);kit={scene,group,geo,mat,mesh};
   }
-  const o=orbState(clock);kit.group.visible=!!(o&&o.p&&o.a>.01);
+  const ph=phaseAmount(clock),o=ph>.01?{p:joint('Body',0,.22,.07),r:.54+.15*ph,a:.85*ph}:orbState(clock);kit.group.visible=!!(o&&o.p&&o.a>.01);
   if(kit.group.visible){kit.mesh.position.set(...o.p);kit.mesh.scale.setScalar(o.r);kit.mesh.rotation.set(clock*1.4,clock*.9,0);kit.mat.uniforms.tm.value=clock;kit.mat.uniforms.alpha.value=o.a;kit.mat.uniforms.tint.value.set(star===1?mint:star===2?'#8ac9ee':violet);}
  }catch(e){if(kit)kit.group.visible=false;console.warn('Frog astral R1',e);}
 };
-window.frogAstralQA={version:'R1',model:M,pose:frogPose,flight,orbState,events:frogEvents};
+window.frogAstralQA={version:'R2',model:M,pose:frogPose,flight,orbState,events:frogEvents,phaseAmount,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes};
 if(id===H)load(H);
 })();
