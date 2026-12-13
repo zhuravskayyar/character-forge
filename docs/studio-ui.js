@@ -1016,7 +1016,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* GREYWOLF_NATIVE_R5 — ranked hunting silhouette, four attack patterns and confirmed essence cues */
+/* GREYWOLF_NATIVE_R6 — R5 anatomy and attacks, pulsing Dark Pact shroud */
 (function installGreyWolf(){
 'use strict';
 const H='greywolf',joints=[],parts=[],baseEuler={},dark='#343b49',slate='#505c6a',grey='#76828d',pale='#b1b8b8',cream='#d0d0bf',black='#171e27',green='#38c8b3',mint='#b7ffe8',deep='#145b60',amber='#e8a94b';
@@ -1087,7 +1087,7 @@ for(const s of [-1,1]){
 }
 for(let i=0;i<4;i++)B('Rump',[0,.285+.013*i,-.05-.065*i],[.105-.014*i,.07,.095],i%2?dark:'#504562',[3,3]);
 const data=info[H]={name:'Сірий Вовк',no:19,price:2,role:'assassin',class:'Звір / Убивця',origin:'Лісові',hp:[520,936,1685],atk:[47,78,129],range:1,as:1.10,move:2.6,mana:0,ref:'',colors:[dark,slate,grey,pale,cream,amber,deep,green,mint],q:'Хижий стрибок (Pounce)',qt:'Пасивний ефект стрибка асасина: після успішного приземлення роззброює ціль на 3 с. Q у студії — демонстрація, без витрати мани. Не дає стаків і не накладає кровотечу.',p:'Вовча хватка (Essence Shift)',pt:'Кожне підтверджене влучання автоатакою: +3/4/5 ATK та +3/4/5 пунктів AS (3/4/5% базової швидкості). Стаки діють до кінця раунду, промахи не зараховуються.',e2:'Сильніше накопичення: +4 ATK / +4 пунктів AS за влучання.',e3:'Дика сутність (Dark Pact): кожні 7 с, після затримки, очищає негативні ефекти, 300 магічної шкоди ворогам у радіусі 2 клітин, 150 собі (не смертельно). +5 ATK / AS за влучання.',notes:'R5 · Чотири атаки: укус, два кігті та низька підсічка. Розвинені рангові гриви, окремий імпульс підтвердженого накопичення. Некубічний рендер VFX: фіолетово-чорний Dark Pact, м’який дим, суцільні градієнтні хвилі, стрічки кігтів та Pounce. Окремі фази атаки зі скороченням recovery при стаках, асиметрична опора, інерція шиї/таза/хвоста, балістичний Pounce із рознесеною посадкою лап. VFX: об’ємні сліди кігтів, видимий потік поглинання, ударні хвилі, очищення Dark Pact. Прототип воксельної моделі за референсом; числа базових статів, дальність стрибка та масштаб клітини — тестові. Стенд не є повним ігровим бойовим рушієм.'};
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.1.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
 let rankState=1,stacks=0,roundTime=0,nextPact=7,pactStart=-100,pactResolved=true,hp=data.hp[0],debuff=false,pacts=0,damageDone=0,lastHit=-1,mode='leap',requestPact=false,attackKey='',attackD=.91,contactCache=null,lastDisarm=-100,phaseCuts=[0,.30,.49,.66,1],cycleRate=1,leapSerial=0,lastLeap=-1,lastLeaptTime=-1;
 const gain=()=>[3,4,5][star-1],V=()=>((attackIndex-1)%4+4)%4, names=['УКУС','ПРАВИЙ КІГОТЬ','ЛІВИЙ КІГОТЬ','НИЗЬКА ПІДСІЧКА'];
 // The combat AS stays exact; the preview protects readable contact and follow-through.
@@ -1474,25 +1474,46 @@ function art(t){
  }
  const age=pactAge(t);
  if(star===3&&age>=0&&age<1.65&&clip!=='death'){
-  const ink='#100b22',night='#26143d',purple='#7c39bd',violetBright='#bd80ef',core='#f0d7ff',center=[x,.56,z],n=lite?9:17;
+  // GREYWOLF_DARK_PACT_R6: a compressed shadow shroud, then successive
+  // radial pressure fronts. Visual pulses only: preserve the .55s damage event.
+  const ink='#10091d',night='#261437',purple='#8246bc',edge='#c48bf0',core='#f1d9ff';
+  const chest=socket('Chest',[0,.12,0]),center=[x,.56,z],radius=1.70;
   if(age<.55){
-   const u=C(age/.55),pull=1-E(u),pulse=.45+.55*u;
-   // Slark-inspired inward draw: shadow gathers around the body, luminous tendrils contract into the chest.
-   for(let k=0;k<n;k++){let a=k*2.399+age*3,rr=.22+pull*.85,p=[x+Math.cos(a)*rr,.28+.42*pull*(.5+.5*Math.sin(k*1.9)),z+Math.sin(a)*rr];glow(p,.34+.21*pull,ink,.30*pulse,true);glow(p,.16+.15*pull,purple,.16*pulse);}
-   for(let k=0;k<3;k++){let a=age*6+k*2.094;shadowSpiral([x,.07,z],a,.95*pull+.32,.16,.79,1.10,.115,night,.52*pulse);shadowSpiral([x,.085,z],a+.12,.95*pull+.32,.16,.79,1.10,.037,purple,.78*pulse);}
-   glow(center,.52*E(u)+.14,purple,.36*pulse);glow(center,.10+.13*u,core,.85*u);
-   band(x,z,.025,.39+.40*pull,.15,night,.32,48);band(x,z,.035,.39+.40*pull,.033,purple,.75,48);
+   const u=C(age/.55),pull=1-E(u),charge=.25+.75*E(u);
+   glow(chest,.34+.27*charge,ink,.67*charge,true);
+   glow(chest,.17+.13*charge,purple,.55*charge);
+   glow(chest,.09+.05*charge,core,.64*charge);
+   for(let k=0;k<(lite?5:8);k++){
+    const a=k*2.39996+age*4.2,rr=.27+.70*pull;
+    const p=[x+Math.cos(a)*rr,.22+.38*(.5+.5*Math.sin(k*2.1))*pull,z+Math.sin(a)*rr];
+    glow(p,.26+.10*pull,night,.43*charge,true);
+    const pts=Array.from({length:15},(_,j)=>{let v=j/14,h=a+v*1.35,r=rr*(1-v)+.10*v;return [mix(x,chest[0],v)+Math.cos(h)*r,mix(p[1],chest[1],v)+.12*Math.sin(Math.PI*v),mix(z,chest[2],v)+Math.sin(h)*r];});
+    ribbon(pts,.065,night,.48*charge);ribbon(pts,.020,purple,.72*charge);
+   }
   }else{
-   const elapsed=age-.55,u=C(elapsed/.80),shock=C(elapsed/.25),fade=(1-u)**1.35,r=.18+1.52*(1-(1-shock)**2);
-   // A fast, continuous expanding wave, never a polygonal ring of block particles.
-   if(elapsed<.53){const a=(1-C(elapsed/.53))**1.25;band(x,z,.045,r,.32*a,night,.50*a,64);band(x,z,.060,r,.115*a,purple,.85*a,64);band(x,z,.072,r,.032*a,violetBright,.94*a,64);band(x,z,.085,r*.92,.018*a,core,.58*a,64);}
-   // Volumetric-looking shadow mist billows outward and lifts, with soft edges and no solid geometry.
-   for(let k=0;k<n;k++){let a=k*2.399+.25*u,rr=.34+(1.30+.13*Math.sin(k*2))*E(u),y=.14+.50*Math.sin(Math.PI*u)*( .55+.45*Math.sin(k*1.5)**2),p=[x+Math.cos(a)*rr,y,z+Math.sin(a)*rr],size=(.34+.23*E(u))*(.85+.22*Math.sin(k*3)**2);glow(p,size,ink,.48*fade,true);glow(p,size*.67,night,.38*fade,true);glow(p,size*.42,purple,.17*fade);}
-   if(elapsed<.72)for(let k=0;k<(lite?5:9);k++){let a=k*2*Math.PI/(lite?5:9)+u*.8;shadowArc([x,.07,z],Math.min(1.70,.30+r*.82),.46*fade,a,.72,.10,purple,.70*fade,22);shadowArc([x,.095,z],Math.min(1.70,.30+r*.82),.46*fade,a,.72,.026,violetBright,.88*fade,22);}
-   // Central snap and soft release of purple debuff wisps, no red damage cube.
-   if(elapsed<.28){let a=1-elapsed/.28;glow(center,.90*a,purple,.62*a);glow(center,.43*a,violetBright,.86*a);glow(center,.17*a,core,.96*a);}
-   for(let k=0;k<(lite?6:11);k++){let a=k*2.399,rr=.18+u*.88,p=[x+Math.cos(a)*rr,.53+u*.86,z+Math.sin(a)*rr],end=add(p,[Math.cos(a)*.11,.26*fade,Math.sin(a)*.11]);ribbon([p,add(p,[.06,.08,.03]),end],.046*fade,violetBright,.72*fade);glow(p,.064*fade,purple,.55*fade);}
-   flash=.10*fade;
+   const elapsed=age-.55,u=C(elapsed/1.10),fade=(1-u)**1.5;
+   // Overlapping rolling cloud fronts, each born at the caster, not at the target.
+   for(let k=0;k<(lite?6:9);k++){
+    let a=k*2.39996+elapsed*.8,rr=.28+1.00*E(C(elapsed/.46)),h=.19+.26*Math.sin(Math.PI*u);
+    glow([x+Math.cos(a)*rr,h+.10*Math.sin(k*2.1),z+Math.sin(a)*rr],.32+.20*E(u),ink,.54*fade,true);
+   }
+   for(let k=0;k<5;k++){
+    const p=elapsed-k*.105;if(p<0||p>=.31)continue;
+    const v=p/.31,f=(1-v)**1.35,r=.18+(radius-.18)*E(v);
+    // Closed, irregular, lifted wavefront instead of a thin ground marker.
+    const pts=Array.from({length:65},(_,j)=>{let a=j*Math.PI/32,rr=r*(1-.055*(.5+.5*Math.sin(a*7+k*1.7)));return [x+Math.cos(a)*rr,.13+.20*Math.sin(Math.PI*v)+.075*(.5+.5*Math.sin(a*5+k)),z+Math.sin(a)*rr];});
+    ribbon(pts,.16*f,night,.58*f);ribbon(pts,.052*f,purple,.83*f);
+    if(!lite||k%2===0)ribbon(pts,.014*f,edge,.76*f);
+   }
+   if(elapsed<.24){const f=1-elapsed/.24;glow(center,.52*f,purple,.58*f);glow(chest,.21*f,core,.90*f);}
+   for(let k=0;k<(lite?4:7);k++){
+    const a=k*2.39996+u,rr=.20+1.05*E(u),p=[x+Math.cos(a)*rr,.35+.55*u,z+Math.sin(a)*rr];
+    ribbon([p,add(p,[.07,.12,.02]),add(p,[Math.cos(a)*.10,.28,Math.sin(a)*.10])],.025*fade,edge,.64*fade);
+   }
+   if(training.enabled&&Math.hypot(x,dist()-z)<=radius&&elapsed<.30){
+    const f=1-elapsed/.30,p=[0,.73,dist()];glow(p,.29,night,.42*f,true);glow(p,.14,edge,.73*f);
+   }
+   flash=.07*fade;
   }
  }
 }
@@ -4535,21 +4556,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    if(h)sparks(f,h.point,(t-h.time)/.28,'#69ffd4',.51,26);
   }
   if(clip!=='cast')return;
-  if(w.mode()==='pact'){
-   const a=gate(t,.60,1.04,1.15,1.74),p=joint('Chest',0,.12,0);
-   if(!a)return;
-   const r=.18+.79*(1-smooth((t-.60)/.55))+1.12*smooth((t-1.15)/.48);
-   for(let i=0;i<5;i++){
-    const pts=curve(k=>{
-     const h=i*turn/5+t*3.1+k*1.7;
-     return add(p,r*cos(h),(.18+.55*r)*(k-.4),r*sin(h));
-    });
-    ribbon(pts,.145,'#2e1055',.51*a,true);
-    ribbon(pts,.024,'#db86ff',.88*a);
-    glow(pts[12],.115,'#b16aff',a*.72);
-   }
-   return;
-  }
+  if(w.mode()==='pact')return; // R6 native pact shroud owns this effect.
   if(trainingDistance()>5.2)return;
   const a=gate(t,.31,.43,.78,.96);
   if(a)for(const s of [-1,1]){
