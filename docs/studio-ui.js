@@ -1552,7 +1552,7 @@ function convert(p,out){
  const r=l*(p.mashaShape==='orb'?.76:.68),smoke=dark||em===0||em<.16;push({kind:'glow',p:p.p,r,col,a:alpha*(smoke?.78:.90),smoke});if(!smoke&&em>.75&&l>.065)push({kind:'glow',p:p.p,r:r*.31,col:'#fff6dc',a:alpha*.48});
 }
 function captureSmooth(){
- let all=id==='kotsky'&&window.kotskyR25QA&&clip!=='death'?window.kotskyR25QA.physical():id==='masha'&&window.mashaR1QA&&clip!=='death'?window.mashaR1QA.scene():id==='tsarevich'&&window.tsarevichQA&&clip!=='death'?window.tsarevichQA.scene():id==='humpback'&&window.humpbackQA&&clip!=='death'?window.humpbackQA.scene():id==='silverhoof'&&window.silverhoofQA&&clip!=='death'?window.silverhoofQA.scene():id==='sumy_twins'&&window.sumyTwinsQA&&clip!=='death'?window.sumyTwinsQA.scene():id==='dereza'&&window.derezaQA&&clip!=='death'?window.derezaQA.scene():id==='snigur'&&window.snigurQA&&clip!=='death'?window.snigurQA.scene():id==='sivka'&&window.sivkaQA&&clip!=='death'?window.sivkaQA.scene():id==='ivan'&&window.ivanQA?window.ivanQA.scene():id==='pike'&&window.pikeQA?window.pikeQA.scene():id==='mavka'&&window.mavkaQA?window.mavkaQA.scene():smoothSource(),solid=[],out=[],isWolf=id===H;
+ let all=id==='kotsky'&&window.kotskyR25QA&&clip!=='death'?window.kotskyR25QA.physical():id==='masha'&&window.mashaR1QA&&clip!=='death'?window.mashaR1QA.scene():id==='ivasyk'&&window.ivasykR1QA&&clip!=='death'?window.ivasykR1QA.scene():id==='tsarevich'&&window.tsarevichQA&&clip!=='death'?window.tsarevichQA.scene():id==='humpback'&&window.humpbackQA&&clip!=='death'?window.humpbackQA.scene():id==='silverhoof'&&window.silverhoofQA&&clip!=='death'?window.silverhoofQA.scene():id==='sumy_twins'&&window.sumyTwinsQA&&clip!=='death'?window.sumyTwinsQA.scene():id==='dereza'&&window.derezaQA&&clip!=='death'?window.derezaQA.scene():id==='snigur'&&window.snigurQA&&clip!=='death'?window.snigurQA.scene():id==='sivka'&&window.sivkaQA&&clip!=='death'?window.sivkaQA.scene():id==='ivan'&&window.ivanQA?window.ivanQA.scene():id==='pike'&&window.pikeQA?window.pikeQA.scene():id==='mavka'&&window.mavkaQA?window.mavkaQA.scene():smoothSource(),solid=[],out=[],isWolf=id===H;
  let resinWash=false;
  for(let p of all){
   // Summon parts, enemy bodies and health bars are physical scene objects, never VFX.
@@ -8530,36 +8530,54 @@ if(id===H)load(H);
  J('Head','Body',[0,.44,.015]);oval('Head',[0,.13,0],[.155,.188,.14],11,12,(x,y)=>y>.11?hair:skin);B('Head',[0,.095,.139],[.050,.075,.044],'#c88c61');B('Head',[0,.015,.133],[.09,.018,.021],'#92553c');for(let d of [-1,1]){B('Head',[d*.076,.137,.126],[.068,.047,.024],'#eee6cc');B('Head',[d*.077,.136,.143],[.028,.041,.013],'#223735');B('Head',[d*.069,.148,.152],[.011,.012,.008],foam);B('Head',[d*.076,.172,.137],[.076,.023,.024],hair);B('Head',[d*.154,.11,-.006],[.046,.080,.072],skin);for(let i=0;i<6;i++)B('Head',[d*(.018+.024*i),.27-.015*i,.06+.008*i],[.061,.105-.008*i,.15],i%2?'#9b6742':hair)}
  B('Head',[0,.245,-.04],[.29,.115,.23],hair);B('Head',[0,.22,.146],[.23,.045,.022],blue,[2,3]);B('Head',[0,.222,.16],[.09,.034,.02],gold,[3,3]);
  J('Cape','Body',[0,.37,-.13]);for(let i=0;i<7;i++){let u=i/6;B('Cape',[0,-.035-.052*i,-.028-.06*u],[.36+.10*u,.066,.044],blue,[2,3]);B('Cape',[0,-.035-.052*i,-.052-.06*u],[.035,.061,.012],gold,[3,3]);}
- for(let d of [-1,1]){let k=d<0?'L':'R';J('Arm'+k,'Body',[d*.21,.34,0]);J('Elbow'+k,'Arm'+k,[0,-.245,0]);J('Hand'+k,'Elbow'+k,[0,-.235,0]);for(let i=0;i<5;i++){B('Arm'+k,[0,-.027-.045*i,0],[.125-.008*i,.059,.13-.006*i],i===0?blue:linen);B('Elbow'+k,[0,-.025-.044*i,0],[.092-.004*i,.057,.098-.004*i],i<3?linen:dark)}B('Hand'+k,[0,-.025,0],[.088,.095,.079],skin);B('Hand'+k,[.032,-.025,.028],[.035,.056,.031],'#c78c62');
+ for(let d of [-1,1]){let k=d<0?'L':'R';J('Arm'+k,'Body',[d*.21,.34,0]);J('Elbow'+k,'Arm'+k,[0,-.245,0]);J('Hand'+k,'Elbow'+k,[0,-.235,0]);for(let i=0;i<5;i++){B('Arm'+k,[0,-.027-.045*i,0],[.125-.008*i,.059,.13-.006*i],i===0?blue:linen);B('Elbow'+k,[0,-.025-.044*i,0],[.092-.004*i,.057,.098-.004*i],i<3?linen:dark)}if(k==='L'){B('HandL',[0,0,.014],[.080,.086,.055],skin);B('HandL',[-.049,0,.049],[.027,.086,.053],skin);for(let n=0;n<4;n++){let yy=-.032+n*.022;B('HandL',[-.027,yy,.092],[.047,.019,.022],'#c78c62');B('HandL',[.007,yy,.092],[.035,.019,.022],skin);}B('HandL',[.048,.033,.052],[.026,.041,.046],skin);}else{B('HandR',[0,0,.018],[.066,.068,.054],skin);for(let n=0;n<3;n++){let yy=-.019+n*.021;B('HandR',[.022,yy,.048],[.029,.018,.039],skin);B('HandR',[.006,yy,.067],[.023,.018,.021],'#c78c62');}B('HandR',[-.026,.025,.048],[.026,.029,.041],skin);B('HandR',[-.008,.026,.067],[.021,.020,.023],skin);}
  J('Hip'+k,'Body',[d*.12,-.045,0]);J('Knee'+k,'Hip'+k,[0,-.245,0]);J('Foot'+k,'Knee'+k,[0,-.235,0]);for(let i=0;i<5;i++){B('Hip'+k,[0,-.025-.046*i,0],[.158-.009*i,.059,.15-.009*i],blue);B('Knee'+k,[0,-.025-.044*i,0],[.119-.005*i,.057,.12-.004*i],i>1?dark:blue)}B('Foot'+k,[0,-.035,.036],[.145,.09,.23],dark);B('Foot'+k,[0,-.078,.04],[.153,.024,.24],'#39271f');B('Foot'+k,[0,-.005,.051],[.15,.025,.20],gold,[3,3]);}
  J('Bow','HandL',[0,0,0]);B('Bow',[0,0,0],[.075,.15,.081],dark);for(let d of [-1,1])for(let i=0;i<9;i++){let u=i/8,y=d*(.07+.40*u),z=.045+.17*Math.sin(pi*u)-.12*u;B('Bow',[0,y,z],[.057-.025*u,.061,.064-.022*u],i%3===0?gold:wood);if(i>4)B('Bow',[0,y,z-.025],[.025,.059,.018],teal,[3,3],.35)}
  J('Quiver','Body',[.17,.23,-.15]);B('Quiver',[0,-.03,-.04],[.12,.33,.13],dark);B('Quiver',[0,.135,-.04],[.145,.055,.145],gold);for(let i=0;i<4;i++){B('Quiver',[(i-1.5)*.026,.19+.024*(i%2),-.04],[.018,.19,.018],wood);B('Quiver',[(i-1.5)*.026,.28+.024*(i%2),-.04],[.034,.052,.045],teal)}
  const data={...old,role:'ranged',q:'Стріла Дніпра',qt:'Живий човник стрибає на віддалену вільну клітинку. Після приземлення Івасик випускає прицільну водяну стрілу з оглушенням.',p:'Водяний вершник',pt:'Після підтвердженого приземлення короткочасно підсилює атаки. Стенд показує події, не бойовий сервер.',e2:'Посилена стріла та оглушення; оздоблений човник.',e3:'Водяний сплеск під час приземлення, магічні плавники та корона човника.',notes:'IVASYK_R1 · новий стоячий лучник, живий човник, окремі суглоби, 3 постріли, стрибок → приземлення → постріл. Native visual QA pending.'};
  info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,name:data.name,version:'R1.0',rework:'R1',archetype:'Mirana (Underlords)',deathEffect:'voxel_fracture_v1',qaPending:true}};
- const durations={idle:3,walk:1,attack:1.55,cast:5.65,hit:.65,stun:1.4,knock:1,jump:1.2,victory:2.4,death:2},D=()=>clip==='cast'?[4.35,4.95,5.65][star-1]:clip==='attack'?Math.max(durations.attack,release()+.18+(Math.min(dist(),4.2)+1.4)*.095+.64):durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2:3.6;
- const release=()=>clip==='cast'?1.91:[.66,.78,.88][V()],land=1.08, valid=()=>dist()<= (clip==='cast'?6:4.2),enemy=()=>[0,1.15,dist()];
+ const durations={idle:3,walk:1,attack:1.9,cast:6.0,hit:.65,stun:1.4,knock:1,jump:1.2,victory:2.4,death:2},D=()=>clip==='cast'?[4.85,5.45,6.15][star-1]:clip==='attack'?[1.70,1.82,1.95][V()]:durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2:3.6;
+ const release=()=>clip==='cast'?2.20:[.88,1.00,1.12][V()],land=1.08, valid=()=>dist()<= (clip==='cast'?6:4.2),enemy=()=>[0,1.15,dist()];
  function ik(o,target,a,b,pole){let ax=norm(sub(target,o)),l=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.003,Math.hypot(...sub(target,o)))),along=(a*a-b*b+l*l)/(2*l),p=norm(sub(pole,mul(ax,dot(pole,ax)))),h=Math.sqrt(Math.max(0,a*a-along*along));return {mid:add(add(o,mul(ax,along)),mul(p,h)),end:add(o,mul(ax,l)),normal:norm(cross(ax,p))}}
  function frame(p,down,n){let y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
  function pose(t,initial=false){
   const A=initial?'idle':clip,u=C(t/(initial?durations.idle:D())),a=u*tau,P=viewer.pose,I=viewer.jidx,W=viewer.W;
   for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
-  const rot=(n,x,y,z)=>P[I[n]].r=[x,y,z];let x=0,y=.014*Math.sin(a),z=0,pitch=2*Math.sin(a),roll=2*Math.sin(a),crouch=0,aim=0,draw=0;
+  const rot=(n,x,y,z)=>P[I[n]].r=[x,y,z];let x=0,y=.014*Math.sin(a),z=0,pitch=2*Math.sin(a),roll=2*Math.sin(a),crouch=0,aim=0,draw=0,follow=0;
   if(A==='walk'){y=.05*Math.sin(a)**2;pitch=5*Math.sin(a);roll=5*Math.sin(a);z=.07*Math.sin(a)}
-  if(A==='cast'){let leap=E(t,.27,land);x=-.92*leap;z=-.30*leap;y=.83*Math.sin(pi*leap)-.065*bell(t,land,land+.08,land+.28);pitch=-21*bell(t,.27,.54,.8)+18*bell(t,.64,.91,land+.14);roll=10*Math.sin(pi*leap);crouch=.12*bell(t,.03,.24,.50)+.13*bell(t,.89,land,1.30);aim=E(t,1.18,1.55)*(1-E(t,2.22,2.72));draw=E(t,1.50,release())*(1-E(t,release(),release()+.09))}
-  if(A==='attack'){let h=release();aim=E(t,.05,h-.20)*(1-E(t,h+.16,1.45));draw=E(t,.20,h)*(1-E(t,h,h+.10));roll+=([3,-5,7][V()])*aim;crouch=.035*aim}
+  if(A==='cast'){let leap=E(t,.27,land);x=-.92*leap;z=-.30*leap;y=.83*Math.sin(pi*leap)-.065*bell(t,land,land+.08,land+.28);pitch=-21*bell(t,.27,.54,.8)+18*bell(t,.64,.91,land+.14);roll=10*Math.sin(pi*leap);crouch=.12*bell(t,.03,.24,.50)+.13*bell(t,.89,land,1.30);aim=E(t,1.13,1.50)*(1-E(t,2.55,3.05));draw=E(t,1.44,release()-.24);follow=E(t,release(),release()+.09)*(1-E(t,release()+.26,3.05));pitch-=4*draw*aim;roll+=4*draw*aim}
+  if(A==='attack'){let h=release();aim=E(t,.04,.30)*(1-E(t,h+.19,h+.60));draw=E(t,.30,h-.15);follow=E(t,h,h+.075)*(1-E(t,h+.19,h+.52));roll+=([3,-7,7][V()])*aim;crouch=[.025,.055,.10][V()]*aim;z=[.025,-.035,.06][V()]*aim;x=[0,-.07,.05][V()]*aim;pitch+=[-2,3,-7][V()]*draw*aim;}
   if(A==='jump'){y=.56*Math.sin(pi*u);pitch=-18*Math.sin(tau*u);crouch=.08*bell(u,0,.14,.32)}
   if(A==='hit'||A==='knock'){pitch=-22*Math.sin(pi*u);roll=13*Math.sin(pi*u);crouch=.09*Math.sin(pi*u);z=-.12*Math.sin(pi*u)}
   if(A==='stun'){roll=12*Math.sin(a*2);pitch=8*Math.sin(a)}
   if(A==='victory'){y=.15*Math.sin(pi*u);aim=.55*Math.sin(pi*u)}
-  P[I.Root].t=[x,y,z];rot('Boat',pitch,0,roll);P[I.Body].t=[0,-crouch,0];rot('Body',-pitch*.65, -20*aim,-roll*.70);rot('Head',pitch*.20,20*aim,roll*.25);
+  P[I.Root].t=[x,y,z];rot('Boat',pitch,0,roll);P[I.Body].t=[0,-crouch,0];rot('Body',-pitch*.65-4*draw*aim, 87*aim+5*follow,-roll*.70);rot('Head',pitch*.20,-87*aim-5*follow,roll*.25);
   rot('Prow',4*Math.sin(a)+8*crouch,0,0);rot('Jaw',-8*Math.max(0,Math.sin(a*2)),0,0);rot('FinL',0,0,16*Math.sin(a));rot('FinR',0,0,-16*Math.sin(a));rot('Tail',8*Math.sin(a-.8),12*Math.sin(a),0);rot('Cape',-8*Math.sin(a)-pitch*.8,0,3*Math.sin(a));
   if(A==='death'){rot('Root',0,0,-48*S(u*3));viewer._fk(0);return}
   viewer._fk(0);let bm=W[I.Body],boat=W[I.Boat];
-  const bowPos=vfxPoint(boat,-.12,.96,.27),rest=vfxPoint(bm,-.29,.16,.14),left=mix(rest,bowPos,aim),aimDir=norm(sub(enemy(),bowPos)),right=mix(vfxPoint(bm,.27,.16,.10),sub(bowPos,mul(aimDir,.11+.27*draw)),aim);
-  for(let k of ['L','R']){let d=k==='L'?-1:1,arm=ik(vfxPoint(bm,d*.21,.34,0),k==='L'?left:right,.245,.235,[d*.7,-.15,-.4]);W[I['Arm'+k]]=frame(vfxPoint(bm,d*.21,.34,0),sub(arm.mid,vfxPoint(bm,d*.21,.34,0)),arm.normal);W[I['Elbow'+k]]=frame(arm.mid,sub(arm.end,arm.mid),arm.normal);W[I['Hand'+k]]=mvTRS(arm.end,mvQeuler(0,0,0));let hip=vfxPoint(bm,d*.12,-.045,0),foot=vfxPoint(boat,d*.14,.253,d*.14-.08),leg=ik(hip,foot,.245,.235,[d*.1,0,1]);W[I['Hip'+k]]=frame(hip,sub(leg.mid,hip),leg.normal);W[I['Knee'+k]]=frame(leg.mid,sub(leg.end,leg.mid),leg.normal);W[I['Foot'+k]]=mvTRS(leg.end,mvQeuler(pitch,d*8,roll))}
-  const lh=W[I.HandL],bp=[lh[12],lh[13],lh[14]],zaxis=norm(mix([0,0,1],norm(sub(enemy(),bp)),aim)),xaxis=norm(cross([0,1,0],zaxis)),yaxis=norm(cross(zaxis,xaxis));W[I.Bow]=mvMul([...xaxis,0,...yaxis,0,...zaxis,0,...bp,1],mvTRS([0,0,0],mvQeuler(0,0,-12*(1-aim))));
+  const shoulderL=vfxPoint(bm,-.21,.34,0),shoulderR=vfxPoint(bm,.21,.34,0),rest=vfxPoint(bm,-.29,.16,.14),face=vfxPoint(W[I.Head],0,.095,.13);
+  // R2.4: cheek anchor and target define the arrow line, NOT the wrist.
+  const combat=A==='attack'||A==='cast',h=release(),loadStart=A==='cast'?1.50:.30;
+  const cheek=vfxPoint(W[I.Head],.205,.108,.022),shotDir=norm(sub(enemy(),cheek)),shotSide=norm(cross([0,1,0],shotDir)),shotUp=norm(cross(shotDir,shotSide));
+  const fullShelf=add(cheek,mul(shotDir,.65));
+  const grip=add(fullShelf,add(mul(shotSide,.045),mul(shotUp,-.065)));
+  const desiredWrist=sub(grip,mul(shotDir,.053));
+  const left=mix(rest,desiredWrist,aim),leftArm=ik(shoulderL,left,.245,.235,[-1,-.18,.0]),wrist=leftArm.end;
+  const zaxis=norm(mix([.22,0,1],shotDir,aim)),xaxis=norm(cross([0,1,0],zaxis)),yaxis=norm(cross(zaxis,xaxis));
+  const lhand=[...xaxis,0,...yaxis,0,...zaxis,0,...wrist,1];
+  const bowMat=mvMul(lhand,mvTRS([0,0,.053],mvQeuler(0,0,-8*(1-aim))));
+  const shelf=vfxPoint(bowMat,-.045,.065,0),dir=norm(sub(enemy(),shelf)),sx=norm(cross([0,1,0],dir)),sy=norm(cross(dir,sx));
+  const reach=dot(sub(shelf,cheek),dir),pull=.11+(Math.max(.34,Math.min(.68,reach))-.11)*draw;
+  const nock=sub(shelf,mul(dir,pull));
+  const after=combat?E(t,h,h+.10)*(1-E(t,h+.25,h+.55)):0;
+  const pinch=add(nock,add(mul(dir,-.085*after),mul(sx,.055*after)));
+  const rightTarget=sub(pinch,mul(dir,.067));
+  const right=mix(vfxPoint(bm,.28,.13,.115),rightTarget,aim);
+  for(let k of ['L','R']){let d=k==='L'?-1:1,o=k==='L'?shoulderL:shoulderR,arm=k==='L'?leftArm:ik(o,right,.245,.235,[.85,.04,-1]);W[I['Arm'+k]]=frame(o,sub(arm.mid,o),arm.normal);W[I['Elbow'+k]]=frame(arm.mid,sub(arm.end,arm.mid),arm.normal);W[I['Hand'+k]]=k==='L'?lhand:[...sx,0,...sy,0,...dir,0,...arm.end,1];let hip=vfxPoint(bm,d*.12,-.045,0),foot=vfxPoint(boat,d*.14,.253,d*.14-.08),leg=ik(hip,foot,.245,.235,[d*.1,0,1]);W[I['Hip'+k]]=frame(hip,sub(leg.mid,hip),leg.normal);W[I['Knee'+k]]=frame(leg.mid,sub(leg.end,leg.mid),leg.normal);W[I['Foot'+k]]=mvTRS(leg.end,mvQeuler(pitch,d*8,roll))}
+  W[I.Bow]=bowMat;for(let d of [-1,1]){let n=d>0?'BowUpper':'BowLower';if(I[n]!==undefined){let flex=draw*aim*(1-E(t,release(),release()+.10));let bounce=t>=release()&&t<release()+.15?Math.sin((t-release())/.15*4*pi)*(1-(t-release())/.15)*2:0;W[I[n]]=mvMul(W[I.Bow],mvTRS([0,d*.07,0],mvQeuler(-d*(12*flex+bounce),0,0)));}}
  }
- function sample(t){let W=viewer.W,P=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);return vfxPoint(viewer.W[viewer.jidx.Bow],0,0,.075)}finally{viewer.W=W;viewer.pose=P}}
+ function arrowRig(W=viewer.W,t=null){const I=viewer.jidx,b=W[I.Bow],p=vfxPoint(b,0,0,0),hand=vfxPoint(W[I.HandR],0,0,.067),top=I.BowUpper===undefined?vfxPoint(b,0,.47,-.075):vfxPoint(W[I.BowUpper],0,.40,-.075),bottom=I.BowLower===undefined?vfxPoint(b,0,-.47,-.075):vfxPoint(W[I.BowLower],0,-.40,-.075),shelf=vfxPoint(b,-.045,.065,0),dir=norm(sub(shelf,hand)),tip=add(hand,mul(dir,.66));return{p,hand,top,bottom,dir,tip,shelf,grip:vfxPoint(W[I.HandL],0,0,.053)};}
+ function sample(t){let W=viewer.W,P=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);return arrowRig(viewer.W).tip}finally{viewer.W=W;viewer.pose=P}}
  let cached=null;
  function origin(){let key=[star,clip,V(),dist()].join('/');if(cached?.key!==key||cached.viewer!==viewer)cached={key,viewer,p:sample(release())};return cached.p}
  function flight(){const target=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)];return .18+Math.hypot(...sub(target,origin()))*.095}
@@ -8568,12 +8586,11 @@ if(id===H)load(H);
  const priorVisual=trainingVisuals;trainingVisuals=function(){if(id!==H)return priorVisual();if(clip==='death'||(!training.enabled&&clip!=='cast'))return[];let z=dist(),stun=events().find(e=>e.type==='arrow_stun'),active=stun&&clock>=stun.time&&clock<stun.time+stun.duration;return [{c:[0,.09,z],s:[.55,.18,.49],col:'#43514c'},{c:[0,.48,z],s:[.18,.62,.18],col:'#70563b'},{c:[0,1.04,z],s:[.56,.75,.36],col:active?'#84c3c6':'#997b53'},{c:[0,1.60,z],s:[.34,.40,.34],col:active?'#c5eff0':'#bda175'}].map(b=>({p:b.c,s:b.s[0],scale:b.s,col:b.col,em:active?.08:0,forgeSolid:true}))};
  window.forgeVfxV2.replace(H,f=>{
   const {t,clip,star,small,joint,ribbon,glow,ground}=f;let count=0,max=small?25:48;const R=(p,w,c,a)=>{if(a>.008&&count++<max&&p.every(q=>q.every(Number.isFinite)))ribbon(p,w,c,a)},G=(p,r,c,a)=>{if(p&&a>.008&&count++<max&&p.every(Number.isFinite))glow(p,r,c,a)},F=(p,x,z,c,a)=>{if(a>.008&&count++<max)ground(p,x,z,c,a)};
-  let b=joint('Bow',0,0,0),top=joint('Bow',0,.47,-.075),bottom=joint('Bow',0,-.47,-.075),hand=joint('HandR',0,0,0);
-  if(b&&top&&bottom){let aiming=['attack','cast'].includes(clip)&&t>= (clip==='cast'?1.18:.05)&&t<release(),p=aiming&&hand?hand:[b[0],b[1],b[2]-.10];R([top,p,bottom],.018,foam,.72);if(aiming){R([p,add(b,[0,0,.28])],.045,teal,.82);G(b,.14,teal,.58)}}
+  let b=joint('Bow',0,0,0),h0=release(),startDraw=clip==='cast'?1.50:.30;
+  if(b&&['attack','cast'].includes(clip)&&t>=startDraw&&t<h0){let a=E(t,startDraw,startDraw+.22),k=arrowRig();G(k.tip,.055+.015*a,teal,.20+.25*a);R([k.hand,k.tip],.016,teal,.40*a);}
+  if(b&&['attack','cast'].includes(clip)&&t>=h0&&t<h0+.22){let u=(t-h0)/.22,a=(1-u)**1.5,k=arrowRig(),start=origin(),fwd=norm(sub(enemy(),start));G(start,.14+.24*u,foam,a*.95);R([sub(start,mul(fwd,.24)),add(start,mul(fwd,.38+.38*u))],.11,teal,a*.85);for(let d of [-1,1])R(path(v=>add(add(start,mul(fwd,v*.30)),[d*(.08+.22*u)*Math.sin(pi*v),.07*Math.sin(pi*v),0]),9),.035,foam,a*.8);}
   if(clip==='walk'||clip==='cast'||clip==='jump'){let p=joint('Boat',0,-.10,-.3),a=clip==='cast'?bell(t,.17,.56,1.31):.58;if(p&&a>.01){for(let d of [-1,1]){R(path(u=>[p[0]+d*(.20+.40*u),Math.max(.045,p[1]-.12*u+.07*Math.sin(u*9+t*8)),p[2]-.86*u],16),.15,teal,a*.65);R(path(u=>[p[0]+d*(.20+.39*u),Math.max(.05,p[1]-.1*u),p[2]-.82*u],12),.035,foam,a*.7)}}}
-  if(clip==='cast'&&t>=land&&t<land+.75){let u=(t-land)/.75,a=(1-u)**1.4,p=[-.92,.045,-.30],power=star===3?1.55:1;F(p,(.45+u*.85)*power,(.35+u*.70)*power,deep,.55*a);F([p[0],.052,p[2]],(.24+u*.69)*power,(.21+u*.55)*power,teal,.55*a);for(let k=0;k<(small?4:8);k++){let h=k*tau/(small?4:8);R(path(s=>[p[0]+Math.cos(h)*(.20+.65*u)*s*power,.05+.48*power*Math.sin(pi*s)*Math.sin(pi*u),p[2]+Math.sin(h)*(.20+.65*u)*s*power],10),.075,foam,.8*a)}}
-  // Visual only: the landing-powered bow charges until its authored release.
-  if(clip==='cast'&&t>=land&&t<release()&&b){let a=E(t,land,land+.18)*(1-E(t,release()-.11,release()));G(b,.22+.04*star,teal,.6*a);if(top&&bottom)R([top,b,bottom],.035,foam,.82*a);}
+  if(clip==='cast'&&t>=land&&t<land+.75){let u=(t-land)/.75,a=(1-u)**1.4,p=[-.92,.045,-.30];F(p,.45+u*.85,.35+u*.70,deep,.55*a);F([p[0],.052,p[2]],.24+u*.69,.21+u*.55,teal,.55*a);for(let k=0;k<(small?4:8);k++){let h=k*tau/(small?4:8);R(path(s=>[p[0]+Math.cos(h)*(.20+.65*u)*s,.05+.48*Math.sin(pi*s)*Math.sin(pi*u),p[2]+Math.sin(h)*(.20+.65*u)*s],10),.075,foam,.8*a)}}
   if(!['attack','cast'].includes(clip))return;
   let start=origin(),goal=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)],h=release(),dt=flight(),u=C((t-h)/dt),power=clip==='cast'?1:.58;
   const pos=k=>{let p=mix(start,goal,k);p[1]+=.14*Math.sin(pi*k);return p};
@@ -8592,20 +8609,18 @@ if(id===H)load(H);
   let u=C((clock-release())/flight()),from=origin(),goal=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)],p=mix(from,goal,u),q=sub(goal,from);p[1]+=.14*Math.sin(pi*u);q[1]+=.14*pi*Math.cos(pi*u);let d=arrowKit.dir.set(...q).normalize();arrowKit.mesh.position.set(...sub(p,mul([d.x,d.y,d.z],.13)));arrowKit.mesh.quaternion.setFromUnitVectors(arrowKit.axis,d);let scale=clip==='cast'?1:.72;arrowKit.mesh.scale.set(scale,scale,scale);arrowKit.mat.uniforms.tm.value=clock;arrowKit.mat.uniforms.power.value=clip==='cast'?1:.82;arrowKit.mesh.visible=true;
  }
  const previousNative=window.magpieNativeDraw;window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{drawArrow(T,scene)}catch(e){if(arrowKit)arrowKit.mesh.visible=false;console.warn('Ivasyk R1 native water arrow',e)}};
- // R1 removed the legacy Paddle joint. The shared death sampler remains active, but the old boat emitter must never see this rig.
  const oldIvaVFX=ivaVFX;ivaVFX=function(){if(id===H)return;return oldIvaVFX.apply(this,arguments)};
  const oldIvaPose=ivaPose;ivaPose=function(t){if(id===H)pose(t,true);else oldIvaPose(t)};
  const oldU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return oldU.call(this,dt)};
  const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)};
  const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD()};
  const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist()};
- const oldE=effects;effects=function(dt){if(id===H&&clip!=='death'){particles=[];flash=0}else oldE(dt)};
+ const oldE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else oldE(dt)};
  const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=contact()};
  const r1Set=setClip;setClip=function(c){if(id===H&&['attack','cast'].includes(c)){training.enabled=true;cached=null;state.yaw=68;viewer._forgeCamera=null;}return r1Set(c)};
-
  const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();let z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';let ev=events().filter(e=>e.time<=clock);el.textContent=(clip==='cast'?'СТРІЛА ДНІПРА':clip==='attack'?'ВОДЯНИЙ ПОСТРІЛ':'ВОДЯНИЙ ВЕРШНИК')+(ev.length?' · '+ev.map(e=>({landed:'приземлення',landing_splash:'сплеск',launch_arrow:'випуск',arrow_stun:'оглушення',hit:'влучання'})[e.type]).join(' / '):'')+(!valid()?' · ПОЗА ДАЛЬНІСТЮ':'');el.style.color=teal;trainingContact()};
  const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[clip==='cast'?-.3:0,1.05,clip==='cast'?Math.min(dist(),6)*.33:training.enabled?Math.min(dist(),4.2)*.34:0];viewer.dist=(clip==='cast'?8.3:training.enabled?7.2:5.7)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
- window.ivasykR1QA={model:MODELS[H],pose,events,contact,duration:D,origin,flight,dist,release,land};
+ window.ivasykR1QA={model:MODELS[H],pose,events,contact,duration:D,origin,flight,dist,release,land,arrowRig,scene:()=>trainingVisuals()};
  renderCatalog();if(id===H||new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
@@ -8638,16 +8653,17 @@ if(id===H)load(H);
  let passiveDemo=false;
  const V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2.1:3.6;
  const valid=()=>dist()<=(clip==='cast'?5.8:4.2),n=()=>clip==='cast'?[3,4,5][star-1]:clip==='attack'&&passiveDemo?4:1;
- const shots=()=>Array.from({length:n()},(_,i)=>({i,fire:clip==='cast'?.82+i*.46:passiveDemo?.48+i*.63:[.57,.70,.80][V()],flight:clip==='cast'?.66+Math.min(dist(),5.8)*.047:.18+Math.min(dist(),4.2)*.063,x:clip==='cast'?([0,-.55,.55,-.32,.32][i]):0}));
+ const shots=()=>Array.from({length:n()},(_,i)=>({i,fire:clip==='cast'?.82+i*.46:passiveDemo?.67+i*1.52:[.67,.76,.85][V()],flight:clip==='cast'?.66+Math.min(dist(),5.8)*.047:.18+Math.min(dist(),4.2)*.063,x:clip==='cast'?([0,-.55,.55,-.32,.32][i]):0}));
  const scatterTime=()=>clip==='attack'&&passiveDemo&&valid()?shots().at(-1).fire+shots().at(-1).flight+.32:Infinity;
- const D=()=>clip==='cast'?shots().at(-1).fire+shots().at(-1).flight+2.18:clip==='attack'?(passiveDemo?shots().at(-1).fire+shots().at(-1).flight+2.52:1.55):({idle:3.2,walk:1.04,hit:.56,stun:1.8,knock:1,jump:1.1,victory:2.8,death:1.9})[clip]||1.2;
+ const D=()=>clip==='cast'?shots().at(-1).fire+shots().at(-1).flight+2.18:clip==='attack'?(passiveDemo?Math.max(shots().at(-1).fire+1.15,Number.isFinite(scatterTime())?scatterTime()+2.13:0):[1.82,1.91,2.00][V()]):({idle:3.2,walk:1.04,hit:.56,stun:1.8,knock:1,jump:1.1,victory:2.8,death:1.9})[clip]||1.2;
+ function reloadState(t){if(clip!=='attack')return {open:0,hand:0,feed:1,phase:'ready'};let last=shots().filter(s=>s.fire<=t).at(-1);if(!last)return {open:0,hand:0,feed:1,phase:'aim'};let age=t-last.fire,sc=scatterTime();if(Number.isFinite(sc)&&t>=sc-.17&&t<sc+.27)return {open:0,hand:0,feed:0,phase:'scatter'};let open=E(age,.13,.36)*(1-E(age,.64,.85)),hand=E(age,.12,.30)*(1-E(age,.79,.99)),feed=E(age,.42,.71);return {open,hand,feed,phase:age<.13?'fire':age<.40?'open':age<.71?'feed':age<.99?'close':'ready'};}
  function ik(o,target,a,b,pole){let ax=norm(sub(target,o)),l=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.003,Math.hypot(...sub(target,o)))),along=(a*a-b*b+l*l)/(2*l),p=norm(sub(pole,mul(ax,dot(pole,ax)))),h=Math.sqrt(Math.max(0,a*a-along*along));return{mid:add(add(o,mul(ax,along)),mul(p,h)),end:add(o,mul(ax,l)),normal:norm(cross(ax,p))}}
  function frame(p,down,n){let y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
  function pose(t,initial=false){
   const A=initial?'idle':clip,u=C(t/(initial?3.2:D())),a=u*tau,P=viewer.pose,I=viewer.jidx,W=viewer.W;
   for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
   const rot=(n,x,y,z)=>{if(I[n]!==undefined)P[I[n]].r=[x,y,z]};let wind=0,recoil=0,aim=0,yaw=0,lean=1.5*Math.sin(a),roll=2*Math.sin(a),lift=0,crouch=0,z=0;
-  if(A==='attack'||A==='cast'){let ss=shots(),sc=scatterTime(),fires=ss.map(s=>s.fire);if(Number.isFinite(sc))fires.push(sc);let end=fires.at(-1);wind=Math.max(...fires.map(f=>bell(t,f-.35,f-.10,f)));recoil=Math.max(...fires.map(f=>bell(t,f-.015,f+.055,f+.25)));aim=E(t,.08,.28)*(1-E(t,end+.18,end+.56));let v=V();yaw=(A==='cast'?4*Math.sin(t*5):[-9,9,0][v])*aim;lean=9*wind-15*recoil;roll=(v===1?-1:1)*4*wind;crouch=.045*wind+.06*recoil;z=-.055*recoil;}
+  if(A==='attack'||A==='cast'){let ss=shots(),sc=scatterTime(),fires=ss.map(s=>s.fire);if(Number.isFinite(sc))fires.push(sc);let end=fires.at(-1);wind=Math.max(...fires.map(f=>bell(t,f-.35,f-.10,f)));recoil=Math.max(...fires.map(f=>bell(t,f-.015,f+.055,f+.25)));aim=E(t,.08,.28)*(1-E(t,end+.18,end+.56));let v=V();yaw=(A==='cast'?4*Math.sin(t*5):[-14,14,0][v])*aim;lean=(A==='cast'?11:[8,14,19][v])*wind-(A==='cast'?19:[16,22,27][v])*recoil;roll=(v===1?-1:1)*(A==='cast'?4:7)*wind;crouch=(A==='cast'?.06:[.045,.075,.13][v])*wind+.065*recoil;z=-.07*recoil;}
   if(A==='walk'){lift=.025*(1-Math.cos(2*a));lean=6;roll=4*Math.sin(a)}
   if(A==='hit'||A==='knock'){recoil=Math.sin(pi*u);lean=-19*recoil;roll=10*recoil;z=-.10*recoil}
   if(A==='stun'){lean=9*Math.sin(a);roll=12*Math.sin(a*2)}
@@ -8658,9 +8674,12 @@ if(id===H)load(H);
   for(let k=0;k<4;k++){rot('HairFall'+k,-4*Math.sin(a-k*.4)-10*recoil,0,2*Math.sin(a));rot('HairEnd'+k,-4*Math.sin(a-k*.5)-12*recoil,0,0)}
   if(A==='death'){rot('Root',0,0,-55*S(u*3));viewer._fk(0);viewer._mashaPieHeld=false;return}
   viewer._fk(0);let bm=W[I.Body],root=W[I.Root],center=vfxPoint(bm,0,.075+.10*aim,.35-.065*recoil);
-  let nearest=shots().reduce((a,b)=>Math.abs(a.fire-t)<Math.abs(b.fire-t)?a:b),goal=[nearest.x,.30,Math.min(dist(),5.8)],direction=A==='cast'?norm([nearest.x*.30,.80,1]):norm(sub([0,1.10,Math.min(dist(),4.2)],center));let forward=norm(mix([0,.12,1],direction,aim)),side=norm(cross([0,1,0],forward)),up=norm(cross(forward,side));
+  let nearest=shots().reduce((a,b)=>Math.abs(a.fire-t)<Math.abs(b.fire-t)?a:b),goal=[nearest.x,.30,Math.min(dist(),5.8)],direction=A==='cast'?norm([nearest.x*.30,.80,1]):norm(sub([0,1.10,Math.min(dist(),4.2)],center));let reload=A==='attack'?reloadState(t):{open:0,hand:0};let forward=norm(mix([.15*reload.open,-.20*reload.open+.12*(1-reload.open),1],direction,aim*(1-.65*reload.open))),side=norm(cross([0,1,0],forward)),up=norm(cross(forward,side));
   let oven=[...side,0,...up,0,...forward,0,...center,1];W[I.Basket]=oven;
-  for(let d of [-1,1]){let k=d<0?'L':'R',o=vfxPoint(bm,d*.30,.40,0),grip=vfxPoint(oven,d*.35,.038,-.005),arm=ik(o,grip,.28,.25,[d*.8,-.25,-.4]);W[I['Arm'+k]]=frame(o,sub(arm.mid,o),arm.normal);W[I['Elbow'+k]]=frame(arm.mid,sub(arm.end,arm.mid),arm.normal);W[I['Hand'+k]]=mvMul(oven,mvTRS([d*.35,.038,-.005],mvQeuler(0,0,d*8)));W[I['Hand'+k]][12]=arm.end[0];W[I['Hand'+k]][13]=arm.end[1];W[I['Hand'+k]][14]=arm.end[2];
+  const rs=A==='attack'?reloadState(t):{open:0,hand:0,feed:1},open=rs.open;
+  if(I.Breech!==undefined){W[I.Breech]=mvMul(oven,mvTRS([0,.245,-.065-.085*open],mvQeuler(-55*open,0,0)));W[I.ReloadLever]=mvMul(oven,mvTRS([.32,.105,.055-.195*open],mvQeuler(0,0,-23*open)));}
+
+  for(let d of [-1,1]){let k=d<0?'L':'R',o=vfxPoint(bm,d*.30,.40,0),grip=vfxPoint(oven,d*.35,.038,-.005),lever=I.ReloadLever===undefined?grip:vfxPoint(W[I.ReloadLever],.035,.035,0),handTarget=k==='R'?mix(grip,lever,rs.hand):grip,arm=ik(o,handTarget,.28,.25,[d*.8,-.25,-.4]);W[I['Arm'+k]]=frame(o,sub(arm.mid,o),arm.normal);W[I['Elbow'+k]]=frame(arm.mid,sub(arm.end,arm.mid),arm.normal);W[I['Hand'+k]]=mvMul(oven,mvTRS([d*.35,.038,-.005],mvQeuler(0,0,d*8+(k==='R'?rs.hand*-35:0))));W[I['Hand'+k]][12]=arm.end[0];W[I['Hand'+k]][13]=arm.end[1];W[I['Hand'+k]][14]=arm.end[2];
    let hip=vfxPoint(root,d*.14,.69-crouch,0),f=(u+(d<0?0:.5))%1,swing=f>.6,q=swing?S((f-.6)/.4):f/.6,foot=[d*(.14+.025*aim),.14+lift,0];if(A==='walk'){foot[2]=swing?-.14+.28*q:.14-.28*q;foot[1]+=swing?.10*Math.sin(pi*q):0}if(A==='attack'||A==='cast')foot[2]=d*.10*aim;let leg=ik(hip,foot,.30,.25,[d*.1,0,1]);W[I['Hip'+k]]=frame(hip,sub(leg.mid,hip),leg.normal);W[I['Knee'+k]]=frame(leg.mid,sub(leg.end,leg.mid),leg.normal);W[I['Boot'+k]]=mvTRS(leg.end,mvQeuler(0,d*9,0));
   }
   viewer._mashaPieHeld=false;
@@ -8681,9 +8700,9 @@ if(id===H)load(H);
   if(mouth&&axis&&near.length){let k=Math.max(...near.map(s=>bell(t,s.fire-.28,s.fire,s.fire+.24)));G(mouth,.23,amber,k*.9);G(mouth,.10,hot,k*.9);R([mouth,add(mouth,mul(axis,.37*k))],.13,flame,.76*k);G(add(mouth,mul(axis,.18)),.25,smoke,.32*k,true)}
   for(let s of ss){let u=(t-s.fire)/s.flight;if(u>=0&&u<1){let p=shotPos(s,u),trail=path(k=>shotPos(s,Math.max(0,u-(1-k)*.38)),12);R(trail,.19,smoke,.51,true);R(trail,.085,flame,.85);R(trail,.028,hot,.88);G(p,clip==='cast'?.19:.10,amber,.94);G(p,.065,hot,.90)}}
   const impacts=events().filter(e=>['fire_impact','hit'].includes(e.type)&&t>=e.time&&t<e.time+.52);
-  for(let e of impacts){let u=(t-e.time)/.52,a=(1-u)**1.4,p=e.point;G(add(p,[0,.12,0]),.24+.52*u,flame,.84*a);G(add(p,[0,.12,0]),.11+.20*u,hot,.90*a);if(clip==='cast')F([p[0],.047,p[2]],.24+.68*u,.22+.56*u,amber,.52*a);for(let k=0;k<(small?2:4)&&count<max-12;k++){let h=k*2.39996;R(path(s=>[p[0]+Math.cos(h)*u*.65*s,Math.max(.055,p[1]+.48*Math.sin(pi*s)*u),p[2]+Math.sin(h)*u*.65*s],9),.041,hot,.70*a)}}
+  for(let e of impacts){let u=(t-e.time)/.52,a=(1-u)**1.4,p=e.point;G(add(p,[0,.12,0]),.24+.52*u,flame,.84*a);G(add(p,[0,.12,0]),.11+.20*u,hot,.90*a);if(clip==='cast')F([p[0],.047,p[2]],.24+.68*u,.22+.56*u,amber,.52*a);for(let k=0;k<(small?3:6);k++){let h=k*2.39996;R(path(s=>[p[0]+Math.cos(h)*u*.65*s,Math.max(.055,p[1]+.48*Math.sin(pi*s)*u),p[2]+Math.sin(h)*u*.65*s],9),.041,hot,.70*a)}}
   let burns=events().filter(e=>e.type==='burn'&&t>=e.time&&t<e.time+2);for(let e of burns){let u=(t-e.time)/2,a=E(u,0,.12)*(1-E(u,.77,1)),p=e.point;F([p[0],.048,p[2]],.57,.43,flame,.32*a);G([p[0],.20+.22*u,p[2]],.33,smoke,.30*a,true);if(!small||burns.length<3)R(path(k=>[p[0]+.22*Math.sin(k*7+t*6),.055+.42*k,p[2]+.16*Math.cos(k*6+t*3)],10),.12,amber,.64*a)}
-  const sc=events().find(e=>e.type==='scatter_cone');if(sc&&t>=sc.time&&t<sc.time+.60){let u=(t-sc.time)/.60,a=(1-u)**1.5,p=sc.origin;for(let k=0;k<(small?5:9)&&count<max-3;k++){let d=(k/((small?5:9)-1)-.5)*1.25,g=[d,1.05,dist()];R(path(v=>mix(p,g,Math.min(1,v*.42+u*.88)),12),.065,amber,.88*a);G(g,.13,hot,.48*a)}}
+  const sc=events().find(e=>e.type==='scatter_cone');if(sc&&t>=sc.time&&t<sc.time+.60){let u=(t-sc.time)/.60,a=(1-u)**1.5,p=sc.origin;for(let k=0;k<(small?5:9);k++){let d=(k/((small?5:9)-1)-.5)*1.25,g=[d,1.05,dist()];R(path(v=>mix(p,g,Math.min(1,v*.42+u*.88)),12),.065,amber,.88*a);G(g,.13,hot,.48*a)}}
   if(sc&&t>=sc.time&&t<sc.time+2){let a=1-E(t,sc.time+1.6,sc.time+2);for(let d of [-1,0,1]){let x=d*.52;R(path(k=>[x-.16+.32*k,1.77-.17*k,dist()+.05],8),.032,star===3?gold:flame,.7*a)}}
  }
  window.forgeVfxV2.replace(H,paint);
@@ -8702,15 +8721,174 @@ if(id===H)load(H);
  const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)};
  const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD()};
  const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist()};
- const oldE=effects;effects=function(dt){if(id===H&&clip!=='death'){particles=[];flash=0}else oldE(dt)};
+ const oldE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else oldE(dt)};
  const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=contact()};
  const oldSet=setClip;setClip=function(c){if(id===H){if(c!=='attack')passiveDemo=false;if(['attack','cast'].includes(c)){training.enabled=true;cache=null;scatterCache=null;viewer._forgeCamera=null;}}return oldSet(c)};
- const oldS=syncTraining;syncTraining=function(){let b=document.getElementById('mashaR1Passive');if(id!==H){if(b)b.hidden=true;return oldS()}let lab=document.getElementById('mashaPoisonLab');if(lab)lab.hidden=true;if(!b&&lab){b=document.createElement('button');b.id='mashaR1Passive';b.type='button';b.textContent='Тест P · 4 влучання';b.onclick=()=>{passiveDemo=!passiveDemo;setClip('attack')};lab.after(b)}if(b){b.hidden=false;b.classList.toggle('active',passiveDemo);b.setAttribute('aria-pressed',String(passiveDemo))}let el=$('#trainingStatus'),z=dist();$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled;let ev=events().filter(e=>e.time<=clock),hits=ev.filter(e=>e.type==='hit').length,sc=ev.some(e=>e.type==='scatter_cone'),burns=ev.filter(e=>e.type==='burn'&&clock<e.time+2).length;el.textContent=(clip==='cast'?'ГАРЯЧІ ПИРІЖКИ · '+ev.filter(e=>e.type==='artillery_shot').length+'/'+n()+' · ГОРІННЯ '+burns:clip==='attack'&&passiveDemo?'ТЕСТ P · '+hits+'/4'+(sc?' · КОНУС / AS −':''):clip==='attack'?'ВОГНЯНИЙ ПОСТРІЛ':'КОШИК-ПІЧ')+(!valid()&&['attack','cast'].includes(clip)?' · ПОЗА ДАЛЬНІСТЮ':'');el.style.color=amber;trainingContact()};
+ const oldS=syncTraining;syncTraining=function(){let b=document.getElementById('mashaR1Passive');if(id!==H){if(b)b.hidden=true;return oldS()}let lab=document.getElementById('mashaPoisonLab');if(lab)lab.hidden=true;if(!b&&lab){b=document.createElement('button');b.id='mashaR1Passive';b.type='button';b.textContent='Тест P · 4 влучання';b.onclick=()=>{passiveDemo=!passiveDemo;setClip('attack')};lab.after(b)}if(b){b.hidden=false;b.classList.toggle('active',passiveDemo);b.setAttribute('aria-pressed',String(passiveDemo))}let el=$('#trainingStatus'),z=dist();$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled;let ev=events().filter(e=>e.time<=clock),hits=ev.filter(e=>e.type==='hit').length,sc=ev.some(e=>e.type==='scatter_cone'),burns=ev.filter(e=>e.type==='burn'&&clock<e.time+2).length;el.textContent=(clip==='cast'?'ГАРЯЧІ ПИРІЖКИ · '+ev.filter(e=>e.type==='artillery_shot').length+'/'+n()+' · ГОРІННЯ '+burns:clip==='attack'&&passiveDemo?'ТЕСТ P · '+hits+'/4'+(sc?' · КОНУС / AS −':''):clip==='attack'?({aim:'ПРИЦІЛЮВАННЯ',fire:'ПОСТРІЛ',open:'ВІДКРИВАЄ КАМЕРУ',feed:'ЗАРЯДЖАЄ ПИРІЖОК',close:'ЗАКРИВАЄ КАМЕРУ',ready:'ГОТОВА ДО ПОСТРІЛУ',scatter:'КОНУСНИЙ ЗАЛП'}[reloadState(clock).phase]||'ПОСТРІЛ'):'КОШИК-ПІЧ')+(!valid()&&['attack','cast'].includes(clip)?' · ПОЗА ДАЛЬНІСТЮ':'');el.style.color=amber;trainingContact()};
  const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,['cast','attack'].includes(clip)?Math.min(dist(),5.8)*.36:0];viewer.dist=(clip==='cast'?8.1:clip==='attack'?6.9:5.6)*Math.max(1,1.02/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
- // Keep the R1-authored multi-target scene; a generic single dummy erased cone/burn feedback.
- function scene(){return visual()}
- window.mashaR1QA={model:MODELS[H],pose,events,contact,duration:D,origins,shots,shotPos,dist,valid,paint,scene,passive(on){passiveDemo=!!on}};
+ window.mashaR1QA={target,model:MODELS[H],pose,events,contact,duration:D,origins,shots,shotPos,dist,valid,paint,reloadState,scene:visual,passive(on){passiveDemo=!!on}};
  renderCatalog();if(id===H||new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
+// R2 ART PASS — only the two R1 heroes; all other model data stays unchanged.
+;(()=>{
+ const PI=Math.PI,TAU=2*PI,cl=x=>Math.max(0,Math.min(1,x));
+ const palettes={red:['#741a27','#a92536','#d34346'],gold:['#aa703c','#e1b967','#ffe4a0'],water:['#16455d','#287c8d','#60cbd1']};
+ function add(m,j,c,s,col,st=[1,3],em=0){m.parts.push({n:'R2_'+j+'_'+m.parts.length,j,c,s,col,st,em})}
+ function oval(m,j,c,r,nx,ny,col,st=[1,3]){let dx=2*r[0]/nx,dy=2*r[1]/ny;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let xx=-r[0]+(x+.5)*dx,yy=-r[1]+(y+.5)*dy,k=1-(xx/r[0])**2-(yy/r[1])**2;if(k>.06)add(m,j,[c[0]+xx,c[1]+yy,c[2]],[dx+.002,dy+.002,2*r[2]*Math.sqrt(k)+.002],typeof col==='function'?col(x,y,xx,yy):col,st)}}
+ const m=MODELS.masha,i=MODELS.ivasyk;
+ // A red cloth hood, open face, no witch hat. Separate stitched panels in three ranks.
+ m.parts=m.parts.filter(p=>p.j!=='Hat'&&!['CapeL','CapeR'].includes(p.j));
+ let recolor={'#643666':'#852637','#703c78':'#902a38','#a74bc2':'#c44745','#d4a554':'#c9a264','#64263d':'#691d2a','#9c303e':'#ac2a37'};
+ for(let p of m.parts)if(recolor[p.col])p.col=recolor[p.col];
+ for(let st=1;st<=3;st++){
+  let r=.345+st*.014,rr=.305+st*.012,dy=.044,dx=.041,stg=[st,st];
+  for(let y=0;y<15;y++){let yy=-.30+y*dy;for(let x=0;x<19;x++){let xx=(x-9)*dx;let k=1-(xx/r)**2-((yy-.025)/(.37+st*.018))**2;if(k<.02)continue;let z=rr*Math.sqrt(k),c=palettes.red[(x+y*2)%7===0?2:y<4?0:1];
+   // Back of hood, sides wrapping around face; the central front is entirely open.
+   add(m,'Head',[xx,yy,-z-.035],[dx+.004,dy+.004,.085],c,stg);
+   if(Math.abs(xx)>.245||yy>.246){let zf=z*.77+.047;add(m,'Head',[xx,yy,zf],[dx+.004,dy+.004,.13],c,stg);if(Math.abs(xx)<.29||yy<.293)add(m,'Head',[xx,yy,zf+.061],[dx+.002,dy*.58,.025],st===3?'#e7c679':'#d86657',stg);}
+   if(Math.abs(xx)>.30)add(m,'Head',[xx,yy,0],[dx+.004,dy+.004,.39],c,stg);
+  }}
+  for(let d of [-1,1]){
+   let j=d<0?'CapeL':'CapeR';for(let row=0;row<12;row++){let u=row/11;for(let col=0;col<6;col++){let v=col/5,x=d*(.012+v*(.18+.12*u)),yy=-.025-.055*row,z=-.13-.19*u-.045*Math.sin(v*PI);let colr=v>.8?'#7b202d':(row+col)%5===0?'#c73c43':'#a52a38';add(m,j,[x,yy,z],[.049+.018*u,.061,.075],colr,stg);if((row===11||col===5)&&st>=2)add(m,j,[x,yy,z-.045],[.044,.034,.023],st===3?'#f0ca7e':'#da9a5d',stg);if(st===3&&row>4&&row<10&&((row+col)%5===0))add(m,j,[x,yy,z-.045],[.022,.025,.02],'#eec987',stg);}}
+   // Quilted leather bracers and reinforced boots.
+   let arm=d<0?'ElbowL':'ElbowR',boot=d<0?'BootL':'BootR';for(let row=0;row<5;row++)for(let k=0;k<8;k++){let a=k*TAU/8;add(m,arm,[.076*Math.cos(a),-.075-row*.027,.082*Math.sin(a)],[.034,.031,.034],row===0||row===4?'#d9b36b':'#77312b',stg)}
+   for(let row=0;row<5;row++)for(let k=0;k<7;k++){let a=k*TAU/7;add(m,boot,[.11*Math.cos(a),.068+row*.021,.093*Math.sin(a)],[.043,.027,.043],row===4?'#c89d60':'#795039',stg)}
+  }
+  // Bronze oven shoulders and visible heat vents; wood remains recognizable as a basket.
+  for(let d of [-1,1])for(let row=0;row<5;row++)for(let k=0;k<7;k++){let z=-.21+k*.066,y=-.09+row*.044;add(m,'Basket',[d*(.232+.018*Math.sin(k*PI/6)),y,z],[.025,.025,.061],(row+k)%2?'#ce9a5a':'#965a35',stg)}
+  for(let k=0;k<24;k++){let a=k*TAU/24,r=.205;add(m,'Basket',[r*Math.cos(a),.018+r*.86*Math.sin(a),.39],[.043,.039,.037],k%3===0?'#edc179':'#9d5736',stg);if(st>=2&&k%3===0)add(m,'Basket',[(r+.021)*Math.cos(a),.018+(r+.021)*.86*Math.sin(a),.408],[.022,.023,.016],'#f6d88b',stg,.10)}
+  // A decorative pastry in the chamber, rather than a flat square light.
+  for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++){let rr=Math.hypot(x,y);if(rr>4.5)continue;add(m,'Basket',[x*.033,.018+y*.031,.251],[.036,.034,.025],rr>3.5?'#bc7132':(x+y)%3===0?'#f3c46b':'#e69b45',stg,rr<2?.13:0)}
+  if(st===3)for(let d of [-1,1])for(let k=0;k<6;k++){let a=k*TAU/6;add(m,'Basket',[d*.19+.043*Math.cos(a),.343,.13+.043*Math.sin(a)],[.036,.033,.036],'#e9b65c',stg,.15)}
+ }
+ // Detailed carved boat spirit. Distinct progression: oak -> painted guardian -> river-dragon.
+ for(let st=1;st<=3;st++){
+  let stg=[st,st],wood=['#855335','#9e6d42','#b9854d'][st-1],dark=['#4b3228','#68432c','#6b482d'][st-1],edge=['#b88750','#d1aa68','#e9c579'][st-1],cyan=['#337d83','#429da6','#72e6df'][st-1];
+  for(let d of [-1,1]){
+   for(let row=0;row<5;row++)for(let k=0;k<24;k++){let u=k/23,z=-.73+1.46*u,w=.07+.30*Math.sin(PI*u)**.64,h=.03+.13*Math.abs(2*u-1)**3;let col=row===4?edge:row===0?dark:(k+row)%4===0?dark:wood;add(i,'Boat',[d*(w+.048),-.095+h+row*.052,z],[.025,.049,.063],col,stg);if(st>=2&&row===2&&k%4===0)add(i,'Boat',[d*(w+.065),-.095+h+row*.052,z],[.02,.031,.026],cyan,stg,st===3?.22:0)}
+   // Fish-scale fins and carved cheek plates: each fin is still attached to its own joint.
+   let fin=d<0?'FinL':'FinR';for(let row=0;row<5;row++)for(let k=0;k<8;k++){let u=k/7,v=row/4;if(v>1-u*.54)continue;add(i,fin,[d*(.045+.25*u),-.026-.07*u+.018,-.115*v-.055*u],[.042,.029,.035],v>.7?edge:(row+k)%3===0?cyan:'#235f75',stg,st===3?.09:0)}
+   for(let k=0;k<9;k++){let u=k/8;add(i,'Prow',[d*(.13+.037*Math.sin(PI*u)),.08+.032*k,.18-.014*k],[.045,.039,.081],k%3===0?edge:wood,stg);if(st>=2)add(i,'Prow',[d*(.15+.04*Math.sin(PI*u)),.08+.032*k,.224-.014*k],[.025,.021,.027],cyan,stg,.18)}
+   if(st>=2)for(let k=0;k<8;k++){let u=k/7;add(i,'Prow',[d*(.12+.05*u),.245+.16*u,.005-.10*u],[.063-.027*u,.045,.06],edge,stg);if(st===3)add(i,'Prow',[d*(.13+.05*u),.25+.16*u,.027-.10*u],[.027,.023,.028],cyan,stg,.26)}
+   // Embroidered sleeves, trousers, belt, boots, scaled shoulder armor.
+   for(let k=0;k<9;k++){let y=-.015-.023*k;for(let n=0;n<6;n++){let a=n*TAU/6;add(i,'Arm'+(d<0?'L':'R'),[.062*Math.cos(a),y,.065*Math.sin(a)],[.028,.026,.028],k===0||k===8?edge:k%3===0?'#c9b894':'#f1e4c9',stg)}}
+   for(let k=0;k<7;k++){let y=-.019-.027*k;add(i,'Hip'+(d<0?'L':'R'),[d*.067,y,.055],[.017,.026,.031],k%2?edge:'#1a596b',stg)}
+   for(let k=0;k<5;k++)add(i,'Foot'+(d<0?'L':'R'),[(k-2)*.025,-.006,.115],[.021,.021,.025],edge,stg);
+   for(let k=0;k<6;k++){let u=k/5;add(i,'Body',[d*(.13+.025*Math.sin(u*PI)),.09+.041*k,.177],[.025,.031,.018],k%2?'#ae433b':edge,stg)}
+  }
+  // Better sculpted face, brows, collar and quiver detail.
+  for(let d of [-1,1]){for(let k=0;k<4;k++)add(i,'Head',[d*(.035+k*.024),.209-.012*k,.146],[.028,.057,.032],k%2?'#a16a40':'#795033',stg);add(i,'Head',[d*.086,.103,.155],[.032,.023,.015],'#d79573',stg);add(i,'Head',[d*.080,.181,.151],[.066,.015,.017],'#60412e',stg)}
+  for(let k=0;k<8;k++){let a=k*TAU/8;add(i,'Body',[.115*Math.cos(a),.418,.116*Math.sin(a)],[.047,.031,.045],st===3?edge:'#f0dfc0',stg)}
+  for(let k=0;k<9;k++){let u=k/8;add(i,'Quiver',[0,.12-.028*k,.035],[.14,.014,.025],k%3===0?edge:'#74503a',stg)}
+  if(st>=2)for(let k=0;k<11;k++){let u=k/10;add(i,'Cape',[0,-.055-.034*k,-.045-.052*u],[.036,.029,.018],edge,stg);for(let d of [-1,1])add(i,'Cape',[d*(.17+.052*u),-.055-.034*k,-.05-.052*u],[.03,.034,.025],st===3?edge:cyan,stg)}
+  // Bow's limbs retain the bowstring anchor geometry; sculpted laminated edges.
+  for(let d of [-1,1])for(let k=0;k<14;k++){let u=k/13,y=d*(.07+.40*u),z=.045+.17*Math.sin(PI*u)-.12*u;add(i,'Bow',[0,y,z+.035],[.055-.02*u,.037,.021],k%3===0?edge:wood,stg);if(st===3)add(i,'Bow',[0,y,z+.051],[.019,.031,.016],cyan,stg,.22)}
+ }
+ // Render count and metadata are derived from the exact upgraded rig.
+ for(let h of ['masha','ivasyk']){let a=MODELS[h];a.meta.version='R2.0';a.meta.qaPending=true;info[h].notes=info[h].notes.replace(/R1/g,'R2')+' · Art pass: sculpted silhouette, rank-specific geometry and readable combat VFX.';}
+ info.masha.colors=['#741a27','#a92536','#d34346','#e1b967','#805032','#ff9c36'];
+ info.masha.class='Чаклун / Артилерист (проєкт)';
+ info.ivasyk.e2='Посилена стріла, розписний човник-охоронець та вишитий плащ.';info.ivasyk.e3='Човник — річковий дух із золотими гребенями, магічними плавниками та водяним сплеском.';
+ // Keep actual hero preview isolated from the old generic passive and poison panels.
+ const prevLoad=load;load=function(h){prevLoad(h);if(['masha','ivasyk'].includes(h)){training.enabled=false;state.yaw=28;state.pitch=14;auto=false;viewer._forgeCamera=null;syncTraining();}};
+ // Camera framing: reference-grade model close-up by default; wide only for actual combat.
+ const prevCam=forgeCamera;forgeCamera=function(dt){if(!['masha','ivasyk'].includes(id))return prevCam(dt);let rect=$('#viewport').getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height),combat=['attack','cast'].includes(clip),z=trainingDistance();viewer.target=combat?[clip==='cast'&&id==='ivasyk'?-.28:0,1.08,Math.min(z,6)*.34]:[0,id==='ivasyk'?1.0:1.04,0];viewer.dist=(combat?(clip==='cast'?7.9:6.4):(id==='ivasyk'?4.45:4.7))*Math.max(1,1.04/aspect);let c=viewer._forgeCamera;if(!c){viewer._forgeCamera={t:viewer.target.slice(),d:viewer.dist};return}let k=1-Math.exp(-dt*12);c.t=c.t.map((x,j)=>x+(viewer.target[j]-x)*k);c.d+=(viewer.dist-c.d)*k;viewer.target=c.t.slice();viewer.dist=c.d;};
+ // The two models always show the current grade in the quick navigation.
+})();
+// R2 final readability pass. Geometry represents real projectiles; effects stay in the original ribbon renderer.
+;(()=>{
+ const PI=Math.PI,TAU=2*PI,cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a.map((v,k)=>v+(b[k]-v)*u),norm=a=>a.map(v=>v/(Math.hypot(...a)||1)),sub=(a,b)=>a.map((v,k)=>v-b[k]),mul=(a,n)=>a.map(v=>v*n),sum=(a,b)=>a.map((v,k)=>v+b[k]),path=(f,n=16)=>Array.from({length:n+1},(_,k)=>f(k/n));
+ const M=window.mashaR1QA,I=window.ivasykR1QA;
+ // Reserve physically recognizable ammunition. Both native and fallback render use the same centers.
+ const oldScene=sceneParticles;sceneParticles=function(){let out=oldScene();if(!['masha','ivasyk'].includes(id)||!['attack','cast'].includes(clip))return out;
+  function physical(p,s,col,rot,em=0){out.push({p,s:Math.max(...s),scale:s,col,rot,em,forgeSolid:true});}
+  if(id==='masha')for(let shot of M.shots()){let u=(clock-shot.fire)/shot.flight;if(u<0||u>=1)continue;let p=M.shotPos(shot,u),radius=.15,q=mvQeuler(24+u*290,20+u*150,10*Math.sin(u*TAU)),mat=mvTRS(p,q);
+   for(let [y,r,h,col] of [[-.36,.69,.22,'#864827'],[-.17,.92,.19,'#c47b36'],[.01,1,.20,'#e1a34b'],[.18,.87,.19,'#e9b65e'],[.35,.61,.16,'#ffe0a2']]){let w=radius*r;physical(vfxPoint(mat,0,y*radius,0),[w*1.65,h*radius,w*1.65],col,q,.03);for(let a of [0,PI/2,PI,PI*1.5])physical(vfxPoint(mat,Math.cos(a)*w*.73,y*radius,Math.sin(a)*w*.73),[w*.48,h*radius,w*.48],col,q,.03);}
+   for(let k=-1;k<=1;k++)physical(vfxPoint(mat,k*radius*.32,radius*.48,0),[radius*.15,radius*.055,radius*.65],'#9c5527',q);
+  }
+  if(id==='ivasyk'){let t=clock-I.release(),u=t/I.flight();if(u>=0&&u<1){let from=I.origin(),goal=[0,1.15,Math.min(I.dist(),clip==='cast'?6:4.2)],p=mix(from,goal,u),d=sub(goal,from);p[1]+=.14*Math.sin(PI*u);d[1]+=.14*PI*Math.cos(PI*u);let f=norm(d),q=mvSwing([0,0,1],f),mat=mvTRS(p,q),s=clip==='cast'?1:.72;
+   physical(vfxPoint(mat,0,0,-.17*s),[.026*s,.026*s,.43*s],'#a0e9e4',q,.25);physical(vfxPoint(mat,0,0,.065*s),[.077*s,.068*s,.12*s],'#1b7b92',q,.3);physical(vfxPoint(mat,0,0,.123*s),[.042*s,.042*s,.08*s],'#e1fffa',q,.9);for(let a=0;a<4;a++){let angle=a*90,qq=mvQmul(q,mvQeuler(0,0,angle));physical(vfxPoint(mat,Math.cos(angle*PI/180)*.032*s,Math.sin(angle*PI/180)*.032*s,-.30*s),[.058*s,.017*s,.115*s],'#358eae',qq,.25);}
+  }}return out;};
+ // Supplemental ribbons layer readable force and flow over the existing event-timed VFX.
+ const oldM=M.paint;window.forgeVfxV2.replace('masha',f=>{oldM(f);if(f.small||!['cast','attack'].includes(f.clip))return;let ev=M.events(),hot=ev.filter(e=>e.type==='fire_impact'&&f.t>=e.time&&f.t<e.time+.65);for(let e of hot.slice(-2)){let u=(f.t-e.time)/.65,a=(1-u)**1.5,p=e.point;for(let k=0;k<4;k++){let angle=k*TAU/4+e.i*.9;f.ribbon(path(v=>[p[0]+Math.cos(angle)*(.16+.48*u)*v,.08+(.50+.45*u)*Math.sin(PI*v/2)*(1-.3*u),p[2]+Math.sin(angle)*(.16+.48*u)*v],13),.115,'#ffb35a',a*.7);}}});
+ // Change the relative silhouette rather than merely painting rank 3 gold.
+ let m=MODELS.masha;for(let p of m.parts)if(p.n.startsWith('R2_Head')&&p.col==='#e7c679'&&Math.abs(p.c[0])>.27&&p.c[1]<.24)p.col='#bf4e49';
+ for(let st=1;st<=3;st++){let rank=[st,st];if(st===3){for(let d of [-1,1])for(let n=0;n<8;n++){let u=n/7;m.parts.push({n:'R2_hood_point_'+d+'_'+n,j:'Head',c:[d*(.105-.048*u),.32+.027*n,-.08-.018*u],s:[.16-.07*u,.035,.15-.06*u],col:n%3===0?'#be3440':'#921e2e',st:rank,em:0});}}}
+ let i=MODELS.ivasyk;for(let st=1;st<=3;st++){let rank=[st,st];for(let d of [-1,1]){for(let [x,y,z,s,col,em] of [[.186,.16,.17,[.041,.076,.085],'#3c2b24',0],[.210,.16,.19,[.025,.060,.063],'#56ded6',.4],[.225,.17,.204,[.014,.026,.025],'#dffff8',.8]])i.parts.push({n:'R2_guardian_eye_'+st+'_'+d+'_'+x,j:'Prow',c:[x*d,y,z],s,col,st:rank,em});if(st===3)for(let k=0;k<5;k++)i.parts.push({n:'R2_dragon_fang_'+d+'_'+k,j:'Jaw',c:[d*(.04+k*.012),.002,.11+.017*k],s:[.022,.03,.027],col:'#edcf95',st:rank,em:0});}}
+ // R2 metadata and local reference cards. No broken remote reference image URLs for these two.
+ for(let h of ['masha','ivasyk']){let a=MODELS[h];a.meta.version='R2.1';a.meta.qaPending=true;info[h].notes=info[h].notes.replace('Native visual QA pending.','Canvas QA; native GPU verification pending.').replace('native visual QA pending.','Canvas QA; native GPU verification pending.');}
+})();
+
+// R2.2: physical bowstring and persistent, event-synchronized molten pastry foam.
+;(()=>{
+const I=window.ivasykR1QA,M=window.mashaR1QA,PI=Math.PI,TAU=2*PI,C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},E=(t,a,b)=>S((t-a)/(b-a)),add=(a,b)=>a.map((v,k)=>v+b[k]),sub=(a,b)=>a.map((v,k)=>v-b[k]),mul=(a,n)=>a.map(v=>v*n),mix=(a,b,u)=>add(a,mul(sub(b,a),u)),norm=a=>mul(a,1/(Math.hypot(...a)||1)),path=(f,n=12)=>Array.from({length:n+1},(_,i)=>f(i/n)),rand=n=>{let a=Math.sin(n*127.1+311.7)*43758.5453;return a-Math.floor(a)};
+const fire=['#6c2b1d','#a9431a','#e56c17','#ffb43e','#ffe391'];
+const burns=t=>M.events().filter(e=>e.type==='burn'&&t>=e.time&&t<e.time+e.duration).map(e=>{let age=t-e.time,u=age/e.duration;return {...e,age,u,alpha:E(age,0,.09)*(1-E(u,.77,1)),spread:.62+.38*E(age,0,.22)}});
+function profile(i,theta){return .85+.11*Math.sin(theta*3+i*1.7)+.09*Math.sin(theta*5-i*2.4)+.04*Math.cos(theta*9+i);}
+function solid(out,p,s,col,em=0,rot){if(s.some(x=>x<=.001))return;out.push({p,s:Math.max(...s),scale:s,col,em,rot,forgeSolid:true});}
+function rod(out,a,b,w,col,em=0){let d=sub(b,a),l=Math.hypot(...d);if(l<.001)return;solid(out,mix(a,b,.5),[w,w,l],col,em,mvSwing([0,0,1],norm(d)));}
+const oldScene=sceneParticles;sceneParticles=function(){let out=oldScene();if(id==='ivasyk'&&clip!=='death'&&viewer?.W?.length){let k=I.arrowRig(),t=clock,h=I.release(),fighting=['attack','cast'].includes(clip),start=clip==='cast'?1.50:.30,loading=fighting&&t>=start&&t<h;let b=viewer.W[viewer.jidx.Bow],rest=mix(k.top,k.bottom,.5),nock=loading?k.hand:rest;if(fighting&&t>=h&&t<h+.14){let q=(t-h)/.14;nock=vfxPoint(b,0,0,-.075-.07*Math.sin(q*PI*4)*(1-q));}
+ // Actual string is attached to the limb ends; even in Canvas fallback it is visible.
+ rod(out,k.top,nock,.008,'#e7d6a1',.04);rod(out,nock,k.bottom,.008,'#e7d6a1',.04);
+ if(loading){let tip=k.tip,dir=k.dir,q=mvSwing([0,0,1],dir);rod(out,nock,sub(tip,mul(dir,.075)),.026,'#99ddd9',.22);solid(out,sub(tip,mul(dir,.040)),[.070,.061,.10],'#217e96',.42,q);solid(out,tip,[.034,.034,.064],'#e1fff8',.8,q);for(let j=0;j<4;j++){let qq=mvQmul(q,mvQeuler(0,0,j*90));let mat=mvTRS(nock,qq);solid(out,vfxPoint(mat,.029,0,.055),[.049,.017,.09],'#3d9dba',.18,qq);}}
+}
+if(id==='masha'&&clip==='cast'&&backend!=='three')for(let e of burns(clock)){let {point:p,alpha:a,age,u,spread,i}=e;if(a<.025)continue;let r=.89*spread;
+ // A coherent organic footprint: charcoal crust, thick amber interior, overlapping foam bubbles.
+ // Depth-tested low voxel layers also work with the software renderer. No cubes in flight.
+ for(let x=-8;x<=8;x++)for(let z=-6;z<=6;z++){let xx=x*.115,zz=z*.115,rr=Math.hypot(xx/(r||1),zz/(r*.86||1)),theta=Math.atan2(zz/.86,xx);if(rr>profile(i,theta))continue;let seed=i*213+x*19+z*13,edge=rr>.76,h=(.035+.085*(1-rr)+.036*rand(seed))*a,heat=rand(seed+51);solid(out,[p[0]+xx,.018+h/2,p[2]+zz],[.123,h,.123],edge?fire[0]:heat>.66?fire[2]:fire[1],edge?0:.14*a);if(!edge&&heat>.33){let b=.033+.045*rand(seed+1),rise=.5+.5*Math.sin(age*9+seed);solid(out,[p[0]+xx,.025+h+b*rise*.5,p[2]+zz],[b*1.24,b*(.45+.45*rise)*a,b*1.16],heat>.75?fire[4]:fire[3],.38*a);}}
+ // Thick splashed lobes scattered around the irregular border, then settle and cool.
+ for(let j=0;j<8;j++){let ang=j*TAU/8+i*.77,rad=r*profile(i,ang)*(.72+.18*rand(i*19+j)),x=p[0]+Math.cos(ang)*rad,z=p[2]+Math.sin(ang)*rad*.86,sz=.075+.055*rand(j+i*31);solid(out,[x,.025+.018*a,z],[sz,.033*a,sz*.86],fire[1],.13*a);}
+}
+return out;};
+// Priority rendering: every active pool gets fire and smoke before decorative trails consume the budget.
+const oldPaint=M.paint;
+window.forgeVfxV2.replace('masha',f=>{if(f.clip!=='cast'){oldPaint(f);window.r23NormalFX?.(f);return;}let count=0,max=f.small?26:48;const G=(p,r,c,a,sm=false)=>{if(a>.008&&count++<max)f.glow(p,r,c,a,sm)},R=(p,w,c,a,sm=false)=>{if(a>.008&&count++<max)f.ribbon(p,w,c,a,sm)},F=(p,x,z,c,a)=>{if(a>.008&&count++<max)f.ground(p,x,z,c,a)};
+let active=burns(f.t);for(let e of active){let p=e.point,a=e.alpha,age=e.age,i=e.i;if(a<.015)continue;F([p[0],.039,p[2]],.91*e.spread,.76*e.spread,'#ed5a16',a*.47);let x=.17*Math.sin(i*3+age*7),z=.12*Math.cos(i*2+age*8);R(path(v=>[p[0]+x+.10*Math.sin(v*5+age*8)*v,.055+v*(.47+.18*Math.sin(age*7+i)),p[2]+z+.09*Math.sin(v*4+age*5)*v]),.15,'#ff7b20',a*.92);R(path(v=>[p[0]+x+.075*Math.sin(v*5+age*8)*v,.06+v*.34,p[2]+z+.05*Math.sin(v*4+age*5)*v]),.063,'#ffe79d',a*.89);G([p[0]+.12*Math.sin(age*2+i),.34+.42*age,p[2]-.10],.27+.11*age,'#59403b',a*.47,true);}
+for(let shot of M.shots()){let u=(f.t-shot.fire)/shot.flight;if(u>=0&&u<1){let p=M.shotPos(shot,u),trail=path(k=>M.shotPos(shot,Math.max(0,u-(1-k)*.40)));R(trail,.22,'#60403a',.60,true);R(trail,.12,'#ff6921',.89);R(trail,.035,'#ffe4a0',.98);G(p,.21,'#ffac34',.85);}}
+for(let e of active.filter(e=>e.age<.48)){let p=e.point,u=e.age/.48,a=(1-u)**1.35;G([p[0],.20+.13*u,p[2]],.27+.50*u,'#ff8b22',a*.91);G([p[0],.14,p[2]],.15+.22*u,'#fff0bb',a*.85);for(let k=0;k<(f.small?3:6);k++){let ang=k*2.39996+e.i;R(path(v=>[p[0]+Math.cos(ang)*(.16+.58*u)*v,.06+(.75*u+.15)*Math.sin(v*PI*.85),p[2]+Math.sin(ang)*(.16+.58*u)*v]),.065,'#ffb74c',a*.88);}}
+let mouth=f.joint('Basket',0,.018,.39),shot=M.shots().find(s=>Math.abs(f.t-s.fire)<.16);if(mouth&&shot){let a=1-Math.abs(f.t-shot.fire)/.16;G(mouth,.25,'#ffab3a',a);G(mouth,.10,'#fff2bb',a);}
+// Floating embers continue rising from the foam until its actual expiry.
+for(let e of active){for(let j=0;j<2;j++){let v=(e.age*1.4+j*.47)%1,x=e.point[0]+.27*Math.sin(j*4+e.age*3+e.i),z=e.point[2]+.20*Math.cos(j*2+e.age*4);R([[x,.15+v*.65,z],[x+.035,.24+v*.65,z-.025]],.024,'#ffd56d',e.alpha*(1-v)*.9);}}
+});
+// Native shader: opaque irregular liquid mask with animated Voronoi foam and hot cells.
+let pool=null;const vs='varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const fs=`varying vec2 vUV;uniform float tm;uniform float power;uniform float seed;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec2 p=vUV*2.-1.;float th=atan(p.y,p.x+.0001);float rim=.85+.11*sin(th*3.+seed*1.7)+.09*sin(th*5.-seed*2.4)+.04*cos(th*9.+seed);float r=length(p);if(r>rim)discard;vec2 q=p*7.;vec2 cell=floor(q);vec2 f=fract(q);float d=9.;for(int y=-1;y<=1;y++){for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 c=cell+g;vec2 j=vec2(hash(c),hash(c+17.));vec2 v=g+.5+.28*sin(tm*4.+6.283*j)-f;d=min(d,length(v));}}float bubble=1.-smoothstep(.20,.43,d);float foam=smoothstep(.10,.29,d)*(1.-smoothstep(.31,.44,d));float edge=smoothstep(rim-.19,rim,r);vec3 col=mix(vec3(.82,.13,.025),vec3(1.,.51,.045),bubble);col=mix(col,vec3(1.,.91,.54),foam*.86);col=mix(col,vec3(.20,.035,.01),edge*.92);gl_FragColor=vec4(col,power);}`;
+function dispose(){if(!pool)return;pool.g.removeFromParent();pool.geo.dispose();for(let x of pool.meshes)x.material.dispose();pool=null;}
+const prevNative=window.magpieNativeDraw;window.magpieNativeDraw=function(T,scene,camera,renderer){prevNative?.(T,scene,camera,renderer);try{if(id!=='masha'||clip!=='cast'){if(pool)pool.g.visible=false;return;}if(!pool||pool.scene!==scene){dispose();let g=new T.Group(),geo=new T.PlaneGeometry(1,1),meshes=Array.from({length:5},()=>{let mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,toneMapped:false,uniforms:{tm:{value:0},power:{value:0},seed:{value:0}}}),m=new T.Mesh(geo,mat);m.rotation.x=-PI/2;m.renderOrder=4;g.add(m);return m;});scene.add(g);pool={g,geo,meshes,scene};}pool.g.visible=true;for(let m of pool.meshes)m.visible=false;for(let e of burns(clock)){let m=pool.meshes[e.i];if(!m)continue;m.visible=e.alpha>.01;m.position.set(e.point[0],.11+e.i*.001,e.point[2]);m.scale.set(1.78*e.spread,1.53*e.spread,1);m.material.uniforms.tm.value=e.age;m.material.uniforms.power.value=e.alpha*.92;m.material.uniforms.seed.value=e.i;}}catch(e){if(pool)pool.g.visible=false;console.warn('R2.2 foam shader',e);}};
+// Flex laminated bow limbs about their riser. Every rank-specific decoration follows the limb.
+let bowModel=MODELS.ivasyk;for(let d of [-1,1]){let n=d>0?'BowUpper':'BowLower';bowModel.joints.push({n,p:'Bow',t:[0,d*.07,0],q:[0,0,0,1],br:[0,0,0]});bowModel.baseEuler[n]=[0,0,0];for(let p of bowModel.parts)if(p.j==='Bow'&&d*p.c[1]>=.07){p.j=n;p.c=p.c.slice();p.c[1]-=d*.07;}}
+const cameraBefore=forgeCamera;forgeCamera=function(dt){if(!['masha','ivasyk'].includes(id)||!['attack','cast'].includes(clip)||trainingDistance()>3)return cameraBefore(dt);let rect=$('#viewport').getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);viewer.target=[id==='ivasyk'&&clip==='cast'?-.3:0,id==='ivasyk'?1.02:.98,trainingDistance()*.48];viewer.dist=(id==='ivasyk'?(clip==='cast'?6.5:5.7):7.6)*Math.max(1,1.04/aspect);let c=viewer._forgeCamera;if(!c){viewer._forgeCamera={t:viewer.target.slice(),d:viewer.dist};return}let k=1-Math.exp(-dt*12);c.t=c.t.map((x,j)=>x+(viewer.target[j]-x)*k);c.d+=(viewer.dist-c.d)*k;viewer.target=c.t.slice();viewer.dist=c.d;};
+for(let h of ['masha','ivasyk']){MODELS[h].meta.version='R2.2';info[h].notes+=' · R2.2: '+(h==='masha'?'густі нерівні палаючі калюжі, піна, дим і жарини протягом дії горіння.':'бокова стійка лучника, утримання натягу, фізична тятива, стріла на тятиві, відведення кисті після випуску.');}
+window.r22QA={burns,profile,arrowRig:I.arrowRig};
+})();
+
+// R2.3 mechanical contacts and oven chamber cycle.
+;(()=>{
+const M=window.mashaR1QA,I=window.ivasykR1QA,m=MODELS.masha,PI=Math.PI,C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},E=(t,a,b)=>S((t-a)/(b-a)),mix=(a,b,u)=>a.map((v,k)=>v+(b[k]-v)*u);
+function J(n,p,t){m.joints.push({n,p,t,q:[0,0,0,1],br:[0,0,0]});m.baseEuler[n]=[0,0,0]}
+function B(j,c,s,col,st=[1,3],em=0){m.parts.push({n:'R23_'+j+'_'+m.parts.length,j,c,s,col,st,em})}
+J('Breech','Basket',[0,.205,-.17]);J('ReloadLever','Basket',[.30,.105,-.13]);
+// Sliding bronze lid on rails, dark opening and wooden cycling handle.
+for(let d of [-1,1]){B('Basket',[d*.122,.209,-.13],[.033,.045,.27],'#50382c');B('Basket',[d*.122,.235,-.13],[.024,.016,.27],'#dfae64');}
+B('Basket',[0,.245,.045],[.20,.027,.22],'#2d211b');B('Breech',[0,.035,.075],[.235,.065,.185],'#995735');B('Breech',[0,.066,.075],[.208,.018,.158],'#c88a49');for(let z of [.009,.075,.141])B('Breech',[0,.076,z],[.207,.018,.025],'#e7b76b');B('Breech',[0,.086,.14],[.08,.034,.038],'#4f352a');B('ReloadLever',[0,0,0],[.065,.070,.105],'#6b4432');B('ReloadLever',[.033,.024,0],[.075,.035,.065],'#e0b367');B('ReloadLever',[.068,.035,0],[.045,.074,.135],'#83522e');
+// Static decorative ammunition was in the chamber at all times. Now it is event-driven.
+m.parts=m.parts.filter(p=>!(p.j==='Basket'&&p.n.startsWith('R2_Basket')&&Math.abs(p.c[2]-.251)<.00001));
+function pastry(out,p,r,q){let mat=mvTRS(p,q);function B(c,s,col,em=0){out.push({p:vfxPoint(mat,...c),s:Math.max(...s),scale:s,col,em,rot:q,forgeSolid:true});}for(let [y,k,h,col] of [[-.36,.69,.22,'#864827'],[-.17,.92,.19,'#c47b36'],[.01,1,.20,'#e1a34b'],[.18,.87,.19,'#e9b65e'],[.35,.61,.16,'#ffe0a2']]){let w=r*k;B([0,y*r,0],[w*1.65,h*r,w*1.65],col);for(let a of [0,PI/2,PI,PI*1.5])B([Math.cos(a)*w*.73,y*r,Math.sin(a)*w*.73],[w*.48,h*r,w*.48],col);}for(let k=-1;k<=1;k++)B([k*r*.32,r*.48,0],[r*.15,r*.055,r*.65],'#9c5527');}
+const old=sceneParticles;sceneParticles=function(){let out=old();if(id!=='masha'||clip==='death'||!viewer?.W?.length)return out;let b=viewer.W[viewer.jidx.Basket];if(!b)return out;let q=forgeQuat(b),rs=M.reloadState(clock);
+ if(clip==='attack'){if(rs.phase==='aim'||rs.phase==='ready'){pastry(out,vfxPoint(b,0,.018,.25),.115,q);}else if(rs.phase==='feed'||rs.phase==='close'){let u=rs.feed,p=mix(vfxPoint(b,0,.34,.055),vfxPoint(b,0,.018,.22),u);pastry(out,p,.115,q);}}
+ else if(clip!=='cast')pastry(out,vfxPoint(b,0,.018,.25),.115,q);
+ return out;};
+// Extra crisp pressure discharge and reload vent smoke for normal attacks only.
+const oldPaint=M.paint;const oldReplace=window.forgeVfxV2.replace; // preserve the existing cast foam renderer
+// Route standard attacks through an enhanced normal-attack painter, leaving Q untouched.
+// The R2.2 profile calls the captured M.paint; wrap sample output using registered painter via a dispatch hook below.
+window.r23NormalFX=f=>{if(f.clip!=='attack')return;let mouth=f.joint('Basket',0,.018,.39),vent=f.joint('Basket',0,.24,-.12);if(!mouth||!vent)return;let rs=M.reloadState(f.t);for(let s of M.shots()){let age=f.t-s.fire;if(age>=0&&age<.22){let u=age/.22,a=(1-u)**1.5,origin=M.origins()[s.i],p=M.shotPos(s,Math.min(1,u*.34));f.glow(origin,.19+.20*u,'#fff0bb',.90*a);f.ribbon([origin,p],.13,'#ffb341',.84*a);for(let k=0;k<3;k++){let d=(k-1)*.12;f.ribbon([origin,[origin[0]+d,origin[1]+.08,origin[2]+.32+.17*u]],.035,'#ff9b37',a*.8);}}}if(['open','feed','close'].includes(rs.phase)){let a=rs.open;f.glow([vent[0],vent[1]+.10,vent[2]],.14+.09*a,'#816455',.40*a,true);f.ribbon([vent,[vent[0]+.03,vent[1]+.24,vent[2]-.07],[vent[0]+.08,vent[1]+.38,vent[2]-.12]],.075,'#9b7c61',a*.30,true);}};
+info.masha.notes+=' · R2.3: видима перезарядка печі, механічний затвор, важіль та подача пиріжка; автоатака не залишає палаючої піни.';
+info.ivasyk.notes+=' · R2.3: окремий хват руків’я та контакт пальців із тятивою, анатомічна IK-стійка.';
+for(let h of ['masha','ivasyk'])MODELS[h].meta.version='R2.3';
+window.r23QA={reload:M.reloadState,arrowRig:I.arrowRig};
+})();
+
+;(()=>{MODELS.ivasyk.meta.version='R2.4';info.ivasyk.notes+=' · R2.4: нова стійка з опорою натягу біля правої щоки, незалежна геометрія хвату.';if(['masha','ivasyk'].includes(id))load(id);})();
 
 ;(function refreshR1Labels(){const p=document.getElementById('mobilePick');if(p)for(const h of ['masha','ivasyk']){const o=Array.from(p.options).find(x=>x.value===h);if(o)o.textContent=info[h].name+' · '+info[h].price+' золота';}const old=syncTraining;syncTraining=function(){const r=old.apply(this,arguments);if(['masha','ivasyk','kotsky'].includes(id)){const lab=document.getElementById('forgePassiveLogicV7');if(lab)lab.hidden=true;}return r;};})();
