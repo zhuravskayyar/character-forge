@@ -4885,7 +4885,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* SNIGURONKA V4.1 — hero 26, tier 2. Native model + deterministic combat preview. */
+/* SNIGURONKA V5 — hero 26, tier 2. Native model + deterministic combat preview. */
 ;(function installSnigur(){
 'use strict';
 const H='snigur';if(MODELS[H])return;
@@ -4990,14 +4990,20 @@ for(let i=0;i<8;i++){let a=(i+.5)*T/8;const n='Coat'+i;J(n,'Body',[0,-.07,0]);
 J('Sash','Body',[.13,-.06,.185]);for(let i=0;i<7;i++){B('Sash',[.01,-.035-i*.05,0],[.09,.059,.042],i%2?berry:berryLight,[1,1]);B('Sash',[.01,-.035-i*.05,.025],[.025,.021,.012],snow,[1,1]);}
 
 
-for(let d of [-1,1]){let n=d<0?'CapeL':'CapeR';J(n,'Body',[d*.18,.41,-.135]);
- for(let l=0;l<6;l++){let q=l/5,len=.91+.16*Math.sin(pi*q)-.17*q;
-  for(let k=0;k<15;k++){let f=k/14,y=-.03-len*f,x=d*(.075+.22*f+(q-.5)*(.21+.20*f)),z=-.055-.17*f-.06*(1-q),w=(.056+.038*f)*(k>11?1-.19*(k-11):1);
-   B(n,[x,y,z],[w,.078,.050],q>.72?(k%3?'#8ddaf5':'#519dcc'):q>.48?royal2:navy,[3,3],q>.72?.12:0);
-   if(q>.72&&k>8)B(n,[x+d*.023,y-.025,z-.025],[w*.58,.07,.029],k%2?'#bceeff':'#74bce6',[3,3],.17);
+
+// V5: one rear-hanging mantle, rooted at the shoulder blades. The cloth
+// is a dark, folded underlayer; crystalline edges are added by the native renderer.
+for(let d of [-1,1]){let n=d<0?'CapeL':'CapeR';J(n,'Body',[d*.105,.43,-.15]);
+ for(let k=0;k<16;k++){let f=k/15,len=.98,y=-.035-len*f,w=.19+.18*f;
+  for(let l=0;l<7;l++){let q=l/6,x=d*(.012+w*q),z=-.035-.12*f-.035*Math.cos(q*pi*2);
+   if(f>.82+.13*Math.sin(pi*q))continue;
+   B(n,[x,y,z],[w/6+.014,.074,.047],l%3===0?royal2:navy,[3,3]);
+   if(l===6)B(n,[x,y,z-.012],[.035,.069,.055],silver,[3,3]);
   }
  }
 }
+// A raised icy clasp anchors both halves to the shoulder mantle.
+for(let d of [-1,1]){diamond('Body',[d*.245,.385,.145],.08,.09,.04,silver,[3,3]);diamond('Body',[d*.245,.385,.17],.04,.05,.02,ice,[3,3],.3);}
 // Staff of dark wood, hand socket and tier-specific crown.
 J('Staff','HandR',[0,0,0]);
 for(let i=0;i<23;i++){let y=-.91+i*.078;B('Staff',[0,y,0],[.049,.085,.049],i%4?wood:woodLight);if(i%4===0)B('Staff',[0,y,.026],[.047,.022,.011],silver);}
@@ -5010,9 +5016,9 @@ for(let rank=0;rank<3;rank++){let st=ranks[rank],cy=[.85,1.02,1.10][rank];diamon
 for(let d of [-1,1])for(let k=0;k<5;k++){let y=.33-k*.064,x=d*(.10+.014*k);B('Body',[x,y,-.177],[.024,.028,.021],k%2?silver:snow,[2,3]);}
 diamond('Body',[0,.21,-.181],.10,.13,.025,silver,[2,3]);
 for(let k=0;k<7;k++)B('Body',[0,.04+k*.052,-.183],[.022,.028,.016],k%2?snow:silver,[2,3]);
-const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V4.1 · анатомічна перебудова за референсом: три окремі силуети, біла коса на плечі, хутро, візерунки, крижана мантія, дерев’яний посох зі сніжинкою; новий подих та щит. Усі числові параметри попередні.'};
+const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V5 · крижаний плащ з окремою гранованою напівпрозорою поверхнею; анатомічна перебудова за референсом: три окремі силуети, біла коса на плечі, хутро, візерунки, крижана мантія, дерев’яний посох зі сніжинкою; новий подих та щит. Усі числові параметри попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192d47"/><text x="320" y="180" text-anchor="middle" fill="#a8e8ff" font-size="36">Снігуронька</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.1.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
 const durations={idle:3.2,walk:1.05,attack:1.65,cast:3.75,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.5,death:2};
 let shieldBreak=true;
 const D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
@@ -5034,7 +5040,7 @@ function pose(t,initial=false){
  r('ArmL',-20-52*wind-36*drive,13*wind,-30-17*wind-25*drive);r('ElbowL',-36-26*wind-12*drive,0,0);r('HandL',10*drive,0,0);
  if(A==='cast'){r('ArmR',-18-75*wind-35*drive,0,24+20*wind+19*drive);r('ElbowR',-21-26*wind+9*drive,0,0);r('Staff',26+22*wind,0,-12*drive);r('ArmL',-20-64*wind-43*drive,0,-23-29*wind-19*drive);}
  if(A==='walk'){r('ArmL',22*Math.sin(a)-12,0,-17);r('ArmR',-15-7*Math.sin(a),0,17)}
- for(let i=0;i<5;i++)r('Braid'+i,2*Math.sin(a-i*.55)+wind*3-drive*7,1.5*Math.sin(a-i*.7),2*Math.sin(a-i*.4));r('Sash',4*Math.sin(a)-12*drive,0,5*Math.sin(a));for(let d of [-1,1])r(d<0?'CapeL':'CapeR',4*Math.sin(a)+18*follow,0,d*(3*Math.sin(a)+13*drive));
+ for(let i=0;i<5;i++)r('Braid'+i,2*Math.sin(a-i*.55)+wind*3-drive*7,1.5*Math.sin(a-i*.7),2*Math.sin(a-i*.4));r('Sash',4*Math.sin(a)-12*drive,0,5*Math.sin(a));for(let d of [-1,1])r(d<0?'CapeL':'CapeR',2*Math.sin(a)+12*follow+7*wind,0,d*(1.5*Math.sin(a)+7*drive));
  for(let i=0;i<8;i++){let h=(i+.5)*T/8;r('Coat'+i,(A==='walk'?3*Math.sin(a+h):.7*Math.sin(a+h))+follow*3*Math.cos(h),yaw*.05,follow*3*Math.sin(h));}
  for(let k of ['L','R']){let d=k==='L'?-1:1,ph=a+(d<0?0:pi),walk=A==='walk';r('Hip'+k,walk?24*Math.sin(ph):0,0,d*2);r('Knee'+k,walk?Math.max(0,-29*Math.sin(ph)):0,0,0);r('Foot'+k,walk?-10*Math.sin(ph):0,d*3,0);}
  if(A==='death')r('Root',0,0,-68*S(u*3));viewer._fk(0);
@@ -5056,74 +5062,102 @@ const inRadius=p=>Math.hypot(...p)<=2.8;
 function frozen(p,t){return clip==='cast'&&((inRadius(p)&&t>=freezeAt&&t<freezeEnd)||(star===3&&shieldBreak&&p[0]===0&&t>=breakAt&&t<breakAt+1.25));}
 function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});for(let p of targets()){let [x,z]=p,f=frozen(p,clock),hit=clip==='attack'&&dist()<=4&&clock>=impact()&&clock<impact()+.17,col=f?'#88cce7':hit?'#c2edff':'#a98060';box([x,.055,z],[.42,.11,.44],'#394550');box([x,.44,z],[.13,.68,.15],'#766650');box([x,.92,z],[.40,.53,.30],col);box([x,1.32,z],[.29,.28,.29],f?'#c0f1ff':'#c6af91');for(let d of [-1,1])box([x+d*.30,.92,z],[.18,.39,.22],col);box([x,1.55,z],[.44,.04,.05],'#35434a');}return out;}
 const path=(fn,n=20)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+
 window.forgeVfxV2.register(H,f=>{
  const {t,clip,star,joint,ribbon,glow,ground,small}=f;
- const tip=joint('Staff',0,[.85,1.02,1.10][star-1],0),center=[0,.90,0],target=[0,1.0,dist()];
- const layered=(p,w,a)=>{ribbon(p,w*1.65,deep,a*.42);ribbon(p,w,ice,a*.82);ribbon(p,w*.24,white,a*.95);};
- function burst(p,age,power=1){let u=age/.47;if(u<0||u>=1)return;let a=(1-u)**1.5,rr=(.10+.64*S(u))*power;glow(p,.38*power,ice,a);glow(p,.17*power,white,a);for(let i=0;i<(small?3:6);i++){let h=i*2.39996;let pts=path(k=>[p[0]+rr*k*Math.cos(h),p[1]+.5*power*Math.sin(pi*k)-.18*u,p[2]+rr*k*Math.sin(h)],9);ribbon(pts,.035*power*a,white,a*.9);}glow([p[0],.08,p[2]],.34*power,ice,.28*a);}
+ const tip=joint('Staff',0,[.85,1.02,1.10][star-1],0),target=[0,1.0,dist()],center=[0,.90,0],power=1+.13*(star-1);
+ const trail=(p,w,a)=>{ribbon(p,w*1.7,blue,a*.45);ribbon(p,w,ice,a*.82);ribbon(p,w*.24,white,a*.95);};
+ function burst(p,age,power=1){let u=age/.65;if(u<0||u>=1)return;let a=(1-u)**1.4,rr=(.10+.83*S(u))*power,hot=Math.exp(-(((u-.07)/.12)**2));
+  glow(p,.52*power,ice,a*.85);glow(p,.19*power,white,hot);ground([p[0],.045,p[2]],rr,rr,blue,.25*a);
+  for(let i=0;i<(small?4:8);i++){let h=i*2.39996;let pts=path(k=>[p[0]+rr*k*Math.cos(h),Math.max(.05,p[1]+(.25+.35*u)*Math.sin(pi*k)-.32*k*u),p[2]+rr*k*Math.sin(h)],12);ribbon(pts,.035*power*a,ice,a*.85);if(i%2===0)glow(pts.at(-1),.065,white,a*.8);}
+ }
  if(clip==='attack'){
   let rel=release(),end=impact(),v=V(),valid=dist()<=4,a=S(t/.24)*(1-S((t-rel+.10)/.15));
-  if(a>.01&&tip){glow(tip,.26,ice,a*.8);glow(tip,.09,white,a);for(let i=0;i<2;i++){let h=t*9+i*pi;layered(path(k=>[tip[0]+.16*Math.cos(h+k*3),tip[1]+.12*Math.sin(h+k*3),tip[2]-.16*k],12),.045,a*.7);}}
-  if(t>=rel&&t<=end){const origin=source(rel),dest=valid?target:[0,1,4],u=C((t-rel)/(end-rel)),arc=k=>{let p=mix(origin,dest,k),h=Math.sin(pi*k);p[1]+=(v===2?.62:.24)*h;p[0]+=(v===1?.26*Math.sin(k*T*1.5):.08)*h;return p;},p=arc(u);layered(path(k=>arc(Math.max(0,u-k*.24)),16),v===2?.12:.09,.92);glow(p,.20,ice,.85);glow(p,.065,white,1);}
-  if(valid)burst(target,t-end,1);return;
+  if(a>.01&&tip){glow(tip,.33*power,ice,a*.85);glow(tip,.11,white,a);for(let i=0;i<(small?1:2);i++){let h=t*9+i*pi;trail(path(k=>[tip[0]+.20*Math.cos(h+k*4),tip[1]+.17*Math.sin(h+k*4),tip[2]-.20*k],15),.05,a*.8);}}
+  if(t>=rel&&t<=end){const origin=source(rel),dest=valid?target:[0,1,4],u=C((t-rel)/(end-rel)),arc=k=>{let p=mix(origin,dest,k),h=Math.sin(pi*k);p[1]+=(v===2?.62:.24)*h;p[0]+=(v===1?.26*Math.sin(k*T*1.5):.08)*h;return p;},p=arc(u);
+   trail(path(k=>arc(Math.max(0,u-k*.34)),20),v===2?.15:.11,.98);glow(p,.27*power,ice,.87);glow(p,.075,white,1);
+   for(let j=0;j<(small?2:4);j++){let q=arc(Math.max(0,u-.04*j)),ang=t*15+j*2.4;q[0]+=.09*Math.cos(ang);q[1]+=.09*Math.sin(ang);glow(q,.046,white,.66);}
+  }
+  if(valid)burst(target,t-end,power);return;
  }
  if(clip!=='cast')return;
  let charge=S((t-.04)/.48)*(1-S((t-.72)/.20));
- if(charge>.01){let hand=joint('HandL',0,-.06,.06);glow(tip,.32,ice,charge);glow(hand,.18,white,charge*.9);for(let i=0;i<(small?2:4);i++){let h=t*3+i*T/4;layered(path(k=>[.42*Math.cos(h+k*1.7),.76+.85*k,.42*Math.sin(h+k*1.7)],15),.065,charge*.58);}}
-
- let age=t-freezeAt,u=age/.75;
- // Shape language: a white core of exhaled frost, curling blue stream,
- // six-point ground frost and icy impact crystals. No debug circles.
- if(u>=0&&u<1){
-  let a=(1-u)**1.15,rad=.15+2.65*S(u),mouth=joint('Head',0,-.119,.221);
-  glow(mouth,.13,white,a*.95);glow([0,.36,0],.48,ice,a*.32);
-  ground([0,.045,0],rad,rad,blue,.16*a);
+ if(charge>.01){let hand=joint('HandL',0,-.06,.06);glow(tip,.40,ice,charge);glow(hand,.22,white,charge*.9);
+  for(let i=0;i<(small?2:4);i++){let h=t*4+i*T/4;trail(path(k=>[.60*(1-.45*k)*Math.cos(h+k*2.5),.09+1.25*k,.60*(1-.45*k)*Math.sin(h+k*2.5)],19),.075,charge*.65);}
+ }
+ let age=t-freezeAt,u=age/.85;
+ // Main event first: expanding frost front and dense, tapering exhalation.
+ if(u>=0&&u<1){let a=(1-u)**1.1,rad=.15+2.65*S(u*1.4),mouth=joint('Head',0,-.119,.221),front=S(u*3.2);
+  glow(mouth,.19,white,a*.92);ground([0,.045,0],rad,rad,blue,.26*a);
   const hits=targets().filter(inRadius);
-  for(let n=0;n<hits.length;n++){let p=hits[n],dest=[p[0],.77,p[1]],front=S(u*3.1);
-   const flow=(k,d)=>{let v=k*front,q=mix(mouth,dest,v);q[0]+=d*.13*Math.sin(pi*v)+.07*Math.sin(v*12+t*7)*Math.sin(pi*v);q[1]+=.15*Math.sin(pi*v);return q};
-   let pts=path(k=>flow(k,0),24);ribbon(pts,.18,blue,a*.70);ribbon(pts,.09,ice,a*.92);ribbon(pts,.025,white,a*.94);
-   if(!small)ribbon(path(k=>flow(k,n%2?1:-1),20),.055,white,a*.58);
+  const dirs=hits.length?hits:[[0,2.8]];
+  for(let n=0;n<dirs.length;n++){let p=dirs[n],dest=[p[0],.68,p[1]];
+   const flow=(k,d)=>{let v=k*front,q=mix(mouth,dest,v);q[0]+=d*.20*v*Math.sin(v*7+t*10)+.06*Math.sin(v*13+t*7)*Math.sin(pi*v);q[1]+=.19*Math.sin(pi*v)+d*.10*v;return q};
+   trail(path(k=>flow(k,0),24),.21*power,a*.94);
+   if(!small){ribbon(path(k=>flow(k,1),22),.095,ice,a*.65);ribbon(path(k=>flow(k,-1),22),.052,white,a*.7);}
   }
-  for(let i=0;i<6;i++){let h=i*T/6+pi/6,main=k=>[rad*k*Math.cos(h),.052,rad*k*Math.sin(h)];
-   ribbon(path(main,18),.028,ice,a*.86);
-   if(!small||i%2===0){let root=main(.62);for(let d of [-1,1]){let an=h+d*.70,tip=[root[0]+rad*.23*Math.cos(an),.052,root[2]+rad*.23*Math.sin(an)];ribbon([root,tip],.019,white,a*.74);}}
+  // Ground frost branches: no decorative targeting ring.
+  for(let i=0;i<6;i++){let h=i*T/6+pi/6,main=k=>[rad*k*Math.cos(h),.052,rad*k*Math.sin(h)];ribbon(path(main,18),.038,ice,a*.9);
+   if(!small){for(let d of [-1,1]){let root=main(.6),an=h+d*.7;ribbon([root,[root[0]+rad*.23*Math.cos(an),.052,root[2]+rad*.23*Math.sin(an)]],.023,white,a*.8);}}
   }
  }
- // Frozen targets receive a distinct local mist and ice bloom. Reserve
- // the mobile budget for all targets before drawing secondary details.
- for(const p of targets()){if(!frozen(p,t))continue;let [x,z]=p,fa=Math.min(1,(freezeEnd-t)/.17);if(star===3&&shieldBreak&&p[0]===0&&t>=breakAt)fa=Math.max(fa,Math.min(1,(breakAt+1.25-t)/.17));fa=C(fa);glow([x,.66,z],.41,ice,.38*fa);ground([x,.045,z],.48,.43,ice,.28*fa);if(!small)glow([x,1.31,z],.18,white,.55*fa);}
- if(star>=2&&t>=freezeAt&&(!shieldBreak||t<breakAt)){let a=S((t-freezeAt)/.17);glow([0,.92,0],.78,ice,.15*a);}
- if(star>=2&&shieldBreak){burst(center,t-breakAt,.95);if(star===3)burst(target,t-breakAt,1.1);}
-
+ for(const p of targets()){if(!frozen(p,t))continue;let [x,z]=p,fa=C((freezeEnd-t)/.17);if(star===3&&shieldBreak&&p[0]===0&&t>=breakAt)fa=Math.max(fa,C((breakAt+1.25-t)/.17));
+  glow([x,.69,z],.49,ice,.39*fa);ground([x,.045,z],.54,.48,ice,.31*fa);
+  if(!small){let ang=t*.7;ribbon(path(k=>[x+.34*Math.cos(ang+k*4),.08+1.37*k,z+.34*Math.sin(ang+k*4)],17),.043,white,.58*fa);}
+ }
+ if(star>=2&&t>=freezeAt&&(!shieldBreak||t<breakAt)){let a=S((t-freezeAt)/.17);glow(center,.86,ice,.16*a);}
+ if(star>=2&&shieldBreak){burst(center,t-breakAt,1.3);if(star===3)burst(target,t-breakAt,1.1);}
 });
-
 // Native faceted ice, not voxel particles: a translucent spherical shield,
 // separate crystal growth on frozen targets and ballistic shards on break.
-const previousNative=window.magpieNativeDraw;let frost=null;
+const previousNative=window.magpieNativeDraw;let frost=null,iceCape=null;
+
+function disposeCape(){if(!iceCape)return;iceCape.scene.remove(iceCape.group);for(const m of iceCape.meshes){m.geometry.dispose();m.material.dispose();}iceCape=null;}
+// Dynamic triangular surface: a genuine translucent ice mantle, never a row of blue cubes.
+function drawCape(T,scene){
+ if(id!==H||star!==3||clip==='death'){if(iceCape)iceCape.group.visible=false;return;}
+ if(!iceCape||iceCape.scene!==scene){disposeCape();const group=new T.Group();scene.add(group);const meshes=[];
+  for(let d of [-1,1]){let geo=new T.BufferGeometry(),verts=new Float32Array(8*7*18);geo.setAttribute('position',new T.BufferAttribute(verts,3).setUsage(T.DynamicDrawUsage));
+   let mat=new T.MeshPhongMaterial({color:0x84d8fa,emissive:0x16416c,emissiveIntensity:.35,transparent:true,opacity:.61,depthWrite:false,side:T.DoubleSide,flatShading:true,shininess:95});
+   let mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=5;group.add(mesh);meshes.push(mesh);
+  }iceCape={scene,group,meshes};
+ }
+ iceCape.group.visible=true;
+ for(let side=0;side<2;side++){let d=side?1:-1,m=iceCape.meshes[side],arr=m.geometry.attributes.position.array,k=0,M=viewer.W[viewer.jidx[d<0?'CapeL':'CapeR']];
+  const point=(u,v)=>{let edge=.23+.31*u,inner=.028+.055*u,drop=.99+.11*Math.sin(v*pi)-.12*v,flutter=.022*Math.sin(u*7+v*5-clock*4)*u*u;
+   // At the shoulder the crystalline layer is narrow and fully attached;
+   // it widens towards the hem, where staggered facets form pointed tips.
+   return vfxPoint(M,d*(inner+(edge-inner)*v),-.03-u*drop+.055*Math.sin(v*11)*u**5,-.075-.18*u-.075*Math.sin(v*pi)+flutter);};
+  function vert(p){arr[k++]=p[0];arr[k++]=p[1];arr[k++]=p[2];}
+  for(let y=0;y<8;y++)for(let x=0;x<7;x++){let u=y/8,z=(y+1)/8,v=x/7,w=(x+1)/7,a=point(u,v),b=point(z,v),c=point(z,w),e=point(u,w);vert(a);vert(b);vert(c);vert(a);vert(c);vert(e);}
+  m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals();
+ }
+}
+
 function releaseFrost(){if(!frost)return;frost.scene.remove(frost.group);for(const g of frost.geo)g.dispose();for(const m of frost.mat)m.dispose();frost=null;}
 function frostDraw(T,scene){
  if(id!==H||clip!=='cast'){if(frost)frost.group.visible=false;return;}
  if(!frost||frost.scene!==scene){releaseFrost();const group=new T.Group();scene.add(group);
-  const sphere=new T.IcosahedronGeometry(1,2),edge=new T.EdgesGeometry(sphere,1),shardGeo=new T.OctahedronGeometry(1,0),spikeGeo=new T.ConeGeometry(1,1,5,1);
-  const shellMat=new T.MeshBasicMaterial({color:0x79dfff,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide});
-  const edgeMat=new T.LineBasicMaterial({color:0xc2f4ff,transparent:true,opacity:.30,depthWrite:false});
+  const sphere=new T.IcosahedronGeometry(1,2),edgeSource=new T.IcosahedronGeometry(1,1),edge=new T.EdgesGeometry(edgeSource,1),shardGeo=new T.OctahedronGeometry(1,0),spikeGeo=new T.ConeGeometry(1,1,5,1);
+  edgeSource.dispose();const shellMat=new T.MeshBasicMaterial({color:0x79dfff,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide});
+  const edgeMat=new T.LineBasicMaterial({color:0xc2f4ff,transparent:true,opacity:.19,depthWrite:false});
   const spikeMat=new T.MeshPhongMaterial({color:0x87d9ff,emissive:0x286caa,emissiveIntensity:.24,shininess:85,transparent:true,opacity:.72,depthWrite:false,flatShading:true});
   const shardMat=new T.MeshPhongMaterial({color:0xb8efff,emissive:0x397db9,emissiveIntensity:.45,transparent:true,opacity:.85,depthWrite:false,flatShading:true});
   const shield=new T.Group(),shell=new T.Mesh(sphere,shellMat),wire=new T.LineSegments(edge,edgeMat);shield.add(shell,wire);group.add(shield);
-  const spikes=Array.from({length:18},()=>{let m=new T.Mesh(spikeGeo,spikeMat);group.add(m);return m;});
+  const spikes=Array.from({length:24},()=>{let m=new T.Mesh(spikeGeo,spikeMat);group.add(m);return m;});
   const shards=Array.from({length:16},()=>{let m=new T.Mesh(shardGeo,shardMat);group.add(m);return m;});
   frost={scene,group,shield,shellMat,edgeMat,spikeMat,shardMat,spikes,shards,geo:[sphere,edge,shardGeo,spikeGeo],mat:[shellMat,edgeMat,spikeMat,shardMat]};
  }
  frost.group.visible=true;const t=clock,small=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches,visible=star>=2&&t>=freezeAt&&(!shieldBreak||t<breakAt);
  frost.shield.visible=visible;
- if(visible){let a=S((t-freezeAt)/.18),center=vfxPoint(viewer.W[viewer.jidx.Root],0,1.02,0);frost.shield.position.set(...center);frost.shield.scale.set(.85*a,1.04*a,.85*a);frost.shield.rotation.y=t*.28;frost.shellMat.opacity=.12+.05*Math.sin(t*5)**2;frost.edgeMat.opacity=.23+.13*Math.sin(t*3)**2;}
+ if(visible){let a=S((t-freezeAt)/.18),center=vfxPoint(viewer.W[viewer.jidx.Root],0,1.02,0);frost.shield.position.set(...center);frost.shield.scale.set(.85*a,1.04*a,.85*a);frost.shield.rotation.y=t*.28;frost.shellMat.opacity=.12+.05*Math.sin(t*5)**2;frost.edgeMat.opacity=.10+.12*Math.sin(t*3)**2;}
  for(const m of frost.spikes)m.visible=false;
- let count=0;for(const p of targets()){if(!frozen(p,t))continue;let begin=star===3&&shieldBreak&&p[0]===0&&t>=breakAt?breakAt:freezeAt,growth=Math.max(.12,S((t-begin)/.23));for(let j=0;j<(small?3:6);j++){let m=frost.spikes[count++],a=j*2.39996,h=(.51+.55*(j%3)/2)*growth,r=.30+.10*(j%2);m.visible=true;m.position.set(p[0]+Math.cos(a)*r,h*.5+.045,p[1]+Math.sin(a)*r);m.rotation.set(.16*Math.sin(a),a,.19*Math.cos(a));m.scale.set(.15*growth,h,.15*growth);}}
+ let count=0;for(const p of targets()){if(!frozen(p,t))continue;let begin=star===3&&shieldBreak&&p[0]===0&&t>=breakAt?breakAt:freezeAt,growth=Math.max(.12,S((t-begin)/.23));for(let j=0;j<(small?4:8);j++){let m=frost.spikes[count++],a=j*2.39996,h=(.63+.72*(j%4)/3)*growth,r=.25+.14*(j%2);m.visible=true;m.position.set(p[0]+Math.cos(a)*r,h*.5+.045,p[1]+Math.sin(a)*r);m.rotation.set(.16*Math.sin(a),a,.19*Math.cos(a));m.scale.set(.11*growth,h,.13*growth);}}
  const age=t-breakAt,shatter=star>=2&&shieldBreak&&age>=0&&age<.8;
  for(let j=0;j<frost.shards.length;j++){let m=frost.shards[j];m.visible=shatter&&(!small||j<8);if(!m.visible)continue;let a=j*2.39996,s=.09+.03*(j%3),r=.56+age*(1.1+(j%4)*.3),y=Math.max(.065,.65+(j%4)*.22+age*.9-2.6*age*age);m.position.set(r*Math.cos(a),y,r*Math.sin(a));m.rotation.set(a+age*7,j+age*5,age*8);m.scale.set(s*(1-age/.9),s*2.0*(1-age/.9),s*.55);}
  frost.shardMat.opacity=shatter?Math.max(0,.82*(1-age/.8)):0;
 }
-window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{frostDraw(T,scene)}catch(e){if(frost)frost.group.visible=false;console.warn('Snigur frost mesh',e)}};
+window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{drawCape(T,scene);frostDraw(T,scene)}catch(e){if(frost)frost.group.visible=false;if(iceCape)iceCape.group.visible=false;console.warn('Snigur frost mesh',e)}};
 
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
