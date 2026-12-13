@@ -3709,7 +3709,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   const small=!!mobile?.matches,budget=small?26:48,paint=profiles.get(id);
   commands=[];
   audit={hero:id,clip,star,small,budget,count:0,rejected:0,dropped:0};
-  if(!paint||!viewer||(!['attack','cast','hit'].includes(clip)&&!(id==='snigur'&&clip==='passive')))return commands;
+  if(!paint||!viewer||(!['attack','cast','hit'].includes(clip)&&!(id==='snigur'&&clip==='passive')&&!(id==='ivasyk'&&isolatedProfiles.has(id)&&['idle','walk','jump'].includes(clip))))return commands;
   const t=clock,duration=clipDuration();
   if(!(t>0&&t<duration))return commands;
   const gain=Math.min(forgeEase(t/.045),forgeEase((duration-t)/.10));
@@ -8536,7 +8536,7 @@ if(id===H)load(H);
  J('Quiver','Body',[.17,.23,-.15]);B('Quiver',[0,-.03,-.04],[.12,.33,.13],dark);B('Quiver',[0,.135,-.04],[.145,.055,.145],gold);for(let i=0;i<4;i++){B('Quiver',[(i-1.5)*.026,.19+.024*(i%2),-.04],[.018,.19,.018],wood);B('Quiver',[(i-1.5)*.026,.28+.024*(i%2),-.04],[.034,.052,.045],teal)}
  const data={...old,role:'ranged',q:'Стріла Дніпра',qt:'Живий човник стрибає на віддалену вільну клітинку. Після приземлення Івасик випускає прицільну водяну стрілу з оглушенням.',p:'Водяний вершник',pt:'Після підтвердженого приземлення короткочасно підсилює атаки. Стенд показує події, не бойовий сервер.',e2:'Посилена стріла та оглушення; оздоблений човник.',e3:'Водяний сплеск під час приземлення, магічні плавники та корона човника.',notes:'IVASYK_R1 · новий стоячий лучник, живий човник, окремі суглоби, 3 постріли, стрибок → приземлення → постріл. Native visual QA pending.'};
  info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,name:data.name,version:'R1.0',rework:'R1',archetype:'Mirana (Underlords)',deathEffect:'voxel_fracture_v1',qaPending:true}};
- const durations={idle:3,walk:1,attack:1.55,cast:5.65,hit:.65,stun:1.4,knock:1,jump:1.2,victory:2.4,death:2},D=()=>clip==='cast'?[4.35,4.95,5.65][star-1]:durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2:3.6;
+ const durations={idle:3,walk:1,attack:1.55,cast:5.65,hit:.65,stun:1.4,knock:1,jump:1.2,victory:2.4,death:2},D=()=>clip==='cast'?[4.35,4.95,5.65][star-1]:clip==='attack'?Math.max(durations.attack,release()+.18+(Math.min(dist(),4.2)+1.4)*.095+.64):durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2:3.6;
  const release=()=>clip==='cast'?1.91:[.66,.78,.88][V()],land=1.08, valid=()=>dist()<= (clip==='cast'?6:4.2),enemy=()=>[0,1.15,dist()];
  function ik(o,target,a,b,pole){let ax=norm(sub(target,o)),l=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.003,Math.hypot(...sub(target,o)))),along=(a*a-b*b+l*l)/(2*l),p=norm(sub(pole,mul(ax,dot(pole,ax)))),h=Math.sqrt(Math.max(0,a*a-along*along));return {mid:add(add(o,mul(ax,along)),mul(p,h)),end:add(o,mul(ax,l)),normal:norm(cross(ax,p))}}
  function frame(p,down,n){let y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
@@ -8562,7 +8562,7 @@ if(id===H)load(H);
  function sample(t){let W=viewer.W,P=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);return vfxPoint(viewer.W[viewer.jidx.Bow],0,0,.075)}finally{viewer.W=W;viewer.pose=P}}
  let cached=null;
  function origin(){let key=[star,clip,V(),dist()].join('/');if(cached?.key!==key||cached.viewer!==viewer)cached={key,viewer,p:sample(release())};return cached.p}
- function flight(){return .18+Math.hypot(...sub(enemy(),origin()))*.095}
+ function flight(){const target=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)];return .18+Math.hypot(...sub(target,origin()))*.095}
  function events(){if(!['cast','attack'].includes(clip))return[];let a=clip==='cast'?[{type:'landed',time:land,point:[-.92,.04,-.30],preview:true},...(star===3?[{type:'landing_splash',time:land,point:[-.92,.04,-.30],preview:true}]:[])]:[];a.push({type:'launch_arrow',time:release(),point:origin(),preview:true});if(valid())a.push({type:clip==='cast'?'arrow_stun':'hit',time:release()+flight(),point:enemy(),duration:clip==='cast'?[1.5,2.1,2.8][star-1]:0,preview:true});return a}
  function contact(){return training.enabled?events().find(e=>e.type==='hit'||e.type==='arrow_stun')||null:null}
  const priorVisual=trainingVisuals;trainingVisuals=function(){if(id!==H)return priorVisual();if(clip==='death'||(!training.enabled&&clip!=='cast'))return[];let z=dist(),stun=events().find(e=>e.type==='arrow_stun'),active=stun&&clock>=stun.time&&clock<stun.time+stun.duration;return [{c:[0,.09,z],s:[.55,.18,.49],col:'#43514c'},{c:[0,.48,z],s:[.18,.62,.18],col:'#70563b'},{c:[0,1.04,z],s:[.56,.75,.36],col:active?'#84c3c6':'#997b53'},{c:[0,1.60,z],s:[.34,.40,.34],col:active?'#c5eff0':'#bda175'}].map(b=>({p:b.c,s:b.s[0],scale:b.s,col:b.col,em:active?.08:0,forgeSolid:true}))};
@@ -8571,7 +8571,9 @@ if(id===H)load(H);
   let b=joint('Bow',0,0,0),top=joint('Bow',0,.47,-.075),bottom=joint('Bow',0,-.47,-.075),hand=joint('HandR',0,0,0);
   if(b&&top&&bottom){let aiming=['attack','cast'].includes(clip)&&t>= (clip==='cast'?1.18:.05)&&t<release(),p=aiming&&hand?hand:[b[0],b[1],b[2]-.10];R([top,p,bottom],.018,foam,.72);if(aiming){R([p,add(b,[0,0,.28])],.045,teal,.82);G(b,.14,teal,.58)}}
   if(clip==='walk'||clip==='cast'||clip==='jump'){let p=joint('Boat',0,-.10,-.3),a=clip==='cast'?bell(t,.17,.56,1.31):.58;if(p&&a>.01){for(let d of [-1,1]){R(path(u=>[p[0]+d*(.20+.40*u),Math.max(.045,p[1]-.12*u+.07*Math.sin(u*9+t*8)),p[2]-.86*u],16),.15,teal,a*.65);R(path(u=>[p[0]+d*(.20+.39*u),Math.max(.05,p[1]-.1*u),p[2]-.82*u],12),.035,foam,a*.7)}}}
-  if(clip==='cast'&&t>=land&&t<land+.75){let u=(t-land)/.75,a=(1-u)**1.4,p=[-.92,.045,-.30];F(p,.45+u*.85,.35+u*.70,deep,.55*a);F([p[0],.052,p[2]],.24+u*.69,.21+u*.55,teal,.55*a);for(let k=0;k<(small?4:8);k++){let h=k*tau/(small?4:8);R(path(s=>[p[0]+Math.cos(h)*(.20+.65*u)*s,.05+.48*Math.sin(pi*s)*Math.sin(pi*u),p[2]+Math.sin(h)*(.20+.65*u)*s],10),.075,foam,.8*a)}}
+  if(clip==='cast'&&t>=land&&t<land+.75){let u=(t-land)/.75,a=(1-u)**1.4,p=[-.92,.045,-.30],power=star===3?1.55:1;F(p,(.45+u*.85)*power,(.35+u*.70)*power,deep,.55*a);F([p[0],.052,p[2]],(.24+u*.69)*power,(.21+u*.55)*power,teal,.55*a);for(let k=0;k<(small?4:8);k++){let h=k*tau/(small?4:8);R(path(s=>[p[0]+Math.cos(h)*(.20+.65*u)*s*power,.05+.48*power*Math.sin(pi*s)*Math.sin(pi*u),p[2]+Math.sin(h)*(.20+.65*u)*s*power],10),.075,foam,.8*a)}}
+  // Visual only: the landing-powered bow charges until its authored release.
+  if(clip==='cast'&&t>=land&&t<release()&&b){let a=E(t,land,land+.18)*(1-E(t,release()-.11,release()));G(b,.22+.04*star,teal,.6*a);if(top&&bottom)R([top,b,bottom],.035,foam,.82*a);}
   if(!['attack','cast'].includes(clip))return;
   let start=origin(),goal=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)],h=release(),dt=flight(),u=C((t-h)/dt),power=clip==='cast'?1:.58;
   const pos=k=>{let p=mix(start,goal,k);p[1]+=.14*Math.sin(pi*k);return p};
@@ -8590,6 +8592,8 @@ if(id===H)load(H);
   let u=C((clock-release())/flight()),from=origin(),goal=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)],p=mix(from,goal,u),q=sub(goal,from);p[1]+=.14*Math.sin(pi*u);q[1]+=.14*pi*Math.cos(pi*u);let d=arrowKit.dir.set(...q).normalize();arrowKit.mesh.position.set(...sub(p,mul([d.x,d.y,d.z],.13)));arrowKit.mesh.quaternion.setFromUnitVectors(arrowKit.axis,d);let scale=clip==='cast'?1:.72;arrowKit.mesh.scale.set(scale,scale,scale);arrowKit.mat.uniforms.tm.value=clock;arrowKit.mat.uniforms.power.value=clip==='cast'?1:.82;arrowKit.mesh.visible=true;
  }
  const previousNative=window.magpieNativeDraw;window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{drawArrow(T,scene)}catch(e){if(arrowKit)arrowKit.mesh.visible=false;console.warn('Ivasyk R1 native water arrow',e)}};
+ // R1 removed the legacy Paddle joint. The shared death sampler remains active, but the old boat emitter must never see this rig.
+ const oldIvaVFX=ivaVFX;ivaVFX=function(){if(id===H)return;return oldIvaVFX.apply(this,arguments)};
  const oldIvaPose=ivaPose;ivaPose=function(t){if(id===H)pose(t,true);else oldIvaPose(t)};
  const oldU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return oldU.call(this,dt)};
  const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)};
@@ -8677,9 +8681,9 @@ if(id===H)load(H);
   if(mouth&&axis&&near.length){let k=Math.max(...near.map(s=>bell(t,s.fire-.28,s.fire,s.fire+.24)));G(mouth,.23,amber,k*.9);G(mouth,.10,hot,k*.9);R([mouth,add(mouth,mul(axis,.37*k))],.13,flame,.76*k);G(add(mouth,mul(axis,.18)),.25,smoke,.32*k,true)}
   for(let s of ss){let u=(t-s.fire)/s.flight;if(u>=0&&u<1){let p=shotPos(s,u),trail=path(k=>shotPos(s,Math.max(0,u-(1-k)*.38)),12);R(trail,.19,smoke,.51,true);R(trail,.085,flame,.85);R(trail,.028,hot,.88);G(p,clip==='cast'?.19:.10,amber,.94);G(p,.065,hot,.90)}}
   const impacts=events().filter(e=>['fire_impact','hit'].includes(e.type)&&t>=e.time&&t<e.time+.52);
-  for(let e of impacts){let u=(t-e.time)/.52,a=(1-u)**1.4,p=e.point;G(add(p,[0,.12,0]),.24+.52*u,flame,.84*a);G(add(p,[0,.12,0]),.11+.20*u,hot,.90*a);if(clip==='cast')F([p[0],.047,p[2]],.24+.68*u,.22+.56*u,amber,.52*a);for(let k=0;k<(small?3:6);k++){let h=k*2.39996;R(path(s=>[p[0]+Math.cos(h)*u*.65*s,Math.max(.055,p[1]+.48*Math.sin(pi*s)*u),p[2]+Math.sin(h)*u*.65*s],9),.041,hot,.70*a)}}
+  for(let e of impacts){let u=(t-e.time)/.52,a=(1-u)**1.4,p=e.point;G(add(p,[0,.12,0]),.24+.52*u,flame,.84*a);G(add(p,[0,.12,0]),.11+.20*u,hot,.90*a);if(clip==='cast')F([p[0],.047,p[2]],.24+.68*u,.22+.56*u,amber,.52*a);for(let k=0;k<(small?2:4)&&count<max-12;k++){let h=k*2.39996;R(path(s=>[p[0]+Math.cos(h)*u*.65*s,Math.max(.055,p[1]+.48*Math.sin(pi*s)*u),p[2]+Math.sin(h)*u*.65*s],9),.041,hot,.70*a)}}
   let burns=events().filter(e=>e.type==='burn'&&t>=e.time&&t<e.time+2);for(let e of burns){let u=(t-e.time)/2,a=E(u,0,.12)*(1-E(u,.77,1)),p=e.point;F([p[0],.048,p[2]],.57,.43,flame,.32*a);G([p[0],.20+.22*u,p[2]],.33,smoke,.30*a,true);if(!small||burns.length<3)R(path(k=>[p[0]+.22*Math.sin(k*7+t*6),.055+.42*k,p[2]+.16*Math.cos(k*6+t*3)],10),.12,amber,.64*a)}
-  const sc=events().find(e=>e.type==='scatter_cone');if(sc&&t>=sc.time&&t<sc.time+.60){let u=(t-sc.time)/.60,a=(1-u)**1.5,p=sc.origin;for(let k=0;k<(small?5:9);k++){let d=(k/((small?5:9)-1)-.5)*1.25,g=[d,1.05,dist()];R(path(v=>mix(p,g,Math.min(1,v*.42+u*.88)),12),.065,amber,.88*a);G(g,.13,hot,.48*a)}}
+  const sc=events().find(e=>e.type==='scatter_cone');if(sc&&t>=sc.time&&t<sc.time+.60){let u=(t-sc.time)/.60,a=(1-u)**1.5,p=sc.origin;for(let k=0;k<(small?5:9)&&count<max-3;k++){let d=(k/((small?5:9)-1)-.5)*1.25,g=[d,1.05,dist()];R(path(v=>mix(p,g,Math.min(1,v*.42+u*.88)),12),.065,amber,.88*a);G(g,.13,hot,.48*a)}}
   if(sc&&t>=sc.time&&t<sc.time+2){let a=1-E(t,sc.time+1.6,sc.time+2);for(let d of [-1,0,1]){let x=d*.52;R(path(k=>[x-.16+.32*k,1.77-.17*k,dist()+.05],8),.032,star===3?gold:flame,.7*a)}}
  }
  window.forgeVfxV2.replace(H,paint);
@@ -8703,17 +8707,8 @@ if(id===H)load(H);
  const oldSet=setClip;setClip=function(c){if(id===H){if(c!=='attack')passiveDemo=false;if(['attack','cast'].includes(c)){training.enabled=true;cache=null;scatterCache=null;viewer._forgeCamera=null;}}return oldSet(c)};
  const oldS=syncTraining;syncTraining=function(){let b=document.getElementById('mashaR1Passive');if(id!==H){if(b)b.hidden=true;return oldS()}let lab=document.getElementById('mashaPoisonLab');if(lab)lab.hidden=true;if(!b&&lab){b=document.createElement('button');b.id='mashaR1Passive';b.type='button';b.textContent='Тест P · 4 влучання';b.onclick=()=>{passiveDemo=!passiveDemo;setClip('attack')};lab.after(b)}if(b){b.hidden=false;b.classList.toggle('active',passiveDemo);b.setAttribute('aria-pressed',String(passiveDemo))}let el=$('#trainingStatus'),z=dist();$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled;let ev=events().filter(e=>e.time<=clock),hits=ev.filter(e=>e.type==='hit').length,sc=ev.some(e=>e.type==='scatter_cone'),burns=ev.filter(e=>e.type==='burn'&&clock<e.time+2).length;el.textContent=(clip==='cast'?'ГАРЯЧІ ПИРІЖКИ · '+ev.filter(e=>e.type==='artillery_shot').length+'/'+n()+' · ГОРІННЯ '+burns:clip==='attack'&&passiveDemo?'ТЕСТ P · '+hits+'/4'+(sc?' · КОНУС / AS −':''):clip==='attack'?'ВОГНЯНИЙ ПОСТРІЛ':'КОШИК-ПІЧ')+(!valid()&&['attack','cast'].includes(clip)?' · ПОЗА ДАЛЬНІСТЮ':'');el.style.color=amber;trainingContact()};
  const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,['cast','attack'].includes(clip)?Math.min(dist(),5.8)*.36:0];viewer.dist=(clip==='cast'?8.1:clip==='attack'?6.9:5.6)*Math.max(1,1.02/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
- function scene(){
-  if(!training.enabled||clip==='death')return [];
-  const z=dist(),ev=events(),out=[];
-  for(const b of dummyBoxesBase(z)){
-   const hit=ev.some(e=>['hit','fire_impact'].includes(e.type)&&clock>=e.time&&clock<e.time+.19);
-   const burn=ev.some(e=>e.type==='burn'&&clock>=e.time&&clock<e.time+e.duration);
-   const col=!b.base&&hit?'#f7b76b':!b.base&&burn?'#a76b43':b.col;
-   out.push({p:b.c,s:Math.max(...b.s),scale:b.s,col,em:hit&&!b.base?.16:0,forgeSolid:true});
-  }
-  return out;
- }
+ // Keep the R1-authored multi-target scene; a generic single dummy erased cone/burn feedback.
+ function scene(){return visual()}
  window.mashaR1QA={model:MODELS[H],pose,events,contact,duration:D,origins,shots,shotPos,dist,valid,paint,scene,passive(on){passiveDemo=!!on}};
  renderCatalog();if(id===H||new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
