@@ -6658,3 +6658,43 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  const old=setClip;setClip=function(c){note.hidden=true;note.textContent='';audit={hero:null,clip:null,events:[],commands:0,error:null};return old.apply(this,arguments);};
  window.forgeParityV8={version:8,paint,material,collect,audit:()=>({...audit}),coverage:()=>Object.keys(info).map(id=>({id,authored:!!profiles[id],realEvent:passiveHeroes.has(id),lab:!!window.forgePassiveLogicV7?.core.rules[id]}))};
 })();
+
+/* FORGE_TRAINING_LAYOUT_V9 — scoped controls outside the viewport. */
+;(function(){
+ const viewport=document.getElementById('viewport'),trainingBox=document.getElementById('dummyToggle')?.parentElement;
+ if(!viewport||!trainingBox)return;
+ const ownerByOption={'Multicast ×1':'ivan','Q · Плач царівни':'nesmiyanna','Q · Срібний зв’язок':'silverhoof'};
+ const scoped=[];
+ for(const el of Array.from(viewport.children)){
+  if(!['LABEL','SELECT'].includes(el.tagName))continue;
+  const select=el.matches('select')?el:el.querySelector('select');
+  const title=select?.options[0]?.textContent?.trim()||el.textContent.trim();
+  const owner=ownerByOption[title]||(title.includes('добивання → повтор')?'sivka':title.includes('Розбиття щита')?'snigur':null);
+  if(!owner)continue;
+  el.dataset.forgeControlOwner=owner;el.classList.add('forge-training-control');
+  if(select){select.setAttribute('aria-label',owner==='ivan'?'Кількість Multicast':'Здібність героя');}
+  scoped.push(el);
+ }
+ const section=document.createElement('section');section.className='forge-training-extra';section.hidden=true;
+ trainingBox.after(section);for(const el of scoped)section.append(el);
+ let anchor=section;
+ for(const key of ['forgePassiveLogicV7','forgeParityV8Status']){const el=document.getElementById(key);if(el){anchor.after(el);anchor=el;}}
+ const style=document.createElement('style');style.textContent=`
+ .forge-training-extra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #394739;border-radius:12px;background:#181f18;min-width:0}
+ .forge-training-extra[hidden],.forge-training-extra [hidden],#forgePassiveLogicV7[hidden],#forgeParityV8Status[hidden]{display:none!important}
+ .forge-training-control{min-width:0;max-width:100%;margin:0;position:static!important;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#c5cec1}
+ .forge-training-control select,select.forge-training-control{min-width:0;max-width:100%;min-height:44px;padding:8px 10px;color:#f4f1e7;background:#20291f;border:1px solid #46533c;border-radius:9px;font-size:13px}
+ .forge-training-control input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#e5bd79}
+ #forgePassiveLogicV7{position:static!important;min-width:0;margin:0!important;padding:12px!important;background:#181f18;border:1px solid #394739!important;border-radius:12px!important;overflow-wrap:anywhere}
+ #forgePassiveLogicV7 .controls{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0;width:100%}
+ #forgePassiveLogicV7 .controls button{flex:1 1 88px;min-width:0;min-height:44px;white-space:normal;padding:7px 10px;font-size:12px}
+ #forgePassiveLogicV7 .hint,#forgeParityV8Status{position:static!important;margin:0;line-height:1.45;overflow-wrap:anywhere}
+ #forgeParityV8Status{padding:7px 10px;border:1px solid #394739;border-radius:9px;background:#181f18}
+ @media(max-width:600px){.forge-training-extra{padding:9px}.forge-training-control{width:100%;justify-content:space-between}.forge-training-control select,select.forge-training-control{flex:1 1 160px;width:100%}}
+ `;document.head.append(style);
+ function reconcile(){let visible=0;for(const el of scoped){const owner=el.dataset.forgeControlOwner;const show=owner===id&&(owner!=='sivka'||star===3)&&(owner!=='snigur'||star>=2);el.hidden=!show;if(show)visible++;}section.hidden=visible===0;}
+ const previousSync=syncTraining;syncTraining=function(){try{return previousSync.apply(this,arguments)}finally{reconcile()}};
+ const previousLoad=load;load=function(){try{return previousLoad.apply(this,arguments)}finally{reconcile()}};
+ const previousInfo=renderInfo;renderInfo=function(){try{return previousInfo.apply(this,arguments)}finally{reconcile()}};
+ reconcile();
+})();
