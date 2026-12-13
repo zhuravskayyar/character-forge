@@ -3732,6 +3732,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    push({kind:'ribbon',pts,w,col,a,smoke});
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
+  window.forgePassiveLogicV7?.paint(context);
   if(!window.forgeTargetV5?.paint(context)){paint(context);commands=v4.decorate(id,clip,star,t,commands,budget);}
   audit.count=commands.length;
   return commands;
@@ -6288,4 +6289,164 @@ const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.qu
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
 window.silverhoofQA={model:MODELS[H],pose,scene,events,shot,source,spirit,release,hitTime,duration:D,setMode(v){if(!['q','w','e','r'].includes(v))throw Error('invalid mode');mode=v;select.value=v;cache.clear()}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
+})();
+
+/* FORGE_PASSIVE_LOGIC_V7: deterministic explicit passive QA inside the existing studio. */
+;(function(){
+ const core=(function createPassiveCore(){
+ 'use strict';
+ // Prototype parameters are intentionally separate from published hero balance.
+ const rules={
+  fox:{label:'Хитра лиска',clip:'hit',event:'incoming_attack',chance:[.10,.15,.20],preview:true},
+  kolobok:{label:'Не впіймаєш',clip:'hit',event:'incoming_attack',chance:[.10,.18,.25],speed:.25,duration:1.5,preview:true},
+  hare:{label:'Прудкі лапи',clip:'hit',event:'incoming_attack',chance:[.15,.22,.30],grace:.6,preview:true},
+  vovkulaka:{label:'Лікування від кровотечі',clip:'attack',event:'attack_hit',heal:.25,preview:true},
+  bull:{label:'Смоляний панцир',clip:'hit',event:'incoming_damage',reduction:[.12,.18,.24],preview:true},
+  domovyk:{label:'Господар на обійсті',clip:'hit',event:'ally_damage',reduction:[.10,.15,.20],radius:1.5,preview:true},
+  ivasyk:{label:'З човника',clip:'attack',event:'attack_hit',bonus:.20,rangeFraction:.75,preview:true},
+  duckhealer:{label:'Тиха помічниця',clip:'cast',event:'regen_tick',regen:[4,8,12],radius:1.5,preview:true},
+  emelia:{label:'Розпечений замах',clip:'attack',event:'attack_hit',interval:4,cleave:[.35,.45,.55],preview:true},
+  pike:{label:'Морозний сплеск',clip:'attack',event:'attack_hit',slow:[.10,.15,.20],duration:2,preview:true},
+  snigur:{label:'Морозна аура',clip:'cast',event:'aura_scan',slow:[.10,.15,.20],radius:[2.4,2.4,3.0],preview:true},
+  mykyta:{label:'Майстер ілюзій',clip:'cast',event:'copied_cast',amp:[.10,.15,.20],mana:10,preview:true},
+  hedgehog:{label:'Колюча спина',clip:'hit',event:'incoming_damage',rear:[.20,.30,.40],side:[.10,.15,.20],threshold:.20},
+  greywolf:{label:'Вовча хватка',clip:'attack',event:'attack_hit',gain:[3,4,5]},
+  crayfish:{label:'Їдка отрута',clip:'attack',event:'attack_hit',duration:3.5,slow:[.15,.20,.25]},
+  sirko:{label:'Охоронець',clip:'hit',event:'ally_damage',radius:[1.9,2.1,2.65],externalAmount:true},
+  mouse:{label:'Дрібна здобич',clip:'attack',event:'attack_hit',externalAmount:true}
+ };
+ const initial=()=>({seen:{},lastTime:-Infinity,stacks:0,charge:0,cooldownUntil:0,marks:{},quills:{}});
+ const finite=(v,d=0)=>Number.isFinite(v)?v:d,nonneg=v=>Math.max(0,finite(v)),ratio=v=>Math.max(0,Math.min(1,finite(v)));
+ function apply(hero,rank,prior,event){
+  const rule=rules[hero],S=rank-1,t=event.time;
+  if(!rule||![1,2,3].includes(rank)||!Number.isFinite(t)||t<0||typeof event.id!=='string'||!event.id||typeof event.target!=='string'||!event.target||!prior||t<prior.lastTime)return {state:prior,events:[],reason:'invalid'};
+  if(Object.prototype.hasOwnProperty.call(prior.seen,event.id))return {state:prior,events:[],reason:'duplicate'};
+  const state={...prior,seen:{...prior.seen,[event.id]:true},lastTime:t,marks:{...prior.marks},quills:{...prior.quills}},events=[];
+  const emit=(kind,extra={})=>events.push({type:kind,hero,time:t,target:event.target,source:event.source||'self',provisional:!!rule.preview,...extra});
+  // Cleansing and expiry are separate from Break, which prevents new passive procs.
+  for(const key of Object.keys(state.marks))if(state.marks[key].until<=t)delete state.marks[key];
+  if(event.type==='cleanse'){delete state.marks[event.target];return {state,events,reason:'cleanse'};}
+  if(event.dead||event.break){return {state,events,reason:event.dead?'dead':'break'};}
+  const hit=event.confirmed===true&&event.miss!==true&&!event.recursive,damage=nonneg(event.damage),distance=finite(event.distance,Infinity);
+  if(hero==='fox'||hero==='kolobok'||hero==='hare'){
+   const eligible=hero!=='hare'||event.moving===true||(rank===3&&Number.isFinite(event.sinceStop)&&event.sinceStop>=0&&event.sinceStop<=rule.grace);
+   if(event.type==='incoming_attack'&&event.confirmed===true&&!event.miss&&eligible&&Number.isFinite(event.roll)&&event.roll>=0&&event.roll<rule.chance[S]){
+    emit('dodge',{target:'self',prevented:damage});if(hero==='kolobok'&&rank===3)emit('speed_buff',{target:'self',amount:rule.speed,duration:rule.duration});
+   }
+  }else if(hero==='vovkulaka'){
+   if(event.type==='attack_hit'&&hit&&rank===3&&finite(event.bleedUntil,-1)>t){const amount=Math.min(damage*rule.heal,nonneg(event.missingHP));if(amount>0)emit('bleed_lifesteal',{target:'self',amount});}
+  }else if(hero==='bull'){
+   if(event.type==='incoming_damage'&&hit&&event.damageType==='physical'&&event.direction==='rear'&&damage>0)emit('resin_mitigation',{target:'self',amount:damage*rule.reduction[S]});
+  }else if(hero==='domovyk'){
+   if(event.type==='ally_damage'&&hit&&event.ally===true&&event.target!=='self'&&event.damageType==='magic'&&distance<=rule.radius&&damage>0)emit('hearth_mitigation',{amount:damage*rule.reduction[S]});
+  }else if(hero==='ivasyk'){
+   if(event.type==='attack_hit'&&hit&&event.allianceRank===3&&finite(event.range)>0&&distance<=event.range&&distance>=event.range*rule.rangeFraction&&damage>0)emit('long_range_bonus',{amount:damage*rule.bonus});
+  }else if(hero==='duckhealer'){
+   if(event.type==='regen_tick'&&event.confirmed===true&&(event.target==='self'||rank===3&&event.ally===true&&distance<=rule.radius)){
+    let amount=Math.min(nonneg(event.missingHP),rule.regen[S]*nonneg(event.dt));if(amount>0)emit('regen',{amount});
+   }
+  }else if(hero==='emelia'){
+   if(event.type==='attack_hit'&&hit&&damage>0&&t>=state.cooldownUntil){
+    state.cooldownUntil=t+rule.interval;for(const target of [...new Set(event.cleaveTargets||[])])if(typeof target==='string'&&target&&target!==event.target&&target!=='self')emit('ember_cleave',{target,amount:damage*rule.cleave[S],readyAt:state.cooldownUntil});
+   }
+  }else if(hero==='pike'){
+   if(event.type==='attack_hit'&&hit){state.marks[event.target]={until:t+rule.duration,amount:rule.slow[S]};emit('frost_slow',{amount:rule.slow[S],duration:rule.duration});}
+  }else if(hero==='snigur'){
+   if(event.type==='aura_scan'&&event.ally===false&&event.target!=='self'){
+    const inside=distance<=rule.radius[S];if(inside&&!state.marks[event.target]){state.marks[event.target]={until:Infinity,amount:rule.slow[S]};emit('aura_enter',{amount:rule.slow[S]});}
+    else if(!inside&&state.marks[event.target]){delete state.marks[event.target];emit('aura_exit');}
+   }
+  }else if(hero==='mykyta'){
+   if(event.type==='copied_cast'&&event.confirmed===true&&!event.recursive&&damage>0)emit('copied_amp',{amount:damage*rule.amp[S]});
+   if(event.type==='enemy_cast'&&rank>=2&&event.confirmed===true&&!event.recursive&&event.nearby===true){let amount=Math.min(rule.mana,nonneg(event.missingMana));if(amount>0)emit('enemy_cast_mana',{target:'self',amount});}
+  }else if(hero==='hedgehog'){
+   if(event.type==='incoming_damage'&&hit&&damage>0&&event.direction!=='front'){
+    const reduction=event.direction==='rear'?rule.rear[S]:event.direction==='side'?rule.side[S]:0,net=damage*(1-reduction);
+    if(reduction>0)emit('spine_mitigation',{target:'self',amount:damage-net});
+    if(event.direction==='rear'&&finite(event.maxHP)>0){
+     state.charge+=net;const threshold=event.maxHP*rule.threshold;
+     const count=Math.floor((state.charge+1e-8)/threshold);if(count){state.charge=Math.max(0,state.charge-count*threshold);emit('quill_counter',{target:'self',count});}
+    }
+   }
+   if(event.type==='quill_hit'&&hit){const old=state.quills[event.target]||0,amount=[25,45,80][S]+old*[15,25,40][S];state.quills[event.target]=Math.min(5,old+1);emit('quill_stack',{amount,stacks:state.quills[event.target]});}
+  }else if(hero==='greywolf'){
+   if(event.type==='attack_hit'&&hit){state.stacks++;emit('essence_stack',{target:'self',stacks:state.stacks,attackBonus:state.stacks*rule.gain[S],attackSpeedPoints:state.stacks*rule.gain[S]});}
+  }else if(hero==='crayfish'){
+   if((event.type==='attack_hit'||event.type==='ability_hit')&&hit){state.marks[event.target]={until:t+rule.duration,amount:rule.slow[S]};emit('poison',{duration:rule.duration,amount:rule.slow[S]});}
+   if(event.type==='target_death'&&state.marks[event.target]){delete state.marks[event.target];if(!event.recursive)emit('poison_death_burst',{amount:nonneg(event.atk)*1.2});}
+  }else if(hero==='sirko'){
+   if(event.type==='ally_damage'&&hit&&event.ally===true&&event.target!=='self'&&distance<=rule.radius[S]&&finite(event.appliedReduction)>0)emit('guardMitigation',{amount:Math.min(damage,event.appliedReduction)});
+  }else if(hero==='mouse'){
+   if(event.type==='attack_hit'&&hit&&event.isolated===true){emit('isolatedBonus',{amount:nonneg(event.appliedBonus)});if(event.allianceRank>=3){let amount=Math.min(10,nonneg(event.targetMana),nonneg(event.missingMana));if(amount>0)emit('manaSteal',{target:'self',amount});}}
+  }
+  return {state,events,reason:events.length?'proc':'condition'};
+ }
+ function scenario(hero,rank,mode,t){
+  const r=rules[hero];if(!r)return [];
+  const yes=mode!=='no',event={id:'preview-1',type:r.event,time:t,source:'self',target:'enemy',confirmed:true,miss:false,break:mode==='break',damage:160,damageType:'physical',roll:yes?0:.99,moving:yes,sinceStop:99,bleedUntil:yes?t+3:0,missingHP:100,direction:yes?'rear':'front',ally:false,distance:yes?1:9,range:4,allianceRank:yes?3:1,dt:1,cleaveTargets:yes?['enemy2','enemy3']:[],maxHP:600,appliedReduction:yes?24:0,appliedBonus:yes?30:0,isolated:yes,targetMana:50,missingMana:30,atk:80};
+  if(hero==='domovyk'||hero==='sirko')Object.assign(event,{target:'ally',ally:true,damageType:'magic'});
+  if(hero==='ivasyk')event.distance=yes?3.4:1;
+  if(hero==='duckhealer')Object.assign(event,{target:yes?'self':'ally',ally:false,missingHP:yes?100:0});
+  if(hero==='emelia'||hero==='pike'||hero==='mykyta'||hero==='greywolf'||hero==='crayfish'||hero==='mouse')event.miss=!yes;
+  if(hero==='mykyta'&&!yes)event.recursive=true;
+  if(hero==='vovkulaka'&&!yes)event.bleedUntil=0;
+  if(hero==='hedgehog')event.damage=yes?240:160;
+  return [event];
+ }
+ return {rules,initial,apply,scenario};
+})();
+
+ const panel=document.createElement('div'), label=document.createElement('p'), controls=document.createElement('div'), output=document.createElement('p');
+ panel.id='forgePassiveLogicV7';panel.hidden=true;panel.style.cssText='margin:10px 0;padding:9px;border:1px solid #59634e;border-radius:8px;';label.className='hint';output.className='hint';controls.className='controls';panel.append(label,controls,output);
+ let session=null;
+ const names={dodge:'Ухилення',speed_buff:'Прискорення',bleed_lifesteal:'Лікування',resin_mitigation:'Смоляний захист',hearth_mitigation:'Захист сусіда',long_range_bonus:'Бонус дальності',regen:'Регенерація',ember_cleave:'Вогняний розтин',frost_slow:'Морозне уповільнення',aura_enter:'Вхід в ауру',aura_exit:'Вихід з аури',copied_amp:'Посилення копії',enemy_cast_mana:'Мана',spine_mitigation:'Колюча спина',quill_counter:'Автозалп',essence_stack:'Стак хватки',poison:'Отрута',guardMitigation:'Захист союзника',isolatedBonus:'Бонус ізоляції',manaSteal:'Крадіжка мани'};
+ function result(t,duration){
+  if(!session||session.hero!==id||session.rank!==star||session.clip!==clip)return null;
+  const at=duration*.35;if(t<at)return {events:[],reason:'waiting',at};
+  let state=core.initial(),events=[],reason='condition';
+  for(const e of core.scenario(id,star,session.mode,at)){const r=core.apply(id,star,state,e);state=r.state;events.push(...r.events);reason=r.reason;}
+  return {state,events,reason,at};
+ }
+ function update(){
+  const rule=core.rules[id];panel.hidden=!rule;if(!rule)return;
+  label.textContent='P · '+rule.label+(rule.preview?' · тестові параметри, не баланс гри':' · контрольний сценарій');
+  const r=result(clock,clipDuration());
+  if(!r){output.textContent='Вибери сценарій: спрацювання, невиконана умова або Break.';return;}
+  if(r.reason==='waiting'){output.textContent='Очікування бойової події';return;}
+  if(!r.events.length){output.textContent=r.reason==='break'?'BREAK · пасивку заблоковано':'P · не спрацювала (умова не виконана або ранг недостатній)';return;}
+  output.textContent=r.events.map(e=>{let amount=e.amount===undefined?'':e.type==='frost_slow'||e.type==='aura_enter'?' '+Math.round(e.amount*100)+'%':' '+Math.round(e.amount*10)/10;return (names[e.type]||e.type)+amount+(e.count?' ×'+e.count:'')+(e.stacks?' · '+e.stacks+' стак':'');}).join(' · ');
+ }
+ function start(mode){
+  const rule=core.rules[id];if(!rule)return;
+  training.enabled=true;training.cache='';setClip(rule.clip);
+  session={hero:id,rank:star,clip:clip,mode};clock=0;paused=false;
+  const pause=document.querySelector('#pause');if(pause)pause.textContent='Пауза';syncTraining();update();
+ }
+ for(const [mode,title] of [['proc','Тест P'],['no','Без P'],['break','Break']]){
+  const button=document.createElement('button');button.type='button';button.textContent=title;button.onclick=()=>start(mode);controls.append(button);
+ }
+ document.querySelector('#trainingStatus')?.parentElement?.append(panel);
+ const prevLoad=load;load=function(n){session=null;const r=prevLoad.apply(this,arguments);update();return r;};
+ const prevClip=setClip;setClip=function(c){session=null;const r=prevClip.apply(this,arguments);update();return r;};
+ const prevSync=syncTraining;syncTraining=function(){const r=prevSync.apply(this,arguments);update();return r;};
+ const prevInfo=renderInfo;renderInfo=function(){const r=prevInfo.apply(this,arguments);update();return r;};
+ const sat=x=>Math.max(0,Math.min(1,x)),valid=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+ function paint(f){
+  const r=result(f.t,f.duration);if(!r)return;
+  const root=f.joint('Root')||[0,.05,0],self=[root[0],Math.max(.7,root[1]+.65),root[2]];
+  const z=trainingDistance(),enemy=[0,1.05,z];
+  for(const e of r.events){
+   const age=f.t-e.time,life=Math.min(.48,f.duration-e.time),u=age/life,k=1-u;if(u<0||u>=1||!valid(enemy))continue;
+   const p=e.target==='self'?self:e.target==='enemy2'?[-.65,.95,z+.25]:e.target==='enemy3'?[.65,.95,z+.25]:enemy;
+   const heal=['bleed_lifesteal','regen','hearth_mitigation','guardMitigation'].includes(e.type),ice=['aura_enter','frost_slow','manaSteal','enemy_cast_mana'].includes(e.type),violet=['dodge','copied_amp'].includes(e.type);
+   const color=heal?'#6bf6ad':ice?'#73dfff':violet?'#c986ff':'#ffb65e',light=heal?'#dcffe8':ice?'#efffff':violet?'#fff0ff':'#fff4cd';
+   f.glow(p,.44*k,light,.98*k);
+   for(let i=0;i<3;i++){const a=i*2.094+u*5,pts=Array.from({length:15},(_,j)=>{let v=j/14,rad=.24+.39*Math.sin(Math.PI*v),theta=a+v*1.6;return [p[0]+Math.cos(theta)*rad,Math.max(.06,p[1]-.34+v*.93),p[2]+Math.sin(theta)*rad];});f.ribbon(pts,.085*k,color,.80*k);f.ribbon(pts,.024*k,light,.94*k);}
+   if(e.target!=='self'&&['hearth_mitigation','guardMitigation','long_range_bonus'].includes(e.type)){
+    const pts=Array.from({length:16},(_,i)=>{let v=i/15;return [self[0]+(p[0]-self[0])*v,self[1]+(p[1]-self[1])*v+.35*Math.sin(v*Math.PI),self[2]+(p[2]-self[2])*v];});f.ribbon(pts,.09*k,color,.76*k);
+   }
+  }
+ }
+ window.forgePassiveLogicV7={version:7,core,paint,result:()=>result(clock,clipDuration()),coverage:()=>Object.keys(info).map(id=>({id,lab:!!core.rules[id],passive:info[id].p||'',provisional:!!core.rules[id]?.preview}))};
+ update();
 })();
