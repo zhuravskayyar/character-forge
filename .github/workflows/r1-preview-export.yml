@@ -1,0 +1,34 @@
+name: R1 offline preview export
+on:
+  push:
+    branches: [preview-r1-ivasyk-masha]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble offline HTML
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html=Path('docs/index.html').read_text(encoding='utf-8')
+          js=Path('docs/studio-ui.js').read_text(encoding='utf-8')
+          css=Path('docs/studio-ui.css').read_text(encoding='utf-8')
+          assert 'IVASYK_R1_ISOLATED' in js and 'MASHA_R1_ISOLATED' in js
+          html=html.replace('<link rel="stylesheet" href="./studio-ui.css?v=2" data-forge-ui>', '<style data-forge-ui>'+css+'</style>')
+          html=html.replace('<script src="./studio-ui.js?v=9" data-forge-ui></script>','<script data-forge-ui>'+js+'</script>')
+          html=html.replace("get('hero'):'zmey');raf=requestAnimationFrame(frame);","get('hero'):'ivasyk');raf=requestAnimationFrame(frame);")
+          html=html.replace('<div class="live" id="rendererLabel">WebGL</div>', '<nav><button onclick="load(\'ivasyk\')">Івасик R1</button> <button onclick="load(\'masha\')">Шапочка R1</button></nav><div class="live" id="rendererLabel">WebGL</div>')
+          assert './studio-ui.js?v=9' not in html and './studio-ui.css?v=2' not in html
+          # Original Forge has its built-in WebGL fallback; optional Three.js can be used online.
+          Path('CHEES-Forge-R1-Offline.html').write_text(html,encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CHEES-Forge-R1-Offline
+          path: CHEES-Forge-R1-Offline.html
+          retention-days: 7
