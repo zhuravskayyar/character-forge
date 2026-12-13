@@ -41,3 +41,46 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 
 ## Acceptance
 Compare all three ranks with the same camera and scale. For each hero inspect idle/walk/attack/Q/hit/death, rear/side/3/4, miss/near/far and passive proc/no-proc/Break where implemented. Use native Three.js screenshots, not a simplified demo. Capture a matching second pass after corrections. Budget: 26/48 additional commands. Separate source validation, runtime validation and human visual approval. No hero is visually approved until the images have been inspected. Never compensate for weak attacks by hiding the model behind excessive effects.
+
+## Actual visual review — V8 → V8.1
+
+Native Three.js capture, not a mock. First pass: [49106440670](https://github.com/zhuravskayyar/character-forge/actions/runs/49106440670), 2,688 sampled frames, 0 scenario exceptions, external-resource routing generated console failures (test was corrected to record intentional aborts and fail required resources). First and second mobile passes were visually compared for all 32 heroes at ★3 attack and cast. This is an observation of selected frames, not a full video/animation grade.
+
+V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777](https://github.com/zhuravskayyar/character-forge/actions/runs/49107002777): both mobile shards passed, 1,303 sampled frames, 192 attack/cast captures (32 × 3 × 2), 0 scenario failures, 0 unexpected console errors, every sampled attack/cast profile produced VFX. Desktop run still in progress at time of writing. Screenshots of ★1/★2 and all other desktop clips exist as QA artifacts; full visual inspection of those is not claimed.
+
+| Hero | Visual observation at ★3 after V8.1 | Remaining priority |
+|---|---|---|
+| zmey | Distinct multi-head fire | Confirm all secondary-head contacts |
+| vovkulaka | Strong claw arc; selected Q frame late/quiet | Review leap/roar and bleed-heal proc sequence |
+| mouse | Readable crystal slash; Q selected frame subdued | Crystal travel/impact and mana transfer |
+| hare | Strong blue slash, afterimage visible | Keep leap trail and actual dodge distinct |
+| frog | Small figure and weak attack impact at selected frame | Stronger projectile silhouette and camera fit |
+| crayfish | Bright poison/contact and burrow ground rupture | Full underground/exit sequence, no persistent marks |
+| goats | Ring removal visible; compact swarm | Summon impact still modest; spread/camera and early spawn shots |
+| bull | Stronger mace arc; Q resin stays low | Improve viscosity/readability without circles |
+| fox | Improved purple attack and visible astral Q | Actual dodge runtime not connected |
+| ramrider | Good weapon contact; Q still has native overlapping ground curves | Remove remaining technical-looking geometry in native pass |
+| sirko | Strong hammer arc, recipient protection visible | Check guard scenario and ward overdraw |
+| ivasyk | Clear water release; relatively small basic projectile | More readable projectile flight |
+| kolobok | Clearly visible new rapier trail and less obstructed model | Q still too thin in sampled mobile frame; rolling silhouette/energy |
+| duckhealer | Model visible again; green heal targets | Some ring-like native accents remain; check actual regen |
+| masha | Green poison visible and ground marker removal improved | Verify every poison tick/expiry and no residual old rings |
+| hedgehog | Q quills visible; paw attack still comparatively subdued | Stronger motion arc and actual passive auto-Q |
+| magpie | Chain/cross style clear, attack contact restrained | More distinct ranged attack flight |
+| ryaba | Stronger beak attack, hatch area partially outside shot | Frame summons and visualize boosted chick hits |
+| kotsky | Clear fencing and spectral fear | Native purple boundary still visible in Q; replace with organic field |
+| greywolf | Readable leap; normal hit less strong | Sharpen claw/bite distinction and stack cue |
+| mavka | Restrained attack; recipient-only heal visible | Maintain elegance, strengthen projectile silhouette |
+| domovyk | Staff/ward visible; compact target no longer oversized | Check staff-to-target contact at near distance |
+| mykyta | Giant dummy removed, copied magic clearly visible | More visible basic projectile flight |
+| emelia | Giant dummy removed, sword and stove clearly visible | Reduce excess white at peak, actual cleave trigger |
+| pike | Frost chain reads, single shot small | Stronger projectile silhouette and orientation |
+| ivan | Very bright Fireblast | Reduce clipping/overexposure; separate repeat |
+| sivka | Q and spatial burst read; basic hoof contact small | Distinguish normal strike vs Greater Bash |
+| snigur | Strong frost attack and shield | Preserve face/silhouette under bright effect |
+| dereza | Strong axe arc, almost overexposed | Tone down core to preserve shape |
+| nesmiyanna | Visible spectral attack and Q | Inspect R spirits returning/heal |
+| sumy_twins | Distinct temporal orb and visible twin | Check actual echo hits and glitch in all ranks |
+| silverhoof | Clear silver projectile and tether | Check actual E resonance and linked recipient |
+
+Status remains QA COMMIT, not PUBLISHED VERIFIED. The studio dummy size change affects training-target geometry only; no game balance parameters changed. Ten heroes without real event adapters remain V7 lab-only. Equal quality is not certified until the residual issues and all full-resolution clips are reviewed and fixed.
