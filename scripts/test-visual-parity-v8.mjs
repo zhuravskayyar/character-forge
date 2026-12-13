@@ -1,0 +1,88 @@
+// Real Character Forge Three.js render; no separate demo or substitute renderer.
+import { chromium } from 'playwright';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+const docs=fileURLToPath(new URL('../docs/',import.meta.url));
+const three=process.env.THREE_JS||path.resolve('node_modules/three/build/three.min.js');
+const shard=Number(process.env.SHARD||0),shards=Number(process.env.SHARDS||1);
+const mobile=process.env.MOBILE==='1';
+const dir=path.resolve('qa-screenshots','parity-'+(mobile?'mobile':'desktop')+'-'+shard);
+await fs.mkdir(dir,{recursive:true});
+await fs.access(three);
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+let errors=[],report={shard,shards,mobile,roster:[],frames:0,failures:[],results:[]};
+page.on('pageerror',e=>errors.push(String(e)));
+page.on('console',m=>{if(m.type()==='error'||/Forge parity V8|shader error|THREE.WebGLProgram/i.test(m.text()))errors.push(m.text());});
+const origin='http://127.0.0.1';
+await page.route('**/*',route=>{
+ const u=new URL(route.request().url());
+ if(u.href==='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js')return route.fulfill({path:three,contentType:'application/javascript'});
+ if(u.origin===origin&&/^\/[\w.-]+\.(?:html|css|js)$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1))});
+ return route.abort();
+});
+try{
+ await page.goto(origin+'/index.html?hero=zmey',{waitUntil:'load'});
+ await page.waitForFunction(()=>window.forgeParityV8?.version===8);
+ const init=await page.evaluate(()=>{cancelAnimationFrame(raf);paused=true;auto=false;return {backend,roster:Object.keys(info).sort(),profiles:window.forgeVfxV2.ids().sort(),coverage:window.forgeParityV8.coverage()};});
+ assert.equal(init.backend,'three','Native Three.js required');
+ assert.deepEqual(init.roster,init.profiles);
+ report.roster=init.roster;report.coverage=init.coverage;
+ const selected=init.roster.filter((_,i)=>i%shards===shard);
+ for(const hero of selected){
+  for(const rank of [1,2,3]){
+   const actions=mobile?['attack','cast']:['idle','walk','attack','cast','hit','death'];
+   for(const action of actions){
+    try{
+     const result=await page.evaluate(({hero,rank,action,mobile})=>{
+      cancelAnimationFrame(raf);load(hero);document.querySelector('#stars [data-star="'+rank+'"]').click();training.enabled=true;training.preset='near';training.cache='';setClip(action);paused=true;auto=false;state.yaw=43;viewer._forgeCamera=null;
+      if(id!==hero||star!==rank)throw Error('wrong hero/rank');
+      const d=clipDuration(),samples=['attack','cast','hit'].includes(action)?[.18,.34,.49,.64,.79]:[.42],frames=[];
+      for(const u of samples){
+       const t=d*u;seekTo(t);sceneParticles();
+       const commands=window.forgeVfxV2.commands(),audit=window.forgeVfxV2.audit(),v8=window.forgeParityV8.audit();
+       if(audit.rejected!==0||commands.length>(mobile?26:48))throw Error('invalid VFX '+JSON.stringify(audit));
+       if(v8.hero===hero&&v8.clip===action&&v8.error)throw Error(v8.error);
+       if(commands.some(c=>{let pts=c.kind==='ribbon'?c.pts:[c.p];return !pts?.every(p=>p?.length===3&&p.every(Number.isFinite)&&p[1]>=0)||!Number.isFinite(c.a)||c.a<=0||c.a>1}))throw Error('invalid VFX points');
+       frames.push({t,commands:commands.length,parity:audit.parity||0,events:v8.hero===hero&&v8.clip===action?v8.events:[]});
+      }
+      const chosen=frames.reduce((a,b)=>(b.parity+b.commands*.2)>(a.parity+a.commands*.2)?b:a);
+      seekTo(chosen.t);frame(performance.now());cancelAnimationFrame(raf);
+      return {duration:d,frames,chosen};
+     },{hero,rank,action,mobile});
+     report.frames+=result.frames.length;
+     report.results.push({hero,rank,action,...result});
+     const clipBox=await page.locator('#viewport').boundingBox();
+     if(!clipBox||clipBox.width<10||clipBox.height<10)throw Error('empty viewport');
+     await page.screenshot({clip:clipBox,path:path.join(dir,hero+'-'+rank+'-'+action+'-3q.png')});
+     if(!mobile&&action==='idle')for(const [angle,label] of [[90,'side'],[180,'rear']]){
+      await page.evaluate(a=>{state.yaw=a;viewer._forgeCamera=null;frame(performance.now());cancelAnimationFrame(raf);},angle);
+      await page.screenshot({clip:clipBox,path:path.join(dir,hero+'-'+rank+'-'+action+'-'+label+'.png')});
+     }
+    }catch(e){report.failures.push({hero,rank,action,error:String(e)});console.error(hero,rank,action,String(e));}
+   }
+   if(!mobile){
+    try{
+     const p=await page.evaluate(({hero,rank})=>{
+      const rule=window.forgePassiveLogicV7?.core.rules[hero];if(!rule)return null;
+      const btn=document.querySelector('#forgePassiveLogicV7 button');if(!btn)return null;
+      load(hero);document.querySelector('#stars [data-star="'+rank+'"]').click();btn.click();paused=true;auto=false;state.yaw=43;
+      seekTo(clipDuration()*.40);frame(performance.now());cancelAnimationFrame(raf);
+      const r=window.forgePassiveLogicV7.result();return {reason:r?.reason,events:r?.events||[]};
+     },{hero,rank});
+     if(p){report.results.push({hero,rank,action:'passive-lab',...p});const box=await page.locator('#viewport').boundingBox();await page.screenshot({clip:box,path:path.join(dir,hero+'-'+rank+'-passive-lab.png')});}
+    }catch(e){report.failures.push({hero,rank,action:'passive-lab',error:String(e)});}
+   }
+  }
+  console.log('captured',hero);
+ }
+}finally{
+ report.console=errors;
+ await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2));
+ await browser.close();
+}
+console.log(JSON.stringify({heroes:report.roster.length,frames:report.frames,failures:report.failures.length,console:errors.length}));
+assert.deepEqual(report.failures,[],'Runtime failures: inspect report.json');
+assert.deepEqual(errors,[],'Console errors: inspect report.json');
