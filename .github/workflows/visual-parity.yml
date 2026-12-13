@@ -1,0 +1,50 @@
+name: Visual Parity QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/visual-parity.yml'
+      - 'scripts/test-visual-parity-v8.mjs'
+jobs:
+  native-qa:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {shard: 0, shards: 4, mobile: 0}
+          - {shard: 1, shards: 4, mobile: 0}
+          - {shard: 2, shards: 4, mobile: 0}
+          - {shard: 3, shards: 4, mobile: 0}
+          - {shard: 0, shards: 2, mobile: 1}
+          - {shard: 1, shards: 2, mobile: 1}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ matrix.shards }}
+      MOBILE: ${{ matrix.mobile }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install original studio
+        run: |
+          node scripts/install-studio-ui.mjs
+          node --check docs/studio-ui.js
+          node scripts/verify.mjs
+      - name: Install native renderer dependencies
+        run: |
+          npm install --no-save --no-audit --no-fund playwright three@0.160.1
+          npx playwright install --with-deps chromium
+      - name: Visual parity runtime and screenshots
+        run: node scripts/test-visual-parity-v8.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-v8-${{ matrix.mobile }}-${{ matrix.shard }}
+          path: qa-screenshots/
+          if-no-files-found: warn
