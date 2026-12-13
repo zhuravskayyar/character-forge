@@ -3740,6 +3740,8 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    push({kind:'ribbon',pts,w,col,a,smoke});
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
+  if(id==='frog'&&typeof window.frogAstralPaint==='function'){window.frogAstralPaint(context);audit.count=commands.length;return commands;}
+
   window.forgePassiveLogicV7?.paint(context);
   const parityStart=commands.length;
   window.forgeParityV8?.paint(context);
@@ -8105,4 +8107,225 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  // Never recompute FK after a hero's final pose or mutate its local channels here.
  const api=window.forgeParityV8;if(api){api.paint=paint;api.material=(hero,o)=>{if(o?.smoke)return oldMaterial?.(hero,o)??9;const s=specs[hero];if(!s)return oldMaterial?.(hero,o)??19;const rank=Math.max(1,Math.min(3,typeof star==='number'?star:1));return 15+((s[3]-15+(rank-1)*2)%7);};}
  window.forgeParityV9={version:9,revision:1,posePolicy:'native-authoritative',roster:Object.keys(specs),coverage:()=>Object.keys(info).map(id=>{const joints=Array.isArray(MODELS[id]?.joints)?MODELS[id].joints:[],root=joints.some(j=>j.n==='Root'&&j.p===null),body=joints.some(j=>j.n==='Body'&&j.p==='Root');return{id,covered:!!specs[id],profile:window.forgeVfxV2?.ids().includes(id),pose:'native-authoritative'};})};
+})();
+
+/* FROG_ASTRAL_R1 — visual-only rework; existing combat values and status events retained. */
+(function installFrogAstral(){
+'use strict';
+const H='frog', M=MODELS[H];if(!M||M.meta?.frogAstral)return;
+const C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},PI=Math.PI,TAU=PI*2;
+const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),add=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
+const deep='#285b77',jade='#3a9692',mint='#84d9bf',cream='#d8efd1',violet='#a88de2',pink='#eac1ed',white='#efffff';
+const oldParts=M.parts.slice(), parts=M.parts;
+parts.length=0;
+function B(j,c,s,col,st=[1,3],em=0){parts.push({n:'FA_'+j+'_'+parts.length,j,c,s,col,st,em});}
+function oval(j,center,r,rows,cols,paint,st=[1,3]){
+ const [cx,cy,cz]=center,[rx,ry,rz]=r,dy=2*ry/rows,dx=2*rx/cols;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const yy=-ry+(y+.5)*dy,xx=-rx+(x+.5)*dx,k=1-(xx/rx)**2-(yy/ry)**2;
+  if(k<.07)continue;
+  const z=rz*Math.sqrt(k),mid=cz+.04*z;
+  B(j,[cx+xx,cy+yy,(cz-z+mid)/2],[dx+.002,dy+.002,mid-cz+z+.002],paint(xx/rx,yy/ry,-1),st);
+  B(j,[cx+xx,cy+yy,(cz+z+mid)/2],[dx+.002,dy+.002,cz+z-mid+.002],paint(xx/rx,yy/ry,1),st);
+ }
+}
+const skin=(x,y,z)=>z<0?y>.25?'#296c81':deep:Math.abs(x)<.50&&y<-.10?mint:y>.25?'#59a9ac':jade;
+oval('Body',[0,.02,0],[.57,.48,.40],9,9,skin);
+oval('Head',[0,.02,.025],[.65,.37,.45],9,11,(x,y,z)=>z<0?deep:y<-.22?mint:y>.25?'#56a5a9':jade);
+oval('Throat',[0,-.045,.055],[.36,.27,.25],7,7,(x,y,z)=>z>0?Math.abs(x)<.6?cream:'#96c7c0':jade,[1,3]);
+for(let side of [-1,1]){
+ const h=side>0?'L':'R';
+ oval(h+'Thigh',[side*.075,-.12,-.065],[.32,.34,.31],7,7,skin);
+ oval(h+'Shin',[0,-.115,.04],[.135,.19,.15],5,5,skin);
+ oval(h+'Arm',[0,-.13,.025],[.125,.19,.14],5,5,skin);
+ oval(h+'Fore',[0,-.11,.025],[.105,.155,.13],5,5,skin);
+ // Webbing is retained and extended into tapered toes and adhesive pads.
+ for(const p of oldParts.filter(p=>p.j===h+'Foot'||p.j===h+'Hand')){
+  const q={...p,c:p.c.slice(),s:p.s.slice(),col:p.n.includes('tip')?cream:p.n.includes('toe')||p.n.includes('finger')?mint:jade};
+  parts.push(q);
+ }
+ for(let i=0;i<3;i++)B(h+'Hand',[(i-1)*.075,-.025,.23],[.065,.055,.07],mint);
+ // Raised eye sockets maintain the original eyelid joint and forward-facing pupil.
+ for(const p of oldParts.filter(p=>p.j==='Lid'+h||p.j==='Head'&&p.n.endsWith(' '+h)&&/eye|iris|pupil|nostril|cheek/.test(p.n)||p.j==='Head'&&p.n.startsWith('brow socket '+h+' '))){
+  let q={...p,c:p.c.slice(),s:p.s.slice()};
+  if(/brow socket|lid|cheek/.test(p.n))q.col=jade;
+  if(p.n.includes('surround')||p.n.includes('nostril'))q.col='#173c51';
+  if(p.n.startsWith('iris'))q.col=p.n.includes('shine')?'#c5adf3':'#9574d4';
+  if(p.n.startsWith('pupil'))q.col='#102536';
+  parts.push(q);
+ }
+ for(let i=0;i<3;i++)B('Head',[side*(.42+.044*i),-.07+.023*i,.445-.055*i],[.046,.043,.028],cream);
+ // Tapered lotus fins: first form has a small leaf, second expands into two petals, third develops a crown of longer fins.
+ const leaf='Leaf'+h;
+ for(let i=0;i<7;i++){
+  const u=i/6,x=side*(.025+.26*u),y=-.035-.19*u,z=-.025-.35*u,w=.25*Math.sin(PI*(.14+.76*u));
+  B(leaf,[x,y,z],[Math.max(.055,w),.077-.025*u,.145],i%2?deep:jade);
+  B(leaf,[x,y+.045,z],[.025,.022,.14],mint);
+ }
+ for(let i=0;i<8;i++){
+  const u=i/7,x=side*(.03+.36*u),y=.07+.17*Math.sin(PI*u)-.20*u,z=-.07-.48*u,w=.32*Math.sin(PI*(.12+.80*u));
+  B(leaf,[x,y,z],[Math.max(.05,w),.065,.15],i%2?violet:'#615c9d',[2,3]);
+  B(leaf,[x,y+.041,z],[.025,.019,.13],pink,[2,3]);
+  if(i<7)B(leaf,[x+side*.12,y+.14,z-.08],[Math.max(.045,w*.72),.046,.15],i%2?'#79c8d6':'#9b95d9',[3,3]);
+ }
+ for(let i=0;i<6;i++){
+  const u=i/5;
+  B('Head',[side*(.13+.34*u),.37+.18*Math.sin(PI*u),-.13-.13*u],[.10,.10+.10*Math.sin(PI*u),.12],i%2?pink:violet,[3,3]);
+ }
+}
+for(const p of oldParts.filter(p=>p.j==='Jaw'||p.j==='Head'&&['broad muzzle','muzzle center','mouth inner'].includes(p.n))){
+ parts.push({...p,c:p.c.slice(),s:p.s.slice(),col:p.n==='mouth inner'?'#24334b':p.n==='tongue'?'#b780a0':p.n==='chin'?cream:jade});
+}
+for(let i=0;i<5;i++){
+ let a=(i-2)*.24;
+ B('Head',[a,.35+.06*(1-Math.abs(a)),.03],[.09,.075,.10],i%2?violet:mint,[2,3]);
+}
+B('Head',[0,.53,.015],[.16,.19,.13],pink,[3,3],.22);
+B('Body',[0,.19,.39],[.11,.13,.06],violet,[2,3],.12);
+for(let i=0;i<5;i++)B('Cloak',[0,.13-i*.07,-.12-i*.035],[.15-.012*i,.08,.08],i%2?mint:deep,[1,3]);
+M.meta={...(M.meta||{}),frogAstral:'R1'};
+
+const oldPose=frogPose,oldEvents=frogEvents;
+const variant=()=>((attackIndex-1)%3+3)%3;
+const joint=(n,x=0,y=0,z=0)=>{const m=viewer.W[viewer.jidx[n]];return m?vfxPoint(m,x,y,z):null;};
+const mouth=()=>joint('Head',0,-.12,.64);
+frogPose=function(t){
+ const combat=clip==='attack'||clip==='cast';
+ if(!combat){
+  oldPose(t);
+  const a=viewer.pose[viewer.jidx.RArm];
+  // Remove staff-carrying shoulder bias now that the hands are free.
+  if(a){a.r[2]+=32+(['idle','walk','victory'].includes(clip)?25:0);}
+  viewer._fk(0);
+ }else{
+  const P=viewer.pose;for(const p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0;}
+  const j=n=>P[viewer.jidx[n]],r=(n,i,v)=>j(n).r[i]+=v,tr=(n,i,v)=>j(n).t[i]+=v,K=(...frames)=>KF(t,frames);
+  const {release,finish,z,range}=frogTiming(),cast=clip==='cast',D=frogDuration(),v=variant(),side=v===1?-1:1;
+  const wind=K([0,0],[release*.48,.6],[release-.065,1],[release,0],[D,0]);
+  const snap=K([0,0],[release-.09,0],[release,1],[release+.09,.72],[release+.27,0],[D,0]);
+  const follow=K([0,0],[release,0],[release+.12,1],[release+.31,.35],[D,0]);
+  const charge=cast?1.35:1,turn=cast?0:v===2?0:side;
+  tr('Root',1,-.15*wind+.11*snap+(v===2&&!cast?.16*follow:0));
+  tr('Root',2,-.10*wind+.16*snap);tr('Root',0,-.065*turn*wind+.05*turn*snap);
+  r('Body',0,15*wind-23*snap+9*follow);r('Body',1,turn*(19*wind-15*snap));
+  r('Head',0,-12*wind+10*snap-6*follow);r('Head',1,-turn*(16*wind-10*snap));
+  r('Jaw',0,12*wind+29*snap*charge+5*follow);tr('Throat',2,.10*wind*charge);tr('Throat',1,.065*wind);
+  r('Cloak',0,17*wind-26*snap+9*follow);
+  for(const [h,sgn] of [['L',1],['R',-1]]){
+   const lead=sgn===side||cast||v===2;
+   r(h+'Arm',0,(lead?35:18)*wind-(lead?62:34)*snap+12*follow);
+   r(h+'Arm',2,sgn*(14+18*wind-14*snap));
+   r(h+'Fore',0,-35*wind-16*snap+14*follow);
+   r(h+'Thigh',0,22*wind-15*snap);r(h+'Shin',0,-26*wind+11*snap);
+   r('Leaf'+h,0,-12*wind+34*snap-14*follow);r('Leaf'+h,2,sgn*(8*wind-15*snap));
+  }
+  if(cast&&star>=2&&z>=2.6&&z<=range){
+   const u=C((t-finish-.035)/.52),air=Math.sin(PI*u),land=K([0,0],[finish+.53,0],[finish+.63,1],[finish+.80,0],[D,0]);
+   tr('Root',2,(z-1.6)*S(u));tr('Root',1,1.08*air-.14*land);
+   r('Body',0,22*air+16*land);r('Head',0,-16*air);
+   for(const h of ['L','R']){r(h+'Thigh',0,-45*air+21*land);r(h+'Shin',0,52*air-28*land);r(h+'Arm',0,-35*air);}
+  }
+  viewer.amb=t;viewer._fk(0);
+ }
+ // Floor correction after the final FK, never after the final world-matrix correction.
+ if(clip!=='death'){
+  let low=Infinity;for(const p of viewer.model.parts){if(!p.j.endsWith('Foot')||p.st&&(star<p.st[0]||star>p.st[1]))continue;const m=viewer.W[viewer.jidx[p.j]],y=vfxPoint(m,...p.c)[1],ext=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;low=Math.min(low,y-ext);}
+  if(Number.isFinite(low)&&low<.028)for(const m of viewer.W)m[13]+=.028-low;
+ }else if(!combat){ // oldPose already applies death correction; retain its final matrices.
+  oldPose(t);
+ }
+};
+frogSocket=function(t){
+ const P=viewer.pose,W=viewer.W,A=viewer.amb;
+ try{viewer.pose=viewer._emptyPose();viewer.W=[];frogPose(t);return mouth();}
+ finally{viewer.pose=P;viewer.W=W;viewer.amb=A;}
+};
+frogEvents=function(t){return oldEvents(t).map(e=>e.type==='projectile_release'?{...e,source:'mouth'}:e);};
+const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)frogPose(t);else prevP(t);};
+const prevE=effects;effects=function(dt){if(id===H&&clip!=='death'){particles=[];flash=0;}else prevE(dt);};
+const oldLoad=load;load=function(n){const result=oldLoad(n);return result;};
+const path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+function flight(t){
+ const {z,release,finish,end}=frogTiming(),cast=clip==='cast',from=frogSocket(release),goal=frogV2Goal(from,z,end,cast);
+ const at=u=>{u=C(u);return frogV2Path(from,goal,u,cast?0:.18);};
+ return {from,goal,at,u:(t-release)/(finish-release),release,finish,cast};
+}
+function orbState(t){
+ if(!['attack','cast'].includes(clip))return null;
+ const f=flight(t),size=f.cast?.31+.055*(star-1):.115+.018*(star-1);
+ if(t<f.release){let k=S(t/f.release);return {p:mouth(),r:size*(.24+.76*k),a:k};}
+ if(f.u>=0&&f.u<1)return {p:f.at(f.u),r:size,a:1};
+ return null;
+}
+window.frogAstralPaint=function(f){
+ const t=f.t,cast=f.clip==='cast',pal=[deep,star===1?mint:star===2?'#8ac9ee':violet,white],n=f.small?10:18;
+ const glow=(p,r,c,a)=>{if(p)f.glow(p,r,c,a);};
+ const ribbon=(p,w,c,a)=>{if(p.every(Boolean))f.ribbon(p,w,c,a);};
+ if(f.clip==='hit'){
+  const p=f.joint('Body',0,.22,.07),u=C(t/.48),k=Math.sin(PI*u);
+  if(p&&k>.02){glow(p,.49,pal[1],.30*k);for(let j=0;j<3;j++)ribbon(path(v=>{let a=v*TAU*.82+j*TAU/3+t*4;return add(p,.55*Math.cos(a),.58*(v-.5),.40*Math.sin(a));},n),.035,pal[1],.65*k);}
+  return;
+ }
+ if(!['attack','cast'].includes(f.clip))return;
+ const F=flight(t),o=orbState(t);
+ if(o&&o.p){
+  glow(o.p,o.r*1.95,pal[1],.40*o.a);glow(o.p,o.r*.65,pal[2],.80*o.a);
+  for(let j=0;j<(cast?3:2);j++){
+   const a=t*7+j*TAU/3;
+   ribbon(path(v=>{let h=(v-.5)*PI*1.5;return add(o.p,o.r*Math.cos(h)*Math.cos(a),o.r*Math.sin(h),o.r*Math.cos(h)*Math.sin(a));},n),o.r*.12,pal[j%2?1:2],.70*o.a);
+  }
+  if(t<F.release){
+   const k=S(t/F.release);for(let i=0;i<(cast?4:2);i++){let a=t*5+i*TAU/4;ribbon(path(v=>{let d=(1-v)*(.49+.12*star)+o.r*.7;return add(o.p,d*Math.cos(a+v*2),d*.58*Math.sin(a+v*2),-d*.31);},n),.025,pal[1],.66*k);}
+  }else{
+   const u=F.u,tail=v=>F.at(Math.max(0,u-(1-v)*(cast?.50:.43)));
+   const spine=path(tail,n);
+   ribbon(spine,cast?.19:.075,pal[0],.48);ribbon(spine,cast?.105:.042,pal[1],.88);ribbon(spine,cast?.027:.014,pal[2],.92);
+   for(let j=0;j<(cast?3:1);j++)ribbon(path(v=>{const p=tail(v),a=v*TAU*1.4-t*10+j*TAU/3,r=o.r*Math.sin(PI*v);return add(p,r*Math.cos(a),r*Math.sin(a),0);},n),cast?.033:.017,pal[1],.78);
+   for(let i=0;i<(f.small?3:6);i++){const p=F.at(Math.max(0,u-i*.043));glow(add(p,.07*Math.cos(i*2.4+t*14),.06*Math.sin(i*2.4+t*14),0),.035,pal[2],.60*(1-i/7));}
+  }
+ }
+ const h=frogContact();if(h&&t>=h.time&&t<h.time+.30){let u=(t-h.time)/.30,k=1-u;glow(h.point,(cast?.49:.27)*k,pal[2],.84*k);for(let i=0;i<(cast?6:3);i++){let a=i*TAU/(cast?6:3);ribbon(path(v=>add(h.point,Math.cos(a)*v*(.18+.48*u),Math.sin(a)*v*(.18+.48*u),-.10*v),7),.026,pal[1],.75*k);}}
+ if(cast&&t>=F.finish&&t<F.finish+.48){
+  const u=(t-F.finish)/.48,k=1-u,p=F.goal;
+  glow(p,.65+.35*u,pal[1],.55*k);
+  for(let j=0;j<(f.small?4:7);j++){let a=j*TAU/(f.small?4:7);ribbon(path(v=>add(p,Math.cos(a)*v*(.25+u*1.25),Math.sin(PI*v)*(.25+.45*k),Math.sin(a)*v*(.25+u*1.25)),n),.055,pal[1],.80*k);}
+  f.ground([p[0],.05,p[2]],.30+u*1.35,.30+u*1.35,pal[1],.19*k);
+ }
+};
+let kit=null;
+const vs='varying vec3 n; varying vec3 p; void main(){n=normalize(normalMatrix*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const fs='varying vec3 n;varying vec3 p;uniform float tm;uniform float alpha;uniform vec3 tint;void main(){float rim=pow(1.-abs(normalize(n).z),2.1);float w=.5+.5*sin(p.y*18.+p.x*11.+sin(p.z*9.+tm*4.)*2.-tm*5.);float band=pow(w,5.);vec3 c=mix(tint,vec3(.95,.99,1.),clamp(rim*.83+band*.38,0.,1.));gl_FragColor=vec4(c,alpha*(.17+.66*rim+.17*band));}';
+function cleanup(){if(kit){kit.group.removeFromParent();kit.geo.dispose();kit.mat.dispose();kit=null;}}
+function skinShader(scene,t){
+ scene.traverse(o=>{
+  if(!o.isInstancedMesh||!o.instanceColor||!o.material?.isMeshStandardMaterial||o.count<30)return;
+  const m=o.material;if(!m.userData.frogPearl){
+   const u={value:t};m.userData.frogPearl=u;m.roughness=.60;m.metalness=.05;
+   const before=m.onBeforeCompile,priorKey=m.customProgramCacheKey.bind(m);
+   m.onBeforeCompile=function(sh,renderer){before.call(this,sh,renderer);sh.uniforms.frogTime=u;
+    sh.fragmentShader='uniform float frogTime;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',
+     '#include <emissivemap_fragment>\nfloat frogMask=smoothstep(.02,.14,diffuseColor.g-diffuseColor.r);float frogFresnel=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.);float frogWave=.5+.5*sin(vViewPosition.y*9.+vViewPosition.x*6.-frogTime*2.6);totalEmissiveRadiance+=frogMask*frogFresnel*mix(vec3(.015,.07,.07),vec3(.075,.035,.13),frogWave);');
+   };
+   m.customProgramCacheKey=()=>priorKey()+'-frog-pearlescent-r1';m.needsUpdate=true;
+  }
+  m.userData.frogPearl.value=t;
+ });
+}
+const prevNative=window.magpieNativeDraw;
+window.magpieNativeDraw=function(TH,scene,camera,renderer){
+ prevNative?.(TH,scene,camera,renderer);
+ if(id!==H){cleanup();return;}
+ try{
+  skinShader(scene,clock);
+  if(clip==='death'){if(kit)kit.group.visible=false;return;}
+  if(!kit||kit.scene!==scene){
+   cleanup();const group=new TH.Group(),geo=new TH.SphereGeometry(1,32,20),mat=new TH.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.NormalBlending,toneMapped:false,uniforms:{tm:{value:0},alpha:{value:0},tint:{value:new TH.Color(mint)}}});
+   const mesh=new TH.Mesh(geo,mat);group.add(mesh);scene.add(group);kit={scene,group,geo,mat,mesh};
+  }
+  const o=orbState(clock);kit.group.visible=!!(o&&o.p&&o.a>.01);
+  if(kit.group.visible){kit.mesh.position.set(...o.p);kit.mesh.scale.setScalar(o.r);kit.mesh.rotation.set(clock*1.4,clock*.9,0);kit.mat.uniforms.tm.value=clock;kit.mat.uniforms.alpha.value=o.a;kit.mat.uniforms.tint.value.set(star===1?mint:star===2?'#8ac9ee':violet);}
+ }catch(e){if(kit)kit.group.visible=false;console.warn('Frog astral R1',e);}
+};
+window.frogAstralQA={version:'R1',model:M,pose:frogPose,flight,orbState,events:frogEvents};
+if(id===H)load(H);
 })();
