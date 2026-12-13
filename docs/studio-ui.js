@@ -7081,9 +7081,9 @@ B('Sword',[0,0,-.326],[.17,.14,.12],gold);B('Sword',[0,0,.135],[.49,.12,.11],gol
 for(let d of [-1,1])for(let i=0;i<4;i++){let u=i/3;B('Sword',[d*(.16+.044*i),0,.14+.052*u],[.075,.11,.08],i%2?gold:silver,[2,3])}
 for(let rank=1;rank<=3;rank++){let len=1.30+.09*(rank-1),wide=.24+.05*(rank-1);for(let i=0;i<24;i++){let u=i/23,z=.21+u*len,w=wide*(u>.83?Math.max(.07,(1-u)/.17):1-.14*u);B('Sword',[0,0,z],[w,.073,.064],iron,[rank,rank]);for(let d of [-1,1]){B('Sword',[d*w*.41,0,z],[w*.20,.042,.065],silver,[rank,rank]);B('Sword',[d*w*.48,0,z],[.018,.022,.065],'#dae4e6',[rank,rank]);if(rank>=2&&i>1&&i<21&&i%3!==0)B('Sword',[d*.033,.045,z],[.024,.016,.045],rank===3?amber:gold,[rank,rank],rank===3?.26:0)}}}
 B('Sword',[0,.07,.20],[.115,.045,.16],gold,[2,3]);B('Sword',[0,.10,.20],[.059,.024,.075],'#b72839',[3,3],.20);
-const data={name:'Іван-царевич',no:32,price:3,role:'melee',class:'Воїн / Мечник',origin:'Царський двір',hp:[850,1530,2754],atk:[65,117,211],range:1,as:.85,move:2,mana:100,colors:[burg,iron,gold,silver,hair],q:'Царський меч',qt:'Широкий силовий удар по ворогах перед собою. ★2: тимчасово посилює ATK; ★3: критичні удари під час посилення.',p:'Розмах',pt:'Частка фізичної шкоди автоатаки по сусідах цілі; зі зростанням рангу збільшуються частка та зона.',e2:'Повні наплічники, броня, коротка мантія та посилений меч.',e3:'Корона, довга золотооблямована мантія, рунічний меч та критичні удари в стані посилення.',notes:'TSAREVICH_V3 · Sven · авторські ключові пози, повний перенос ваги, різні траєкторії, процедурний шейдер леза, детальне обличчя та кіраса. Числа стенду попередні; QA pending.'};
+const data={name:'Іван-царевич',no:32,price:3,role:'melee',class:'Воїн / Мечник',origin:'Царський двір',hp:[850,1530,2754],atk:[65,117,211],range:1,as:.85,move:2,mana:100,colors:[burg,iron,gold,silver,hair],q:'Царський меч',qt:'Широкий силовий удар по ворогах перед собою. ★2: тимчасово посилює ATK; ★3: критичні удари під час посилення.',p:'Розмах',pt:'Частка фізичної шкоди автоатаки по сусідах цілі; зі зростанням рангу збільшуються частка та зона.',e2:'Повні наплічники, броня, коротка мантія та посилений меч.',e3:'Корона, довга золотооблямована мантія, рунічний меч та критичні удари в стані посилення.',notes:'TSAREVICH_V4 · Sven · авторські ключові пози, повний перенос ваги, різні траєкторії, процедурний шейдер леза, детальне обличчя та кіраса. Числа стенду попередні; QA pending.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#30282a"/><text x="320" y="180" text-anchor="middle" fill="#e2d7c3" font-size="36">Іван-царевич</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.2.0',name:data.name,archetype:'Sven',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'royal_sword',target:'cone',preview:true},p:{id:'cleave',trigger:'attack_hit',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.3.0',name:data.name,archetype:'Sven',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'royal_sword',target:'cone',preview:true},p:{id:'cleave',trigger:'attack_hit',preview:true}}}};
 const durations={idle:3,walk:1,attack:1.55,cast:3.85,hit:.56,stun:1.4,knock:.95,jump:1.1,victory:2.5,death:2},D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%4+4)%4,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?3.5:training.preset==='near'?1.35:1.55;
 const names=['ГОРИЗОНТАЛЬНИЙ УДАР','ДІАГОНАЛЬНИЙ УДАР','РУБАННЯ ЗГОРИ','ЗВОРОТНИЙ РОЗМАХ'];
 // Each phrase has independently authored windup, contact and follow-through.
@@ -7111,10 +7111,53 @@ function pose(t,initial=false){
  if(m){let e=m.elevation;dir=norm([Math.sin(m.angle)*Math.cos(e),Math.sin(e),Math.cos(m.angle)*Math.cos(e)]);center=add(center,[m.hx,m.hy,m.hz]);}
  else if(A==='walk'){center=add(center,[.04*Math.sin(a),.04*Math.cos(2*a),-.06]);dir=norm([.72+.05*Math.sin(a),.34+.08*Math.cos(a),.58])}
  else if(A==='hit'||A==='knock'){center=add(center,[.09*Math.sin(pi*u),.09*Math.sin(pi*u),-.12*Math.sin(pi*u)])}
- const mid=mul(add(oL,oR),.5);for(let j=0;j<28;j++){if(Math.hypot(...sub(add(center,mul(dir,-.21)),oL))<.846&&Math.hypot(...sub(center,oR))<.846)break;center=mix(center,add(mid,[0,-.16,.18]),.16)}
- // Avoid blade penetration below the floor; solve both arms from the same corrected hilt.
- let minY=center[1]+Math.min(0,dir[1]*(1.51+.09*(star-1)));if(minY<.075){dir=norm([dir[0],Math.max(dir[1],(.075-center[1])/(1.51+.09*(star-1))),dir[2]])}
- const sword=basis(center,dir,[0,1,0]);for(let k of ['L','R']){let o=k==='L'?oL:oR,target=add(center,mul(dir,k==='L'?-.21:0)),d=k==='L'?-1:1,arm=ik(o,target,.44,.41,[d,-.48,-.17]);W[I['Arm'+k]]=mvTRS(o,mvSwing([0,-1,0],norm(sub(arm.mid,o))));W[I['Elbow'+k]]=mvTRS(arm.mid,mvSwing([0,-1,0],norm(sub(arm.end,arm.mid))));W[I['Hand'+k]]=basis(arm.end,dir,[0,1,0]);}W[I.Sword]=sword;
+ // V4: weapon-centric constraints. Work in a common rigid frame; never independently move hands.
+ const inv=(m,p)=>{let q=sub(p,[m[12],m[13],m[14]]);return [dot(q,m.slice(0,3)),dot(q,m.slice(4,7)),dot(q,m.slice(8,11))]};
+ const len=1.51+.09*(star-1),head=W[I.Head],root=W[I.Root],mid=mul(add(oL,oR),.5);
+ const hulls=[{m:bm,c:[0,.29,0],r:[.43,.37,.31]},{m:bm,c:[0,.015,0],r:[.34,.17,.245]},{m:head,c:[0,.06,0],r:[.27,.30,.275]},{m:head,c:[0,.28,0],r:star===3?[.29,.12,.27]:[.25,.12,.24]}];
+ const ell=(p,h,pad=0)=>{let q=sub(inv(h.m,p),h.c);return Math.hypot(...q.map((v,i)=>v/(h.r[i]+pad)))};
+ const bodyPen=(p,pad=0)=>Math.max(0,...hulls.map(h=>1-ell(p,h,pad)));
+ const seg=(p,q,r)=>{let d=sub(q,p),u=C(dot(sub(r,p),d)/Math.max(1e-8,dot(d,d)));return Math.hypot(...sub(add(p,mul(d,u)),r))};
+ function candidates(c,d,sign){
+  const o=sign<0?oL:oR,target=add(c,mul(d,sign<0?-.21:0));
+  const ax=norm(sub(target,o)),lat=norm(sub([sign,-.22,.12],mul(ax,dot([sign,-.22,.12],ax))));
+  let best=null;for(let theta of [0,.45,-.45,.9,-.9,1.35,-1.35,1.8,-1.8,2.4,-2.4,pi]){
+   let pole=add(mul(lat,Math.cos(theta)),mul(cross(ax,lat),Math.sin(theta))),arm=ik(o,target,.44,.41,pole),cost=0;
+   // Ignore the shoulder attachment itself; check upper arm, elbow and forearm against armor.
+   for(let j=2;j<=8;j++){let p=mix(o,arm.mid,j/8);cost+=bodyPen(p,.085)**2*4}
+   for(let j=0;j<=8;j++){let p=mix(arm.mid,arm.end,j/8);cost+=bodyPen(p,.095)**2*6}
+   // No blade through forearm; short section nearest the guard only (the grip is intentional).
+   for(let j=0;j<=7;j++){let p=add(c,mul(d,.21+j*.12));cost+=Math.max(0,.15-seg(arm.mid,arm.end,p))**2*40}
+   cost+=.002*theta*theta;if(!best||cost<best.cost)best={...arm,cost};
+  }return best;
+ }
+ function solve(c,d){
+  // Move hilt toward the accessible intersection of both shoulder spheres.
+  for(let j=0;j<18;j++){let l=add(c,mul(d,-.21)),dl=Math.hypot(...sub(l,oL)),dr=Math.hypot(...sub(c,oR));if(dl<=.843&&dr<=.843)break;
+   if(dl>.843)c=add(c,mul(norm(sub(oL,l)),(dl-.843)*.62));if(dr>.843)c=add(c,mul(norm(sub(oR,c)),(dr-.843)*.62));
+  }
+  let L=candidates(c,d,-1),R=candidates(c,d,1),cost=L.cost+R.cost;
+  // Blade and pommel checked against head/neck/chest; width grows with rank.
+  for(let j=0;j<=20;j++){let k=j/20,p=add(c,mul(d,.19+k*(len-.19)));cost+=bodyPen(p,.08+.025*star)**2*35}
+  for(let j=0;j<=5;j++)cost+=bodyPen(add(c,mul(d,-.34+j*.068)),.055)**2*12;
+  for(let j=1;j<=7;j++){let p=mix(L.mid,L.end,j/8);cost+=Math.max(0,.145-seg(R.mid,R.end,p))**2*20}
+  let floor=c[1]+Math.min(0,d[1]*len);cost+=Math.max(0,.12-floor)**2*30;
+  cost+=Math.hypot(...sub(L.end,add(c,mul(d,-.21))))**2*100+Math.hypot(...sub(R.end,c))**2*100;
+  return {c,d,L,R,cost};
+ }
+ // Smooth authored safety offset: keep the hilt forward of the chest even at full windup.
+ let local=inv(bm,center),desired=center,dir0=dir;
+ local[2]=Math.max(local[2],.47+Math.max(0,Math.abs(local[0])-.10)*.22);center=vfxPoint(bm,...local);
+ let best=solve(center,dir);
+ // A fixed set of alternative poses keeps the solver deterministic for pause/seek and VFX sampling.
+ if(best.cost>.008){for(let push of [.065,.13,.20])for(let dy of [0,.08,-.075])for(let dz of [0,.12]){
+  let c=add(center,mul(bm.slice(8,11),push)),d=norm(add(dir0,[0,dy,dz]));let q=solve(c,d);
+  let cost=q.cost+.030*Math.hypot(...sub(q.c,desired))**2+.025*Math.hypot(...sub(d,dir0))**2;
+  let old=best.cost+.030*Math.hypot(...sub(best.c,desired))**2+.025*Math.hypot(...sub(best.d,dir0))**2;
+  if(cost<old)best=q;
+ }}
+ center=best.c;dir=best.d;let sword=basis(center,dir,[0,1,0]);
+ for(let k of ['L','R']){let o=k==='L'?oL:oR,arm=k==='L'?best.L:best.R;W[I['Arm'+k]]=mvTRS(o,mvSwing([0,-1,0],norm(sub(arm.mid,o))));W[I['Elbow'+k]]=mvTRS(arm.mid,mvSwing([0,-1,0],norm(sub(arm.end,arm.mid))));W[I['Hand'+k]]=basis(arm.end,dir,[0,1,0]);}W[I.Sword]=sword;
  for(let k of ['L','R']){let d=k==='L'?-1:1,hip=vfxPoint(W[I.Root],d*.185,.97,0),f=(u+(d<0?0:.5))%1,swing=f>.58,step=swing?S((f-.58)/.42):f/.58,foot=[d*.22,.104,d*.045],turn=d*5;
  if(A==='walk'){foot[2]=swing?-.24+.48*step:.24-.48*step;foot[1]+=(swing?.13*Math.sin(pi*step):0);turn+=swing?12*Math.sin(pi*step):0}
  if(m){let v=act.v,lead=v===1||v===3?-1:1,uu=act.u;if(d===lead){let out=S((uu-.10)/.22),back=S((uu-.73)/.23),w=out*(1-back);foot[2]+=(v===2?.32:.25)*w;foot[0]+=d*.115*w;foot[1]+=.09*(Math.sin(pi*out)+Math.sin(pi*back));turn+=d*(v===3?30:18)*w}else{let p=S((uu-.20)/.17)*(1-S((uu-.71)/.22));foot[0]+=d*.06*p;turn+=m.yaw*.42;foot[2]-=.05*p}}
