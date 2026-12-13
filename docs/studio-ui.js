@@ -6856,7 +6856,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   fox:{label:'Хитра лиска',clip:'hit',event:'incoming_attack',chance:[.10,.15,.20],preview:true},
   kolobok:{label:'Не впіймаєш',clip:'hit',event:'incoming_attack',chance:[.10,.18,.25],speed:.25,duration:1.5,preview:true},
   hare:{label:'Прудкі лапи',clip:'hit',event:'incoming_attack',chance:[.15,.22,.30],grace:.6,preview:true},
-  vovkulaka:{label:'Лікування від кровотечі',clip:'attack',event:'attack_hit',heal:.25,preview:true},
+  vovkulaka:{label:'Жага крові · Bloodseeker',clip:'attack',event:'attack_hit',attackSpeedMax:[.50,.75,1.00],healOnKill:[.18,.24,.30],nearbyRadius:1.55,preview:true},
   bull:{label:'Смоляний панцир',clip:'hit',event:'incoming_damage',reduction:[.12,.18,.24],preview:true},
   domovyk:{label:'Господар на обійсті',clip:'hit',event:'ally_damage',reduction:[.10,.15,.20],radius:1.5,preview:true},
   ivasyk:{label:'З човника',clip:'attack',event:'attack_hit',bonus:.20,rangeFraction:.75,preview:true},
@@ -6892,7 +6892,10 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   }else if(hero==='silverhoof'){
    if(event.type==='linked_ally_buff'&&event.confirmed===true&&event.ally===true&&event.linked===true&&event.target!=='self'&&distance<=4.2)emit('silver_resonance');
   }else if(hero==='vovkulaka'){
-   if(event.type==='attack_hit'&&hit&&rank===3&&finite(event.bleedUntil,-1)>t){const amount=Math.min(damage*rule.heal,nonneg(event.missingHP));if(amount>0)emit('bleed_lifesteal',{target:'self',amount});}
+   if(event.type==='attack_hit'&&hit){const health=ratio(event.targetHPFraction);const bonus=rule.attackSpeedMax[S]*(1-health);if(bonus>0)emit('blood_hunt_haste',{target:'self',target:event.target,attackSpeedBonus:bonus});}
+   if(event.type==='enemy_death'&&event.confirmed===true&&(event.killer==='self'||rank===3&&event.nearby===true&&distance<=rule.nearbyRadius)){
+    const amount=Math.min(nonneg(event.missingHP),nonneg(event.maxHP)*rule.healOnKill[S]);if(amount>0)emit('blood_hunt_heal',{target:'self',amount});
+   }
   }else if(hero==='bull'){
    if(event.type==='incoming_damage'&&hit&&event.damageType==='physical'&&event.direction==='rear'&&damage>0)emit('resin_mitigation',{target:'self',amount:damage*rule.reduction[S]});
   }else if(hero==='domovyk'){
@@ -6948,7 +6951,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   if(hero==='duckhealer')Object.assign(event,{target:yes?'self':'ally',ally:false,missingHP:yes?100:0});
   if(hero==='emelia'||hero==='pike'||hero==='mykyta'||hero==='greywolf'||hero==='crayfish'||hero==='mouse')event.miss=!yes;
   if(hero==='mykyta'&&!yes)event.recursive=true;
-  if(hero==='vovkulaka'&&!yes)event.bleedUntil=0;
+  if(hero==='vovkulaka'){event.targetHPFraction=yes?.20:1;event.missingHP=yes?100:0;}
   if(hero==='hedgehog')event.damage=yes?240:160;
   return [event];
  }
@@ -6958,7 +6961,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  const panel=document.createElement('div'), label=document.createElement('p'), controls=document.createElement('div'), output=document.createElement('p');
  panel.id='forgePassiveLogicV7';panel.hidden=true;panel.style.cssText='margin:10px 0;padding:9px;border:1px solid #59634e;border-radius:8px;';label.className='hint';output.className='hint';controls.className='controls';panel.append(label,controls,output);
  let session=null;
- const names={silver_resonance:'Зоряний резонанс · союзник',dodge:'Ухилення',speed_buff:'Прискорення',bleed_lifesteal:'Лікування',resin_mitigation:'Смоляний захист',hearth_mitigation:'Захист сусіда',long_range_bonus:'Бонус дальності',regen:'Регенерація',ember_cleave:'Вогняний розтин',frost_slow:'Морозне уповільнення',aura_enter:'Вхід в ауру',aura_exit:'Вихід з аури',copied_amp:'Посилення копії',enemy_cast_mana:'Мана',spine_mitigation:'Колюча спина',quill_counter:'Автозалп',essence_stack:'Стак хватки',poison:'Отрута',guardMitigation:'Захист союзника',isolatedBonus:'Бонус ізоляції',manaSteal:'Крадіжка мани'};
+ const names={silver_resonance:'Зоряний резонанс · союзник',dodge:'Ухилення',speed_buff:'Прискорення',blood_hunt_haste:'Жага крові · швидкість',blood_hunt_heal:'Зцілення після добивання',bleed_lifesteal:'Лікування',resin_mitigation:'Смоляний захист',hearth_mitigation:'Захист сусіда',long_range_bonus:'Бонус дальності',regen:'Регенерація',ember_cleave:'Вогняний розтин',frost_slow:'Морозне уповільнення',aura_enter:'Вхід в ауру',aura_exit:'Вихід з аури',copied_amp:'Посилення копії',enemy_cast_mana:'Мана',spine_mitigation:'Колюча спина',quill_counter:'Автозалп',essence_stack:'Стак хватки',poison:'Отрута',guardMitigation:'Захист союзника',isolatedBonus:'Бонус ізоляції',manaSteal:'Крадіжка мани'};
  function result(t,duration){
   if(!session||session.hero!==id||session.rank!==star||session.clip!==clip)return null;
   const at=id==='silverhoof'?.62:duration*.35;if(t<at)return {events:[],reason:'waiting',at};
