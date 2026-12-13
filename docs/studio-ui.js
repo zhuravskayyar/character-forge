@@ -6741,7 +6741,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  window.forgeParityReviewV81={version:'8.1',paint};
 })();
 
-/* HUMPBACK_NATIVE_V4 — articulated hoof combat, planted turns and gallop, QA candidate */
+/* HUMPBACK_NATIVE_V4_1 — continuous foot trajectories, articulated hoof combat and gallop, QA candidate */
 ;(function installHumpback(){
 'use strict';
 const H='humpback';if(MODELS[H])return;
@@ -6773,7 +6773,7 @@ for(let d of [-1,1]){for(let i=0;i<5;i++){let z=.19-.102*i;B('Body',[d*.292,.12,
 B('Body',[0,.335,-.10],[.29,.052,.44],'#67402c',[2,3]);B('Body',[0,.372,-.09],[.20,.04,.32],'#d6a253',[3,3]);B('Neck',[0,.075,.192],[.105,.115,.035],gold,[2,3]);B('Neck',[0,.075,.214],[.057,.068,.025],amber,[3,3],.38);
 const data={name:'Коник-Горбоконик',no:31,price:3,role:'ranged',class:'Підтримка (попередньо)',origin:'Чарівні помічники (попередньо)',hp:[650,1170,2106],atk:[45,81,146],range:4,as:.85,move:2.5,mana:100,colors:[dark,red,gold,amber,light],q:'Сонячний потік',qt:'Накопичує світло й випускає табун примарних коней, що завдає урону ворогам на лінії.',p:'Чарівна грива',pt:'Періодично відновлює ману союзнику з найбільшим дефіцитом. Режим P демонструє вибір цілі.',e2:'Золота грива, червона попона, чотири сонячні духи.',e3:'Світла шерсть, довша сяюча грива, золота збруя, п’ять сонячних духів.',notes:'V4 · Keeper of the Light; три акцентовані удари копитами, кроковий розворот, підйом на диби, астральний табун. QA-кандидат; характеристики попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#19273b"/><text x="320" y="180" fill="#ffcf55" text-anchor="middle" font-size="32">Коник-Горбоконик</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Keeper of the Light',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'solar_wave',target:'line',preview:true},p:{id:'magic_mane',target:'ally_max_mana_deficit',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.1.0',name:data.name,archetype:'Keeper of the Light',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'solar_wave',target:'line',preview:true},p:{id:'magic_mane',target:'ally_max_mana_deficit',preview:true}}}};
 const ds={idle:3,walk:.88,attack:2.05,cast:3.85,hit:.56,stun:1.4,knock:.95,jump:1.05,victory:2.5,death:2};let mode='q';
 const D=()=>ds[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2.1:3.2;
 const release=()=>[.56,.86,.75][V()],flight=()=>.24+Math.min(dist(),4.3)*.10,hitTime=()=>release()+flight(),valid=()=>dist()<=4.2,enemy=()=>[0,.93,Math.min(dist(),8)],maxWave=6,waveRelease=1.28,waveSpeed=5;
@@ -6797,23 +6797,21 @@ function attackBody(t,v=V()){
 // Each pivot foot remains at the last contact angle until its own swing.
 function pivotFoot(l,t){
  const order={FR:0,HL:1,FL:2,HR:3},i=order[l.k];
- const windows=[[.10+i*.075,.23+i*.075],[.35+i*.066,.48+i*.066],[1.04+i*.076,1.18+i*.076],[1.29+i*.072,1.45+i*.072]];
- let angle=0,lift=0,active=false;
- for(let [a,b] of windows){if(t<a)break;const dest=turnAt(b);if(t<b){let k=C((t-a)/(b-a));angle=lerp(angle,dest,S(k));lift=.13*Math.sin(pi*k);active=true;return {angle,lift,active}}angle=dest}
- // At end of each turning phase, feet settle to the facing direction.
- if(t>=.68&&t<1.04)angle=180;if(t>=1.68)angle=0;
- return {angle,lift,active};
+ const windows=[[.08+i*.045,.32+i*.045,90],[.32+i*.045,.54+i*.045,180],[1.13+i*.04,1.35+i*.04,90],[1.35+i*.04,1.58+i*.04,0]];
+ let angle=0;
+ for(let [a,b,dest] of windows){if(t<a)break;if(t<b){let k=C((t-a)/(b-a));return {angle:lerp(angle,dest,S(k)),lift:.15*Math.sin(pi*k)**2,active:true}}angle=dest}
+ return {angle,lift:0,active:false};
 }
 function footPlan(l,t,body,yaw){
  const h=release(),q=t-h,v=V(),isKick=l.k===kickLeg(),rear=v===1;
  let x=l.d*.19,z=l.z,lift=0,rot=yaw,tilt=0,stepTravel=0,stepShift=0;
  if(rear){
   const turn=pivotFoot(l,t);rot=turn.angle;lift=turn.lift;
-  if(!l.fore&&q>=-.19&&q<=.29){rot=180;const d=l.k==='HL'?.035:0,qq=q-d;
+  if(!l.fore){const d=l.k==='HL'?.035:0,qq=q-d;
    lift+=keys(qq,[[-.20,0],[-.12,.20],[-.045,.32],[.02,.37],[.11,.25],[.24,0]]);
    z+=keys(qq,[[-.20,0],[-.12,.12],[0,-.43],[.075,-.48],[.22,0]]);
    tilt=keys(qq,[[-.20,0],[-.12,-26],[0,57],[.12,20],[.24,0]]);
-  }else if(l.fore&&q>=-.23&&q<.31){rot=180;z+=.10*E(q,-.23,-.13)*(1-E(q,.17,.31));}
+  }else if(l.fore){z+=.10*E(q,-.23,-.13)*(1-E(q,.17,.31));}
  }else if(v===0){
   if(isKick){lift=keys(q,[[-.56,0],[-.29,0],[-.19,.16],[-.10,.28],[0,.29],[.10,.17],[.26,0]]);z+=keys(q,[[-.56,0],[-.25,-.08],[-.12,-.19],[0,.39],[.085,.46],[.28,0]]);tilt=keys(q,[[-.56,0],[-.14,35],[0,-42],[.10,-18],[.28,0]]);}
   else if(l.k==='FL'){z+=.07*E(q,-.35,-.20)*(1-E(q,.20,.43))}
@@ -6824,7 +6822,7 @@ function footPlan(l,t,body,yaw){
   if(isKick){lift+=keys(q,[[-.75,0],[-.19,.12],[0,.22],[.12,.07],[.28,0]]);z+=keys(q,[[-.75,0],[-.22,-.13],[0,.43],[.12,.32],[.34,0]]);x-=.11*pulse(q,0,.12);tilt=-46*pulse(q,0,.14)}
   else if(l.fore){lift+=.11*pulse(q,-.055,.16);z+=.12*pulse(q,.04,.16)}
   else {z-=.12*pulse(q,-.09,.18)}
-  stepTravel=body.travel*(body.leap>.015?1:0);stepShift=body.shift*(body.leap>.015?1:0);
+  const airborne=S(body.leap/.10);stepTravel=body.travel*airborne;stepShift=body.shift*airborne;
  }
  const p=worldFoot(l,x,z,rot,stepTravel,stepShift);p[1]=.103+lift;return {p,tilt,rot,lift};
 }
