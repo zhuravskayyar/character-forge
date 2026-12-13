@@ -40,6 +40,8 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | silverhoof · Срібне копитце | R | R | P (E mode) | R tether/buff | D | Recipient resonance, no fake automatic proc |
 | tsarevich · Іван-царевич | R V5 | R V5 | P (studio cleave preview) | R timed ATK/critical | D | Replaced V4.1 per-frame search (up to 19 hilt solves / 684 elbow candidates) with bounded analytic IK; 3492 isolated mock-FK samples: blade/forearm centerline vs torso/head 0 overlaps, 54 forearm proximity samples remain, min tip Y .219, rigid grip and attack/Q regressions passed. Actual WebGL smoothness/FPS and surface collision QA pending. Code commit 41a14835 published by Actions run 163. |
 
+| vernyhora · Вернигора | R V1 | R V1 | L (physical hit / guard preview) | R stun / stone guard | D | 975 isolated mock-FK samples; 12/12 near attack contacts and far misses; Q landing and ★3 rockfall event count verified. Native WebGL, visual parity, performance and game export remain pending. Code e2805ceabe6e. |
+
 ## Acceptance
 Compare all three ranks with the same camera and scale. For each hero inspect idle/walk/attack/Q/hit/death, rear/side/3/4, miss/near/far and passive proc/no-proc/Break where implemented. Use native Three.js screenshots, not a simplified demo. Capture a matching second pass after corrections. Budget: 26/48 additional commands. Separate source validation, runtime validation and human visual approval. No hero is visually approved until the images have been inspected. Never compensate for weak attacks by hiding the model behind excessive effects.
 
