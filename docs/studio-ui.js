@@ -9275,7 +9275,7 @@ window.hareWeaverQA={
 if(id===H)load(H);
 })();
 
-/* KRUTIVUS_NATIVE_R3 */
+/* KRUTIVUS_NATIVE_R4 */
 ;(function installKrutivus(){
 'use strict';
 const H='krutivus';if(MODELS[H])return;
@@ -9311,12 +9311,25 @@ for(let j=0;j<tentCount;j++){
   B(n,[0,-.5,w*.79],[w*.72,.46,w*.46],i%2?sea[4]:water,[r,3],.09);
  }
 }
-const data={name:'Крутивус',no:35,price:3,role:'melee',class:'Танк / Воїн',origin:'Водяні',hp:[900,1620,2916],atk:[65,117,211],range:1,as:.75,move:2,mana:100,colors:[...sea,red[1],rope[1],iron[2]],q:'Поклик безодні',qt:'Удар якорем викликає радіальні водяні щупальця; уражені цілі підкидаються та оглушуються. Стендове прев’ю.',p:'Панцир глибин',pt:'Зменшує вхідну шкоду; реакція панцира на удар. Числа не затверджено.',e2:'Металеві наплічники, панцир та посилений якір.',e3:'Гребені панцира глибин і глибоководний якір.',notes:'Tidehunter · R3 · лише Q + пасивка · числа стендові, visual QA pending.'};
+const data={name:'Крутивус',no:35,price:3,role:'melee',class:'Танк / Воїн',origin:'Водяні',hp:[900,1620,2916],atk:[65,117,211],range:1,as:.75,move:2,mana:100,colors:[...sea,red[1],rope[1],iron[2]],q:'Поклик безодні',qt:'Удар якорем викликає радіальні водяні щупальця; уражені цілі підкидаються та оглушуються. Стендове прев’ю.',p:'Панцир глибин',pt:'Зменшує вхідну шкоду; реакція панцира на удар. Числа не затверджено.',e2:'Металеві наплічники, панцир та посилений якір.',e3:'Гребені панцира глибин і глибоководний якір.',notes:'Tidehunter · R4 · лише Q + пасивка · числа стендові, visual QA pending.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#174b50"/><text x="320" y="185" text-anchor="middle" fill="#e5fffa" font-size="36">Крутивус</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Tidehunter',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'abyss_call',target:'enemy_area',preview:true},p:{id:'deep_shell',trigger:'incoming_hit',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Tidehunter',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'abyss_call',target:'enemy_area',preview:true},p:{id:'deep_shell',trigger:'incoming_hit',preview:true}}}};
 const durations={idle:3,walk:1.24,attack:1.55,cast:3.1,hit:.72,stun:1.4,knock:1,jump:1.1,victory:2.6,death:2},D=()=>durations[clip]||1.2,V=()=>((attackIndex-1)%6+6)%6,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?3.4:training.preset==='near'?1:1.25,release=1.02,peak=()=>[.72,.80,.88,.84,.69,.92][V()];
 const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function ik(o,target,a,b,pole){const delta=sub(target,o),ax=norm(delta),len=Math.max(Math.abs(a-b)+.02,Math.min(a+b-.015,Math.hypot(...delta))),along=(a*a-b*b+len*len)/(2*len);let p=norm(sub(pole,mul(ax,dot(pole,ax))));if(Math.hypot(...p)<.01)p=norm(cross(ax,[0,0,1]));const mid=add(add(o,mul(ax,along)),mul(p,Math.sqrt(Math.max(0,a*a-along*along))));return {mid,end:add(o,mul(ax,len)),normal:norm(cross(ax,p))}}
+function ik(o,target,a,b,pole,minFlex=12,maxFlex=135){
+ const delta=sub(target,o),raw=Math.hypot(...delta),ax=raw>1e-6?mul(delta,1/raw):[0,-1,0],reach=f=>Math.sqrt(a*a+b*b+2*a*b*Math.cos(f*pi/180));
+ const len=Math.max(reach(maxFlex),Math.min(reach(minFlex),raw)),along=(a*a-b*b+len*len)/(2*len);
+ let p=sub(pole,mul(ax,dot(pole,ax)));if(Math.hypot(...p)<1e-4){const fallback=Math.abs(ax[1])<.9?[0,1,0]:[0,0,1];p=sub(fallback,mul(ax,dot(fallback,ax)))}p=norm(p);
+ const mid=add(add(o,mul(ax,along)),mul(p,Math.sqrt(Math.max(0,a*a-along*along))));return {mid,end:add(o,mul(ax,len)),normal:norm(cross(ax,p))};
+}
+const pos=m=>[m[12],m[13],m[14]],dir=(m,v)=>sub(vfxPoint(m,...v),pos(m));
+function legRig(side,target){const W=viewer.W,I=viewer.jidx,d=side==='L'?-1:1,root=W[I.Root],hip=vfxPoint(root,d*.22,.68,0),q=ik(hip,target,.27,.28,dir(root,[d*.14,0,1]),14,125),n=mul(q.normal,-1);W[I['Hip'+side]]=frame(hip,sub(q.mid,hip),n);W[I['Knee'+side]]=frame(q.mid,sub(q.end,q.mid),n);W[I['Foot'+side]]=mvTRS(q.end,mvQeuler(0,d*7,0));}
+function armRig(side,target){const W=viewer.W,I=viewer.jidx,d=side==='L'?-1:1,body=W[I.Body],o=vfxPoint(body,d*.44,.34,0),pole=dir(body,[d*.72,-.12,-.88]);
+ const q=ik(o,target,.37,.34,pole,18,142),n=q.normal;W[I['Arm'+side]]=frame(o,sub(q.mid,o),n);W[I['Elbow'+side]]=frame(q.mid,sub(q.end,q.mid),n);W[I['Hand'+side]]=frame(q.end,sub(q.end,q.mid),n);return q;
+}
+function grip(q,m){const W=viewer.W,I=viewer.jidx,fore=norm(sub(q.end,q.mid)),shaft=norm(dir(m,[0,-1,0])),cos=Math.max(-1,Math.min(1,dot(fore,shaft))),a=Math.acos(cos),limit=55*pi/180;let down=shaft;if(a>limit){let p=sub(shaft,mul(fore,cos));if(Math.hypot(...p)<1e-5)p=cross(q.normal,fore);down=add(mul(fore,Math.cos(limit)),mul(norm(p),Math.sin(limit)))}W[I.HandR]=frame(q.end,down,q.normal);W[I.Anchor]=m;}
+function blendLimbs(a,b,t){const W=viewer.W,I=viewer.jidx;for(const side of ['L','R'])legRig(side,mix(pos(a[I['Foot'+side]]),pos(b[I['Foot'+side]]),t));for(const side of ['L','R']){const q=armRig(side,mix(pos(a[I['Hand'+side]]),pos(b[I['Hand'+side]]),t));if(side==='R'){const m=mvTRS(q.end,forgeSlerp(forgeQuat(a[I.Anchor]),forgeQuat(b[I.Anchor]),t));grip(q,m)}}}
+
 function frame(p,down,n){const y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
 const lashIndex=()=>V()===3?0:V()===5?1:-1;
 function tentRoot(j){const d=j%2?1:-1,band=Math.floor(j/2);return [d*(.29-.025*band),.16+.095*band,-.255-.025*band]}
@@ -9351,20 +9364,20 @@ function blendTentacles(a,b,t){
   const correction=sub(vfxPoint(body,...tentRoot(j)),pts[0]);writeTent(j,pts.map(p=>add(p,correction)));
  }
 }
-if(typeof forgeBlend==='function'){const oldBlend=forgeBlend;forgeBlend=function(a,b,t){oldBlend(a,b,t);if(id===H&&t>0&&t<1&&a.length===joints.length&&b.length===joints.length)blendTentacles(a,b,t)}}
+if(typeof forgeBlend==='function'){const oldBlend=forgeBlend;forgeBlend=function(a,b,t){oldBlend(a,b,t);if(id===H&&t>0&&t<1&&a.length===joints.length&&b.length===joints.length){blendLimbs(a,b,t);blendTentacles(a,b,t)}}}
 const anchorParts=[1,2,3].map(r=>parts.filter(p=>p.j==='Anchor'&&p.st[0]<=r&&p.st[1]>=r));
 function pose(t,initial=false){
  const A=initial?'idle':clip,u=clamp(t/(initial?durations.idle:D())),a=u*tau,P=viewer.pose,I=viewer.jidx,W=viewer.W;
  for(const p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
- const rot=(n,x,y,z)=>{P[I[n]].r=[x,y,z]};let w=0,k=0,bob=.008*Math.sin(a),lean=0,yaw=0,roll=0,z=0;const v=V();
+ const rot=(n,x,y,z)=>{P[I[n]].r=[x,y,z]};let w=0,k=0,bob=-.045+.008*Math.sin(a),lean=0,yaw=0,roll=0,z=0;const v=V();
  let hand=[.57,.79,.18],left=[-.55,.66,.17],angle=[-52,0,-12];
- if(A==='walk'){yaw=6*Math.sin(a);roll=3*Math.sin(a);bob=-.035+.018*Math.cos(a*2);hand[2]+=.10*Math.sin(a);left[2]-=.18*Math.sin(a)}
+ if(A==='walk'){yaw=6*Math.sin(a);roll=3*Math.sin(a);bob=-.055+.018*Math.cos(a*2);hand[2]+=.10*Math.sin(a);left[2]-=.18*Math.sin(a)}
  if(A==='attack'){
-  w=bell(t,.02,.30,peak());k=bell(t,.30,peak(),1.42);const lash=lashIndex()>=0;const side=v===1?1:-1;yaw=v===4?-8*w+5*k:v===5?-24*w+37*k:v===3?24*w-37*k:side*30*w-side*23*k;lean=lash?-6*w+10*k:v===4?-10*w+26*k:-12*w+18*k;roll=v===4?0:v===5?7*w-5*k:0;bob=-.08*w-.06*k;z=(lash?.08:v===4?.26:.20)*k;
+  w=bell(t,.02,.30,peak());k=bell(t,.30,peak(),1.42);const lash=lashIndex()>=0;const side=v===1?1:-1;yaw=v===4?-8*w+5*k:v===5?-24*w+37*k:v===3?24*w-37*k:side*30*w-side*23*k;lean=lash?-6*w+10*k:v===4?-10*w+26*k:-12*w+18*k;roll=v===4?0:v===5?7*w-5*k:0;bob=-.045-.08*w-.06*k;z=(lash?.08:v===4?.26:.20)*k;
   hand=mix(hand,[[.75,1.05,-.10],[.40,1.60,.32],[.68,.88,-.16],[.73,.79,-.08],[.56,.90,-.20],[.40,.73,.11]][v],w);hand=mix(hand,[[.19,1.03,.82],[.28,.95,.90],[.10,1.08,.76],[.60,.92,.19],[.24,.81,.94],[.30,.74,.16]][v],k);
   angle=mix(mix(angle,[[-45,-65,-25],[110,0,-10],[-35,65,35],[-38,15,-26],[-81,0,-9],[-30,-12,-12]][v],w),[[-84,-8,0],[-66,0,0],[-84,12,0],[-52,-18,-16],[-89,0,0],[-38,8,-12]][v],k);left[1]+=(lash?.25:.18)*k;left[2]+=(lash?.12:.16)*k;if(lash){left[0]-=.08*w;left[2]-=.12*w}if(v===4){left=mix(left,[-.39,.94,.46],k)}
  }
- if(A==='cast'){w=bell(t,.08,.61,release);k=bell(t,.61,release,1.80);lean=-14*w+20*k;bob=-.10*w-.08*k;hand=mix(mix(hand,[.47,1.62,.39],w),[.36,.79,.60],k);angle=mix(mix(angle,[135,0,-9],w),[-10,0,0],k);left=mix(left,[-.42,1.0,.38],w)}
+ if(A==='cast'){w=bell(t,.08,.61,release);k=bell(t,.61,release,1.80);lean=-14*w+20*k;bob=-.045-.10*w-.08*k;hand=mix(mix(hand,[.47,1.62,.39],w),[.36,.79,.60],k);angle=mix(mix(angle,[135,0,-9],w),[-10,0,0],k);left=mix(left,[-.42,1.0,.38],w)}
  if(A==='hit'||A==='knock'){const h=Math.sin(pi*u);lean=-18*h;z=-.13*h;left[1]+=.25*h;hand[1]+=.12*h}
  if(A==='stun'){yaw=9*Math.sin(a);roll=8*Math.sin(a*2)}
  if(A==='jump'||A==='victory'){bob=.20*Math.sin(pi*u);hand[1]+=.45*Math.sin(pi*u);left[1]+=.40*Math.sin(pi*u)}
@@ -9373,19 +9386,19 @@ function pose(t,initial=false){
  for(const side of ['L','R']){
   const d=side==='L'?-1:1,hip=vfxPoint(W[I.Root],d*.22,.68,0),f=(u+(d<0?0:.5))%1,swing=f>.6,h=swing?S((f-.6)/.4):f/.6,foot=[d*.24,.13,0];
   if(A==='walk'){foot[2]=swing?-.18+.36*h:.18-.36*h;foot[1]+=swing?.10*Math.sin(pi*h):0}if(A==='attack'||A==='cast'){foot[0]+=d*.06*(w+k);foot[2]+=A==='attack'&&v===4?(d===1?.13:-.08)*k:d*.06*k}if(A==='jump'||A==='victory')foot[1]+=Math.max(0,bob);
-  const leg=ik(hip,foot,.27,.28,[d*.12,0,1]);W[I['Hip'+side]]=frame(hip,sub(leg.mid,hip),leg.normal);W[I['Knee'+side]]=frame(leg.mid,sub(leg.end,leg.mid),leg.normal);W[I['Foot'+side]]=mvTRS(leg.end,mvQeuler(0,d*7,0));
+  legRig(side,foot);
  }
  if(A!=='jump'&&A!=='victory'){const floor=Math.min(W[I.FootL][13],W[I.FootR][13])-.13;for(const m of W)m[13]-=floor}
  for(const side of ['L','R']){
   const d=side==='L'?-1:1,o=vfxPoint(W[I.Body],d*.44,.34,0),target=side==='R'?hand:left;
   if(A==='jump'||A==='victory')target[1]+=bob;
-  const q=ik(o,target,.37,.34,[d*.65,.05,-1]);W[I['Arm'+side]]=frame(o,sub(q.mid,o),q.normal);W[I['Elbow'+side]]=frame(q.mid,sub(q.end,q.mid),q.normal);W[I['Hand'+side]]=frame(q.end,sub(q.end,q.mid),q.normal);
+  const q=armRig(side,target);
   if(side==='R'){
    let m=mvTRS(q.end,mvQeuler(...angle));
    // Keep the entire anchor above the board by tipping its wrist, not by moving the weapon away from the grip.
    const bottom=m=>Math.min(...anchorParts[star-1].map(p=>vfxPoint(m,...p.c)[1]-.5*(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])));
    if(bottom(m)<.025){for(let i=1;i<=12;i++){const test=mvTRS(q.end,mvQeuler(angle[0]-i*5,angle[1],angle[2]));if(bottom(test)>bottom(m))m=test;if(bottom(m)>=.025)break}}
-   W[I.Anchor]=m;W[I.HandR]=m.slice();
+   grip(q,m);
   }
  }
  tentPose(t,A,w,k);
@@ -9441,6 +9454,6 @@ const oldU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){
 const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast'&&clip!=='hit';el.textContent=(clip==='cast'?'ПОКЛИК БЕЗОДНІ':clip==='attack'?['БОКОВИЙ ЗАМАХ','УДАР ЗГОРИ','ЗВОРОТНИЙ ЗАМАХ','ЛІВИЙ ХЛИСТ','ВИПАД ЯКОРЕМ','ПРАВИЙ ХЛИСТ'][V()]:'ПАНЦИР ГЛИБИН')+(events().some(e=>e.time<=clock)?' · СПРАЦЮВАННЯ':'');el.style.color=water;trainingContact()};
 const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.05,clip==='cast'?Math.min(dist(),2.8)*.16:training.enabled?Math.min(dist(),2)*.23:0];viewer.dist=(clip==='cast'?8:5.8)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();const a=document.querySelector('[data-id="krutivus"] .avatar');if(a)a.textContent='КР'};const opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.krutivusQA={version:'R3',model:MODELS[H],pose,events,contact,duration:D,variant:V,radius,waveTime,sample,paint,tentPath,tentRoot,blendTentacles,lashIndex,abyssTentacle,shader:{vertex:vs,fragment:fs}};
+window.krutivusQA={version:'R4',model:MODELS[H],pose,events,contact,duration:D,variant:V,radius,waveTime,sample,paint,tentPath,tentRoot,blendTentacles,blendLimbs,lashIndex,abyssTentacle,shader:{vertex:vs,fragment:fs}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
