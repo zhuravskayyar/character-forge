@@ -26,4 +26,6 @@ if(!h.includes('MAVKA_INSTANCED_V1')&&!h.includes('makeVoxelBatch')){
  h=h.replace(stat,"if(id==='ramrider'||id==='mavka')viewer._ramDrawStats=");
 }
 
+h=h.replace(/<script src="\.\/kotsky-r31\.js(?:\?v=[^"]*)?"(?: data-kotsky-r31)?><\/script>/g,'');
+h=h.replace('</body>','<script src="./kotsky-r31.js?v=3.1.1" data-kotsky-r31></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
