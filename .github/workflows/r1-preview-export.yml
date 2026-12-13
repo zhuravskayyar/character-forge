@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch pinned Three.js runtime
+        run: curl --fail --location --retry 2 --silent --show-error https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js -o three-r160.min.js
       - name: Assemble offline HTML
         shell: bash
         run: |
@@ -24,7 +26,13 @@ jobs:
           html=html.replace("get('hero'):'zmey');raf=requestAnimationFrame(frame);","get('hero'):'ivasyk');raf=requestAnimationFrame(frame);")
           html=html.replace('<div class="live" id="rendererLabel">WebGL</div>', '<nav><button onclick="load(\'ivasyk\')">Івасик R1</button> <button onclick="load(\'masha\')">Шапочка R1</button></nav><div class="live" id="rendererLabel">WebGL</div>')
           assert './studio-ui.js?v=9' not in html and './studio-ui.css?v=2' not in html
-          # Original Forge has its built-in WebGL fallback; optional Three.js can be used online.
+          runtime=Path('three-r160.min.js').read_text(encoding='utf-8')
+          assert len(runtime)>500000 and '</script' not in runtime.lower()
+          # Load the pinned runtime before the original Forge scripts, start it after the UI installs.
+          html=html.replace('</head>','<script>'+runtime+'</script></head>',1)
+          old="let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js';script.onload=enableThree;script.onerror=()=>{};document.head.appendChild(script);"
+          assert old in html
+          html=html.replace(old,"setTimeout(()=>{if(window.THREE)enableThree()},0);")
           Path('CHEES-Forge-R1-Offline.html').write_text(html,encoding='utf-8')
           PY
       - uses: actions/upload-artifact@v4
