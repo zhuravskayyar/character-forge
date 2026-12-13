@@ -1016,7 +1016,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* GREYWOLF_NATIVE_V4 — non-voxel native ribbons, soft smoke and Dark Pact shadow pulse */
+/* GREYWOLF_NATIVE_R5 — ranked hunting silhouette, four attack patterns and confirmed essence cues */
 (function installGreyWolf(){
 'use strict';
 const H='greywolf',joints=[],parts=[],baseEuler={},dark='#343b49',slate='#505c6a',grey='#76828d',pale='#b1b8b8',cream='#d0d0bf',black='#171e27',green='#38c8b3',mint='#b7ffe8',deep='#145b60',amber='#e8a94b';
@@ -1071,10 +1071,25 @@ for(let s of [-1,1]){
 }
 for(let i=0;i<9;i++){let f=i/8;const j=i<4?'Chest':i<7?'Body':'Rump',z=i<4?.19-i*.12:i<7?.10-(i-4)*.16:.02-(i-7)*.15;let y=i<4?.34-.012*i:i<7?.25:.24;B(j,[0,y+.045,z],[.19-.035*f,.13,.19],dark);B(j,[0,y+.10,z-.035],[.12,.07,.17],slate,[2,3]);B(j,[0,y+.14,z-.07],[.08,.06,.12],i%2?grey:deep,[3,3]);}
 J('Tail0','Rump',[0,.075,-.30],[18,0,0]);for(let i=0;i<7;i++){const j='Tail'+i;if(i)J(j,'Tail'+(i-1),[0,-.025,-.139],[i<3?-12:8,0,0]);const w=[.16,.19,.23,.24,.22,.17,.10][i];B(j,[0,0,-.077],[w,w*.91,.19],i>4?pale:slate);for(let s of [-1,1])B(j,[s*w*.31,-.033,-.10],[w*.40,w*.63,.16],i>4?cream:grey);if(i===3||i===4)B(j,[0,.105,-.07],[.11,.035,.15],deep,[3,3],.28);}
-const data=info[H]={name:'Сірий Вовк',no:19,price:2,role:'assassin',class:'Звір / Убивця',origin:'Лісові',hp:[520,936,1685],atk:[47,78,129],range:1,as:1.10,move:2.6,mana:0,ref:'',colors:[dark,slate,grey,pale,cream,amber,deep,green,mint],q:'Хижий стрибок (Pounce)',qt:'Пасивний ефект стрибка асасина: після успішного приземлення роззброює ціль на 3 с. Q у студії — демонстрація, без витрати мани. Не дає стаків і не накладає кровотечу.',p:'Вовча хватка (Essence Shift)',pt:'Кожне підтверджене влучання автоатакою: +3/4/5 ATK та +3/4/5 пунктів AS (3/4/5% базової швидкості). Стаки діють до кінця раунду, промахи не зараховуються.',e2:'Сильніше накопичення: +4 ATK / +4 пунктів AS за влучання.',e3:'Дика сутність (Dark Pact): кожні 7 с, після затримки, очищає негативні ефекти, 300 магічної шкоди ворогам у радіусі 2 клітин, 150 собі (не смертельно). +5 ATK / AS за влучання.',notes:'V4 · Некубічний рендер VFX: фіолетово-чорний Dark Pact, м’який дим, суцільні градієнтні хвилі, стрічки кігтів та Pounce. Окремі фази атаки зі скороченням recovery при стаках, асиметрична опора, інерція шиї/таза/хвоста, балістичний Pounce із рознесеною посадкою лап. VFX: об’ємні сліди кігтів, видимий потік поглинання, ударні хвилі, очищення Dark Pact. Прототип воксельної моделі за референсом; числа базових статів, дальність стрибка та масштаб клітини — тестові. Стенд не є повним ігровим бойовим рушієм.'};
-MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
+// R5: ranked silhouettes with articulated guard hairs attached to the existing rig.
+for(const s of [-1,1]){
+ for(let i=0;i<5;i++){
+  const u=i/4,j=i<3?'Neck':'Chest',k=i<3?i:i-3;
+  B(j,[s*(.19+.037*k),.20-.06*k,-.05-.065*k],[.10,.14-.014*u,.18+.034*u],i%2?grey:dark,[2,3]);
+  B(j,[s*(.225+.031*k),.23-.065*k,-.09-.065*k],[.055,.10,.135],i%2?pale:slate,[3,3]);
+ }
+ for(let i=0;i<4;i++){
+  const u=i/3;
+  B('Chest',[s*(.29-.02*u),.25-.045*u,-.08-.06*u],[.075,.15-.025*u,.16], '#282536',[3,3]);
+  B('Chest',[s*(.32-.02*u),.25-.045*u,-.08-.06*u],[.025,.075,.09], '#705294',[3,3],.24);
+ }
+ B('Ear'+(s<0?'L':'R'),[0,.29,-.035],[.039,.078,.045],slate,[2,3]);
+}
+for(let i=0;i<4;i++)B('Rump',[0,.285+.013*i,-.05-.065*i],[.105-.014*i,.07,.095],i%2?dark:'#504562',[3,3]);
+const data=info[H]={name:'Сірий Вовк',no:19,price:2,role:'assassin',class:'Звір / Убивця',origin:'Лісові',hp:[520,936,1685],atk:[47,78,129],range:1,as:1.10,move:2.6,mana:0,ref:'',colors:[dark,slate,grey,pale,cream,amber,deep,green,mint],q:'Хижий стрибок (Pounce)',qt:'Пасивний ефект стрибка асасина: після успішного приземлення роззброює ціль на 3 с. Q у студії — демонстрація, без витрати мани. Не дає стаків і не накладає кровотечу.',p:'Вовча хватка (Essence Shift)',pt:'Кожне підтверджене влучання автоатакою: +3/4/5 ATK та +3/4/5 пунктів AS (3/4/5% базової швидкості). Стаки діють до кінця раунду, промахи не зараховуються.',e2:'Сильніше накопичення: +4 ATK / +4 пунктів AS за влучання.',e3:'Дика сутність (Dark Pact): кожні 7 с, після затримки, очищає негативні ефекти, 300 магічної шкоди ворогам у радіусі 2 клітин, 150 собі (не смертельно). +5 ATK / AS за влучання.',notes:'R5 · Чотири атаки: укус, два кігті та низька підсічка. Розвинені рангові гриви, окремий імпульс підтвердженого накопичення. Некубічний рендер VFX: фіолетово-чорний Dark Pact, м’який дим, суцільні градієнтні хвилі, стрічки кігтів та Pounce. Окремі фази атаки зі скороченням recovery при стаках, асиметрична опора, інерція шиї/таза/хвоста, балістичний Pounce із рознесеною посадкою лап. VFX: об’ємні сліди кігтів, видимий потік поглинання, ударні хвилі, очищення Dark Pact. Прототип воксельної моделі за референсом; числа базових статів, дальність стрибка та масштаб клітини — тестові. Стенд не є повним ігровим бойовим рушієм.'};
+MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Slark (Underlords)',anatomy:'quadruped',weapon:'natural',skills:{p:{id:'essence_shift',damagePerHit:[3,4,5],attackSpeedPointsPerHit:[3,4,5],duration:'round',requiresHit:true},q:{id:'pounce',trigger:'assassin_leap_landing',disarmSeconds:3,manaCost:0},star3:{id:'dark_pact',cooldown:7,delay:.55,radiusCells:2,damage:300,damageType:'magical',selfDamage:150,nonlethal:true,purge:'negative'}}}};
 let rankState=1,stacks=0,roundTime=0,nextPact=7,pactStart=-100,pactResolved=true,hp=data.hp[0],debuff=false,pacts=0,damageDone=0,lastHit=-1,mode='leap',requestPact=false,attackKey='',attackD=.91,contactCache=null,lastDisarm=-100,phaseCuts=[0,.30,.49,.66,1],cycleRate=1,leapSerial=0,lastLeap=-1,lastLeaptTime=-1;
-const gain=()=>[3,4,5][star-1],V=()=>((attackIndex-1)%3+3)%3, names=['УКУС','ПРАВИЙ КІГОТЬ','ЛІВИЙ КІГОТЬ'];
+const gain=()=>[3,4,5][star-1],V=()=>((attackIndex-1)%4+4)%4, names=['УКУС','ПРАВИЙ КІГОТЬ','ЛІВИЙ КІГОТЬ','НИЗЬКА ПІДСІЧКА'];
 // The combat AS stays exact; the preview protects readable contact and follow-through.
 function attackDuration(){
  let k=star+'/'+attackIndex;if(attackKey!==k){
@@ -1119,7 +1134,7 @@ function pose(t,initial=false){
   for(let fore of [true,false])for(let side of [-1,1]){let k=(fore?'F':'H')+(side<0?'L':'R'),ph=(u+(side<0?0:.50)+(fore?0:.24))%1,f=ph<.62?ph/.62:(ph-.62)/.38,sw=ph>=.62;feet[k][2]+=sw?-.18+.36*E(f):.18-.36*f;feet[k][1]+=sw?.14*Math.sin(Math.PI*f):0;pitch[k]=sw?-12*Math.sin(Math.PI*f):0;}
  }
  if(A==='attack'){
-  let v=V(),side=v===2?-1:1,peak=v===0?.30:.34,hit=v===0?.49:.54;
+  let v=V(),side=v>=2?-1:1,peak=v===0?.30:v===3?.28:.34,hit=v===0?.49:.54;
   charge=K(u,[[0,0],[.12,.25],[peak,1],[hit,0],[1,0]]);
   send=K(u,[[0,0],[peak,0],[hit,1],[.62,.76],[.81,.16],[1,0]]);
   const push=K(u,[[0,0],[peak,0],[hit,1],[.62,1],[.96,0],[1,0]]),recoil=lag(u,hit,.87),late=lag(u,hit+.025,.98),headLead=lag(u,peak-.035,hit+.10),hipDrive=lag(u,.14,.68);
@@ -1144,6 +1159,21 @@ function pose(t,initial=false){
    feet[other]=[-side*.255,.071,.52+.19*(E((u-.61)/.15)-E((u-.82)/.17))];feet[other][1]+=.06*lag(u,.61,.76);
    feet[k]=K(u,[[0,[side*.255,.071,.52]],[.16,[side*.28,.14,.48]],[peak,[side*.43,.69,.43]],[.44,[side*.32,.75,.91]],[hit,[side*.105,.61,1.43]],[.65,[-side*.10,.43,1.34]],[.77,[side*.02,.16,.96]],[.93,[side*.255,.071,.52]],[1,[side*.255,.071,.52]]]);
    pitch[k]=-17*charge-29*send+9*late;
+  }
+  // Low sweeping strike: a crouch with three supporting paws and a lateral forepaw arc.
+  if(v===3){
+   const wind=lag(u,.05,.47),drive=lag(u,.28,.74),settle=lag(u,.58,.96);
+   root=[.065*wind-.045*drive,-.016-.16*wind-.085*drive+.018*settle,-.09*wind+.42*push];
+   body=[10*wind+8*drive,-17*wind+14*drive,9*wind-9*drive];
+   chest=[-3*wind+5*drive,-7*wind+12*drive,4*wind-6*drive];
+   rump=[5*wind-6*drive,5*wind-5*drive,3*wind];
+   neck=[-15+9*wind+8*drive,-8*wind+12*drive,0];
+   head=[15-13*wind+8*drive,8*wind-9*drive,3*settle];
+   jaw=2+15*wind+7*drive;
+   feet.FR=[.255,.071,.52+.19*(E((u-.61)/.15)-E((u-.82)/.17))];
+   feet.FL=K(u,[[0,[-.255,.071,.52]],[.17,[-.32,.12,.44]],[.28,[-.46,.25,.49]],[.42,[-.38,.29,1.04]],[.54,[-.055,.39,1.51]],[.66,[.20,.31,1.25]],[.79,[.06,.14,.94]],[.96,[-.255,.071,.52]],[1,[-.255,.071,.52]]]);
+   pitch.FL=12*wind-28*drive+9*settle;
+   pitch.FR=0;
   }
   tailPitch=13*lag(u,.12,.56)-17*lag(u,.49,.99);tailYaw=sx*(21*lag(u,.23,.70)-17*lag(u,.56,1));earLag=13*lag(u,.40,.77)-7*lag(u,.70,1);
  }
@@ -1182,7 +1212,7 @@ function pose(t,initial=false){
  for(let i=0;i<7;i++){
   const lagU=C(u-i*.025),lagT=C(t-i*.033),envelope=A==='attack'?Math.sin(Math.PI*lagU)**2:A==='cast'?lag(lagT,.13,1.35):1;
   let tp=tailPitch*(.48+i*.075),ty=tailYaw*(.45+i*.085);
-  if(A==='attack'){tp=(13*lag(lagU,.12,.56)-17*lag(lagU,.49,.99))*(.50+i*.10);ty=(V()===2?-1:V()===1?1:0)*(21*lag(lagU,.23,.70)-17*lag(lagU,.56,1))*(.45+i*.10);}
+  if(A==='attack'){tp=(13*lag(lagU,.12,.56)-17*lag(lagU,.49,.99))*(.50+i*.10);ty=(V()>=2?-1:V()===1?1:0)*(21*lag(lagU,.23,.70)-17*lag(lagU,.56,1))*(.45+i*.10);}
   r('Tail'+i,(i===0?18:i<3?-12:8)+tp+4*Math.sin(a-i*.6)*envelope,ty+7*Math.sin(a-i*.55)*(A==='idle'?.45:envelope),0);
  }
  viewer._fk(0);if(dead<.20)for(let k in feet)legPose(k,k[0]==='F',feet[k],pitch[k]);else{ // tuck the legs against the flank instead of leaving straight poles in the ground
@@ -1405,12 +1435,13 @@ function art(t){
    if(u<.28){vfxP(at,.17*(1-u/.28),whiteTeal,.96,[.24*(1-u/.28),.19*(1-u/.28),.16]);}
    fxBurst(at,u,190,[whiteTeal,green,'#f8e4ae'],lite?10:21);
    for(let k=0;k<(v?3:2);k++){
-    let off=(k-(v?1:.5))*.105,sign=v===2?-1:1,aa=add(at,[off-.15*sign,-.22,.04]),bb=add(at,[off+.18*sign,.20,.01]);
-    if(v)slash(aa,bb,.058,f);else{slash(add(at,[off,.15,.08]),add(at,[off*.55,-.06,-.035]),.050,f);slash(add(at,[off,-.17,.08]),add(at,[off*.55,-.055,-.035]),.040,f);}
+    let off=(k-(v?1:.5))*.105,sign=v>=2?-1:1,aa=add(at,[off-.15*sign,-.22,.04]),bb=add(at,[off+.18*sign,.20,.01]);
+    if(v===3)slash(add(at,[-.30,off*.65,-.04]),add(at,[.32,off*.65+.045,.045]),.064,f);else if(v)slash(aa,bb,.058,f);else{slash(add(at,[off,.15,.08]),add(at,[off*.55,-.06,-.035]),.050,f);slash(add(at,[off,-.17,.08]),add(at,[off*.55,-.055,-.035]),.040,f);}
    }
    const end=socket('Chest',[0,.18,.09]),n=lite?4:8;
    for(let k=0;k<n;k++){let p=E(C((u-k*.045)/.78)),q=E(C((u-k*.045-.17)/.78)),path=f=>add(mix(at,end,f),[.25*Math.sin(Math.PI*f)*Math.cos(k*2.4),.33*Math.sin(Math.PI*f),.07*Math.sin(Math.PI*f)*Math.sin(k*2.4)]);streak(path(q),path(p),.052,f,green);}
    if(u>.42&&u<.95){let r=.08+.21*wave((u-.42)/.53),p=socket('Chest',[0,.20,.13]);for(let k=0;k<6;k++){let a=k*Math.PI/3;streak(add(p,[Math.cos(a)*r,Math.sin(a)*r,0]),add(p,[Math.cos(a)*r*1.30,Math.sin(a)*r*1.30,.06]),.026,wave((u-.42)/.53),green);}}
+   if(lastHit===attackIndex&&u>.15&&u<.95){const p=socket('Chest',[0,.17,.13]),q=wave((u-.15)/.80);glow(p,.19+.16*q,deep,.42*q);glow(p,.09+.07*q,mint,.80*q);for(let side of [-1,1]){const e=socket('Chest',[side*.27,.10,-.04]);ribbon([e,add(e,[side*.03,.08,.04]),p],.028,green,.72*q);}}
    flash=.09*f;
   }
  }
@@ -1501,7 +1532,7 @@ const pi=renderInfo;renderInfo=function(){pi();if(id!==H)return;if(rankState!==s
  lab.querySelector('[data-w=pact]').disabled=star!==3;for(let b of lab.querySelectorAll('button'))b.onclick=()=>{let k=b.dataset.w;if(k==='attack')setClip('attack');else if(k==='leap')setClip('cast');else if(k==='pact'&&star===3){reset();roundTime=6.4;debuff=true;requestPact=true;training.preset='near';setClip('cast');}else if(k==='debuff'){debuff=true;syncTraining();}else if(k==='reset'){reset();setClip('idle');}};syncTraining();};
 const pl=load;load=function(n){if(n===H){mode='leap';requestPact=false;reset();}pl(n);if(n===H){rankState=star;hp=data.hp[star-1];viewer._forgeCamera=null;state.yaw=38;state.pitch=14;}};
 const pcl=setClip;setClip=function(c){if(id===H){mode=c==='cast'&&requestPact?'pact':'leap';requestPact=false;contactCache=null;if(c==='cast'||c==='attack'){training.enabled=true;state.yaw=57;viewer._forgeCamera=null;}if(c==='attack')attackKey='';if(c==='cast'){leapSerial++;lastLeaptTime=-1;}}pcl(c);};
-window.greyWolfQA={lastHit:()=>lastHit,fxCommands:()=>wolfFX.slice(),model:MODELS[H],pose,contact,art,reference,stats,reset,attackPoints,sampleAttack,leapTravel,mode:()=>mode,tick,attackDuration,attackPhase,phaseTime,attackBridge,leapCurve};
+window.greyWolfQA={variant:V,variantNames:names.slice(),lastHit:()=>lastHit,fxCommands:()=>wolfFX.slice(),model:MODELS[H],pose,contact,art,reference,stats,reset,attackPoints,sampleAttack,leapTravel,mode:()=>mode,tick,attackDuration,attackPhase,phaseTime,attackBridge,leapCurve};
 // Existing installed Three.js hook is chained; old heroes retain their original draw.
 /* FORGE_SMOOTH_VFX_V1 — shared migration; physical props stay in the model pool */
 let commonFX=[],commonSolid=0;
@@ -8051,7 +8082,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   magpie:['#4f2c77','#bf85ff','#f8efff',16,.42,['Crystal','HandR','Beak']],
   ryaba:['#70461d','#e9ae3a','#fff2be',18,.38,['Beak','Head','HandR']],
   kotsky:['#49265f','#b077e5','#ffedff',16,.43,['Saber','Rapier','HandR']],
-  greywolf:['#195b58','#57d9bc','#e5fff4',17,.36,['FLCaw','FRPaw','Head']],
+  greywolf:['#195b58','#57d9bc','#e5fff4',17,.36,['FLPaw','FRPaw','Head']],
   mavka:['#2d7d4a','#a7f873','#f2ffe0',17,.40,['PalmR','PalmL','HandR']],
   domovyk:['#773c1c','#ffb04b','#fff1c8',18,.40,['Staff','HandR']],
   mykyta:['#355d3d','#81d58d','#f0ffe0',19,.42,['Staff','HandR','HandL']],
