@@ -1227,6 +1227,19 @@ function line(a,b,w,col=green,em=.65){fxLine(a,b,w,col,em);if(w>.026)fxLine(a,b,
 function band(x,z,y,r,w,col,em=1,n=36){if(r>.025&&w>.003)cmd({kind:'ring',p:[x,y,z],r,w,col,a:clampAlpha(em),n:Math.max(32,n)});}
 function shadowArc(center,r,h,phase,span,w,col,a,steps=25){let pts=[];for(let i=0;i<=steps;i++){let u=i/steps,t=phase+u*span,rr=r*(.86+.14*Math.sin(Math.PI*u));pts.push([center[0]+Math.cos(t)*rr,center[1]+h*Math.sin(Math.PI*u),center[2]+Math.sin(t)*rr]);}ribbon(pts,w,col,a);}
 function shadowSpiral(center,phase,r0,r1,h,turns,w,col,a){let pts=[];for(let i=0;i<=36;i++){let u=i/36,ang=phase+u*turns*Math.PI*2,r=mix(r0,r1,u);pts.push([center[0]+Math.cos(ang)*r,center[1]+h*Math.sin(u*Math.PI*.72),center[2]+Math.sin(ang)*r]);}ribbon(pts,w,col,a);}
+// FORGE_SHADER_V3: shared material families, no additional draw calls.
+const shaderFamilies=Object.freeze({
+ zmey:2,ivan:2,ivasyk:1,pike:6,snigur:6,fox:3,nesmiyanna:3,hare:3,
+ goats:3,magpie:3,greywolf:3,mavka:4,duckhealer:4,ryaba:4,crayfish:5,
+ bull:7,masha:2,sivka:8,frog:1,vovkulaka:0,mouse:0,ramrider:0,sirko:0,
+ kolobok:0,hedgehog:0,kotsky:0,domovyk:0,mykyta:0,emelia:2,dereza:0,sumy_twins:8
+});
+function shaderStyle(hero,c,smoke){
+ if(smoke)return 9;
+ if(hero==='masha'&&c[1]>c[0]*1.17&&c[1]>c[2]*1.12)return 5;
+ if(hero==='duckhealer'&&c[1]>c[0]*1.10&&c[1]>c[2]*1.12)return 4;
+ return shaderFamilies[hero]??0;
+}
 function nativeDraw(T,scene,camera,renderer,commands=wolfFX,active=id===H){
  if(overlayFX)overlayFX.style.display='none';
  if(!active||!viewer){if(nativeFX)for(let b of nativeFX.batches)b.mesh.visible=false;return;}
@@ -1237,47 +1250,85 @@ function nativeDraw(T,scene,camera,renderer,commands=wolfFX,active=id===H){
     const positions=new Float32Array(capacity*3),colors=new Float32Array(capacity*4),geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));geometry.setAttribute('fxColor',new T.BufferAttribute(colors,4).setUsage(T.DynamicDrawUsage));
     geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(capacity*2),2).setUsage(T.DynamicDrawUsage));
-    const material=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,blending:smoke?T.NormalBlending:T.AdditiveBlending,toneMapped:false,
-    vertexShader:'attribute vec4 fxColor;varying vec4 vColor;varying vec2 vRadial;void main(){vColor=fxColor;vRadial=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    geometry.setAttribute('fxSurface',new T.BufferAttribute(new Float32Array(capacity*2),2).setUsage(T.DynamicDrawUsage));
+    const material=new T.ShaderMaterial({uniforms:{fxTime:{value:0}},transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,blending:smoke?T.NormalBlending:T.AdditiveBlending,toneMapped:false,
+    vertexShader:`attribute vec4 fxColor;attribute vec2 fxSurface;varying vec4 vColor;varying vec2 vRadial;varying vec2 vSurface;varying vec3 vWorld;
+void main(){vColor=fxColor;vRadial=uv;vSurface=fxSurface;vWorld=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
     fragmentShader:`varying vec4 vColor;
       varying vec2 vRadial;
+      varying vec2 vSurface;
+      varying vec3 vWorld;
+      uniform float fxTime;
+      float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float noise21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+1.),f.x),f.y);}
       void main(){
-        float r2 = dot(vRadial, vRadial);
-        if (r2 >= 1.0) discard;
-        float edge = 1.0 - r2;
-        float falloff = edge * edge / (1.0 + 2.4 * r2);
-        gl_FragColor = vec4(vColor.rgb, vColor.a * falloff);
+        float kind=vSurface.x,style=vSurface.y;
+        float alpha=vColor.a,core=0.0;
+        if(kind>0.5&&kind<1.5 || kind>2.5){
+          float r2=dot(vRadial,vRadial);
+          if(r2>=1.0)discard;
+          float edge=1.0-r2;
+          alpha*=edge*edge/(1.0+2.4*r2);
+          core=pow(edge,3.0);
+        }else if(kind>1.5){
+          float edge=1.0-abs(vRadial.y);
+          core=pow(max(0.0,edge),3.0);
+          alpha*=mix(0.55,1.0,smoothstep(0.0,0.65,edge));
+        }
+        vec2 p=vWorld.xz+vWorld.y*vec2(0.31,0.67);
+        float t=fxTime;
+        float n=noise21(p*5.0+vec2(t*0.41,-t*0.64));
+        float grain=noise21(p*11.0+vec2(-t*0.6,t*0.27));
+        float flow=0.5+0.5*sin(p.x*11.0+p.y*8.0-t*7.0+n*4.0);
+        float modulation=1.0,hot=0.14;
+        if(style>8.5){modulation=0.42+0.58*smoothstep(0.17,0.83,n*0.7+grain*0.3);hot=0.0;}
+        else if(style>7.5){modulation=0.66+0.34*pow(flow,4.0);hot=0.26;}
+        else if(style>6.5){modulation=0.67+0.33*n;hot=0.05;}
+        else if(style>5.5){modulation=0.77+0.23*pow(grain,3.0);hot=0.25;}
+        else if(style>4.5){modulation=0.61+0.39*smoothstep(0.22,0.75,n);hot=0.08;}
+        else if(style>3.5){modulation=0.76+0.24*n;hot=0.12;}
+        else if(style>2.5){modulation=0.65+0.35*flow;hot=0.18;}
+        else if(style>1.5){modulation=0.61+0.39*smoothstep(0.18,0.82,n*0.65+grain*0.35);hot=0.28;}
+        else if(style>0.5){modulation=0.74+0.26*flow;hot=0.23;}
+        else{modulation=0.88+0.12*flow;hot=0.17;}
+        if(kind<0.5){modulation=1.0;hot=0.0;}
+        if(kind>2.5)hot*=0.25;
+        vec3 colour=mix(vColor.rgb,vec3(1.0),core*hot);
+        gl_FragColor=vec4(colour,clamp(alpha*modulation,0.0,1.0));
       }`});
     const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=smoke?8:9;scene.add(mesh);return {smoke,positions,colors,geometry,material,mesh,n:0,capacity};
    });nativeFX={scene,batches};
   }
   camera.updateMatrixWorld?.(true);const view=[camera.position.x,camera.position.y,camera.position.z],cam=camera.matrixWorld.elements,cr=[cam[0],cam[1],cam[2]],cu=[cam[4],cam[5],cam[6]],cache=new Map();
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],rgb=col=>{if(!cache.has(col))cache.set(col,mvHex(col));return cache.get(col);};
-  for(let b of nativeFX.batches)b.n=0;
-  function vertex(b,p,c,a,x=0,y=0){
+  for(let b of nativeFX.batches){b.n=0;b.style=0;b.material.uniforms.fxTime.value=Number.isFinite(clock)?clock:0;}
+  function vertex(b,p,c,a,x=0,y=0,kind=0){
    const i=b.n++,u=b.geometry.attributes.uv.array;
    b.positions.set(p,i*3);u[2*i]=x;u[2*i+1]=y;
+   const surface=b.geometry.attributes.fxSurface.array;surface[2*i]=kind;surface[2*i+1]=b.style;
    b.colors[4*i]=c[0];b.colors[4*i+1]=c[1];b.colors[4*i+2]=c[2];b.colors[4*i+3]=clampAlpha(a);
   }
   function tri(b,p,q,r,c,a1,a2,a3){if(b.n+3>b.capacity)return;vertex(b,p,c,a1);vertex(b,q,c,a2);vertex(b,r,c,a3);}
   function quad(b,p,q,r,s,c,a1,a2,a3,a4){tri(b,p,q,r,c,a1,a2,a3);tri(b,p,r,s,c,a1,a3,a4);}
   function strip(b,o){let pts=o.pts,c=rgb(o.col),sides=pts.map((p,i)=>{let d=norm(sub(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)])),r=norm(cross(d,sub(view,p)));return Math.hypot(...r)<.01?cr:r;});
    for(let i=1;i<pts.length;i++){let a=pts[i-1],z=pts[i];if(Math.hypot(...sub(a,z))<.0001)continue;let ra=sides[i-1],rz=sides[i],fa=pts.length===2?1:Math.max(.05,Math.sin(Math.PI*(i-1)/(pts.length-1))**.35),fz=pts.length===2?1:Math.max(.05,Math.sin(Math.PI*i/(pts.length-1))**.35);
-    for(let k of [-1,1]){let pa=add(a,mul(ra,k*o.w*fa)),pz=add(z,mul(rz,k*o.w*fz));quad(b,a,z,pz,pa,c,o.a*fa,o.a*fz,0,0);}
+    for(let k of [-1,1]){let pa=add(a,mul(ra,k*o.w*fa)),pz=add(z,mul(rz,k*o.w*fz));if(b.n+6>b.capacity)continue;let u=(i-1)/(pts.length-1),v=i/(pts.length-1);
+     vertex(b,a,c,o.a*fa,u,0,2);vertex(b,z,c,o.a*fz,v,0,2);vertex(b,pz,c,0,v,k,2);
+     vertex(b,a,c,o.a*fa,u,0,2);vertex(b,pz,c,0,v,k,2);vertex(b,pa,c,0,u,k,2);}
    }
   }
   // Analytic radial coverage retains the soft edge at any zoom. Only six vertices
   // per disc instead of 216-360, leaving room in the same batches for hero trails.
-  function radial(b,o,x,y){
+  function radial(b,o,x,y,kind=1){
    if(b.n+6>b.capacity)return;
    const c=rgb(o.col),lo=sub(o.p,y),hi=add(o.p,y),a=sub(lo,x),d=add(lo,x),e=add(hi,x),g=sub(hi,x);
-   vertex(b,a,c,o.a,-1,-1);vertex(b,d,c,o.a,1,-1);vertex(b,e,c,o.a,1,1);
-   vertex(b,a,c,o.a,-1,-1);vertex(b,e,c,o.a,1,1);vertex(b,g,c,o.a,-1,1);
+   vertex(b,a,c,o.a,-1,-1,kind);vertex(b,d,c,o.a,1,-1,kind);vertex(b,e,c,o.a,1,1,kind);
+   vertex(b,a,c,o.a,-1,-1,kind);vertex(b,e,c,o.a,1,1,kind);vertex(b,g,c,o.a,-1,1,kind);
   }
   function disk(b,o){radial(b,o,mul(cr,o.r),mul(cu,o.r));}
   function ring(b,o){let c=rgb(o.col),at=(a,r)=>[o.p[0]+Math.cos(a)*r,o.p[1],o.p[2]+Math.sin(a)*r],n=Math.max(48,o.n);for(let i=0;i<n;i++){let a=i*2*Math.PI/n,z=(i+1)*2*Math.PI/n;quad(b,at(a,o.r),at(z,o.r),at(z,o.r+o.w),at(a,o.r+o.w),c,o.a,o.a,0,0);quad(b,at(a,o.r),at(a,Math.max(0,o.r-o.w)),at(z,Math.max(0,o.r-o.w)),at(z,o.r),c,o.a,0,0,o.a);}}
-  function ground(b,o){radial(b,o,[o.rx,0,0],[0,0,o.rz]);}
-  for(let o of commands){let b=nativeFX.batches[o.smoke?1:0];if(o.kind==='ribbon')strip(b,o);else if(o.kind==='glow')disk(b,o);else if(o.kind==='ring')ring(b,o);else if(o.kind==='ground')ground(b,o);}
+  function ground(b,o){radial(b,o,[o.rx,0,0],[0,0,o.rz],3);}
+  for(let o of commands){let b=nativeFX.batches[o.smoke?1:0];b.style=shaderStyle(id,rgb(o.col),!!o.smoke);if(o.kind==='ribbon')strip(b,o);else if(o.kind==='glow')disk(b,o);else if(o.kind==='ring')ring(b,o);else if(o.kind==='ground')ground(b,o);}
   let n=0,calls=0;
   for(let b of nativeFX.batches){
    b.geometry.setDrawRange(0,b.n);b.mesh.visible=b.n>0;
@@ -1287,7 +1338,7 @@ function nativeDraw(T,scene,camera,renderer,commands=wolfFX,active=id===H){
    }
    n+=b.n;calls++;
   }
-  const stat={renderer:'native-ribbon',commands:commands.length,vertices:n,drawCalls:calls,boxParticles:0,version:4};if(id===H)window.greyWolfFXStats=stat;else window.forgeSmoothFXStats={...stat,hero:id};
+  const stat={renderer:'native-ribbon',commands:commands.length,vertices:n,drawCalls:calls,boxParticles:0,version:5};if(id===H)window.greyWolfFXStats=stat;else window.forgeSmoothFXStats={...stat,hero:id};
  }catch(err){if(nativeFX)for(let b of nativeFX.batches)b.mesh.visible=false;if(id===H)window.greyWolfFXStats={renderer:'error',boxParticles:0};else window.forgeSmoothFXStats={renderer:'error',hero:id};console.warn('Smooth FX',err);drawOverlay(commands,active);}
 }
 function drawOverlay(commands=wolfFX,active=id===H){
