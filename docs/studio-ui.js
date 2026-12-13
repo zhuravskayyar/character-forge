@@ -8017,3 +8017,86 @@ const oldCat=renderCatalog;renderCatalog=function(){oldCat();let a=document.quer
 window.vernedubQA={model:MODELS[H],pose,events,contact,duration:D,variant:V,targets,vineCurve,extend,lashPeak,sample,maxReach,seedTimeline,seedRecipients,seedEvents,shader:{vertex:vs,fragment:fs,vineVertex:vineVS,vineFragment:vineFS,supportVertex:supportVS,supportFragment:supportFS}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
+
+
+// IVASYK_R1_ISOLATED — new archer and animated living boat, scoped to existing hero ID.
+;(function installIvasykR1(){
+ 'use strict';
+ const H='ivasyk',old=info[H];if(!old||MODELS[H]?.meta?.rework==='R1')return;
+ const joints=[],parts=[],baseEuler={},pi=Math.PI,tau=2*pi,C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},E=(t,a,b)=>S((t-a)/(b-a)),bell=(t,a,b,c)=>E(t,a,b)*(1-E(t,b,c)),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),mix=(a,b,u)=>add(a,mul(sub(b,a),u)),path=(f,n=16)=>Array.from({length:n+1},(_,i)=>f(i/n));
+ const wood='#875132',dark='#4c3027',gold='#e6b65d',linen='#e9dfbc',skin='#d9a577',hair='#744a32',blue='#25758a',teal='#40c4c0',foam='#dbfff8',deep='#145b75';
+ function J(n,p,t){joints.push({n,p,t,q:[0,0,0,1],br:[0,0,0]});baseEuler[n]=[0,0,0]}
+ function B(j,c,s,col,st=[1,3],em=0){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em})}
+ function oval(j,c,r,nx,ny,col,st=[1,3]){const dx=2*r[0]/nx,dy=2*r[1]/ny;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let xx=-r[0]+(x+.5)*dx,yy=-r[1]+(y+.5)*dy,k=1-(xx/r[0])**2-(yy/r[1])**2;if(k>.09)B(j,[c[0]+xx,c[1]+yy,c[2]],[dx+.003,dy+.003,2*r[2]*Math.sqrt(k)+.003],typeof col==='function'?col(xx,yy,x,y):col,st)}}
+ J('Root',null,[0,0,0]);J('Boat','Root',[0,.30,0]);
+ // Curved plank hull, stepped prow and stern; the deck is the rider's contact surface.
+ for(let i=0;i<17;i++){let u=i/16,z=-.76+1.52*u,w=.07+.30*Math.sin(pi*u)**.64,h=.03+.13*Math.abs(2*u-1)**3;B('Boat',[0,-.11+h*.65,z],[w*1.65,.12,.099],dark);B('Boat',[0,.13+h*.2,z],[w*1.72,.075,.096],i%3===0?'#ab7143':wood);for(let d of [-1,1]){B('Boat',[d*w,.015+h,z],[.085,.25,.102],i%2?wood:'#9a6037');B('Boat',[d*(w+.005),.15+h,z],[.096,.055,.107],gold,[2,3]);B('Boat',[d*(w-.027),-.085+h,z],[.075,.078,.099],dark);if(i%3===1)B('Boat',[d*(w+.045),.065+h,z],[.025,.055,.037],teal,[3,3],.24)}}
+ J('Prow','Boat',[0,.12,.64]);J('Jaw','Prow',[0,-.04,.17]);oval('Prow',[0,.11,.08],[.16,.22,.21],9,9,(x,y)=>y>0?'#b57e4a':wood);B('Prow',[0,.055,.25],[.18,.12,.13],wood);B('Jaw',[0,-.025,.07],[.16,.055,.20],dark);
+ for(let d of [-1,1]){B('Prow',[d*.135,.15,.13],[.055,.084,.093],dark);B('Prow',[d*.164,.15,.146],[.018,.063,.071],teal,[1,3],.65);B('Prow',[d*.173,.167,.162],[.012,.025,.023],foam,[1,3],.8);J(d<0?'FinL':'FinR','Boat',[d*.25,-.035,-.08]);for(let k=0;k<6;k++){let u=k/5;B(d<0?'FinL':'FinR',[d*(.045+.25*u),-.03-.07*u,-.09*u],[.105-.035*u,.055,.25-.12*u],k%2?blue:deep);B(d<0?'FinL':'FinR',[d*(.07+.25*u),.005-.07*u,-.09*u],[.08,.019,.20-.1*u],teal,[2,3],.13)}}
+ J('Tail','Boat',[0,.08,-.70]);for(let i=0;i<7;i++){let u=i/6;B('Tail',[0,.045+.16*u,-.035-.21*u],[.18-.08*u,.09,.085],i%2?wood:gold);if(i>2)B('Tail',[0,.11+.16*u,-.035-.21*u],[.105,.06,.073],blue,[2,3]);}
+ for(let d of [-1,1])for(let i=0;i<5;i++){let u=i/4;B('Prow',[d*(.09+.04*u),.24+.12*u,.03-.09*u],[.065-.03*u,.075,.085],gold,[3,3],.08)}
+ J('Body','Boat',[0,.67,-.10]);oval('Body',[0,.19,0],[.23,.26,.15],9,11,(x,y,i,k)=>y<-.11?blue:((i+k)%7===0?'#f7e9ca':linen));B('Body',[0,-.005,0],[.38,.095,.31],dark);B('Body',[0,.005,.166],[.11,.083,.045],gold);
+ for(let d of [-1,1]){B('Body',[d*.14,.16,.139],[.09,.30,.055],blue);for(let i=0;i<5;i++)B('Body',[d*.11,.07+.053*i,.174],[.046,.028,.018],i%2?'#f6d783':'#b94939');B('Body',[d*.17,.32,0],[.14,.11,.26],blue,[2,3]);B('Body',[d*.18,.36,0],[.14,.045,.24],gold,[3,3]);}
+ J('Head','Body',[0,.44,.015]);oval('Head',[0,.13,0],[.155,.188,.14],11,12,(x,y)=>y>.11?hair:skin);B('Head',[0,.095,.139],[.050,.075,.044],'#c88c61');B('Head',[0,.015,.133],[.09,.018,.021],'#92553c');for(let d of [-1,1]){B('Head',[d*.076,.137,.126],[.068,.047,.024],'#eee6cc');B('Head',[d*.077,.136,.143],[.028,.041,.013],'#223735');B('Head',[d*.069,.148,.152],[.011,.012,.008],foam);B('Head',[d*.076,.172,.137],[.076,.023,.024],hair);B('Head',[d*.154,.11,-.006],[.046,.080,.072],skin);for(let i=0;i<6;i++)B('Head',[d*(.018+.024*i),.27-.015*i,.06+.008*i],[.061,.105-.008*i,.15],i%2?'#9b6742':hair)}
+ B('Head',[0,.245,-.04],[.29,.115,.23],hair);B('Head',[0,.22,.146],[.23,.045,.022],blue,[2,3]);B('Head',[0,.222,.16],[.09,.034,.02],gold,[3,3]);
+ J('Cape','Body',[0,.37,-.13]);for(let i=0;i<7;i++){let u=i/6;B('Cape',[0,-.035-.052*i,-.028-.06*u],[.36+.10*u,.066,.044],blue,[2,3]);B('Cape',[0,-.035-.052*i,-.052-.06*u],[.035,.061,.012],gold,[3,3]);}
+ for(let d of [-1,1]){let k=d<0?'L':'R';J('Arm'+k,'Body',[d*.21,.34,0]);J('Elbow'+k,'Arm'+k,[0,-.245,0]);J('Hand'+k,'Elbow'+k,[0,-.235,0]);for(let i=0;i<5;i++){B('Arm'+k,[0,-.027-.045*i,0],[.125-.008*i,.059,.13-.006*i],i===0?blue:linen);B('Elbow'+k,[0,-.025-.044*i,0],[.092-.004*i,.057,.098-.004*i],i<3?linen:dark)}B('Hand'+k,[0,-.025,0],[.088,.095,.079],skin);B('Hand'+k,[.032,-.025,.028],[.035,.056,.031],'#c78c62');
+ J('Hip'+k,'Body',[d*.12,-.045,0]);J('Knee'+k,'Hip'+k,[0,-.245,0]);J('Foot'+k,'Knee'+k,[0,-.235,0]);for(let i=0;i<5;i++){B('Hip'+k,[0,-.025-.046*i,0],[.158-.009*i,.059,.15-.009*i],blue);B('Knee'+k,[0,-.025-.044*i,0],[.119-.005*i,.057,.12-.004*i],i>1?dark:blue)}B('Foot'+k,[0,-.035,.036],[.145,.09,.23],dark);B('Foot'+k,[0,-.078,.04],[.153,.024,.24],'#39271f');B('Foot'+k,[0,-.005,.051],[.15,.025,.20],gold,[3,3]);}
+ J('Bow','HandL',[0,0,0]);B('Bow',[0,0,0],[.075,.15,.081],dark);for(let d of [-1,1])for(let i=0;i<9;i++){let u=i/8,y=d*(.07+.40*u),z=.045+.17*Math.sin(pi*u)-.12*u;B('Bow',[0,y,z],[.057-.025*u,.061,.064-.022*u],i%3===0?gold:wood);if(i>4)B('Bow',[0,y,z-.025],[.025,.059,.018],teal,[3,3],.35)}
+ J('Quiver','Body',[.17,.23,-.15]);B('Quiver',[0,-.03,-.04],[.12,.33,.13],dark);B('Quiver',[0,.135,-.04],[.145,.055,.145],gold);for(let i=0;i<4;i++){B('Quiver',[(i-1.5)*.026,.19+.024*(i%2),-.04],[.018,.19,.018],wood);B('Quiver',[(i-1.5)*.026,.28+.024*(i%2),-.04],[.034,.052,.045],teal)}
+ const data={...old,role:'ranged',q:'Стріла Дніпра',qt:'Живий човник стрибає на віддалену вільну клітинку. Після приземлення Івасик випускає прицільну водяну стрілу з оглушенням.',p:'Водяний вершник',pt:'Після підтвердженого приземлення короткочасно підсилює атаки. Стенд показує події, не бойовий сервер.',e2:'Посилена стріла та оглушення; оздоблений човник.',e3:'Водяний сплеск під час приземлення, магічні плавники та корона човника.',notes:'IVASYK_R1 · новий стоячий лучник, живий човник, окремі суглоби, 3 постріли, стрибок → приземлення → постріл. Native visual QA pending.'};
+ info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,name:data.name,version:'R1.0',rework:'R1',archetype:'Mirana (Underlords)',deathEffect:'voxel_fracture_v1',qaPending:true}};
+ const durations={idle:3,walk:1,attack:1.55,cast:3.4,hit:.65,stun:1.4,knock:1,jump:1.2,victory:2.4,death:2},D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2:3.6;
+ const release=()=>clip==='cast'?1.91:[.66,.78,.88][V()],land=1.08, valid=()=>dist()<= (clip==='cast'?6:4.2),enemy=()=>[0,1.15,dist()];
+ function ik(o,target,a,b,pole){let ax=norm(sub(target,o)),l=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.003,Math.hypot(...sub(target,o)))),along=(a*a-b*b+l*l)/(2*l),p=norm(sub(pole,mul(ax,dot(pole,ax)))),h=Math.sqrt(Math.max(0,a*a-along*along));return {mid:add(add(o,mul(ax,along)),mul(p,h)),end:add(o,mul(ax,l)),normal:norm(cross(ax,p))}}
+ function frame(p,down,n){let y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
+ function pose(t,initial=false){
+  const A=initial?'idle':clip,u=C(t/(initial?durations.idle:D())),a=u*tau,P=viewer.pose,I=viewer.jidx,W=viewer.W;
+  for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
+  const rot=(n,x,y,z)=>P[I[n]].r=[x,y,z];let x=0,y=.014*Math.sin(a),z=0,pitch=2*Math.sin(a),roll=2*Math.sin(a),crouch=0,aim=0,draw=0;
+  if(A==='walk'){y=.05*Math.sin(a)**2;pitch=5*Math.sin(a);roll=5*Math.sin(a);z=.07*Math.sin(a)}
+  if(A==='cast'){let leap=E(t,.27,land),back=E(t,2.68,3.32);x=-.92*leap*(1-back);z=-.30*leap*(1-back);y=.83*Math.sin(pi*leap)*(1-back)-.065*bell(t,land,land+.08,land+.28);pitch=-21*bell(t,.27,.54,.8)+18*bell(t,.64,.91,land+.14);roll=10*Math.sin(pi*leap);crouch=.12*bell(t,.03,.24,.50)+.13*bell(t,.89,land,1.30);aim=E(t,1.18,1.55)*(1-E(t,2.22,2.72));draw=E(t,1.50,release())*(1-E(t,release(),release()+.09))}
+  if(A==='attack'){let h=release();aim=E(t,.05,h-.20)*(1-E(t,h+.16,1.45));draw=E(t,.20,h)*(1-E(t,h,h+.10));roll+=([3,-5,7][V()])*aim;crouch=.035*aim}
+  if(A==='jump'){y=.56*Math.sin(pi*u);pitch=-18*Math.sin(tau*u);crouch=.08*bell(u,0,.14,.32)}
+  if(A==='hit'||A==='knock'){pitch=-22*Math.sin(pi*u);roll=13*Math.sin(pi*u);crouch=.09*Math.sin(pi*u);z=-.12*Math.sin(pi*u)}
+  if(A==='stun'){roll=12*Math.sin(a*2);pitch=8*Math.sin(a)}
+  if(A==='victory'){y=.15*Math.sin(pi*u);aim=.55*Math.sin(pi*u)}
+  P[I.Root].t=[x,y,z];rot('Boat',pitch,0,roll);P[I.Body].t=[0,-crouch,0];rot('Body',-pitch*.65, -20*aim,-roll*.70);rot('Head',pitch*.20,20*aim,roll*.25);
+  rot('Prow',4*Math.sin(a)+8*crouch,0,0);rot('Jaw',-8*Math.max(0,Math.sin(a*2)),0,0);rot('FinL',0,0,16*Math.sin(a));rot('FinR',0,0,-16*Math.sin(a));rot('Tail',8*Math.sin(a-.8),12*Math.sin(a),0);rot('Cape',-8*Math.sin(a)-pitch*.8,0,3*Math.sin(a));
+  if(A==='death'){rot('Root',0,0,-48*S(u*3));viewer._fk(0);return}
+  viewer._fk(0);let bm=W[I.Body],boat=W[I.Boat];
+  const bowPos=vfxPoint(boat,-.17,.95,.34),rest=vfxPoint(bm,-.29,.16,.14),left=mix(rest,bowPos,aim),right=mix(vfxPoint(bm,.27,.16,.10),vfxPoint(boat,-.17+.24*draw,.95,.31-.37*draw),aim);
+  for(let k of ['L','R']){let d=k==='L'?-1:1,arm=ik(vfxPoint(bm,d*.21,.34,0),k==='L'?left:right,.245,.235,[d*.7,-.15,-.4]);W[I['Arm'+k]]=frame(vfxPoint(bm,d*.21,.34,0),sub(arm.mid,vfxPoint(bm,d*.21,.34,0)),arm.normal);W[I['Elbow'+k]]=frame(arm.mid,sub(arm.end,arm.mid),arm.normal);W[I['Hand'+k]]=mvTRS(arm.end,mvQeuler(0,0,0));let hip=vfxPoint(bm,d*.12,-.045,0),foot=vfxPoint(boat,d*.14,.253,d*.14-.08),leg=ik(hip,foot,.245,.235,[d*.1,0,1]);W[I['Hip'+k]]=frame(hip,sub(leg.mid,hip),leg.normal);W[I['Knee'+k]]=frame(leg.mid,sub(leg.end,leg.mid),leg.normal);W[I['Foot'+k]]=mvTRS(leg.end,mvQeuler(pitch,d*8,roll))}
+  const lh=W[I.HandL];W[I.Bow]=mvTRS([lh[12],lh[13],lh[14]],mvQeuler(0,0,-12*(1-aim)));
+ }
+ function sample(t){let W=viewer.W,P=viewer.pose;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);return vfxPoint(viewer.W[viewer.jidx.Bow],0,0,.075)}finally{viewer.W=W;viewer.pose=P}}
+ let cached=null;
+ function origin(){let key=[star,clip,V(),dist()].join('/');if(cached?.key!==key||cached.viewer!==viewer)cached={key,viewer,p:sample(release())};return cached.p}
+ function flight(){return .18+Math.hypot(...sub(enemy(),origin()))*.095}
+ function events(){if(!['cast','attack'].includes(clip))return[];let a=clip==='cast'?[{type:'landed',time:land,point:[-.92,.04,-.30],preview:true},...(star===3?[{type:'landing_splash',time:land,point:[-.92,.04,-.30],preview:true}]:[])]:[];a.push({type:'launch_arrow',time:release(),point:origin(),preview:true});if(valid())a.push({type:clip==='cast'?'arrow_stun':'hit',time:release()+flight(),point:enemy(),duration:clip==='cast'?[1.5,2.1,2.8][star-1]:0,preview:true});return a}
+ function contact(){return training.enabled?events().find(e=>e.type==='hit'||e.type==='arrow_stun')||null:null}
+ const priorVisual=trainingVisuals;trainingVisuals=function(){if(id!==H)return priorVisual();if(clip==='death'||(!training.enabled&&clip!=='cast'))return[];let z=dist(),stun=events().find(e=>e.type==='arrow_stun'),active=stun&&clock>=stun.time&&clock<stun.time+stun.duration;return [{c:[0,.09,z],s:[.55,.18,.49],col:'#43514c'},{c:[0,.48,z],s:[.18,.62,.18],col:'#70563b'},{c:[0,1.04,z],s:[.56,.75,.36],col:active?'#84c3c6':'#997b53'},{c:[0,1.60,z],s:[.34,.40,.34],col:active?'#c5eff0':'#bda175'}].map(b=>({p:b.c,s:b.s[0],scale:b.s,col:b.col,em:active?.08:0,forgeSolid:true}))};
+ window.forgeVfxV2.register(H,f=>{
+  const {t,clip,star,small,joint,ribbon,glow,ground}=f;let count=0,max=small?25:48;const R=(p,w,c,a)=>{if(a>.008&&count++<max&&p.every(q=>q.every(Number.isFinite)))ribbon(p,w,c,a)},G=(p,r,c,a)=>{if(p&&a>.008&&count++<max&&p.every(Number.isFinite))glow(p,r,c,a)},F=(p,x,z,c,a)=>{if(a>.008&&count++<max)ground(p,x,z,c,a)};
+  let b=joint('Bow',0,0,0),top=joint('Bow',0,.47,-.075),bottom=joint('Bow',0,-.47,-.075),hand=joint('HandR',0,0,0);
+  if(b&&top&&bottom){let aiming=['attack','cast'].includes(clip)&&t>= (clip==='cast'?1.18:.05)&&t<release(),p=aiming&&hand?hand:[b[0],b[1],b[2]-.10];R([top,p,bottom],.018,foam,.72);if(aiming){R([p,add(b,[0,0,.28])],.045,teal,.82);G(b,.14,teal,.58)}}
+  if(clip==='walk'||clip==='cast'||clip==='jump'){let p=joint('Boat',0,-.10,-.3),a=clip==='cast'?bell(t,.17,.56,1.31):.58;if(p&&a>.01){for(let d of [-1,1]){R(path(u=>[p[0]+d*(.20+.40*u),Math.max(.045,p[1]-.12*u+.07*Math.sin(u*9+t*8)),p[2]-.86*u],16),.15,teal,a*.65);R(path(u=>[p[0]+d*(.20+.39*u),Math.max(.05,p[1]-.1*u),p[2]-.82*u],12),.035,foam,a*.7)}}}
+  if(clip==='cast'&&t>=land&&t<land+.75){let u=(t-land)/.75,a=(1-u)**1.4,p=[-.92,.045,-.30];F(p,.45+u*.85,.35+u*.70,deep,.55*a);F([p[0],.052,p[2]],.24+u*.69,.21+u*.55,teal,.55*a);for(let k=0;k<(small?4:8);k++){let h=k*tau/(small?4:8);R(path(s=>[p[0]+Math.cos(h)*(.20+.65*u)*s,.05+.48*Math.sin(pi*s)*Math.sin(pi*u),p[2]+Math.sin(h)*(.20+.65*u)*s],10),.075,foam,.8*a)}}
+  if(!['attack','cast'].includes(clip))return;
+  let start=origin(),goal=valid()?enemy():[0,1.15,Math.min(dist(),clip==='cast'?6:4.2)],h=release(),dt=flight(),u=C((t-h)/dt),power=clip==='cast'?1:.58;
+  const pos=k=>{let p=mix(start,goal,k);p[1]+=.14*Math.sin(pi*k);return p};
+  if(t>=h&&t<h+dt){let a=pos(u),tail=path(k=>pos(Math.max(0,u-(1-k)*.40)),16);R(tail,.18*power,deep,.8);R(tail,.080*power,teal,.93);R(tail,.025,foam,.96);G(a,.16*power,teal,.88);G(a,.065,foam,1);let dir=norm(sub(goal,start));for(let d of [-1,1])R([add(a,[-.10*d,0,-.20]),a],.035,foam,.88)}
+  if(valid()&&t>=h+dt&&t<h+dt+.6){let v=(t-h-dt)/.6,a=(1-v)**1.5;G(goal,.20+.38*v,teal,a*.9);G(goal,.09+.13*v,foam,a);for(let k=0;k<(small?4:7);k++){let h=k*2.39996;R(path(s=>[goal[0]+Math.cos(h)*v*.65*s,goal[1]+Math.sin(h)*v*.48*s-.15*s*s,goal[2]+.12*v*s],10),.055,foam,.65*a)}}
+  if(clip==='cast'&&valid()&&t>=h+dt&&t<h+dt+[1.5,2.1,2.8][star-1]){let a=1-E(t,h+dt+[1.5,2.1,2.8][star-1]-.25,h+dt+[1.5,2.1,2.8][star-1]);for(let k=0;k<3;k++){let r=.24,ang=t*3+k*tau/3;R(path(s=>[r*Math.cos(ang+s*1.15),1.84+.07*Math.sin(s*pi),dist()+r*Math.sin(ang+s*1.15)],9),.035,foam,a*.75)}}
+ });
+ const oldU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return oldU.call(this,dt)};
+ const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)};
+ const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD()};
+ const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist()};
+ const oldE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else oldE(dt)};
+ const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=contact()};
+ const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();let z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';let ev=events().filter(e=>e.time<=clock);el.textContent=(clip==='cast'?'СТРІЛА ДНІПРА':clip==='attack'?'ВОДЯНИЙ ПОСТРІЛ':'ВОДЯНИЙ ВЕРШНИК')+(ev.length?' · '+ev.map(e=>({landed:'приземлення',landing_splash:'сплеск',launch_arrow:'випуск',arrow_stun:'оглушення',hit:'влучання'})[e.type]).join(' / '):'')+(!valid()?' · ПОЗА ДАЛЬНІСТЮ':'');el.style.color=teal;trainingContact()};
+ const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[clip==='cast'?-.3:0,1.05,clip==='cast'?Math.min(dist(),6)*.33:training.enabled?Math.min(dist(),4.2)*.34:0];viewer.dist=(clip==='cast'?8.3:training.enabled?7.2:5.7)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
+ window.ivasykR1QA={model:MODELS[H],pose,events,contact,duration:D,origin,flight,dist,release,land};
+ renderCatalog();if(id===H||new URLSearchParams(location.search).get('hero')===H)load(H);
+})();
