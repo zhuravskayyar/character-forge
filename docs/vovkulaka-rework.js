@@ -9,7 +9,7 @@ const H='vovkulaka', model=MODELS[H], TAU=Math.PI*2;
 const sat=x=>Math.max(0,Math.min(1,x));
 const bell=x=>Math.sin(Math.PI*sat(x));
 const line=(a,b,u)=>a+(b-a)*u;
-const nowVersion='BLOODSEEKER_R3';
+const nowVersion='BLOODSEEKER_R3_1';
 
 // Sculpture: retain the original distinctive wolf face and gear, but taper the oversized
 // forearms and make the star silhouettes different even with VFX disabled.
@@ -105,8 +105,8 @@ const spline=(t,at=.24,hit=.41,tail=.73,end=ATTACK_DUR)=>({
 function strokePose(hand,t,at,hit,twist){
  const A=P(hand+'UpperArm'),F=P(hand+'LowerArm'), k=spline(t,at,hit);
  let sign=hand==='R'?-1:1;
- // The arm is first drawn BACK, then drives FORWARD through a continuous hinge arc.
- A.r[0]+=55*k.wind-97*k.snap+13*k.recover;
+ // Corrected collision arc: retract behind shoulder, sweep through real melee reach, then recover; no overshoot behind the enemy.
+ A.r[0]+=55*k.wind-52*k.snap+13*k.recover;
  A.r[1]+=sign*(-21*k.wind+33*k.snap);
  A.r[2]+=sign*(18*k.wind-25*k.snap+4*k.recover);
  F.r[0]+=18*k.wind-34*k.snap+8*k.recover;
@@ -133,7 +133,7 @@ wolfPose=function bloodWolfPose(t){
    // Delayed second impact, distinct from a simultaneous two-hand animation.
    const k=spline(t,.39,.605,.83,ATTACK_DUR);
    const a=J('LUpperArm'),f=J('LLowerArm');
-   a.r[0]+=62*k.wind-103*k.snap+12*k.recover;
+   a.r[0]+=58*k.wind-57*k.snap+12*k.recover;
    a.r[1]+=28*k.wind-39*k.snap;
    a.r[2]-=18*k.wind-23*k.snap;
    f.r[0]+=24*k.wind-37*k.snap;
