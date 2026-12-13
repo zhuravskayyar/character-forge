@@ -9,7 +9,7 @@ const H='vovkulaka', model=MODELS[H], TAU=Math.PI*2;
 const sat=x=>Math.max(0,Math.min(1,x));
 const bell=x=>Math.sin(Math.PI*sat(x));
 const line=(a,b,u)=>a+(b-a)*u;
-const nowVersion='BLOODSEEKER_R2';
+const nowVersion='BLOODSEEKER_R3';
 
 // Sculpture: retain the original distinctive wolf face and gear, but taper the oversized
 // forearms and make the star silhouettes different even with VFX disabled.
@@ -93,25 +93,28 @@ if(typeof MV_VS==='string'&&typeof MV_FS==='string'&&!MV_FS.includes('uVovBlood'
  };
 }
 
-const oldPose=wolfPose, oldEffects=wolfEffects, oldDuration=clipDuration, oldLoad=load, oldDistance=trainingDistance;
+const oldPose=wolfPose, oldEffects=wolfEffects, oldDuration=clipDuration, oldLoad=load, oldDistance=trainingDistance, oldContact=trainingContact;
 const oldTravel=wolfTravel, oldTimeline=syncTimeline;
 const key=(t,frames)=>KF(t,frames), P=n=>viewer.pose[viewer.jidx[n]];
-const spline=(t,at=.15,hit=.265,tail=.50,end=.66)=>({
- wind:key(t,[[0,0],[at,1],[hit-.045,1],[hit,0],[end,0]]),
- snap:key(t,[[0,0],[hit-.075,0],[hit,1],[hit+.09,.72],[tail,.12],[end,0]]),
- recover:key(t,[[0,0],[hit,0],[hit+.10,1],[tail,.38],[end,0]])
+const ATTACK_DUR=.96;
+const spline=(t,at=.24,hit=.41,tail=.73,end=ATTACK_DUR)=>({
+ wind:key(t,[[0,0],[at,1],[hit-.105,1],[hit,0],[end,0]]),
+ snap:key(t,[[0,0],[hit-.115,0],[hit,1],[hit+.09,.65],[tail,0],[end,0]]),
+ recover:key(t,[[0,0],[hit,0],[hit+.13,1],[tail,.50],[end,0]])
 });
 function strokePose(hand,t,at,hit,twist){
  const A=P(hand+'UpperArm'),F=P(hand+'LowerArm'), k=spline(t,at,hit);
  let sign=hand==='R'?-1:1;
- A.r[0]+=-72*k.wind+43*k.snap+7*k.recover;
- A.r[1]+=sign*(-25*k.wind+36*k.snap);
- A.r[2]+=sign*(-31*k.wind+19*k.snap);
- F.r[0]+=43*k.wind-29*k.snap;
- F.r[2]+=sign*(12*k.wind-6*k.snap);
- P('UpperTorso').r[1]+=twist*(-20*k.wind+23*k.snap);
- P('Head').r[1]+=twist*8*k.snap;
- P('Root').t[2]+=-.13*k.wind+.35*k.snap;
+ // The arm is first drawn BACK, then drives FORWARD through a continuous hinge arc.
+ A.r[0]+=55*k.wind-97*k.snap+13*k.recover;
+ A.r[1]+=sign*(-21*k.wind+33*k.snap);
+ A.r[2]+=sign*(18*k.wind-25*k.snap+4*k.recover);
+ F.r[0]+=18*k.wind-34*k.snap+8*k.recover;
+ F.r[2]+=sign*(5*k.wind-8*k.snap);
+ P('UpperTorso').r[1]+=twist*(-25*k.wind+30*k.snap);
+ P('UpperTorso').r[0]+=9*k.snap;
+ P('Head').r[1]+=twist*12*k.snap;
+ P('Root').t[2]+=-.11*k.wind+.36*k.snap;
  return k;
 }
 wolfPose=function bloodWolfPose(t){
@@ -123,21 +126,28 @@ wolfPose=function bloodWolfPose(t){
  const root=J('Root'),chest=J('UpperTorso'),head=J('Head'),jaw=J('WolfJaw'),tail=J('Tail');
  if(action==='attack'){
   const v=((viewer.atk||0)%3+3)%3;
-  if(v===0)strokePose('R',t,.135,.257,1);
-  if(v===1)strokePose('L',t,.105,.271,-1);
+  if(v===0)strokePose('R',t,.24,.405,1);
+  if(v===1)strokePose('L',t,.25,.435,-1);
   if(v===2){
-   strokePose('R',t,.100,.246,1);
-   const b=key(t,[[0,0],[.22,0],[.31,1],[.41,.92],[.54,.18],[.66,0]]);
+   strokePose('R',t,.18,.35,1);
+   // Delayed second impact, distinct from a simultaneous two-hand animation.
+   const k=spline(t,.39,.605,.83,ATTACK_DUR);
    const a=J('LUpperArm'),f=J('LLowerArm');
-   a.r[0]+=-91*b+10*key(t,[[0,0],[.39,0],[.45,1],[.66,0]]);
-   a.r[1]+=33*b; a.r[2]-=26*b;f.r[0]+=34*b;
-   chest.r[1]-=22*b;root.t[2]+=.28*b;
-   head.r[0]-=13*b;
+   a.r[0]+=62*k.wind-103*k.snap+12*k.recover;
+   a.r[1]+=28*k.wind-39*k.snap;
+   a.r[2]-=18*k.wind-23*k.snap;
+   f.r[0]+=24*k.wind-37*k.snap;
+   chest.r[1]+=-22*k.wind+28*k.snap;
+   root.t[2]+=.29*k.snap;
+   head.r[1]-=10*k.snap;
   }
-  const impact=key(t,[[0,0],[.17,0],[.27,1],[.38,.42],[.53,0],[.66,0]]);
-  root.t[1]-=.12*impact; chest.r[0]+=13*impact;head.r[0]-=10*impact;
-  jaw.r[0]=4+17*impact+(v===2?10*key(t,[[0,0],[.30,0],[.43,1],[.52,0],[.66,0]]):0);
-  tail.r[1]+=Math.sin(t*16)*15*impact;
+  const impact=key(t,[[0,0],[.28,0],[.405,1],[.57,.32],[.80,0],[ATTACK_DUR,0]]);
+  const second=v===2?key(t,[[0,0],[.51,0],[.605,1],[.75,.34],[ATTACK_DUR,0]]):0;
+  root.t[1]-=.14*impact+.08*second;
+  chest.r[0]+=13*impact+8*second;
+  head.r[0]-=11*impact+7*second;
+  jaw.r[0]=4+16*impact+12*second;
+  tail.r[1]+=Math.sin(t*12)*14*impact+Math.sin(t*15)*10*second;
  }else if(action==='cast'){
   // Blood Hunt: scent / pulse / threatening double rake, no forced jump or teleport.
   const scent=key(t,[[0,0],[.10,.5],[.34,1],[.56,1],[.73,0],[2.30,0]]);
@@ -180,11 +190,31 @@ wolfPose=function bloodWolfPose(t){
  viewer._fk(0);
 };
 wolfTravel=function(t){return id===H?0:oldTravel(t)};
-clipDuration=function(){return id===H&&clip==='cast'?2.3:oldDuration()};
+clipDuration=function(){return id===H?(clip==='cast'?2.3:clip==='attack'?ATTACK_DUR:oldDuration()):oldDuration()};
 trainingDistance=function(){
  if(id!==H)return oldDistance();
  if(training.preset==='custom')return training.distance;
- return training.preset==='far'?7.5:training.preset==='near'?2.8:3.3;
+ return training.preset==='far'?7.5:training.preset==='near'?2.40:2.55;
+};
+// R3: collision follows actual claw sockets; never reuse the pre-rework leap hit window.
+trainingContact=function(){
+ if(id!==H)return oldContact();
+ if(!training.enabled||!viewer||clip!=='attack'){training.contact=null;return null;}
+ const z=trainingDistance(),v=((viewer.atk||0)%3+3)%3;
+ const cacheKey=['bloodseeker-r3',id,star,clip,attackIndex,v,z].join('/');
+ if(training.cache===cacheKey)return training.contact;
+ training.cache=cacheKey;training.contact=null;training.contacts=[];
+ const boxes=dummyBoxes(z).filter(b=>b.hit);
+ const strokes=v===2?[['R',.30,.48],['L',.53,.70]]:[[v===1?'L':'R',.33,.53]];
+ for(const [hand,t0,t1] of strokes){
+  for(let t=t0;t<=t1+.00001;t+=1/120){
+   const tips=clawPositions(t,[hand])[0]||[];
+   const point=tips.find(p=>boxes.some(b=>p.every((q,i)=>Math.abs(q-b.c[i])<=b.s[i]*.5+.18)));
+   if(point){training.contact={time:t,point:point.slice(),hand};training.contacts.push(training.contact);break;}
+  }
+  if(training.contact)break;
+ }
+ return training.contact;
 };
 syncTimeline=function(){
  oldTimeline();
@@ -197,7 +227,7 @@ syncTimeline=function(){
 wolfEffects=function(){
  if(id!==H)return oldEffects();
  const t=clock;
- if(clip==='attack'&&t>.22&&t<.38){
+ if(clip==='attack'&&t>.34&&t<.66){
   const c=viewer.W[viewer.jidx[(viewer.atk===1?'L':'R')+'LowerArm']];
   if(c){const p=vfxPoint(c,0,-2.36,.51);vfxP(p,.12,'#e74b43',0);}
  }
@@ -245,14 +275,20 @@ window.vovkulakaV9FX=function(f){
   }
  };
  if(f.clip==='attack'){
-  const v=((viewer.atk||0)%3+3)%3,hit=phase(t,.155,.38);
+  const v=((viewer.atk||0)%3+3)%3,hit=phase(t,v===2?.27:.30,v===2?.49:.57);
   if(hit>.02){
    const hands=v===2?['R','L']:[v===1?'L':'R'];
    for(const hand of hands)claw(hand,hit);
    const chest=f.joint('UpperTorso',0,1.1,.78);
    glow(chest,.34+star*.05,'#b32336',.20*hit);
   }
-  if(v===2){const h2=phase(t,.32,.54);if(h2>.02)claw('L',h2);}
+  if(v===2){const h2=phase(t,.52,.78);if(h2>.02)claw('L',h2);}
+  const contact=training.enabled?trainingContact():null;
+  if(contact&&t>=contact.time&&t<contact.time+.27){
+   const k=1-(t-contact.time)/.27;
+   glow(contact.point,.34+star*.06,'#ffb0a3',.78*k);
+   glow(contact.point,.58+star*.08,'#d72b46',.34*k);
+  }
   return;
  }
  if(f.clip==='cast'){
@@ -317,7 +353,7 @@ window.vovkulakaR2ThreeFrame=function(batch,items,time){
 window.vovkulakaR2QA={
  version:nowVersion, model:()=>MODELS[H], verify:()=>{
   const forms=[1,2,3].map(st=>model.parts.filter(p=>p.st[0]<=st&&st<=p.st[1]).length);
-  return {version:nowVersion,parts:model.parts.length,joints:model.joints.length,forms,clawVariants:3,castDuration:2.3,
+  return {version:nowVersion,parts:model.parts.length,joints:model.joints.length,forms,clawVariants:3,attackDuration:ATTACK_DUR,castDuration:2.3,
     vfxRegistered:window.forgeVfxV2?.ids?.().includes(H),hasBloodShader:MV_FS.includes('uVovBlood')};
  },
  pose: t=>wolfPose(t),
