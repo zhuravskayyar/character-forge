@@ -87,3 +87,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | silverhoof | Clear silver projectile and tether | Check actual E resonance and linked recipient |
 
 Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live screenshot review; its rework is not certified by code checks alone. The studio dummy size change affects training-target geometry only; no game balance parameters changed. Ten heroes without real event adapters remain V7 lab-only. Equal quality is not certified until the residual issues and all full-resolution clips are reviewed and fixed.
+
+
+### Крутивус R2 — QA pending (13.12.2026)
+- Код: 2/4/6 щупалець, чотири атаки, водяні каустики й радіальні щупальця Q; математичний стенд 2379 кадрів, 4/4 контактів, 23/26 команд мобільного VFX. Візуальний огляд, GLSL, CI та Pages не підтверджені.
