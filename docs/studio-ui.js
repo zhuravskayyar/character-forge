@@ -3810,6 +3810,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
  });
 
  register('vovkulaka',f=>{
+  if(typeof window.vovkulakaV9FX==='function')return window.vovkulakaV9FX(f);
   const {clip,t,joint,star,ribbon,glow,ground}=f,cast=clip==='cast';
   if(cast&&t>.10&&t<.64){
    const p=joint('Head',0,.49,1.57),k=bell((t-.10)/.54);
