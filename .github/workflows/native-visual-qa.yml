@@ -1,0 +1,130 @@
+name: Native Forge visual QA (no deploy)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/native-visual-qa.yml']
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: 'Unpublished candidate commit SHA'
+        required: true
+        type: string
+      hero:
+        description: 'Hero runtime ID'
+        required: true
+        default: dereza
+        type: string
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CANDIDATE: ${{ inputs.candidate || '00ca7baf8c02fc380be95330ee80a9472f2bf525' }}
+      HERO: ${{ inputs.hero || 'dereza' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node scripts/install-studio-ui.mjs
+          node --check docs/studio-ui.js
+          node scripts/verify.mjs
+          npm install --no-save --no-audit --no-fund playwright three@0.160.1
+          npx playwright install --with-deps chromium
+      - name: Capture actual studio before and after the patch
+        run: |
+          mkdir -p qa-screenshots
+          cat > .native-qa-runner.mjs <<'NODE'
+          import {chromium} from 'playwright';
+          import http from 'node:http';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          const root=path.resolve('docs'), label=process.argv[2], hero=process.env.HERO||'dereza';
+          const server=http.createServer(async(req,res)=>{try{
+            let p=new URL(req.url,'http://localhost').pathname;
+            let f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+'/'))throw Error('path');
+            res.setHeader('content-type',f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':'application/octet-stream');res.end(await fs.readFile(f));
+          }catch{res.statusCode=404;res.end()}});
+          await new Promise(r=>server.listen(0,'127.0.0.1',r));
+          let browser;const report={label,hero,views:[],errors:[]};
+          try{
+            browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const bundle=await fs.readFile('node_modules/three/build/three.min.js');
+            for(const [width,height] of [[1440,900],[390,844]]){
+              if(label==='before'&&width<900)continue;
+              const page=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:width<900,deviceScaleFactor:1});
+              page.on('pageerror',e=>report.errors.push(String(e)));
+              await page.route('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:bundle}));
+              await page.goto('http://127.0.0.1:'+server.address().port+'/?hero='+encodeURIComponent(hero),{waitUntil:'domcontentloaded'});
+              await page.waitForSelector('body[data-forge-ui="2"]');
+              await page.waitForFunction(()=>backend==='three',{timeout:20000}).catch(()=>{});
+              const backendName=await page.evaluate(()=>backend);
+              if(backendName==='soft')throw Error('Native WebGL required');
+              for(let rank of [1,2,3]){
+                if(width<900&&rank!==3)continue;
+                await page.locator('#stars [data-star="'+rank+'"]').click();
+                const data=await page.evaluate(({hero,rank})=>{
+                  star=rank;viewer.star=rank;paused=true;training.enabled=true;training.preset='auto';
+                  const q=window[hero+'QA'];let grip=0,armLengthError=0,finite=true,attackContact=null,nearContact=null,farContact=null,peakFx=0;
+                  if(!q)throw Error('Hero QA hook missing');
+                  const pos=n=>viewer.W[viewer.jidx[n]].slice(12,15),d=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+                  for(const c of ['idle','walk','attack','hit','cast']){
+                    setClip(c);for(let n=0;n<=90;n++){let t=clipDuration()*n/90;seekTo(t);q.pose(t);finite&&=viewer.W.every(m=>Array.from(m).every(Number.isFinite));
+                      if(q.gripSpacing){let a=viewer.W[viewer.jidx.Axe];grip=Math.max(grip,d(pos('HandL'),vfxPoint(a,0,-q.gripSpacing,0)),d(pos('HandR'),vfxPoint(a,0,0,0)));for(let side of ['L','R'])armLengthError=Math.max(armLengthError,Math.abs(d(pos('Arm'+side),pos('Elbow'+side))-.34),Math.abs(d(pos('Elbow'+side),pos('Hand'+side))-.29));}
+                      sceneParticles();peakFx=Math.max(peakFx,window.forgeVfxV2?.audit()?.count||0);
+                    }
+                  }
+                  setClip('attack');training.preset='auto';attackContact=q.contact?.()||null;training.preset='near';nearContact=q.contact?.()||null;training.preset='far';farContact=q.contact?.()||null;training.preset='auto';
+                  return {finite,grip,armLengthError,attackContact,nearContact,farContact,peakFx,backend,version:q.model.meta.version};
+                },{hero,rank});
+                report.views.push({width,rank,...data});
+                const shots=width<900?[['iso','attack',.48],['iso','hit',.54],['iso','cast',.66]]:label==='before'?[['front','idle',0],['side','attack',.48],['iso','attack',.48],['iso','hit',.54],['iso','cast',.66]]:[['front','idle',0],['side','idle',0],['back','idle',0],['iso','idle',0],['iso','walk',.25],['iso','attack',.29],['iso','attack',.47],['iso','attack',.57],['side','attack',.47],['iso','hit',.32],['iso','hit',.54],['iso','hit',.72],['iso','cast',.47],['iso','cast',.66],['iso','cast',.85]];
+                for(let [view,c,u] of shots){
+                  await page.locator('[data-view="'+view+'"]').click();
+                  await page.evaluate(([c,u])=>{training.enabled=true;training.preset='auto';setClip(c);paused=true;seekTo(clipDuration()*u);},[c,u]);
+                  await page.waitForTimeout(100);
+                  await page.locator('.viewport').screenshot({path:'qa-screenshots/'+label+'-'+width+'-'+rank+'-'+view+'-'+c+'-'+u+'.png'});
+                }
+              }
+              await page.close();
+            }
+          }finally{await fs.writeFile('qa-screenshots/'+label+'-report.json',JSON.stringify(report,null,2));await browser?.close();server.close();}
+          console.log(JSON.stringify(report));
+          if(report.errors.length||report.views.some(v=>!v.finite||v.backend==='soft'||(label==='after'&&(v.grip>.002||v.armLengthError>.015||v.farContact))))process.exitCode=1;
+          NODE
+          cp docs/studio-ui.js "${RUNNER_TEMP}/candidate-studio-ui.js"
+          git show HEAD^:docs/studio-ui.js > docs/studio-ui.js
+          node .native-qa-runner.mjs before || true
+          cp "${RUNNER_TEMP}/candidate-studio-ui.js" docs/studio-ui.js
+          node .native-qa-runner.mjs after
+      - name: Compose screenshot contact sheets
+        if: always()
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          for label in ('before','after'):
+            for rank in (1,2,3):
+              files=sorted(Path('qa-screenshots').glob(f'{label}-1440-{rank}-*.png'))
+              if not files: continue
+              cols=3; w=460; h=310; rows=(len(files)+cols-1)//cols
+              out=Image.new('RGB',(cols*w,rows*h),(20,23,29)); d=ImageDraw.Draw(out)
+              for i,p in enumerate(files):
+                im=Image.open(p).convert('RGB');im.thumbnail((w-10,h-25));x=(i%cols)*w;y=(i//cols)*h
+                out.paste(im,(x+(w-im.width)//2,y+20));d.text((x+8,y+5),p.stem.split(f'{rank}-',1)[-1],fill='white')
+              out.save(f'qa-screenshots/{label}-rank-{rank}-sheet.jpg',quality=90)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forge-visual-qa
+          path: qa-screenshots/
+          if-no-files-found: warn
