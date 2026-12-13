@@ -4672,7 +4672,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* SIVKA_NATIVE_V4 — equine anatomy, planted gallop, target charge and Greater Bash. */
+/* SIVKA_NATIVE_V4_1 — equine anatomy, planted gallop, target charge and Greater Bash. */
 (function installSivka(){
 'use strict';
 const H='sivka';if(MODELS[H])return;
@@ -4699,8 +4699,29 @@ for(const d of [-1,1]){
  B('Head',[d*.12,-.175,.549],[.058,.047,.016],dark);B('Head',[d*.18,-.075,.34],[.041,.066,.24],gold,[2,3]);B('Head',[d*.19,.01,.23],[.044,.24,.055],steel,[2,3]);
  for(let i=0;i<5;i++)B('Head',[d*(.08+i*.023),.29-i*.033,.07+i*.04],[.08,.12,.12],i%2?mane:white);
 }
-for(let i=0;i<7;i++){J('Mane'+i,'Neck',[0,.52-i*.08,-.095-i*.024]);for(let k=0;k<4;k++){let f=k/3;B('Mane'+i,[(i%2?1:-1)*.025*k,-.05*f,-.035-.09*k],[.24-.035*k,.14-.018*k,.125],k===3?'#83afdc':k%2?white:mane);if(k>1)B('Mane'+i,[.06,-.035*f,-.035-.09*k],[.09,.075,.10],ice,[3,3],.35)}}
-
+// MANE_ANCHORED_V41: roots follow the actual dorsal profile of the neck.
+const maneRoots=[];
+for(let i=0;i<7;i++){
+ const f=1-i/6,y=.055+.50*f,zBack=-.219+.32*f;
+ // Fixed continuous crest penetrates the neck shell; animated locks pivot inside it.
+ const z=zBack+.055,n='Mane'+i;J(n,'Neck',[0,y,z]);maneRoots.push({name:n,y,z,zBack});
+ B('Neck',[0,y,zBack+.017],[.18,.118,.165],'#a4b4c9');
+ B('Neck',[0,y+.014,zBack-.034],[.15,.114,.10],mane);
+ B(n,[0,0,-.013],[.176,.108,.13],mane);
+ for(let k=0;k<5;k++){const v=k/4,d=i%2?1:-1;
+  B(n,[d*.032*v,-.018-.084*v,-.045-.052*k],[.18-.085*v,.102-.035*v,.098],k===4?'#88bfe8':k%2?white:mane);
+  B(n,[-d*(.052+.035*v),-.02-.065*v,-.045-.047*k],[.079-.025*v,.075-.025*v,.095],k%2?'#b2c2d7':'#d7e3ef');
+  if(k>1)B(n,[d*.045,-.025-.068*v,-.065-.05*k],[.047,.048,.075],ice,[3,3],.3);
+ }
+}
+// Head-bound poll and forelock. Their bases overlap the skull and neck crest even
+// during the head's independent nod; no separate floating cap above the joint.
+for(let i=0;i<6;i++){
+ const f=i/5,y=.025+.205*f,z=-.075-.035*Math.sin(pi*f);
+ B('Head',[0,y,z],[.17-.025*f,.075,.15],i%2?mane:'#a4b4c9');
+ B('Head',[0,y+.013,z-.057],[.13,.070,.09],i%2?white:mane);
+}
+for(const d of [-1,1])for(let i=0;i<4;i++){let f=i/3;B('Head',[d*(.055+.022*f),.23-.05*f,.02+.11*f],[.083,.095-.02*f,.13],i%2?mane:white);}
 J('Tail0','Body',[0,.25,-.76]);for(let i=0;i<5;i++){if(i)J('Tail'+i,'Tail'+(i-1),[0,-.13,-.15]);B('Tail'+i,[0,-.07,-.075],[.22-.02*i,.19,.21],i%2?mane:'#a6bad2');B('Tail'+i,[0,-.05,-.13],[.12,.10,.13],white,[2,3]);B('Tail'+i,[0,-.09,-.13],[.08,.07,.10],ice,[3,3],.45)}
 const legs=[];
 for(const fore of [true,false])for(const d of [-1,1]){
@@ -4729,7 +4750,7 @@ for(const d of [-1,1]){
  }
  for(let i=0;i<5;i++){let x=d*(.07+i*.052);B('Body',[x,.16+.018*i,.91-.026*i],[.061,.12,.065],'#d2ad70',[3,3]);B('Body',[x,.16+.018*i,.954-.026*i],[.025,.064,.023],ice,[3,3],.60)}
 }
-for(let i=0;i<7;i++)for(let k=0;k<5;k++){let f=k/4,d=i%2?1:-1;B('Mane'+i,[d*(.08+.05*f),.045-.085*f,-.035-.087*k],[.09-.032*f,.075-.025*f,.11],k===4?'#88bfe8':k%2?white:'#b2c2d7');}
+// Secondary mane locks are integrated with the anchored crest above.
 for(let i=0;i<5;i++)for(let d of [-1,1]){B('Tail'+i,[d*(.076-.009*i),-.04,-.10],[.075,.15,.19],i%2?'#c8d7e8':'#91a7c3');B('Tail'+i,[d*.048,-.075,-.15],[.043,.08,.12],ice,[3,3],.25)}
 for(const l of legs){
  const j=l.k+'Hoof';B(j,[0,-.061,.055],[.218,.108,.248],'#364254');B(j,[0,-.10,.055],[.208,.040,.244],'#232d40');B(j,[0,-.021,.067],[.20,.045,.24],'#9da8b7',[2,3]);
@@ -4738,7 +4759,7 @@ for(const l of legs){
 }
 const data={name:'Сивка-Бурка',no:25,price:2,role:'melee',class:'Звір / Громила',origin:'Чарівні помічники',hp:[760,1368,2462],atk:[48,86,155],range:1,as:.85,move:2.4,mana:100,colors:[hide,mane,steel,gold,ice],q:'Сивка, вперед!',qt:'Charge: розгін до дальньої цілі, гарантований Greater Bash при контакті. На ★2 збиває також ворогів на шляху.',p:'Копита · Greater Bash',pt:'17% шанс удару з додатковою шкодою від швидкості, відкиданням і оглушенням. У кузні кожна третя варіація демонструє баш; числа попередні.',e2:'Бронювання боків; розгін збиває ворогів на шляху.',e3:'Спектральне спорядження; при добиванні повторний розгін один раз.',notes:'V4 · розрив простору: силовий старт, прискорення, асиметричний галоп, різке гальмування, світні розломи в світових координатах, три окремі копитні хореографії та шлейфи фактичної траєкторії. Попередній баланс; бойовий стенд.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#19273b"/><text x="320" y="180" fill="#a5e5ff" text-anchor="middle" font-size="36">Сивка-Бурка</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Spirit Breaker',deathEffect:'voxel_fracture_v1',skills:{q:{id:'charge',maxRange:9,stun:1.2,knockback:.55,pathBashRank:2,repeatOnKillRank:3,maxRepeats:1},p:{id:'greater_bash',chance:.17,speedDamage:[.20,.30,.40]}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.1.0',name:data.name,archetype:'Spirit Breaker',deathEffect:'voxel_fracture_v1',skills:{q:{id:'charge',maxRange:9,stun:1.2,knockback:.55,pathBashRank:2,repeatOnKillRank:3,maxRepeats:1},p:{id:'greater_bash',chance:.17,speedDamage:[.20,.30,.40]}}}};
 let kill=false;const ds={idle:3,walk:.85,attack:1.30,cast:2.25,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.6,death:2};
 const dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?8.1:training.preset==='near'?1.65:clip==='cast'?5.4:1.65;
 const repeat=()=>star===3&&kill&&dist()<=7.3;
@@ -4787,7 +4808,7 @@ function pose(t,initial=false){
  if(A==='jump'||A==='victory'){bob=.17*Math.sin(pi*u);pitch=-10*Math.sin(pi*u)}
  if(A==='stun')pitch=3*Math.sin(a*2);
  P[I.Root].t=[0,bob,travel];r('Body',pitch,A==='attack'?(V()===0?-6:V()===1?6:0)*attackPhase(t).wind:0,A==='death'?58*S(u*3):0);r('Neck',A==='cast'&&valid()?24*chargeBody(t).speed-10*chargeBody(t).stop:-pitch*.70+(A==='attack'?-9*attackPhase(t).wind+13*attackPhase(t).drive:0),A==='idle'?4*Math.sin(a):0,0);r('Head',A==='cast'?-.3*pitch:-pitch*.28,0,0);
- for(let i=0;i<7;i++)r('Mane'+i,4*Math.sin((A==='cast'?phase*tau:a)+i*.6)+stride*38,3*Math.sin(a-i*.5),0);
+ for(let i=0;i<7;i++){const weight=.35+.65*i/6;r('Mane'+i,weight*(3*Math.sin((A==='cast'?phase*tau:a)+i*.6)-Math.min(1,stride)*17),weight*3*Math.sin(a-i*.5),0);}
  for(let i=0;i<5;i++)r('Tail'+i,6*Math.sin((A==='cast'?phase*tau:a)-i*.7)-stride*28,9*Math.sin(a-i*.55),0);
  for(let k of ['L','R'])r('Ear'+k,4*Math.sin(a+(k==='L'?0:1.5)),0,0);
  viewer._fk(0);if(A==='death')return;
@@ -4859,6 +4880,6 @@ const prevS=syncTraining;syncTraining=function(){toggle.hidden=id!==H||star!==3;
 const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,clip==='cast'?Math.min(dist(),9)*.46+(repeat()?.5:0):training.enabled?dist()*.16:0];viewer.dist=(clip==='cast'?5.9+Math.min(dist(),9)*.65:5.5)*Math.max(1,.95/(rect.width/Math.max(1,rect.height)));}return prevCam(dt)};
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="sivka"] .avatar');if(a)a.textContent='СБ'};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.sivkaQA={model:MODELS[H],pose,scene,events,contact,activeHooves,strikeTimes,attackPhase,duration:D,run,velocity,ik,setKill:v=>{kill=!!v;check.checked=kill}};
+window.sivkaQA={model:MODELS[H],pose,scene,events,contact,activeHooves,strikeTimes,attackPhase,maneRoots,duration:D,run,velocity,ik,setKill:v=>{kill=!!v;check.checked=kill}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
