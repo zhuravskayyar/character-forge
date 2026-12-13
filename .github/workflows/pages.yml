@@ -1,13 +1,11 @@
 name: Publish Character Forge
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       qa:
         description: 'Full desktop/mobile browser QA before publication'
         type: boolean
-        default: true
+        default: false
         required: true
 concurrency:
   group: character-forge-pages
