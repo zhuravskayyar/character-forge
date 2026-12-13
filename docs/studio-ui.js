@@ -3749,7 +3749,11 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   audit.count=commands.length;
   return commands;
  }
- window.forgeVfxV2={register,sample,ids:()=>Array.from(profiles.keys()),commands:()=>commands.slice(),audit:()=>({...audit})};
+ function replace(hero,paint){
+  if(typeof paint!=='function'||!profiles.has(hero))throw Error('Missing VFX profile to replace: '+hero);
+  profiles.set(hero,paint);
+ }
+ window.forgeVfxV2={register,replace,sample,ids:()=>Array.from(profiles.keys()),commands:()=>commands.slice(),audit:()=>({...audit})};
 })();
 
 // Wild heroes. Time is sampled, never integrated, so a scrub draws the same frame.
