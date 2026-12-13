@@ -4885,7 +4885,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* SNIGURONKA V4 — hero 26, tier 2. Native model + deterministic combat preview. */
+/* SNIGURONKA V4.1 — hero 26, tier 2. Native model + deterministic combat preview. */
 ;(function installSnigur(){
 'use strict';
 const H='snigur';if(MODELS[H])return;
@@ -4941,9 +4941,18 @@ for(let i=0;i<5;i++){if(i)J('Braid'+i,'Braid'+(i-1),[i===1?-.018:.012,-.125,i===
  if(i===4){B(n,[0,-.12,.01],[.115,.054,.107],royal);for(let x=-1;x<=1;x++)B(n,[x*.038,-.18,.012],[.045,.10,.079],lightHair);}
 }
 // One-star knitted headband, two-star berry wreath, three-star icy branches.
-for(let i=0;i<24;i++){let a=i*T/24,x=.254*Math.sin(a),z=.235*Math.cos(a);B('Head',[x,.228,z],[.067,.068,.065],teal,[1,1]);B('Head',[x,.238,z],[.033,.025,.034],i%2?snow:teal2,[1,1]);B('Head',[x,.266,z],[.062,.030,.062],snow,[1,1]);B('Head',[x,.259,z],[.045,.035,.045],woodLight,[2,3]);}
-for(let d of [-1,1]){for(let k=0;k<4;k++){let x=d*(.185+.018*(k%2)),y=.231+.028*Math.floor(k/2);B('Head',[x,y,.185],[.047,.046,.045],k%2?berryLight:berry,[2,3]);}
- for(let k=0;k<5;k++){let f=k/4;B('Head',[d*(.17+.12*f),.25+.17*f,-.075-.025*f],[.045,.06,.044],silver,[3,3],.12);if(k>1)B('Head',[d*(.18+.13*f),.29+.17*f,-.09],[.038,.060,.036],ice,[3,3],.38);}}
+
+for(let i=0;i<24;i++){let a=i*T/24,x=.254*Math.sin(a),z=.235*Math.cos(a)-.02;
+ B('Head',[x,.226,z],[.068,.068,.066],teal,[1,1]);
+ B('Head',[x,.232,z],[.035,.023,.034],i%2?snow:teal2,[1,1]);
+ B('Head',[x,.264,z],[.064,.035,.064],i%3?snow:shadowFur,[1,1]);
+ B('Head',[x,.268,z],[.044,.037,.045],woodLight,[2,3]);}
+for(let y=0;y<4;y++){let rx=.228-.031*y,rz=.205-.031*y;for(let x=-5;x<=5;x++){let xx=rx*x/5.5,d=rz*Math.sqrt(Math.max(.12,1-(xx/rx)**2));B('Head',[xx,.271+y*.025,-.031],[rx/5.5+.003,.029,d*2],(x+y)%5===0?shadowFur:snow,[1,1]);}}
+for(let d of [-1,1]){
+ for(let k=0;k<6;k++){let x=d*(.177+.020*(k%2)),y=.251+.024*Math.floor(k/2);B('Head',[x,y,.185],[.045,.043,.045],k%2?berryLight:berry,[2,3]);}
+ for(let k=0;k<6;k++){let f=k/5,x=d*(.166+.14*f),y=.26+.19*f,z=-.075-.03*f;B('Head',[x,y,z],[.042,.05,.043],silver,[3,3],.1);
+ if(k>1){let e=[x+d*.07,y+.052,z+.02];line('Head',[x,y,z],e,.026,ice,[3,3],.3);B('Head',[e[0],e[1]+.016,e[2]],[.028,.051,.030],white,[3,3],.2);}}
+}
 for(let i=0;i<8;i++){let x=(i-3.5)*.038,y=.435-.055*Math.sin(pi*i/7);B('Body',[x,y,.192],[.042,.043,.041],i%2?berryLight:berry);}
 for(let d of [-1,1]){
  const k=d<0?'L':'R';J('Arm'+k,'Body',[d*.25,.44,0]);J('Elbow'+k,'Arm'+k,[0,-.27,0]);J('Hand'+k,'Elbow'+k,[0,-.24,0]);
@@ -4966,7 +4975,7 @@ for(let d of [-1,1])for(let i=0;i<5;i++){let f=i/4;B('Body',[d*(.27+.055*f),.40-
 const motif=['00100100','00011000','10011001','01111110','01111110','10011001','00011000','00100100'];
 function pattern(j,c,pix,st){for(let y=0;y<motif.length;y++)for(let x=0;x<motif[y].length;x++)if(motif[y][x]==='1')B(j,[c[0]+(x-3.5)*pix,c[1]+(3.5-y)*pix,c[2]],[pix+.001,pix+.001,.014],snow,st)}
 for(let i=0;i<8;i++){let a=(i+.5)*T/8;const n='Coat'+i;J(n,'Body',[0,-.07,0]);
- for(let rank=0;rank<3;rank++){let st=ranks[rank],steps=[10,15,16][rank],len=[.43,.67,.72][rank],flare=[.16,.22,.27][rank];
+ for(let rank=0;rank<3;rank++){let st=ranks[rank],steps=[10,15,16][rank],len=[.43,.67,.72][rank],flare=[.19,.25,.30][rank];
   for(let k=0;k<steps;k++){let u=k/(steps-1),rx=.17+flare*u,rz=.139+flare*.55*u,y=-.025-len*u,dy=len/(steps-1)+.006;
    for(let l=0;l<4;l++){let theta=a+(l-1.5)*T/32,xx=rx*Math.sin(theta),zz=rz*Math.cos(theta),width=(T/32)*Math.hypot(rx*Math.cos(theta),rz*Math.sin(theta))+.011;
     let front=Math.abs(Math.atan2(Math.sin(theta),Math.cos(theta)))<.43&&rank>0;
@@ -4975,12 +4984,20 @@ for(let i=0;i<8;i++){let a=(i+.5)*T/8;const n='Coat'+i;J(n,'Body',[0,-.07,0]);
     if(k===steps-2&&l%2===0)B(n,[xx+.019*Math.sin(theta),y,zz+.019*Math.cos(theta)],[.025,.024,.025],snow,st);
    }
   }
-  if(Math.cos(a)>.6){let u=.76,rx=.17+flare*u,rz=.139+flare*.55*u;pattern(n,[rx*Math.sin(a),-.025-len*u,rz*Math.cos(a)+.045],rank===0?.016:.021,st);}
+  if(Math.cos(a)>.2){let u=.76,rx=.17+flare*u,rz=.139+flare*.55*u;pattern(n,[rx*Math.sin(a),-.025-len*u,rz*Math.cos(a)+.048],rank===0?.014:.019,st);}if(Math.cos(a)>.6&&rank>0){for(let k=0;k<8;k++){let u=k/9,xx=(.17+flare*u)*Math.sin(a),zz=(.139+flare*.55*u)*Math.cos(a);B(n,[xx-.055*Math.sign(Math.sin(a)),-.025-len*u,zz+.032],[.034,.073,.028],silver,st);}}
  }
 }
 J('Sash','Body',[.13,-.06,.185]);for(let i=0;i<7;i++){B('Sash',[.01,-.035-i*.05,0],[.09,.059,.042],i%2?berry:berryLight,[1,1]);B('Sash',[.01,-.035-i*.05,.025],[.025,.021,.012],snow,[1,1]);}
 
-for(let d of [-1,1]){let n=d<0?'CapeL':'CapeR';J(n,'Body',[d*.18,.41,-.135]);for(let k=0;k<16;k++){let f=k/15,y=-.03-.99*f,x=d*(.10+.23*f),z=-.055-.17*f;for(let l=0;l<5;l++){let q=l/4;B(n,[x+d*(q-.5)*(.24+.20*f),y,z-.075*(1-q)],[.06+.044*f,.075,.045],q>.72?'#70bfe6':q>.48?royal2:navy,[3,3],q>.72?.12:0);}}}
+
+for(let d of [-1,1]){let n=d<0?'CapeL':'CapeR';J(n,'Body',[d*.18,.41,-.135]);
+ for(let l=0;l<6;l++){let q=l/5,len=.91+.16*Math.sin(pi*q)-.17*q;
+  for(let k=0;k<15;k++){let f=k/14,y=-.03-len*f,x=d*(.075+.22*f+(q-.5)*(.21+.20*f)),z=-.055-.17*f-.06*(1-q),w=(.056+.038*f)*(k>11?1-.19*(k-11):1);
+   B(n,[x,y,z],[w,.078,.050],q>.72?(k%3?'#8ddaf5':'#519dcc'):q>.48?royal2:navy,[3,3],q>.72?.12:0);
+   if(q>.72&&k>8)B(n,[x+d*.023,y-.025,z-.025],[w*.58,.07,.029],k%2?'#bceeff':'#74bce6',[3,3],.17);
+  }
+ }
+}
 // Staff of dark wood, hand socket and tier-specific crown.
 J('Staff','HandR',[0,0,0]);
 for(let i=0;i<23;i++){let y=-.91+i*.078;B('Staff',[0,y,0],[.049,.085,.049],i%4?wood:woodLight);if(i%4===0)B('Staff',[0,y,.026],[.047,.022,.011],silver);}
@@ -4989,9 +5006,13 @@ for(let rank=0;rank<3;rank++){let st=ranks[rank],cy=[.85,1.02,1.10][rank];diamon
  for(let d of [-1,1]){let origin=[0,.78,0],branch=[d*.14,cy-.10,0],tip=[d*(.16+rank*.055),cy+.10+rank*.035,0];line('Staff',origin,branch,.044,woodLight,st);line('Staff',branch,tip,.037,silver,st);if(rank>0){line('Staff',branch,[d*.27,cy+.015,0],.035,snow,st);line('Staff',[d*.21,cy,0],[d*.30,cy+.10,0],.029,ice,st,.22);diamond('Staff',[d*.24,cy-.08,0],.045,.14,.045,ice,st,.25);}}
  if(rank>0){let radius=rank===1?.22:.30;for(let i=0;i<6;i++){let a=i*pi/3,pt=[Math.cos(a)*radius,cy+Math.sin(a)*radius,0];line('Staff',[0,cy,0],pt,.031,rank===2?ice:snow,st,.18);for(let d of [-1,1])line('Staff',mix([0,cy,0],pt,.63),[pt[0]+Math.cos(a+d*2.2)*radius*.28,pt[1]+Math.sin(a+d*2.2)*radius*.28,0],.025,snow,st,.12);}}
 }
-const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V4 · анатомічна перебудова за референсом: три окремі силуети, біла коса на плечі, хутро, візерунки, крижана мантія, дерев’яний посох зі сніжинкою; новий подих та щит. Усі числові параметри попередні.'};
+
+for(let d of [-1,1])for(let k=0;k<5;k++){let y=.33-k*.064,x=d*(.10+.014*k);B('Body',[x,y,-.177],[.024,.028,.021],k%2?silver:snow,[2,3]);}
+diamond('Body',[0,.21,-.181],.10,.13,.025,silver,[2,3]);
+for(let k=0;k<7;k++)B('Body',[0,.04+k*.052,-.183],[.022,.028,.016],k%2?snow:silver,[2,3]);
+const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V4.1 · анатомічна перебудова за референсом: три окремі силуети, біла коса на плечі, хутро, візерунки, крижана мантія, дерев’яний посох зі сніжинкою; новий подих та щит. Усі числові параметри попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192d47"/><text x="320" y="180" text-anchor="middle" fill="#a8e8ff" font-size="36">Снігуронька</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.1.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
 const durations={idle:3.2,walk:1.05,attack:1.65,cast:3.75,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.5,death:2};
 let shieldBreak=true;
 const D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
@@ -5054,7 +5075,7 @@ window.forgeVfxV2.register(H,f=>{
  // Shape language: a white core of exhaled frost, curling blue stream,
  // six-point ground frost and icy impact crystals. No debug circles.
  if(u>=0&&u<1){
-  let a=(1-u)**1.15,rad=.15+2.65*S(u),mouth=joint('Head',0,-.132,.235);
+  let a=(1-u)**1.15,rad=.15+2.65*S(u),mouth=joint('Head',0,-.119,.221);
   glow(mouth,.13,white,a*.95);glow([0,.36,0],.48,ice,a*.32);
   ground([0,.045,0],rad,rad,blue,.16*a);
   const hits=targets().filter(inRadius);
