@@ -56,7 +56,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | zmey | Distinct multi-head fire | Confirm all secondary-head contacts |
 | vovkulaka | Strong claw arc; selected Q frame late/quiet | Review leap/roar and bleed-heal proc sequence |
 | mouse | Readable crystal slash; Q selected frame subdued | Crystal travel/impact and mana transfer |
-| hare | Strong blue slash, afterimage visible | Keep leap trail and actual dodge distinct |
+| hare | R3 candidate: weaponless ivory-violet runner; wrist-launched temporal thread; phased dash and model-silhouette echoes | Pending live visual QA at all stars, near/far range, mobile and no-proc dodge case |
 | frog | Small figure and weak attack impact at selected frame | Stronger projectile silhouette and camera fit |
 | crayfish | Bright poison/contact and burrow ground rupture | Full underground/exit sequence, no persistent marks |
 | goats | Ring removal visible; compact swarm | Summon impact still modest; spread/camera and early spawn shots |
@@ -86,4 +86,4 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | sumy_twins | Distinct temporal orb and visible twin | Check actual echo hits and glitch in all ranks |
 | silverhoof | Clear silver projectile and tether | Check actual E resonance and linked recipient |
 
-Status remains QA COMMIT, not PUBLISHED VERIFIED. The studio dummy size change affects training-target geometry only; no game balance parameters changed. Ten heroes without real event adapters remain V7 lab-only. Equal quality is not certified until the residual issues and all full-resolution clips are reviewed and fixed.
+Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live screenshot review; its rework is not certified by code checks alone. The studio dummy size change affects training-target geometry only; no game balance parameters changed. Ten heroes without real event adapters remain V7 lab-only. Equal quality is not certified until the residual issues and all full-resolution clips are reviewed and fixed.
