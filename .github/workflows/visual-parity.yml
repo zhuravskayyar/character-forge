@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/visual-parity.yml'
       - 'scripts/test-visual-parity-v8.mjs'
+      - 'docs/studio-ui.js'
+      - 'docs/index.html'
 jobs:
   native-qa:
     strategy:
