@@ -8109,7 +8109,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  window.forgeParityV9={version:9,revision:1,posePolicy:'native-authoritative',roster:Object.keys(specs),coverage:()=>Object.keys(info).map(id=>{const joints=Array.isArray(MODELS[id]?.joints)?MODELS[id].joints:[],root=joints.some(j=>j.n==='Root'&&j.p===null),body=joints.some(j=>j.n==='Body'&&j.p==='Root');return{id,covered:!!specs[id],profile:window.forgeVfxV2?.ids().includes(id),pose:'native-authoritative'};})};
 })();
 
-/* FROG_ASTRAL_R2 — visible projectile, phase-shift preview and distinct cast choreography. */
+/* FROG_ASTRAL_R3 — planted hind feet, anatomically constrained forelimbs, fixed release sockets. */
 (function installFrogAstral(){
 'use strict';
 const H='frog', M=MODELS[H];if(!M||M.meta?.frogAstral)return;
@@ -8183,7 +8183,7 @@ for(let i=0;i<5;i++){
 B('Head',[0,.53,.015],[.16,.19,.13],pink,[3,3],.22);
 B('Body',[0,.19,.39],[.11,.13,.06],violet,[2,3],.12);
 for(let i=0;i<5;i++)B('Cloak',[0,.13-i*.07,-.12-i*.035],[.15-.012*i,.08,.08],i%2?mint:deep,[1,3]);
-M.meta={...(M.meta||{}),frogAstral:'R2'};
+M.meta={...(M.meta||{}),frogAstral:'R3'};
 
 const oldPose=frogPose,baseDuration=frogDuration;
 let phaseMode='proc';
@@ -8198,7 +8198,79 @@ frogTiming=function(){
 };
 const variant=()=>((attackIndex-1)%3+3)%3;
 const joint=(n,x=0,y=0,z=0)=>{const m=viewer.W[viewer.jidx[n]];return m?vfxPoint(m,x,y,z):null;};
-const mouth=()=>joint('Head',0,-.12,.64);
+const mouth=()=>joint('Head',0,-.12,.78);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),sum=(a,b)=>a.map((v,i)=>v+b[i]),norm=a=>mul(a,1/(Math.hypot(...a)||1));
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+const world=n=>viewer.W[viewer.jidx[n]],pos=n=>world(n).slice(12,15);
+function setWorld(n,m){viewer.W[viewer.jidx[n]]=m;}
+function swingAt(m,oldDir,newDir,origin){
+ const a=norm(oldDir),b=norm(newDir),d=dot(a,b);
+ let q;if(d<-.9999){const other=Math.abs(a[0])<.8?[1,0,0]:[0,1,0],axis=norm(sub(other,mul(a,dot(a,other))));q=[...axis,0];}else q=mvSwing(a,b);
+ const r=mvMul(mvTRS([0,0,0],q),m);r.splice(12,3,...origin);return r;
+}
+// Analytic two-link IK: endpoints remain attached to the original bones.
+// Pole fixes the knee/elbow bend direction instead of allowing an inside-out flip.
+function solveChain(upper,lower,tip,target,pole,levelTip){
+ const A=pos(upper),B=pos(lower),E=pos(tip),u=world(upper),l=world(lower),e=world(tip);
+ const l1=Math.hypot(...sub(B,A)),l2=Math.hypot(...sub(E,B));
+ if(l1<.001||l2<.001)return;
+ const D=sub(target,A),d=clampN(Math.hypot(...D),Math.abs(l1-l2)+.012,l1+l2-.012),axis=norm(D);
+ let bend=sub(pole,mul(axis,dot(pole,axis)));
+ if(Math.hypot(...bend)<.001)bend=sub([0,0,1],mul(axis,axis[2]));
+ bend=norm(bend);
+ const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));
+ const knee=sum(sum(A,mul(axis,x)),mul(bend,h)),end=sum(A,mul(axis,d));
+ setWorld(upper,swingAt(u,sub(B,A),sub(knee,A),A));
+ setWorld(lower,swingAt(l,sub(E,B),sub(end,knee),knee));
+ if(levelTip){
+  // Feet face forward and lie on the ground, independent of shin twist.
+  setWorld(tip,mvTRS(end,mvQaxis([0,1,0],viewer.face||0)));
+ }else{
+  setWorld(tip,swingAt(e,sub(E,B),sub(end,knee),end));
+  if(tip==='RHand'&&viewer.jidx.Staff!==undefined){const j=viewer.J[viewer.jidx.Staff];setWorld('Staff',mvMul(world(tip),mvTRS(j.t,[0,0,0,1])));}
+ }
+}
+function footBottom(h){
+ let lo=Infinity;const m=world(h+'Foot');
+ for(const p of viewer.model.parts){if(p.j!==h+'Foot'||p.st&&(star<p.st[0]||star>p.st[1]))continue;
+  const y=vfxPoint(m,...p.c)[1],ext=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;
+  lo=Math.min(lo,y-ext);
+ }return lo;
+}
+function constrainLimbs(t){
+ const combat=clip==='attack'||clip==='cast',phase=clip==='hit'&&phaseMode==='proc',ph=phaseAmount(t);
+ if(clip==='death')return;
+ const root=world('Root'),baseX=viewer.pos?.[0]||0,baseZ=viewer.pos?.[1]||0;
+ const face=viewer.face||0,rot=mvQaxis([0,1,0],face),local=(x,y,z)=>sum([baseX,0,baseZ],mvQrotV(rot,[x,y,z]));
+ // During a grounded action the hip must not outrun the available leg reach.
+ const airborne=clip==='jump'||clip==='walk'||clip==='victory'||(phase&&ph>.01);
+ if(!airborne){
+  const maxY=.65,excess=Math.max(0,root[13]-maxY);
+  if(excess)for(const m of viewer.W)m[13]-=excess;
+  for(const [h,sgn] of [['L',1],['R',-1]]){
+   const target=local(sgn*.69,.086,.14);
+   solveChain(h+'Thigh',h+'Shin',h+'Foot',target,mvQrotV(rot,[sgn*.83,.04,-.55]),true);
+  }
+  const low=Math.min(footBottom('L'),footBottom('R'));
+  if(Number.isFinite(low)&&low<.028)for(const m of viewer.W)m[13]+=.028-low;
+ }else{
+  // Preserve the flight arc but keep the webbed feet out of the floor on landing.
+  const low=Math.min(footBottom('L'),footBottom('R'));
+  if(Number.isFinite(low)&&low<.028)for(const m of viewer.W)m[13]+=.028-low;
+ }
+ // Hands cannot sweep across the mouth, enter the belly, or cross the other hand.
+ const body=world('Body'),b=body.slice(12,15),f=norm([body[8],0,body[10]]),side=norm([body[0],0,body[2]]);
+ for(const [h,sgn] of [['L',1],['R',-1]]){
+  const hand=pos(h+'Hand'),delta=sub(hand,b),x=dot(delta,side)*sgn,z=dot(delta,f),y=delta[1];
+  const wide=clampN(x,.65,.94),front=clampN(z,-.11,.68),height=clampN(y,-.48,.26);
+  if(Math.abs(wide-x)>.002||Math.abs(front-z)>.002||Math.abs(height-y)>.002){
+   const target=sum(sum(sum(b,mul(side,sgn*wide)),mul(f,front)),[0,height,0]);
+   const pole=sum(mul(side,sgn*.85),mul(f,-.35));pole[1]=-.45;
+   solveChain(h+'Arm',h+'Fore',h+'Hand',target,pole,false);
+  }
+ }
+}
+
 frogPose=function(t){
  const combat=clip==='attack'||clip==='cast';
  if(!combat){
@@ -8225,17 +8297,18 @@ frogPose=function(t){
   const snap=K([0,0],[release-.12,0],[release,1],[release+.14,.80],[release+.37,0],[D,0]);
   const follow=K([0,0],[release,0],[release+.12,1],[release+.31,.35],[D,0]);
   const charge=cast?1.35:1,turn=cast?0:v===2?0:side;
-  tr('Root',1,-(cast?.23:.15)*wind+(cast?.32:.13)*snap+(v===2&&!cast?.24*follow:0));
+  tr('Root',1,-(cast?.19:.13)*wind+(cast?.04:.02)*snap);
   tr('Root',2,-.10*wind+.16*snap);tr('Root',0,-.065*turn*wind+.05*turn*snap);
   r('Body',0,(cast?26:19)*wind-(cast?36:28)*snap+12*follow);r('Body',1,turn*(29*wind-23*snap));
   r('Head',0,-12*wind+10*snap-6*follow);r('Head',1,-turn*(16*wind-10*snap));
-  r('Jaw',0,9*wind+43*snap*charge+8*follow);tr('Throat',2,.14*wind*charge);tr('Throat',1,.08*wind);
+  r('Jaw',0,7*wind+28*snap*charge+5*follow);tr('Throat',2,.14*wind*charge);tr('Throat',1,.08*wind);
   r('Cloak',0,17*wind-26*snap+9*follow);
   for(const [h,sgn] of [['L',1],['R',-1]]){
    const lead=sgn===side||cast||v===2;
-   r(h+'Arm',0,(lead?47:22)*wind-(lead?90:48)*snap+15*follow);
-   r(h+'Arm',2,sgn*(14+18*wind-14*snap));
-   r(h+'Fore',0,-35*wind-16*snap+14*follow);
+   r(h+'Arm',0,(lead?22:12)*wind-(lead?(cast?61:54):32)*snap+9*follow);
+   r(h+'Arm',2,sgn*(25+15*wind+12*snap));
+   r(h+'Fore',0,-24*wind-12*snap+8*follow);
+   r(h+'Hand',0,8*wind-12*snap);
    r(h+'Thigh',0,22*wind-15*snap);r(h+'Shin',0,-26*wind+11*snap);
    r('Leaf'+h,0,-12*wind+34*snap-14*follow);r('Leaf'+h,2,sgn*(8*wind-15*snap));
   }
@@ -8243,17 +8316,12 @@ frogPose=function(t){
   if(cast){
    const focus=K([0,0],[release,0],[release+.18,1],[finish-.08,.7],[finish+.36,0],[D,0]);
    r('Body',0,-9*focus);r('Head',0,6*focus);
-   for(const h of ['L','R']){r(h+'Arm',0,-25*focus);r('Leaf'+h,0,-12*focus);}
+   for(const h of ['L','R']){r(h+'Arm',0,-12*focus);r('Leaf'+h,0,-12*focus);}
   }
   viewer.amb=t;viewer._fk(0);
  }
- // Floor correction after the final FK, never after the final world-matrix correction.
- if(clip!=='death'){
-  let low=Infinity;for(const p of viewer.model.parts){if(!p.j.endsWith('Foot')||p.st&&(star<p.st[0]||star>p.st[1]))continue;const m=viewer.W[viewer.jidx[p.j]],y=vfxPoint(m,...p.c)[1],ext=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;low=Math.min(low,y-ext);}
-  if(Number.isFinite(low)&&low<.028)for(const m of viewer.W)m[13]+=.028-low;
- }else if(!combat){ // oldPose already applies death correction; retain its final matrices.
-  oldPose(t);
- }
+ // Final world-space IK; do not run FK again after these corrections.
+ if(clip==='death'){if(!combat)oldPose(t);}else constrainLimbs(t);
 };
 frogSocket=function(t){
  const P=viewer.pose,W=viewer.W,A=viewer.amb;
@@ -8307,7 +8375,7 @@ forgeCamera=function(dt){
  }
  return oldCamera(dt);
 };
-Object.assign(info[H],{q:'Астральна сфера',qt:'Магічна сфера летить крізь ворогів і вибухає наприкінці польоту.',p:'Фазовий зсув',pt:'При спрацюванні жабка тимчасово виходить в астрал і стає невразливою. У кузні обирай сценарій пасивки нижче.',e2:'Передбачено скорочення перезарядки фази; числове значення не затверджено.',e3:'Після матеріалізації випускає додаткову малу сферу.',colors:[deep,jade,mint,cream,violet,pink,white],notes:'Astral R2: анімація фазового зсуву та снарядів; пасивка демонстраційна, реальний тригер і cooldown визначає бойовий рушій.'});
+Object.assign(info[H],{q:'Астральна сфера',qt:'Магічна сфера летить крізь ворогів і вибухає наприкінці польоту.',p:'Фазовий зсув',pt:'При спрацюванні жабка тимчасово виходить в астрал і стає невразливою. У кузні обирай сценарій пасивки нижче.',e2:'Передбачено скорочення перезарядки фази; числове значення не затверджено.',e3:'Після матеріалізації випускає додаткову малу сферу.',colors:[deep,jade,mint,cream,violet,pink,white],notes:'Astral R3: анімація фазового зсуву та снарядів; пасивка демонстраційна, реальний тригер і cooldown визначає бойовий рушій.'});
 const oldInfo=renderInfo;
 renderInfo=function(){
  const result=oldInfo.apply(this,arguments);if(id!==H)return result;
@@ -8334,7 +8402,7 @@ function flight(t){
 function orbState(t){
  if(clip==='hit'){
   if(phaseMode==='proc'&&star===3&&t>=phaseTimes.end&&t<phaseTimes.end+.45){
-   const u=C((t-phaseTimes.end)/.45),from=mouth(),to=[0,1.04,Math.min(6,trainingDistance())];
+   const u=C((t-phaseTimes.end)/.45),from=frogSocket(phaseTimes.end),to=[0,1.04,Math.min(6,trainingDistance())];
    return {p:mix(from,to,u),r:.20,a:1};
   }
   return null;
@@ -8369,7 +8437,7 @@ window.frogAstralPaint=function(f){
     for(let i=0;i<(f.small?4:8);i++){let h=i*2.399+t*7,r=.38+.25*Math.sin(t*5+i);glow(add(p,r*Math.cos(h),.65*Math.sin(h*.75),r*Math.sin(h)),.043,white,.75*env);}
    }
    for(const time of [a.start,a.return])if(t>=time&&t<time+.25){let u=(t-time)/.25;glow(p,.75*(1-u)+.16,white,.83*(1-u));f.ground([p[0],.06,p[2]],.2+.65*u,.2+.65*u,violet,.33*(1-u));}
-   const o=orbState(t);if(o){glow(o.p,.34,violet,.75);glow(o.p,.13,white,.92);const from=mouth();ribbon(path(v=>mix(from,o.p,v),n),.065,violet,.84);}
+   const o=orbState(t);if(o){glow(o.p,.34,violet,.75);glow(o.p,.13,white,.92);const from=frogSocket(a.end);ribbon(path(v=>mix(from,o.p,v),n),.065,violet,.84);}
    if(star===3&&t>=a.end+.45&&t<a.end+.69&&training.enabled&&trainingDistance()<=6){const k=1-(t-a.end-.45)/.24;glow([0,1.04,trainingDistance()],.40,white,.82*k);}
   }else if(t>.32&&t<.67){const k=1-C((t-.32)/.35);glow(p,.28,phaseMode==='break'?'#d18aee':'#ffc194',.55*k);}
   return;
@@ -8434,6 +8502,6 @@ window.magpieNativeDraw=function(TH,scene,camera,renderer){
   if(kit.group.visible){kit.mesh.position.set(...o.p);kit.mesh.scale.setScalar(o.r);kit.mesh.rotation.set(clock*1.4,clock*.9,0);kit.mat.uniforms.tm.value=clock;kit.mat.uniforms.alpha.value=o.a;kit.mat.uniforms.tint.value.set(star===1?mint:star===2?'#8ac9ee':violet);}
  }catch(e){if(kit)kit.group.visible=false;console.warn('Frog astral R1',e);}
 };
-window.frogAstralQA={version:'R2',model:M,pose:frogPose,flight,orbState,events:frogEvents,phaseAmount,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes};
+window.frogAstralQA={version:'R3',model:M,pose:frogPose,flight,orbState,events:frogEvents,phaseAmount,footBottom,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes};
 if(id===H)load(H);
 })();
