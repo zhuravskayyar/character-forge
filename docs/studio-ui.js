@@ -4885,7 +4885,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* SNIGURONKA V5 — hero 26, tier 2. Native model + deterministic combat preview. */
+/* SNIGURONKA V5.1 — hero 26, tier 2. Native model + deterministic combat preview. */
 ;(function installSnigur(){
 'use strict';
 const H='snigur';if(MODELS[H])return;
@@ -5018,7 +5018,7 @@ diamond('Body',[0,.21,-.181],.10,.13,.025,silver,[2,3]);
 for(let k=0;k<7;k++)B('Body',[0,.04+k*.052,-.183],[.022,.028,.016],k%2?snow:silver,[2,3]);
 const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V5 · крижаний плащ з окремою гранованою напівпрозорою поверхнею; анатомічна перебудова за референсом: три окремі силуети, біла коса на плечі, хутро, візерунки, крижана мантія, дерев’яний посох зі сніжинкою; новий подих та щит. Усі числові параметри попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192d47"/><text x="320" y="180" text-anchor="middle" fill="#a8e8ff" font-size="36">Снігуронька</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.1.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
 const durations={idle:3.2,walk:1.05,attack:1.65,cast:3.75,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.5,death:2};
 let shieldBreak=true;
 const D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
@@ -5063,6 +5063,22 @@ function frozen(p,t){return clip==='cast'&&((inRadius(p)&&t>=freezeAt&&t<freezeE
 function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});for(let p of targets()){let [x,z]=p,f=frozen(p,clock),hit=clip==='attack'&&dist()<=4&&clock>=impact()&&clock<impact()+.17,col=f?'#88cce7':hit?'#c2edff':'#a98060';box([x,.055,z],[.42,.11,.44],'#394550');box([x,.44,z],[.13,.68,.15],'#766650');box([x,.92,z],[.40,.53,.30],col);box([x,1.32,z],[.29,.28,.29],f?'#c0f1ff':'#c6af91');for(let d of [-1,1])box([x+d*.30,.92,z],[.18,.39,.22],col);box([x,1.55,z],[.44,.04,.05],'#35434a');}return out;}
 const path=(fn,n=20)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 
+
+// V5.1 autoattack: deterministic world-space ballistic trajectory, shared by
+// the ribbon renderer and the faceted projectile. No change to hit timing.
+function attackFlight(t){
+ const rel=release(),end=impact(),v=V(),valid=dist()<=4,origin=source(rel),dest=[0,1.0,Math.min(4,dist())],u=C((t-rel)/(end-rel));
+ const arc=k=>{k=C(k);let p=mix(origin,dest,k),h=Math.sin(pi*k);p[1]+=[.075,.20,.53][v]*h;p[0]+=(v===1?.11*Math.sin(k*T):v===2?-.08:0)*h;return p;};
+ const p=arc(u),prev=arc(Math.max(0,u-.012)),next=arc(Math.min(1,u+.012)),d=next.map((x,j)=>x-prev[j]),l=Math.hypot(...d)||1;
+ const f=d.map(x=>x/l),right=[f[2],0,-f[0]],rl=Math.hypot(...right)||1,R=right.map(x=>x/rl),U=[f[1]*R[2]-f[2]*R[1],f[2]*R[0]-f[0]*R[2],f[0]*R[1]-f[1]*R[0]];
+ return {rel,end,v,valid,origin,dest,u,arc,p,f,R,U};
+}
+function attackOffset(p,R,U,a,r){return p.map((x,j)=>x+r*(R[j]*Math.cos(a)+U[j]*Math.sin(a)))}
+function attackSpark(i,t,p,power){
+ const az=i*2.399963,dt=Math.max(0,t),speed=(.65+(i%5)*.24)*power;
+ return [p[0]+Math.cos(az)*speed*dt,Math.max(.055,p[1]+(.70+(i%4)*.25)*dt-2.8*dt*dt),p[2]+Math.sin(az)*speed*dt];
+}
+
 window.forgeVfxV2.register(H,f=>{
  const {t,clip,star,joint,ribbon,glow,ground,small}=f;
  const tip=joint('Staff',0,[.85,1.02,1.10][star-1],0),target=[0,1.0,dist()],center=[0,.90,0],power=1+.13*(star-1);
@@ -5071,14 +5087,50 @@ window.forgeVfxV2.register(H,f=>{
   glow(p,.52*power,ice,a*.85);glow(p,.19*power,white,hot);ground([p[0],.045,p[2]],rr,rr,blue,.25*a);
   for(let i=0;i<(small?4:8);i++){let h=i*2.39996;let pts=path(k=>[p[0]+rr*k*Math.cos(h),Math.max(.05,p[1]+(.25+.35*u)*Math.sin(pi*k)-.32*k*u),p[2]+rr*k*Math.sin(h)],12);ribbon(pts,.035*power*a,ice,a*.85);if(i%2===0)glow(pts.at(-1),.065,white,a*.8);}
  }
+
  if(clip==='attack'){
-  let rel=release(),end=impact(),v=V(),valid=dist()<=4,a=S(t/.24)*(1-S((t-rel+.10)/.15));
-  if(a>.01&&tip){glow(tip,.33*power,ice,a*.85);glow(tip,.11,white,a);for(let i=0;i<(small?1:2);i++){let h=t*9+i*pi;trail(path(k=>[tip[0]+.20*Math.cos(h+k*4),tip[1]+.17*Math.sin(h+k*4),tip[2]-.20*k],15),.05,a*.8);}}
-  if(t>=rel&&t<=end){const origin=source(rel),dest=valid?target:[0,1,4],u=C((t-rel)/(end-rel)),arc=k=>{let p=mix(origin,dest,k),h=Math.sin(pi*k);p[1]+=(v===2?.62:.24)*h;p[0]+=(v===1?.26*Math.sin(k*T*1.5):.08)*h;return p;},p=arc(u);
-   trail(path(k=>arc(Math.max(0,u-k*.34)),20),v===2?.15:.11,.98);glow(p,.27*power,ice,.87);glow(p,.075,white,1);
-   for(let j=0;j<(small?2:4);j++){let q=arc(Math.max(0,u-.04*j)),ang=t*15+j*2.4;q[0]+=.09*Math.cos(ang);q[1]+=.09*Math.sin(ang);glow(q,.046,white,.66);}
+  const rel=release(),end=impact(),v=V(),valid=dist()<=4,charge=S((t-.05)/.20)*(1-S((t-rel+.065)/.10)),cyan='#58cfff',cobalt='#3879dc',core='#f0fcff';
+  // Inward accelerating frost wisps converge precisely at the staff crystal.
+  if(t<rel&&charge>.008&&tip){
+   glow(tip,.29*power,cyan,.72*charge);glow(tip,.085*power,core,.98*charge);
+   for(let j=0;j<(small?2:4);j++){
+    let a=t*10+j*T/4,pts=path(k=>{let rad=(.28*(1-k)+.025)*power,ph=a+k*2.4;return [tip[0]+rad*Math.cos(ph),tip[1]+rad*.67*Math.sin(ph)-.16*(1-k),tip[2]-.17*(1-k)]},16);
+    ribbon(pts,.031*power,cyan,.74*charge);if(!small)ribbon(pts,.009,core,.82*charge);
+   }
   }
-  if(valid)burst(target,t-end,power);return;
+  if(t>=rel&&t<end){
+   const q=attackFlight(t),{u,arc,p,R,U,f}=q,tailLen=[.28,.33,.46][v],trailPts=path(k=>arc(Math.max(0,u-tailLen*k)),24);
+   const flash=1-S((t-rel)/.11);if(flash>.01){glow(q.origin,.29*power,cyan,.85*flash);glow(q.origin,.12,core,flash);}
+   // Shared hot core; the silhouette and secondary motion differ by variant.
+   ribbon(trailPts,[.095,.11,.17][v]*power,cobalt,.48);ribbon(trailPts,[.052,.065,.09][v]*power,cyan,.86);ribbon(trailPts,[.018,.021,.029][v]*power,core,.96);
+   glow(p,[.16,.19,.25][v]*power,cyan,.75);glow(p,.059*power,core,.96);
+   if(v===0){
+    // Long tapered spear fins following the flight vector, not screen axes.
+    for(let d of [-1,1]){let pts=path(k=>p.map((x,j)=>x-f[j]*.30*power*k+R[j]*d*.085*power*Math.sin(pi*k)),12);ribbon(pts,.023*power,ice,.87);}
+   }else if(v===1){
+    // Two counter-positioned helices wrap around a straight visible core.
+    for(let d=0;d<2;d++){let pts=path(k=>{let s=Math.max(0,u-k*.34),rr=.13*power*Math.sin(pi*k)**.6*S(u/.075);return attackOffset(arc(s),R,U,t*19-k*T*1.35+d*pi,rr)},24);ribbon(pts,.037*power,d?cobalt:cyan,.87);if(!small)ribbon(pts,.012,core,.86);}
+   }else{
+    // Broad comet head with two diverging ribbons and soft powder wake.
+    for(let d of [-1,1]){let pts=path(k=>{let s=Math.max(0,u-k*.40);return attackOffset(arc(s),R,U,d*pi/2+k*.8,.16*power*Math.sin(pi*k))},20);ribbon(pts,.055*power,cyan,.73);}
+    for(let j=0;j<(small?2:4);j++){let k=(j+1)*.075,s=Math.max(0,u-k),p=attackOffset(arc(s),R,U,j*2.4,.08*power);glow(p,.14+.022*j,'#a4c7e0',.26*(1-j*.13),true);}
+   }
+   for(let j=0;j<(small?2:4);j++){let k=(j+1)*.06,s=Math.max(0,u-k),p=attackOffset(arc(s),R,U,t*9+j*2.4,.065*power);glow(p,.026+.007*(j%2),core,.68*(1-j*.13));}
+  }
+  // Impact belongs to the hit target, not to the moving projectile or caster.
+  const age=t-end,life=.46;
+  if(valid&&age>=0&&age<life){
+   let u=age/life,a=(1-u)**1.35,hot=Math.exp(-(((u-.07)/.14)**2)),p=target,rr=(.10+.56*S(u))*power;
+   glow(p,.35*power,cyan,.84*a);glow(p,.16*power,core,.98*hot);
+   ground([p[0],.045,p[2]],rr,rr*.83,cobalt,.20*a);
+   for(let j=0;j<(small?5:9);j++){
+    let q=attackSpark(j,age,p,power),prior=attackSpark(j,Math.max(0,age-.095),p,power);
+    ribbon([prior,q],.024*power*a,j%3===0?core:cyan,.9*a);
+    if(!small&&j%2===0)glow(q,.032*power,core,.65*a);
+   }
+   for(let j=0;j<(small?2:4);j++){let an=j*2.39996;glow([p[0]+rr*.46*Math.cos(an),.12+.18*u,p[2]+rr*.46*Math.sin(an)],.17+.12*u,'#b4d2e8',.29*Math.sin(pi*u),true);}
+  }
+  return;
  }
  if(clip!=='cast')return;
  let charge=S((t-.04)/.48)*(1-S((t-.72)/.20));
@@ -5157,7 +5209,37 @@ function frostDraw(T,scene){
  for(let j=0;j<frost.shards.length;j++){let m=frost.shards[j];m.visible=shatter&&(!small||j<8);if(!m.visible)continue;let a=j*2.39996,s=.09+.03*(j%3),r=.56+age*(1.1+(j%4)*.3),y=Math.max(.065,.65+(j%4)*.22+age*.9-2.6*age*age);m.position.set(r*Math.cos(a),y,r*Math.sin(a));m.rotation.set(a+age*7,j+age*5,age*8);m.scale.set(s*(1-age/.9),s*2.0*(1-age/.9),s*.55);}
  frost.shardMat.opacity=shatter?Math.max(0,.82*(1-age/.8)):0;
 }
-window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{drawCape(T,scene);frostDraw(T,scene)}catch(e){if(frost)frost.group.visible=false;if(iceCape)iceCape.group.visible=false;console.warn('Snigur frost mesh',e)}};
+
+let attackIce=null;
+function disposeAttackIce(){if(!attackIce)return;attackIce.scene.remove(attackIce.group);for(const g of attackIce.geo)g.dispose();for(const m of attackIce.mat)m.dispose();attackIce=null;}
+function drawAttackIce(T,scene){
+ if(id!==H||clip!=='attack'){if(attackIce)attackIce.group.visible=false;return;}
+ if(!attackIce||attackIce.scene!==scene){
+  disposeAttackIce();let group=new T.Group();scene.add(group);
+  const crystal=new T.OctahedronGeometry(1,0),coreGeo=new T.IcosahedronGeometry(1,0);
+  const material=new T.MeshPhongMaterial({color:0x9fe5ff,emissive:0x3479b7,emissiveIntensity:.65,shininess:115,flatShading:true,transparent:true,opacity:.91,depthWrite:false});
+  const hot=new T.MeshBasicMaterial({color:0xedfaff,transparent:true,opacity:.86,depthWrite:false});
+  let projectile=new T.Group(),shell=new T.Mesh(crystal,material),inner=new T.Mesh(coreGeo,hot);projectile.add(shell,inner);group.add(projectile);
+  const shards=Array.from({length:10},()=>{let m=new T.Mesh(crystal,material);m.visible=false;group.add(m);return m});
+  attackIce={scene,group,projectile,shell,inner,shards,geo:[crystal,coreGeo],mat:[material,hot]};
+ }
+ const q=attackFlight(clock),pwr=1+.13*(star-1),small=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches;
+ attackIce.group.visible=true;let flying=clock>=q.rel&&clock<q.end;attackIce.projectile.visible=flying;
+ if(flying){
+  attackIce.projectile.position.set(...q.p);
+  attackIce.projectile.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...q.f).normalize());
+  attackIce.shell.rotation.y=clock*(q.v===1?17:5);
+  let size=[.067,.095,.135][q.v]*pwr,len=[.24,.15,.19][q.v]*pwr;
+  attackIce.shell.scale.set(size,len,size*.76);attackIce.inner.scale.set(size*.48,len*.48,size*.48);
+ }
+ let age=clock-q.end,shatter=q.valid&&age>=0&&age<.40,fade=C(1-age/.40);
+ for(let j=0;j<attackIce.shards.length;j++){
+  const m=attackIce.shards[j];m.visible=shatter&&(!small||j<5);if(!m.visible)continue;
+  const p=attackSpark(j,age,q.dest,pwr),s=(.025+.012*(j%3))*pwr*fade;m.position.set(...p);m.rotation.set(j+age*7,j*.7+age*11,age*9+j);m.scale.set(s,s*(2.2+(j%3)*.4),s*.65);
+ }
+}
+
+window.magpieNativeDraw=function(T,scene,camera,renderer){previousNative?.(T,scene,camera,renderer);try{drawCape(T,scene);frostDraw(T,scene);drawAttackIce(T,scene)}catch(e){if(frost)frost.group.visible=false;if(iceCape)iceCape.group.visible=false;if(attackIce)attackIce.group.visible=false;console.warn('Snigur frost mesh',e)}};
 
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
@@ -5170,6 +5252,6 @@ const prevS=syncTraining;syncTraining=function(){toggle.hidden=id!==H||star<2;if
 const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.15,clip==='cast'?dist()*.24:training.enabled?dist()*.30:0];viewer.dist=(clip==='cast'?6.2:training.enabled?5.4+dist()*.42:4.4)*Math.max(1,1.05/(rect.width/Math.max(1,rect.height)));}return prevCam(dt)};
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="snigur"] .avatar');if(a)a.textContent='СН'};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.snigurQA={model:MODELS[H],pose,scene,targets,frozen,release,impact,duration:D,setShieldBreak:v=>{shieldBreak=!!v;check.checked=shieldBreak}};
+window.snigurQA={model:MODELS[H],pose,scene,targets,frozen,release,impact,attackFlight,duration:D,setShieldBreak:v=>{shieldBreak=!!v;check.checked=shieldBreak}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
