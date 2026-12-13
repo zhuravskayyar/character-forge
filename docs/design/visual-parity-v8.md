@@ -38,6 +38,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | nesmiyanna · Царівна Несміянна | R | R | P | R spirits | D | Return spirits and heal distinctly from projectile |
 | sumy_twins · Двоє із суми | R | R | P | R echo | D | Glitch of actual echo, distinct confirmed impact |
 | silverhoof · Срібне копитце | R | R | P (E mode) | R tether/buff | D | Recipient resonance, no fake automatic proc |
+| tsarevich · Іван-царевич | R V2 | R V2 | P (studio cleave preview) | R timed ATK/critical | D | 975 mock-FK pose samples finite; both grips, four attacks, Q contacts and far miss passed; real WebGL screenshots/visual QA and game export pending |
 
 ## Acceptance
 Compare all three ranks with the same camera and scale. For each hero inspect idle/walk/attack/Q/hit/death, rear/side/3/4, miss/near/far and passive proc/no-proc/Break where implemented. Use native Three.js screenshots, not a simplified demo. Capture a matching second pass after corrections. Budget: 26/48 additional commands. Separate source validation, runtime validation and human visual approval. No hero is visually approved until the images have been inspected. Never compensate for weak attacks by hiding the model behind excessive effects.
