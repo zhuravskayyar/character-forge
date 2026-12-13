@@ -6168,7 +6168,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  window.forgeTargetV5={paint,omit,style,revision:5};
 })();
 
-/* SILVER_HOOF_NATIVE_V1 — hero 30; studio QA candidate, Io-inspired. */
+/* SILVER_HOOF_NATIVE_V2 — hero 30; studio QA candidate, Io-inspired. */
 ;(function installSilverHoof(){
 'use strict';
 const H='silverhoof';if(MODELS[H])return;
@@ -6199,6 +6199,12 @@ for(const d of [-1,1]){
 gem('Head',[0,.135,.234],.09,.15,.045,ice,[2,3],.42);gem('Head',[0,.158,.258],.048,.09,.028,white,[3,3],.5);
 for(let i=0;i<7;i++){B('Neck',[0,.065+.042*i,-.107+.025*i],[.20-.08*i/6,.079,.12],i%2?white:silver,[2,3]);for(let d of [-1,1])B('Neck',[d*(.12-.06*i/6),.075+.042*i,-.11+.025*i],[.075,.093,.13],i%2?white:'#c5d9e3',[3,3]);}
 J('Tail','Body',[0,.15,-.52]);for(let i=0;i<6;i++){let u=i/5;B('Tail',[0,.025+.075*u,-.042-.22*u],[.15-.075*u,.14-.054*u,.10],i>2?white:silver);}
+// Connected chest ruff, cheek contour and distinct rank-specific crystal mantle.
+for(let d of [-1,1]){
+ for(let i=0;i<5;i++){let u=i/4;B('Head',[d*(.155-.055*u),-.032-.060*u,.125+.10*u],[.061,.067,.085],i%2?white:'#c5dbe4');}
+ for(let i=0;i<7;i++){let u=i/6;B('Neck',[d*(.14-.055*u),.023+.27*u,.08+.10*u],[.071,.076,.085],i%2?silver:white);}
+ for(let i=0;i<5;i++){let u=i/4;gem('Body',[d*(.273-.08*u),.17+.115*u,-.24+.12*u],.075,.13+.07*u,.085,i%2?ice:'#a6e5f1',[3,3],.22);}
+}
 const legs=[];
 for(let fore of [true,false])for(let d of [-1,1]){
  const k=(fore?'F':'H')+(d<0?'L':'R'),z=fore?.34:-.35;legs.push({k,d,z,fore,phase:fore?(d<0?0:.50):(d<0?.50:0)});
@@ -6215,9 +6221,10 @@ for(let d of [-1,1]){
  for(let i=0;i<6;i++){let u=i/5;B('Body',[d*(.038+.038*i),.18-.095*u,.56-.08*u],[.055,.084,.06],silver,[3,3]);}
 }
 gem('Body',[0,.12,.60],.16,.22,.07,silver,[2,3]);gem('Body',[0,.12,.65],.082,.13,.04,ice,[2,3],.4);
-const data={name:'Срібне копитце',no:30,price:2,role:'ranged',class:'Підтримка (попередньо)',origin:'Чарівні помічники (попередньо)',hp:[550,990,1782],atk:[38,68,122],range:4,as:.85,move:2.4,mana:100,colors:[white,silver,ice,violet,deep],q:'Срібний зв’язок',qt:'Магічна нитка з союзником; демонстрація передачі лікування.',p:'Зоряний резонанс',pt:'Режим E демонструє посилення пов’язаного союзника; баланс попередній.',e2:'Кришталеві гіллясті роги, срібна збруя, подвійний рисунок потоку.',e3:'Зоряна корона з гілками, кришталеві прикраси, третя енергетична стрічка.',notes:'V1 · тестові механіки Io (Q/W/E/R), три варіанти автоатаки срібним копитом, FK/IK, адресний зв’язок, плавні магічні потоки. Студійний QA-кандидат; характеристики попередні.'};
+const hoofParts=new Map(legs.map(l=>[l.k,parts.filter(p=>p.j===l.k+'Hoof')]));
+const data={name:'Срібне копитце',no:30,price:2,role:'ranged',class:'Підтримка (попередньо)',origin:'Чарівні помічники (попередньо)',hp:[550,990,1782],atk:[38,68,122],range:4,as:.85,move:2.4,mana:100,colors:[white,silver,ice,violet,deep],q:'Срібний зв’язок',qt:'Магічна нитка з союзником; демонстрація передачі лікування.',p:'Зоряний резонанс',pt:'Режим E демонструє посилення пов’язаного союзника; баланс попередній.',e2:'Кришталеві гіллясті роги, срібна збруя, подвійний рисунок потоку.',e3:'Зоряна корона з гілками, кришталеві прикраси, третя енергетична стрічка.',notes:'V2 · тестові механіки Io (Q/W/E/R), три варіанти автоатаки срібним копитом, FK/IK, адресний зв’язок, плавні магічні потоки. Студійний QA-кандидат; характеристики попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#19273b"/><text x="320" y="180" fill="#a5e5ff" text-anchor="middle" font-size="32">Срібне копитце</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.0',name:data.name,archetype:'Io',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'silver_tether',target:'ally',preview:true},w:{id:'spirits',preview:true},e:{id:'overcharge',target:'ally',preview:true},r:{id:'relocate',target:'ally',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Io',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'silver_tether',target:'ally',preview:true},w:{id:'spirits',preview:true},e:{id:'overcharge',target:'ally',preview:true},r:{id:'relocate',target:'ally',preview:true}}}};
 const ds={idle:3,walk:.90,attack:1.55,cast:3.40,hit:.56,stun:1.4,knock:.95,jump:1.05,victory:2.5,death:2};
 let mode='q';
 const D=()=>clip==='cast'?(mode==='w'?3.8:mode==='r'?3.5:ds.cast):ds[clip]||1.2;
@@ -6248,32 +6255,32 @@ function pose(t,initial=false){
  W[I[l.k+'Lower']]=mvTRS(q.mid,mvSwing([0,-1,0],norm(sub(q.end,q.mid))));
  W[I[l.k+'Hoof']]=mvTRS(q.end,mvQeuler(A==='attack'&&l.k==='FR'?-24*wind+7*drive:swing?18*Math.sin(pi*k)*Math.min(1,stride*2):0,0,0));
  }
- if(leap<.012){let floor=Math.min(...legs.map(l=>W[I[l.k+'Hoof']][13]-.096));for(let m of W)m[13]-=floor;}
+ if(leap<.012){let floor=Infinity;for(let l of legs){let m=W[I[l.k+'Hoof']];for(let part of hoofParts.get(l.k)){for(let x of [-1,1])for(let y of [-1,1])for(let z of [-1,1]){let c=part.c,s=part.s;floor=Math.min(floor,vfxPoint(m,c[0]+x*s[0]/2,c[1]+y*s[1]/2,c[2]+z*s[2]/2)[1]);}}}if(Number.isFinite(floor))for(let m of W)m[13]-=floor;}
 }
 const cache=new Map();
 function source(t){let key=[star,V(),clip,mode,dist(),Math.round(t*120)].join('/');if(cache.has(key))return cache.get(key);let W=viewer.W,P=viewer.pose,p;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);p=vfxPoint(viewer.W[viewer.jidx.FRHoof],0,-.045,.08)}finally{viewer.W=W;viewer.pose=P}if(cache.size>240)cache.clear();cache.set(key,p);return p}
-function shot(u){let a=source(release()),b=valid()?enemy():[0,.82,4.2],v=V();return [a[0]+(b[0]-a[0])*u+(v===1?.40:-.12)*Math.sin(pi*u),a[1]+(b[1]-a[1])*u+(v===2?.68:.39)*Math.sin(pi*u),a[2]+(b[2]-a[2])*u]}
+function shot(u){let a=source(release()),b=valid()?enemy():[0,.82,4.2],v=V();return [a[0]+(b[0]-a[0])*u+(v===1?.66:v===2?-.23:-.09)*Math.sin(pi*u),Math.max(.055,a[1]+(b[1]-a[1])*u+(v===2?.82:v===1?.34:.24)*Math.sin(pi*u)),a[2]+(b[2]-a[2])*u]}
 const spiritRadius=t=>.48+1.50*S((t-.60)/1.15),spirit=(i,t)=>[Math.cos(t*2.7+i*tau/5)*spiritRadius(t),.72+.14*Math.sin(t*5+i),Math.sin(t*2.7+i*tau/5)*spiritRadius(t)];
 function spiritHit(i){if(!training.enabled||mode!=='w')return null;const p=enemy();for(let t=.65;t<3.12;t+=.025){let q=spirit(i,t);if(Math.hypot(q[0]-p[0],q[2]-p[2])<.34)return {type:'damage',time:t,point:p,i}}return null}
 function events(){if(clip==='attack')return training.enabled&&valid()?[{type:'hit',time:hitTime(),point:enemy()}]:[];if(clip!=='cast')return [];if(mode==='w')return Array.from({length:5},(_,i)=>spiritHit(i)).filter(Boolean);if(!valid())return [];if(mode==='q')return [1.05,1.70,2.35].map(time=>({type:'heal',time,point:ally()}));if(mode==='e')return [{type:'buff',time:.62,point:ally()}];return [{type:'relocate',time:1.14,point:add(ally(),[0,0,2.45])},{type:'return',time:2.55,point:ally()}]}
-function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});let isAlly=clip==='cast'&&mode!=='w',p=isAlly?add(ally(),[0,0,relocate(clock)]):enemy(),x=p[0],z=p[2],heal=events().filter(e=>e.type==='heal'&&e.time<=clock).length,hp=isAlly?Math.min(1,.48+heal*.14):Math.max(0,1-events().filter(e=>e.time<=clock).length*.14);
+function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});let isAlly=clip==='cast'&&mode!=='w',p=isAlly?add(ally(),[0,0,relocate(clock)]):enemy(),x=p[0],z=p[2],heal=events().filter(e=>e.type==='heal'&&e.time<=clock).length,hp=isAlly?Math.min(1,.48+heal*.14):Math.max(0,1-events().filter(e=>(e.type==='hit'||e.type==='damage')&&e.time<=clock).length*.14);
  box([x,.055,z],[.42,.11,.44],dark);box([x,.44,z],[.13,.68,.15],shadow);box([x,.92,z],[.40,.53,.30],isAlly?'#4b8d78':'#9e7659');box([x,1.32,z],[.29,.28,.29],'#c6af91');for(let d of [-1,1])box([x+d*.30,.92,z],[.18,.39,.22],isAlly?'#4b8d78':'#81634e');box([x,1.57,z],[.48,.06,.06],dark);if(hp)box([x-.22+.22*hp,1.575,z+.032],[.44*hp,.035,.032],isAlly?'#5cce83':'#b75756');return out}
 window.forgeVfxV2.register(H,f=>{
  const {t,clip,star,small,joint,ribbon,glow}=f;
  const stroke=(pts,w,a,col=ice)=>{if(a<.006)return;ribbon(pts,w*1.7,violet,a*.42);ribbon(pts,w,col,a*.81);ribbon(pts,w*.24,white,a*.95)};
  const burst=(p,age,heal=false)=>{let u=age/.40;if(u<0||u>=1)return;let a=(1-u)**1.4,col=heal?green:ice;glow(p,.30+.32*u,col,.72*a);glow(p,.13,white,.90*a);for(let i=0;i<(small?3:5);i++){let h=i*2.39996;let pts=path(k=>[p[0]+Math.cos(h)*k*.62*u,p[1]+Math.sin(h)*k*.42*u,p[2]+.20*k*u],8);ribbon(pts,.032,col,a*.85)}};
- if(clip==='attack'){let h=release(),a=pulse(t,h-.14,.13),p=joint('FRHoof',0,-.045,.08);if(p&&t<h+.07){glow(p,.19+.15*a,ice,.65*a);glow(p,.072,white,.86*a);let pts=path(k=>source(Math.max(0,t-.11*k)),small?7:12);if(t>.10)stroke(pts,.10,a*.85)}
- let u=(t-h)/flightTime();if(u>=0&&u<=1){let tip=shot(u),pts=path(k=>shot(Math.max(0,u-(1-k)*.42)),small?12:22);stroke(pts,.115,1);glow(tip,.21,ice,.91);glow(tip,.075,white,.95);for(let i=0;i<(small?2:4);i++){let q=shot(Math.max(0,u-i*.075));glow([q[0]+.055*Math.cos(i*2.4+t*19),q[1]+.06*Math.sin(i*2.4+t*19),q[2]],.036,white,.75)}}
- if(training.enabled&&valid())burst(enemy(),t-hitTime());return;}
+ if(clip==='attack'){let h=release(),a=pulse(t,h-.14,.13),p=joint('FRHoof',0,-.045,.08);if(p&&t<h+.07){glow(p,.19+.15*a,ice,.65*a);glow(p,.072,white,.86*a);let pts=path(k=>source(Math.max(0,t-.11*k)),small?7:12);if(t>.10){stroke(pts.reverse(),.10,a*.85);if(V()===0&&t>h-.13){let u=C((t-h+.13)/.13);f.ground([p[0],.045,p[2]],.14+.26*u,.12+.23*u,ice,.32*a,true);}if(V()===2&&star>1)glow(p,.34,violet,.33*a)}}
+ let u=(t-h)/flightTime();if(u>=0&&u<=1){let tip=shot(u),pts=path(k=>shot(Math.max(0,u-(1-k)*.42)),small?12:22);stroke(pts,V()===2?.14:.105,1);glow(tip,.21,ice,.91);glow(tip,.075,white,.95);if(V()!==0||star>1){let strands=V()===2&&star===3?2:1;for(let j=0;j<strands;j++){let helix=path(k=>{let v=Math.max(0,u-(1-k)*.32),p=shot(v),r=(V()===1?.15:.10)*Math.sin(pi*k),a=k*tau*1.35+t*11+j*pi;return [p[0]+r*Math.cos(a),Math.max(.04,p[1]+r*Math.sin(a)),p[2]]},small?10:18);ribbon(helix,.037,V()===1?violet:ice,.85);}}for(let i=0;i<(small?2:4);i++){let q=shot(Math.max(0,u-i*.075));glow([q[0]+.055*Math.cos(i*2.4+t*19),q[1]+.06*Math.sin(i*2.4+t*19),q[2]],.036,white,.75)}}
+ if(training.enabled&&valid()){let age=t-hitTime();burst(enemy(),age);if(age>=0&&age<.34){let p=enemy(),u=age/.34;for(let j=0;j<(small?3:6);j++){let a=j*tau/(small?3:6)+V()*.42;let pts=path(k=>[p[0]+Math.cos(a)*k*(.15+.48*u),p[1]+Math.sin(a)*k*(.15+.48*u),p[2]-.16*k*u],8);ribbon(pts,.025,white,(1-u)*.8);}}}return;}
  if(clip!=='cast')return;
  let charge=pulse(t,.42,.24),chest=joint('Body',0,.12,.51);if(chest&&charge>.02){glow(chest,.34,ice,.65*charge);glow(chest,.12,white,.84*charge)}
  if(mode==='w'){if(t<.52||t>3.32)return;let a=S((t-.52)/.25)*S((3.32-t)/.30);for(let i=0;i<5;i++){let ev=spiritHit(i);if(ev&&t>=ev.time){burst(ev.point,t-ev.time);continue;}let p=spirit(i,t),pts=path(k=>spirit(i,Math.max(.52,t-(1-k)*.19)),small?9:15);ribbon(pts,.094,ice,a*.78);glow(p,.17,ice,a*.9);glow(p,.061,white,a*.94)}return;}
  if(!valid()||!chest)return;
- let ap=add(ally(),[0,0,relocate(t)]),a=S((t-.55)/.30)*S((D()-t)/.38),layers=star===3?3:2;
- if(a>.005){for(let i=0;i<layers;i++){let pts=path(k=>{let p=mix(chest,ap,k),h=k*pi*3-t*5+i*tau/layers,env=Math.sin(pi*k);return [p[0]+.13*Math.cos(h)*env,p[1]+.18*Math.sin(h)*env,p[2]]},small?18:32);ribbon(pts,.075,mode==='e'?gold:ice,a*.83);ribbon(pts,.022,white,a*.88)}
+ let ap=add(ally(),[0,0,relocate(t)]),a=S((t-.55)/.30)*S((D()-t)/.38),layers=star;
+ if(a>.005){for(let i=0;i<layers;i++){let pts=path(k=>{let p=mix(chest,ap,k),h=k*pi*3-t*5+i*tau/layers,env=Math.sin(pi*k);return [p[0]+.13*Math.cos(h)*env,p[1]+.18*Math.sin(h)*env,p[2]]},small?18:32);ribbon(pts,.15,mode==='e'?'#9c7b43':violet,a*.28);ribbon(pts,.075,mode==='e'?gold:ice,a*.83);ribbon(pts,.022,white,a*.88)}
  for(let i=0;i<(small?2:4);i++){let k=(t*1.4+i*.25)%1,p=mix(chest,ap,k);glow(p,.075,white,a*.85)}}
- if(mode==='q')for(let ev of events())burst(ap,t-ev.time,true);
- if(mode==='e'&&t>=.62){let life=S((t-.62)/.12)*S((D()-t)/.24);for(let d of [-1,1]){let pts=path(k=>[ap[0]+d*(.22+.13*Math.sin(pi*k)),.40+1.0*k,ap[2]+.13*Math.sin(k*7-t*9)],16);ribbon(pts,.09,gold,life*.7)}glow(ap,.40,gold,.34*life)}
+ if(mode==='q')for(let ev of events()){let age=t-ev.time;burst(ap,age,true);if(age>=0&&age<.45){let u=age/.45;for(let j=0;j<2;j++){let pts=path(k=>[ap[0]+(.20+.16*Math.sin(pi*k))*Math.cos(k*tau+j*pi+t*3),.20+.95*k+.12*u,ap[2]+(.20+.16*Math.sin(pi*k))*Math.sin(k*tau+j*pi+t*3)],14);ribbon(pts,.055,green,(1-u)*.72);}}}
+ if(mode==='e'&&t>=.62){let life=S((t-.62)/.12)*S((D()-t)/.24);for(let d of [-1,1]){let pts=path(k=>[ap[0]+d*(.22+.13*Math.sin(pi*k)),.40+1.0*k,ap[2]+.13*Math.sin(k*7-t*9)],16);ribbon(pts,.09,gold,life*.7)}glow(ap,.40,gold,.34*life);if(star>1)glow([ap[0],1.45,ap[2]],.22,white,.50*life)}
  if(mode==='r'){for(let when of [1.14,2.55]){let age=Math.abs(t-when),k=S(1-age/.26);if(k<=0)continue;for(let p of [chest,ap]){glow(p,.50,ice,.85*k);glow(p,.18,white,.94*k);for(let i=0;i<3;i++){let pts=path(v=>[p[0]+(.20+.20*v)*Math.cos(v*tau+i*tau/3),Math.max(.06,p[1]-.65+1.4*v),p[2]+(.20+.20*v)*Math.sin(v*tau+i*tau/3)],18);ribbon(pts,.055,ice,.82*k)}}}}
 });
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
