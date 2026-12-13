@@ -1493,7 +1493,7 @@ function convert(p,out){
  const r=l*(p.mashaShape==='orb'?.76:.68),smoke=dark||em===0||em<.16;push({kind:'glow',p:p.p,r,col,a:alpha*(smoke?.78:.90),smoke});if(!smoke&&em>.75&&l>.065)push({kind:'glow',p:p.p,r:r*.31,col:'#fff6dc',a:alpha*.48});
 }
 function captureSmooth(){
- let all=id==='sivka'&&window.sivkaQA&&clip!=='death'?window.sivkaQA.scene():id==='ivan'&&window.ivanQA?window.ivanQA.scene():id==='pike'&&window.pikeQA?window.pikeQA.scene():id==='mavka'&&window.mavkaQA?window.mavkaQA.scene():smoothSource(),solid=[],out=[],isWolf=id===H;
+ let all=id==='snigur'&&window.snigurQA&&clip!=='death'?window.snigurQA.scene():id==='sivka'&&window.sivkaQA&&clip!=='death'?window.sivkaQA.scene():id==='ivan'&&window.ivanQA?window.ivanQA.scene():id==='pike'&&window.pikeQA?window.pikeQA.scene():id==='mavka'&&window.mavkaQA?window.mavkaQA.scene():smoothSource(),solid=[],out=[],isWolf=id===H;
  let resinWash=false;
  for(let p of all){
   // Summon parts, enemy bodies and health bars are physical scene objects, never VFX.
@@ -4881,5 +4881,132 @@ const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewp
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="sivka"] .avatar');if(a)a.textContent='СБ'};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
 window.sivkaQA={model:MODELS[H],pose,scene,events,contact,activeHooves,strikeTimes,attackPhase,maneRoots,duration:D,run,velocity,ik,setKill:v=>{kill=!!v;check.checked=kill}};
+renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
+})();
+
+
+/* SNIGURONKA V2 — hero 26, tier 2. Native model + deterministic combat preview. */
+;(function installSnigur(){
+'use strict';
+const H='snigur';if(MODELS[H])return;
+const joints=[],parts=[],baseEuler={},ice='#70dfff',white='#effaff',deep='#24466c',blue='#397ca7',silk='#6ab0d4',silver='#a7c7da',fur='#dbe8ed',hair='#e0dfcc',hs='#a7b4bd',skin='#ecc7b5',shade='#c99b93',ink='#34445c';
+const C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},pi=Math.PI,T=2*pi;
+const mix=(a,b,u)=>a.map((x,i)=>x+(b[i]-x)*u),pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+function J(n,p,t){joints.push({n,p,t,q:[0,0,0,1],br:[0,0,0]});baseEuler[n]=[0,0,0]}
+function B(j,c,s,col,st=[1,3],em=0){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em})}
+function oval(j,c,r,nx,ny,paint){let dx=r[0]*2/nx,dy=r[1]*2/ny;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let xx=-r[0]+(x+.5)*dx,yy=-r[1]+(y+.5)*dy,k=1-(xx/r[0])**2-(yy/r[1])**2;if(k<.07)continue;let z=r[2]*Math.sqrt(k);for(let d of [-1,1])B(j,[c[0]+xx,c[1]+yy,c[2]+d*z*.5],[dx+.003,dy+.003,z+.003],paint(xx,yy,d,x,y))}}
+J('Root',null,[0,0,0]);J('Body','Root',[0,.91,0]);J('Head','Body',[0,.65,.015]);
+oval('Body',[0,.27,0],[.255,.36,.175],10,12,(x,y,d)=>y>.23&&d>0&&Math.abs(x)<.10?fur:Math.abs(x)>.17?deep:d<0?blue:silk);
+B('Body',[0,-.045,0],[.33,.12,.31],deep);B('Body',[0,-.035,.166],[.11,.10,.045],silver);B('Body',[0,-.035,.194],[.051,.055,.022],ice,[1,3],.25);
+B('Head',[0,-.27,0],[.125,.17,.13],skin);
+oval('Head',[0,0,0],[.235,.255,.218],13,13,(x,y,d)=>y<-.15?shade:skin);
+for(let d of [-1,1]){
+ B('Head',[d*.224,-.025,0],[.072,.106,.08],skin);
+ B('Head',[d*.093,.027,.207],[.117,.063,.035],shade);B('Head',[d*.093,.032,.229],[.095,.043,.014],white);
+ B('Head',[d*.087,.032,.24],[.037,.04,.012],'#427ba1');B('Head',[d*.086,.032,.248],[.018,.032,.007],ink);B('Head',[d*.078,.045,.253],[.009,.010,.006],white);
+ B('Head',[d*.095,.061,.233],[.111,.016,.018],ink);B('Head',[d*.10,.096,.219],[.10,.020,.023],hs);
+ B('Head',[d*.155,-.066,.194],[.058,.039,.037],'#e1a8a6');B('Head',[d*.248,-.095,.012],[.035,.073,.035],silver);B('Head',[d*.248,-.139,.012],[.028,.033,.027],ice,[2,3],.25);
+}
+B('Head',[0,-.036,.227],[.054,.069,.056],skin);B('Head',[0,-.063,.255],[.067,.038,.039],'#e9b9a7');
+B('Head',[0,-.126,.196],[.081,.022,.03],'#aa696c');B('Head',[0,-.143,.197],[.061,.014,.026],'#df9f9e');
+// Rooted scalp, asymmetric swept fringe and articulated braid.
+for(let i=0;i<11;i++){let x=(i-5)*.041,y=.195+.045*Math.sqrt(Math.max(0,1-(x/.25)**2));B('Head',[x,y,-.021],[.055,.083,.30],i%3?hair:'#c9d2d3');B('Head',[x+.016,y-.027,.104],[.052,.08,.105],i%2?hair:'#f0ede0');}
+for(let d of [-1,1])for(let i=0;i<7;i++){let f=i/6;B('Head',[d*(.187+.037*Math.sin(pi*f)),.15-.28*f,.04-.08*f],[.078-.025*f,.067,.16],i%2?hair:hs);}
+for(let i=0;i<9;i++)B('Head',[(i-4)*.045,.025,-.197],[.059,.32,.073],i%2?hair:'#c7d1d1');
+J('Braid0','Head',[-.14,-.12,-.18]);
+for(let i=0;i<5;i++){if(i)J('Braid'+i,'Braid'+(i-1),[0,-.135,-.025]);for(let k=0;k<4;k++){let a=k*pi/2+i*.9;B('Braid'+i,[.04*Math.cos(a),-.064,.04*Math.sin(a)],[.086-.007*i,.14,.086-.007*i],k%2?hair:'#bbc8ce');}if(i===4)B('Braid4',[0,-.12,0],[.095,.055,.085],blue);}
+for(let d of [-1,1]){
+ const k=d<0?'L':'R';
+ J('Arm'+k,'Body',[d*.255,.48,0]);J('Elbow'+k,'Arm'+k,[0,-.265,0]);J('Hand'+k,'Elbow'+k,[0,-.245,0]);
+ B('Arm'+k,[0,-.045,0],[.175,.15,.19],fur);
+ for(let i=0;i<5;i++)B('Arm'+k,[0,-.075-i*.038,0],[.155-.008*i,.063,.15-.006*i],i%2?blue:silk);
+ B('Elbow'+k,[0,-.105,0],[.12,.245,.125],blue);B('Elbow'+k,[0,-.207,0],[.151,.081,.15],fur);
+ B('Hand'+k,[0,-.022,0],[.105,.13,.105],skin);for(let i=0;i<4;i++)B('Hand'+k,[(i-1.5)*.022,-.07,.041],[.023,.065,.037],skin);
+ J('Hip'+k,'Root',[d*.11,.69,0]);J('Knee'+k,'Hip'+k,[0,-.31,0]);J('Foot'+k,'Knee'+k,[0,-.29,0]);
+ B('Hip'+k,[0,-.14,0],[.15,.32,.16],deep);B('Knee'+k,[0,-.13,0],[.13,.30,.15],deep);
+ B('Foot'+k,[0,-.022,.045],[.15,.13,.26],deep);B('Foot'+k,[0,-.085,.045],[.156,.04,.265],ink);B('Knee'+k,[0,-.075,0],[.16,.06,.17],fur);
+}
+// Segmented flared winter coat; the back overlaps instead of opening a hole.
+for(let i=0;i<8;i++){let a=(i+.5)*T/8;const n='Coat'+i;J(n,'Body',[.145*Math.sin(a),-.045,.125*Math.cos(a)]);
+ for(let k=0;k<10;k++){let u=k/9,rx=.04+.14*u,rz=.025+.105*u,x=rx*Math.sin(a),z=rz*Math.cos(a);B(n,[x,-.065-k*.063,z],[.15+.105*u,.078,.13+.075*u],k===9?fur:i%2?deep:blue);if(k>1&&k<8)B(n,[x+.06*Math.sin(a),-.065-k*.063,z+.05*Math.cos(a)],[.035,.034,.032],k%2?silver:silk);}
+}
+for(let d of [-1,1])for(let i=0;i<7;i++){B('Body',[d*(.07+.014*i),.51-i*.065,.165],[.029,.041,.028],silver);B('Body',[d*(.11+.015*i),.51-i*.065,.157],[.021,.021,.022],white);}
+for(let i=0;i<9;i++){let a=i*T/9;B('Body',[.215*Math.sin(a),.49,.158*Math.cos(a)],[.12,.093,.092],fur);}
+for(let i=0;i<7;i++){let x=(i-3)*.06,h=.04+.045*(1-Math.abs(i-3)/3);B('Head',[x,.25+h*.5,.08],[.06,h,.095],silver,[2,3]);B('Head',[x,.26+h,.086],[.033,.065,.055],ice,[3,3],.35);}
+J('Staff','HandR',[0,0,0]);for(let i=0;i<16;i++)B('Staff',[0,-.58+i*.09,0],[.044,.096,.044],i%3?deep:silver);
+B('Staff',[0,-.64,0],[.075,.07,.075],silver);B('Staff',[0,.76,0],[.09,.12,.09],silver);
+for(let i=0;i<7;i++){let f=1-Math.abs(i-3)/4;B('Staff',[0,.86+i*.05,0],[.18*f,.058,.15*f],i%2?ice:'#a6eaff',[1,3],.40);}
+for(let d of [-1,1])for(let i=0;i<5;i++){let f=i/4;B('Staff',[d*(.055+.15*f),.79+.14*f,0],[.051,.064,.054],silver,[2,3]);B('Staff',[d*(.13+.10*f),.91+.14*f,0],[.044,.055,.046],ice,[3,3],.4);}
+const data={name:'Снігуронька',no:26,price:2,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[460,828,1490],atk:[38,68,123],range:4,as:.85,move:1.75,mana:85,colors:[deep,blue,silk,fur,silver,ice],q:'Крижаний подих',qt:'Морозний імпульс заморожує ворогів навколо героїні. Радіус 2.8 і 1.6 с — числа стенду.',p:'Морозна аура',pt:'Сповільнення швидкості атак ворогів поблизу; посилення від походження.',e2:'Крижаний щит на собі після Q; срібний вінець і посох.',e3:'Руйнування щита заморожує нападника; крижана корона та розгалужений посох.',notes:'V2 · деталізована зимова мантія, коса з власними суглобами, три дистанційні атаки, багатошаровий мороз, щит та тест руйнування. Усі числові параметри попередні.'};
+data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#192d47"/><text x="320" y="180" text-anchor="middle" fill="#a8e8ff" font-size="36">Снігуронька</text></svg>');
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Crystal Maiden',deathEffect:'voxel_fracture_v1',skills:{q:{id:'frost_breath',radius:2.8,freezeSeconds:1.6,shieldRank:2,shieldBreakFreezeRank:3},p:{id:'frost_aura',attackSlow:[.10,.15,.20],radius:[2.4,2.4,3.0]}}}};
+const durations={idle:3.2,walk:1.05,attack:1.65,cast:3.75,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.5,death:2};
+let shieldBreak=true;
+const D=()=>durations[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
+const dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6:training.preset==='near'?1.5:clip==='cast'?2.15:3.4;
+const release=()=>[.49,.61,.54][V()],impact=()=>release()+Math.min(.67,dist()/9),freezeAt=.92,freezeEnd=freezeAt+1.6,breakAt=2.14;
+const names=['ПРЯМИЙ КРИЖАНИЙ СПИС','СПІРАЛЬНИЙ СНАРЯД','МОРОЗНА КОМЕТА'];
+function pose(t,initial=false){
+ const A=initial?'idle':clip,u=C(t/(initial?durations.idle:D())),a=u*T,P=viewer.pose,I=viewer.jidx,W=viewer.W;
+ for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
+ const r=(n,x,y,z)=>P[I[n]].r=[x,y,z];let wind=0,drive=0,follow=0,bob=.009*Math.sin(a),lean=1.5*Math.sin(a),yaw=1.8*Math.sin(a),travel=0;
+ if(A==='attack'){let h=release();wind=S((t-.05)/(h-.20))*(1-S((t-h+.15)/.15));drive=pulse(t,h,.15);follow=pulse(t,h+.16,.17);lean=-7*wind+10*drive;yaw=(V()===1?-32:24)*wind+(V()===1?22:-18)*drive;travel=-.045*wind+.095*drive}
+ if(A==='cast'){wind=S((t-.06)/.62)*(1-S((t-.70)/.22));drive=pulse(t,.92,.19);follow=pulse(t,1.14,.28);lean=-9*wind+13*drive;yaw=-12*wind+10*drive;bob=-.038*wind+.045*drive}
+ if(A==='walk'){bob=.019*Math.cos(a*2);lean=5;yaw=5*Math.sin(a)}
+ if(A==='hit'||A==='knock'){lean=-14*Math.sin(pi*u);travel=-.13*Math.sin(pi*u)}
+ if(A==='stun')yaw=5*Math.sin(a*2);
+ if(A==='jump'||A==='victory')bob=.17*Math.sin(pi*u);
+ P[I.Root].t=[0,bob,travel];r('Body',lean,yaw,0);r('Head',-lean*.55,-yaw*.60,1.2*Math.sin(a));
+ r('ArmR',-15+33*wind-65*drive,-12*wind,17+12*wind+9*drive);r('ElbowR',-30-42*wind+12*drive,0,0);r('HandR',7,0,-6*drive);r('Staff',25+15*wind+24*drive,0,-12*wind);
+ r('ArmL',-12-52*wind-36*drive,13*wind,-18-17*wind-25*drive);r('ElbowL',-14-26*wind-23*drive,0,0);r('HandL',10*drive,0,0);
+ if(A==='cast'){r('ArmR',-18-75*wind-35*drive,0,24+20*wind+19*drive);r('ElbowR',-21-26*wind+9*drive,0,0);r('Staff',26+22*wind,0,-12*drive);r('ArmL',-20-64*wind-43*drive,0,-23-29*wind-19*drive);}
+ if(A==='walk'){r('ArmL',22*Math.sin(a)-12,0,-17);r('ArmR',-15-7*Math.sin(a),0,17)}
+ for(let i=0;i<5;i++)r('Braid'+i,3*Math.sin(a-i*.55)+wind*4-drive*9,2*Math.sin(a-i*.7),3*Math.sin(a-i*.4));
+ for(let i=0;i<8;i++){let h=(i+.5)*T/8;r('Coat'+i,(A==='walk'?8*Math.sin(a+h):2*Math.sin(a+h))+follow*8*Math.cos(h),yaw*.12,follow*8*Math.sin(h));}
+ for(let k of ['L','R']){let d=k==='L'?-1:1,ph=a+(d<0?0:pi),walk=A==='walk';r('Hip'+k,walk?24*Math.sin(ph):0,0,d*2);r('Knee'+k,walk?Math.max(0,-29*Math.sin(ph)):0,0,0);r('Foot'+k,walk?-10*Math.sin(ph):0,d*3,0);}
+ if(A==='death')r('Root',0,0,-68*S(u*3));viewer._fk(0);
+ if(!['death','jump','victory'].includes(A)){let floor=Math.min(W[I.FootL][13],W[I.FootR][13])-.105;for(let m of W)m[13]-=floor;}
+}
+const cache=new Map();
+function source(t){const key=[star,V(),Math.round(t*120)].join('/');if(cache.has(key))return cache.get(key);let W=viewer.W,P=viewer.pose,p;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(t);p=vfxPoint(viewer.W[viewer.jidx.Staff],0,1.04,0)}finally{viewer.W=W;viewer.pose=P}if(cache.size>240)cache.clear();cache.set(key,p);return p;}
+const targets=()=>clip==='cast'?[[0,dist()],[-1.42,dist()*.58],[1.38,dist()*.70]]:[[0,dist()]];
+const inRadius=p=>Math.hypot(...p)<=2.8;
+function frozen(p,t){return clip==='cast'&&((inRadius(p)&&t>=freezeAt&&t<freezeEnd)||(star===3&&shieldBreak&&p[0]===0&&t>=breakAt&&t<breakAt+1.25));}
+function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});for(let p of targets()){let [x,z]=p,f=frozen(p,clock),hit=clip==='attack'&&dist()<=4&&clock>=impact()&&clock<impact()+.17,col=f?'#88cce7':hit?'#c2edff':'#a98060';box([x,.055,z],[.42,.11,.44],'#394550');box([x,.44,z],[.13,.68,.15],'#766650');box([x,.92,z],[.40,.53,.30],col);box([x,1.32,z],[.29,.28,.29],f?'#c0f1ff':'#c6af91');for(let d of [-1,1])box([x+d*.30,.92,z],[.18,.39,.22],col);box([x,1.55,z],[.44,.04,.05],'#35434a');}return out;}
+const path=(fn,n=20)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+window.forgeVfxV2.register(H,f=>{
+ const {t,clip,star,joint,ribbon,glow,ground,small}=f;
+ const tip=joint('Staff',0,1.04,0),center=[0,.90,0],target=[0,1.0,dist()];
+ const layered=(p,w,a)=>{ribbon(p,w*1.65,deep,a*.42);ribbon(p,w,ice,a*.82);ribbon(p,w*.24,white,a*.95);};
+ function burst(p,age,power=1){let u=age/.47;if(u<0||u>=1)return;let a=(1-u)**1.5,rr=(.10+.64*S(u))*power;glow(p,.38*power,ice,a);glow(p,.17*power,white,a);for(let i=0;i<(small?3:6);i++){let h=i*2.39996;let pts=path(k=>[p[0]+rr*k*Math.cos(h),p[1]+.5*power*Math.sin(pi*k)-.18*u,p[2]+rr*k*Math.sin(h)],9);ribbon(pts,.035*power*a,white,a*.9);}glow([p[0],.08,p[2]],.34*power,ice,.28*a);}
+ if(clip==='attack'){
+  let rel=release(),end=impact(),v=V(),valid=dist()<=4,a=S(t/.24)*(1-S((t-rel+.10)/.15));
+  if(a>.01&&tip){glow(tip,.26,ice,a*.8);glow(tip,.09,white,a);for(let i=0;i<2;i++){let h=t*9+i*pi;layered(path(k=>[tip[0]+.16*Math.cos(h+k*3),tip[1]+.12*Math.sin(h+k*3),tip[2]-.16*k],12),.045,a*.7);}}
+  if(t>=rel&&t<=end){const origin=source(rel),dest=valid?target:[0,1,4],u=C((t-rel)/(end-rel)),arc=k=>{let p=mix(origin,dest,k),h=Math.sin(pi*k);p[1]+=(v===2?.62:.24)*h;p[0]+=(v===1?.26*Math.sin(k*T*1.5):.08)*h;return p;},p=arc(u);layered(path(k=>arc(Math.max(0,u-k*.24)),16),v===2?.12:.09,.92);glow(p,.20,ice,.85);glow(p,.065,white,1);}
+  if(valid)burst(target,t-end,1);return;
+ }
+ if(clip!=='cast')return;
+ let charge=S((t-.04)/.48)*(1-S((t-.72)/.20));
+ if(charge>.01){let hand=joint('HandL',0,-.06,.06);glow(tip,.32,ice,charge);glow(hand,.18,white,charge*.9);for(let i=0;i<(small?2:4);i++){let h=t*3+i*T/4;layered(path(k=>[.42*Math.cos(h+k*1.7),.76+.85*k,.42*Math.sin(h+k*1.7)],15),.065,charge*.58);}}
+ let age=t-freezeAt,u=age/.72;
+ if(u>=0&&u<1){let a=(1-u)**1.35,rad=.18+2.62*S(u);glow(center,.65,ice,a*.6);ground([0,.045,0],rad,rad,blue,.25*a);for(let i=0;i<(small?4:7);i++){let h=i*T/(small?4:7)+.4;let wave=path(k=>[rad*k*Math.cos(h+.30*Math.sin(pi*k)),.06+.58*Math.sin(pi*k)*(1-u),rad*k*Math.sin(h+.30*Math.sin(pi*k))],16);layered(wave,.13,a*.78);}ribbon(path(k=>[rad*Math.cos(k*T),.075,rad*Math.sin(k*T)],40),.09*a,ice,a*.75);}
+ // Target freeze is attached to world-space dummies only, not the caster.
+ for(const p of targets()){if(!frozen(p,t))continue;let [x,z]=p,fa=Math.min(1,(freezeEnd-t)/.17);if(star===3&&shieldBreak&&p[0]===0&&t>=breakAt)fa=Math.max(fa,Math.min(1,(breakAt+1.25-t)/.17));fa=C(fa);glow([x,.85,z],.41,ice,.40*fa);for(let i=0;i<(small?2:3);i++){let h=i*T/3+t*.25;let pts=path(k=>[x+(.30-.07*k)*Math.cos(h+k*1.2),.08+1.4*k,z+(.30-.07*k)*Math.sin(h+k*1.2)],12);ribbon(pts,.045,ice,fa*.72);}if(!small)glow([x,1.45,z],.12,white,.70*fa);}
+ // Rank 2+ shield follows caster; rank 3 break can be tested explicitly.
+ if(star>=2&&t>=freezeAt&&(!shieldBreak||t<breakAt)){let a=S((t-freezeAt)/.17),rad=.64;glow(center,.68,blue,.26*a);for(let i=0;i<(small?2:4);i++){let h=t*.35+i*pi/4;let pts=path(k=>[rad*Math.sin(k*pi)*Math.cos(h+k*T),.09+1.7*k,rad*Math.sin(k*pi)*Math.sin(h+k*T)],24);ribbon(pts,.04,ice,a*.72);}}
+ if(star>=2&&shieldBreak){burst(center,t-breakAt,.95);if(star===3)burst(target,t-breakAt,1.1);}
+});
+const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
+const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
+const prevD=clipDuration;clipDuration=function(){return id===H?D():prevD()};
+const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist()};
+const prevE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else prevE(dt)};
+const prevC=trainingContact;trainingContact=function(){if(id!==H)return prevC();let z=dist();return training.contact=training.enabled&&(clip==='attack'&&z<=4||clip==='cast'&&z<=2.8)?{type:'hit',time:clip==='attack'?impact():freezeAt,point:[0,1,z],preview:true}:null;};
+const toggle=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=true;toggle.append(check,document.createTextNode(' Розбиття щита'));toggle.hidden=true;$('#trainingStatus').parentElement.append(toggle);check.onchange=()=>{shieldBreak=check.checked;syncTraining()};
+const prevS=syncTraining;syncTraining=function(){toggle.hidden=id!==H||star<2;if(id!==H)return prevS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=clip==='cast'?(clock<freezeAt?'КРИЖАНИЙ ПОДИХ · ПІДГОТОВКА':star>=2&&shieldBreak&&clock>=breakAt?'ЩИТ РОЗБИТО'+(star===3?' · ЗАМОРОЖЕННЯ НАПАДНИКА':''):'ЗАМОРОЖЕНО: '+targets().filter(p=>frozen(p,clock)).length):clip==='attack'?names[V()]+(z>4?' · ПОЗА ДАЛЬНІСТЮ':''):'СНІГУРОНЬКА';el.style.color=ice;trainingContact()};
+const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.02,clip==='cast'?dist()*.24:training.enabled?dist()*.30:0];viewer.dist=(clip==='cast'?6.2:training.enabled?5.4+dist()*.42:4.7)*Math.max(1,1.05/(rect.width/Math.max(1,rect.height)));}return prevCam(dt)};
+const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="snigur"] .avatar');if(a)a.textContent='СН'};
+let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
+window.snigurQA={model:MODELS[H],pose,scene,targets,frozen,release,impact,duration:D,setShieldBreak:v=>{shieldBreak=!!v;check.checked=shieldBreak}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
