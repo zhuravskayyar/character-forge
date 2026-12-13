@@ -5500,7 +5500,7 @@ window.derezaQA={model:MODELS[H],pose,blade,scene,targets,contact,duration:D,dra
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
-/* NESMIYANNA_NATIVE_V3 — append to docs/studio-ui.js, not a standalone renderer. */
+/* NESMIYANNA_NATIVE_V4 — append to docs/studio-ui.js, not a standalone renderer. */
 ;(function installNesmiyanna(){
 'use strict';
 const H='nesmiyanna';if(MODELS[H])return;
@@ -5543,9 +5543,9 @@ for(let i of [0,7]){let n='Skirt'+i,a=(i+.5)*T/8;for(let rank=1;rank<=3;rank++){
 // Separate long rear mantle panels, rooted at shoulders. Star 3 adds royal train.
 for(let d of [-1,1]){let n=d<0?'MantleL':'MantleR';J(n,'Body',[d*.14,.38,-.13]);for(let k=0;k<21;k++){let u=k/20,w=.14+.25*u;for(let m=0;m<6;m++){let f=m/5,x=d*(.015+f*w),y=-u*1.28,z=-.025-.20*u-.04*Math.sin(f*pi*2);if(u>.87+.13*Math.sin(f*pi))continue;B(n,[x,y,z],[w/5+.012,.071,.052],m===5?gold:m%3?ink:purple,[2,3]);if(m===5&&k%3===0)B(n,[x,y,z-.025],[.026,.028,.022],bright,[3,3])}}}
 for(let d of [-1,1]){let k=d<0?'L':'R';J('Arm'+k,'Body',[d*.225,.39,0]);J('Elbow'+k,'Arm'+k,[0,-.285,0]);J('Hand'+k,'Elbow'+k,[0,-.255,0]);for(let i=0;i<8;i++){let u=i/7;B('Arm'+k,[0,-.026-u*.24,0],[.153+.025*Math.sin(pi*u),.054,.16+.026*Math.sin(pi*u)],i%4===0?violet:purple);B('Elbow'+k,[0,-.023-u*.20,0],[.13+.095*u,.05,.14+.085*u],i===7?gold:ivory);if(i%2===0)for(let s of [-1,1])B('Elbow'+k,[s*.039,-.023-u*.20,.082+.04*u],[.024,.025,.02],wine)}B('Hand'+k,[0,-.045,0],[.102,.116,.075],skin);for(let i=0;i<4;i++){let x=(i-1.5)*.021;B('Hand'+k,[x,-.107+.009*Math.abs(i-1.5),.008],[.022,.066-.008*Math.abs(i-1.5),.032],skin);B('Hand'+k,[x,-.133+.009*Math.abs(i-1.5),.019],[.015,.022,.012],wine)}B('Hand'+k,[-d*.054,-.038,.017],[.038,.067,.042],skin)}
-const data={name:'Царівна Несміянна',no:27,price:4,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[700,1260,2268],atk:[52,94,169],range:4,as:1.05,move:1.8,mana:100,colors:[ink,purple,wine,gold,teal,hot],q:'Плач царівни',qt:'Хвиля духів завдає магічної шкоди ворогам у конусі.',p:'Почет мертвих',pt:'Духи атакують ворогів, повертаються до царівни і відновлюють здоров’я. Окремий режим R у кузні.',e2:'Королівська мантія та посилений почет.',e3:'Корона потойбіччя, розширений шлейф та більше духів.',notes:'V3 · Native spectral projectile, camera-framed attack, three distinct casting gestures, levitation mist, brighter Q and R. Damage numbers unchanged. Баланс попередній; damage/heal події лише стенд, не бойовий сервер.'};
+const data={name:'Царівна Несміянна',no:27,price:4,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[700,1260,2268],atk:[52,94,169],range:4,as:1.05,move:1.8,mana:100,colors:[ink,purple,wine,gold,teal,hot],q:'Плач царівни',qt:'Хвиля духів завдає магічної шкоди ворогам у конусі.',p:'Почет мертвих',pt:'Духи атакують ворогів, повертаються до царівни і відновлюють здоров’я. Окремий режим R у кузні.',e2:'Королівська мантія та посилений почет.',e3:'Корона потойбіччя, розширений шлейф та більше духів.',notes:'V4 · Hooded wraith missiles, flowing split shrouds, layered lament wave, spirit hunting and healing trails. Damage unchanged. Баланс попередній; damage/heal події лише стенд, не бойовий сервер.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#21172e"/><text x="320" y="170" text-anchor="middle" fill="#66ded5" font-size="34">Царівна Несміянна</text><text x="320" y="215" text-anchor="middle" fill="#d4b477" font-size="19">Плач царівни · Почет мертвих</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Death Prophet',deathEffect:'voxel_fracture_v1',skills:{q:{id:'royal_lament',range:5,halfAngle:32,damage:[110,180,300]},r:{id:'royal_exorcism',duration:7.2,spirits:[4,6,8],damage:[36,60,100],healFraction:.35}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Death Prophet',deathEffect:'voxel_fracture_v1',skills:{q:{id:'royal_lament',range:5,halfAngle:32,damage:[110,180,300]},r:{id:'royal_exorcism',duration:7.2,spirits:[4,6,8],damage:[36,60,100],healFraction:.35}}}};
 let mode='q',forced=null;
 const durations={idle:3.6,walk:1.2,attack:1.64,cast:2.4,hit:.72,stun:1.8,knock:1.05,jump:1.1,victory:3.1,death:2.4};
 const D=()=>clip==='cast'&&mode==='r'?7.2:durations[clip]||1.2,V=()=>forced??((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='near'?1.5:training.preset==='far'?6:clip==='cast'?3.4:3.6;
@@ -5563,7 +5563,7 @@ const cache=new Map();function handAt(t){let key=[star,V(),clip,mode,Math.round(
 const targets=()=>clip==='cast'?[[0,dist()],[-1.10,dist()*.82],[1.22,dist()*.88]]:[[0,dist()]],Q_RANGE=5,Q_SPEED=7,Q_ANGLE=32*pi/180,Q_TRAVEL=Q_RANGE/Q_SPEED,inCone=([x,z])=>Math.hypot(x,z)<=Q_RANGE&&z>0&&Math.abs(Math.atan2(x,z))<=Q_ANGLE;
 function lamentArc(angle,k,origin=handAt(castRelease)){k=C(k);let r=Q_RANGE*k,attach=1-S(k/.20);return [r*Math.sin(angle)+origin[0]*attach,1.02+(origin[1]-1.02)*attach+.16*Math.sin(pi*k),r*Math.cos(angle)+origin[2]*attach]}
 function lamentFlights(t){let n=star+3,u=(t-castRelease)/Q_TRAVEL;if(u<=0||u>=1)return [];const origin=handAt(castRelease);return Array.from({length:n},(_,i)=>{let angle=-Q_ANGLE+2*Q_ANGLE*i/(n-1),arc=k=>lamentArc(angle,k,origin);return {angle,u,arc,p:arc(u),q:arc(u+.015),scale:Math.min(1,u/.13,(1-u)/.15)}})}
-function flight(t){let a=handAt(release()),b=[0,1.02,Math.min(4,dist())],u=C((t-release())/(impact()-release())),arc=k=>{k=C(k);let p=mix(a,b,k),s=Math.sin(k*pi);p[0]+=(V()===1?-.34:V()===2?0:.22)*Math.sin(T*k)*s;p[1]+=[.20,.30,.48][V()]*s;return p};return {u,arc,p:arc(u),dest:b}}
+function flight(t){let a=handAt(release()),b=[0,1.02,Math.min(4,dist())],u=C((t-release())/(impact()-release())),arc=k=>{k=C(k);let p=mix(a,b,k),s=Math.sin(k*pi);p[0]+=(V()===1?-.49:V()===2?0:.44)*s*s+(V()===2?.12*Math.sin(T*k)*s:0);p[1]+=[.23,.32,.61][V()]*s;return p};return {u,arc,p:arc(u),dest:b}}
 function spirits(){let points=targets().filter(p=>Math.hypot(...p)<=5.4);if(!points.length)return [];let n=[4,6,8][star-1],out=[];for(let i=0;i<n;i++){let start=.91+i*.14;for(let round=0;round<2;round++){let born=start+round*2.7,hit=born+.82,home=born+1.84;if(home>7.05)continue;let target=points[(i+round)%points.length];out.push({i,born,hit,home,target,round})}}return out}
 function ghostFlight(e,t){let a=[0,1.55,0],b=[e.target[0],1.0,e.target[1]],u=C((t-e.born)/(e.hit-e.born)),v=C((t-e.hit)/(e.home-e.hit)),ret=t>=e.hit,k=ret?v:u,p=ret?mix(b,a,S(v)):mix(a,b,S(u)),s=Math.sin(pi*k),d=e.i%2?1:-1;p[0]+=d*(.26+.055*(e.i%4))*s;p[1]+=(ret?.36:.18)*s;p[2]+=.16*Math.sin(T*k)*s;return p}
 function events(){if(clip==='attack')return dist()<=4?[{type:'damage',skill:'attack',target:0,time:impact(),amount:data.atk[star-1]}]:[];if(clip!=='cast')return [];if(mode==='q')return targets().flatMap((p,i)=>inCone(p)?[{type:'damage',skill:'royal_lament',target:i,time:castRelease+Math.hypot(...p)/Q_SPEED,amount:[110,180,300][star-1]}]:[]);return spirits().flatMap(e=>{let amount=[36,60,100][star-1],i=targets().findIndex(p=>p[0]===e.target[0]&&p[1]===e.target[1]);return [{type:'damage',skill:'royal_exorcism',target:i,time:e.hit,amount},{type:'heal',skill:'royal_exorcism',target:'self',time:e.home,amount:Math.round(amount*.35)}]}).sort((a,b)=>a.time-b.time)}
@@ -5582,29 +5582,62 @@ if(clip==='attack'){
  }
  if(t>=rel&&t<end){
   let q=flight(t),u=q.u,pts=path(k=>q.arc(u*(1-k*.91)),28);
-  trail(pts,.19*power,.97);glow(q.p,.42*power,teal,.96);glow(q.p,.135*power,hot,1);
+  ribbon(pts,.28*power,'#615098',.50,true);ribbon(pts,.10*power,teal,.72);glow(q.p,.21*power,teal,.54);
   let launch=1-S((t-rel)/.15);if(launch>.005){glow(q.arc(0),.40*power,teal,.85*launch);glow(q.arc(0),.13*power,hot,.98*launch)}
-  for(let i=0;i<(small?1:2);i++){let p=path(k=>{let pos=q.arc(Math.max(0,u-k*.43)),a=i*pi+k*9+t*16,rad=.12*Math.sin(pi*k);return [pos[0]+rad*Math.cos(a),pos[1]+rad*Math.sin(a),pos[2]]},20);trail(p,.041*power,.78)}
+  for(let i=0;i<(small?1:2);i++){let p=path(k=>{let pos=q.arc(Math.max(0,u-k*.43)),a=i*pi+k*9+t*16,rad=.12*Math.sin(pi*k);return [pos[0]+rad*Math.cos(a),pos[1]+rad*Math.sin(a),pos[2]]},20);ribbon(p,.058*power,'#8e78e8',.8);ribbon(p,.018*power,hot,.88)}
  }
- if(t>=end&&dist()<=4)burst([0,1.02,dist()],t-end);
+ if(t>=end&&dist()<=4){let p=[0,1.02,dist()],age=t-end;burst(p,age);if(age<.39){let a=1-S(age/.39);for(let i=0;i<(small?2:4);i++){let az=i*T/4+age*3,pts=path(k=>{let rad=(.08+age*2.15)*k;return [p[0]+rad*Math.cos(az+k*.85),p[1]+.45*Math.sin(pi*k)+age*.38,p[2]+rad*Math.sin(az+k*.85)]},18);ribbon(pts,.10*power,'#7761cf',a*.7,true);ribbon(pts,.030*power,teal,a*.9)}}}
  else if(t>=end)glow(flight(end).dest,.29*power,teal,.65*(1-S((t-end)/.25)));
  return
 }
 if(clip!=='cast')return;let hand=handAt(castRelease),charge=S((t-.06)/.26)*(1-S((t-.65)/.14));if(charge>.005){glow(hand,.52*power,deep,.65*charge);glow(hand,.16*power,hot,.9*charge);for(let d of [-1,1])trail(path(k=>[hand[0]+d*.48*(1-k),hand[1]+.32*Math.sin(pi*k),hand[2]-.14*(1-k)],24),.065,charge)}
 if(mode==='q'){
- const flights=lamentFlights(t);for(let g of flights){let {u,arc,p}=g,a=S(u/.10)*(1-S((u-.82)/.18)),pts=path(k=>arc(u-.38*k),small?15:24);ribbon(pts,.31*power,teal,.88*a);if(!small)ribbon(pts,.075*power,hot,.93*a);glow(p,.38*power,teal,.80*a)}
- if(flights.length){let u=flights[0].u,a=S(u/.08)*(1-S((u-.84)/.16)),front=path(k=>lamentArc(-Q_ANGLE+2*Q_ANGLE*k,u,hand),24);ribbon(front,.16*power,deep,.60*a);if(!small)ribbon(front,.035*power,teal,.75*a)}
- for(let e of events())burst([targets()[e.target][0],1.02,targets()[e.target][1]],t-e.time);return}
-
-for(let e of spirits()){if(t>=e.born&&t<e.home){let p=ghostFlight(e,t),a=S((t-e.born)/.10)*(1-S((t-e.home+.13)/.13));let pts=path(k=>ghostFlight(e,Math.max(e.born,t-.31*k)),small?12:24);ribbon(pts,.21*power,teal,.86*a);if(!small)ribbon(pts,.050*power,hot,.89*a);if(!small||e.i%2===0)glow(p,.20*power,teal,.60*a)}}for(let e of spirits()){let age=t-e.hit,home=t-e.home;if(age>=0&&age<.34)glow([e.target[0],1.02,e.target[1]],.33*power,hot,.75*(1-age/.34));if(home>=0&&home<.34)glow([0,1.55,0],.37*power,'#7ce89d',.70*(1-home/.34))}
+ const flights=lamentFlights(t),u=(t-castRelease)/Q_TRAVEL;
+ if(u>=0&&u<1){const a=S(u/.07)*(1-S((u-.83)/.17));
+ for(let i=0;i<(small?2:3);i++){let v=Math.max(0,u-i*.075),front=path(k=>{let p=lamentArc(-Q_ANGLE+2*Q_ANGLE*k,v,hand);p[1]+=.14+.26*Math.sin(pi*k)+i*.12;return p},32);
+ ribbon(front,(.22-i*.05)*power,i===0?'#8a6ce2':deep,.64*a,true);ribbon(front,.045*power,i===0?hot:teal,.82*a);}
+ for(const g of flights){let pts=path(k=>{let p=g.arc(g.u-.40*k);p[1]+=.10*Math.sin(k*8+t*13+g.angle*4)*Math.sin(pi*k);return p},22);ribbon(pts,.25*power,teal,.76*a);if(!small)ribbon(pts,.038*power,hot,.83*a);glow(g.p,.24*power,teal,.56*a)}
+ }
+ for(let e of events())burst([targets()[e.target][0],1.02,targets()[e.target][1]],t-e.time);return
+}
+for(let e of spirits()){if(t>=e.born&&t<e.home){let p=ghostFlight(e,t),a=S((t-e.born)/.10)*(1-S((t-e.home+.13)/.13));let pts=path(k=>ghostFlight(e,Math.max(e.born,t-.31*k)),small?12:24);ribbon(pts,.25*power,t>=e.hit?'#79dea1':'#7760cc',.72*a);if(!small)ribbon(pts,.045*power,t>=e.hit?'#c4ffca':teal,.86*a);if(!small||e.i%2===0)glow(p,.25*power,t>=e.hit?'#79dea1':teal,.58*a)}}for(let e of spirits()){let age=t-e.hit,home=t-e.home;if(age>=0&&age<.34)glow([e.target[0],1.02,e.target[1]],.33*power,hot,.75*(1-age/.34));if(home>=0&&home<.34)glow([0,1.55,0],.37*power,'#7ce89d',.70*(1-home/.34))}
 });
-// Native rounded spectral heads: layered transparent ellipsoids, dark eyes and mouth.
-// Ribbon fallback above is available without native Three. Reuse geometries/materials; no per-frame mesh creation.
+// V4: continuous sculpted spectral cloth and dark hood, no skulls or ball projectile.
+function makeWraithKit(TH){
+ const bodyGeo=new TH.BufferGeometry(),rings=18,around=24,ps=[],uv=[],idx=[];
+ for(let i=0;i<=rings;i++){let u=i/rings,z=.23-.88*u;
+  let head=Math.exp(-(((u-.19)/.19)**2)),shoulder=Math.exp(-(((u-.39)/.17)**2)),taper=Math.pow(1-u,.85);
+  let rx=(.025+.15*head+.10*shoulder)*taper+.006,ry=(.035+.19*head+.045*shoulder)*taper+.006;
+  for(let j=0;j<=around;j++){let v=j/around,a=v*T,fl=1+.13*Math.cos(a*3+u*5);ps.push(rx*Math.cos(a)*fl,ry*Math.sin(a)*fl+.045*Math.sin(pi*u),z);uv.push(v,u);if(i<rings&&j<around){let k=i*(around+1)+j;idx.push(k,k+1,k+around+1,k+1,k+around+2,k+around+1)}}}
+ bodyGeo.setAttribute('position',new TH.Float32BufferAttribute(ps,3));bodyGeo.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));bodyGeo.setIndex(idx);bodyGeo.computeVertexNormals();
+ const sphere=new TH.SphereGeometry(1,12,10);
+ const cloth=new TH.ShaderMaterial({transparent:true,depthWrite:false,side:TH.DoubleSide,toneMapped:false,uniforms:{time:{value:0}},vertexShader:'varying vec2 vUV;varying vec3 vN;uniform float time;void main(){vUV=uv;vec3 p=position;p.x+=sin(time*7.+uv.y*13.)*.055*uv.y*uv.y;p.y+=cos(time*5.+uv.y*9.)*.04*uv.y;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'varying vec2 vUV;varying vec3 vN;uniform float time;void main(){float u=vUV.y;float rim=pow(clamp(1.-abs(vN.z),0.,1.),1.7);float grain=.5+.5*sin(vUV.x*39.+u*14.-time*6.);float a=(.92-.55*u)*(1.-smoothstep(.72,1.,u));vec3 c=mix(vec3(.16,.09,.31),vec3(.16,.87,.79),rim*.7+grain*.22);c+=vec3(.38,.47,.42)*pow(rim,3.);gl_FragColor=vec4(c,a);}'}); 
+ const mask=new TH.MeshBasicMaterial({color:0x233349,toneMapped:false,transparent:true,opacity:.94,depthWrite:false});
+ const eyes=new TH.MeshBasicMaterial({color:0xb8fff0,toneMapped:false});
+ const finGeo=new TH.BufferGeometry(),N=18,fp=[],fu=[],fi=[];
+ for(let i=0;i<=N;i++){let u=i/N,w=(.08*Math.sin(pi*u)+.014)*(1-u);for(let d of [-1,1]){fp.push(d*w,.025*Math.sin(pi*u),-.78*u);fu.push((d+1)/2,u)}if(i<N){let k=i*2;fi.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ finGeo.setAttribute('position',new TH.Float32BufferAttribute(fp,3));finGeo.setAttribute('uv',new TH.Float32BufferAttribute(fu,2));finGeo.setIndex(fi);finGeo.computeVertexNormals();
+ const finMat=new TH.ShaderMaterial({side:TH.DoubleSide,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,toneMapped:false,uniforms:{time:cloth.uniforms.time},vertexShader:'varying vec2 vUV;uniform float time;void main(){vUV=uv;vec3 p=position;p.x+=sin(uv.y*10.-time*9.)*.095*uv.y;p.y+=cos(uv.y*8.-time*7.)*.09*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'varying vec2 vUV;void main(){float e=pow(max(0.,sin(vUV.x*3.14159)),1.4);float a=e*(1.-vUV.y)*.86;gl_FragColor=vec4(mix(vec3(.40,.18,.79),vec3(.55,1.,.92),e),a);}'}); 
+ return {TH,bodyGeo,sphere,cloth,mask,eyes,finGeo,finMat,resources:[bodyGeo,sphere,cloth,mask,eyes,finGeo,finMat]};
+}
+function makeWraith(kit){
+ const {TH,bodyGeo,sphere,cloth,mask,eyes,finGeo,finMat}=kit,g=new TH.Group(),fins=[];
+ function mesh(geo,mat,p,s){let m=new TH.Mesh(geo,mat);m.position.set(...p);m.scale.set(...s);g.add(m);return m}
+ mesh(bodyGeo,cloth,[0,0,0],[1,1,1]);mesh(sphere,mask,[0,-.005,.148],[.105,.121,.043]);
+ for(let d of [-1,1]){let eye=mesh(sphere,eyes,[d*.044,.029,.185],[.038,.011,.014]);eye.rotation.z=d*.34}
+ for(let i=0;i<4;i++){let d=i%2?1:-1,m=mesh(finGeo,finMat,[d*.085,.018+(i>1?-.075:.05),-.13],[1,1,1]);m.rotation.z=d*(i>1?.9:.35);fins.push(m)}
+ return {g,fins};
+}
+function animateWraith(w,t,seed,scale,stretch=1){w.g.scale.set(scale,scale,scale*stretch);w.fins.forEach((f,i)=>{let d=i%2?1:-1;f.rotation.y=d*(.26+.26*Math.sin(t*9+i+seed));f.rotation.z=d*(.32+.25*Math.sin(t*7+i*1.1));f.rotation.x=.18*Math.sin(t*6+i);f.scale.z=1+.17*Math.sin(t*8+i)})}
+function orientWraith(TH,g,p,q){let v=new TH.Vector3(...q).sub(new TH.Vector3(...p));if(v.lengthSq()>.00001)g.quaternion.setFromUnitVectors(new TH.Vector3(0,0,1),v.normalize())}
 let ghosts=null;const oldDraw=window.magpieNativeDraw;
-function drawGhosts(TH,scene){if(id!==H||clip!=='cast'){if(ghosts)ghosts.group.visible=false;return}if(!ghosts||ghosts.scene!==scene){if(ghosts){ghosts.group.removeFromParent();for(let x of ghosts.resources)x.dispose()}let group=new TH.Group(),sphere=new TH.SphereGeometry(1,12,10),shell=new TH.MeshBasicMaterial({color:0x52e6dd,toneMapped:false,transparent:true,opacity:.77,depthWrite:false}),face=new TH.MeshBasicMaterial({color:0x165869,transparent:true,opacity:.90,depthWrite:false}),inner=new TH.MeshBasicMaterial({color:0xc2fff2,toneMapped:false,transparent:true,opacity:.26,depthWrite:false,blending:TH.AdditiveBlending});let meshes=Array.from({length:16},()=>{let g=new TH.Group();function part(mat,p,s){let m=new TH.Mesh(sphere,mat);m.position.set(...p);m.scale.set(...s);g.add(m)}part(shell,[0,.028,0],[.114,.119,.094]);part(shell,[0,-.055,.006],[.078,.086,.076]);part(inner,[0,.026,-.012],[.139,.165,.117]);for(let d of [-1,1])part(face,[d*.041,.026,.084],[.026,.034,.017]);part(face,[0,-.061,.077],[.021,.038,.016]);group.add(g);return g});scene.add(group);ghosts={scene,group,meshes,resources:[sphere,shell,face,inner]}}
- let active=[];if(mode==='r'){for(let e of spirits())if(clock>e.born+.045&&clock<e.home-.055)active.push({p:ghostFlight(e,clock),q:ghostFlight(e,Math.min(e.home,clock+.022)),scale:Math.min(1,(clock-e.born)/.13,(e.home-clock)/.13)})}else{active=lamentFlights(clock).map(g=>({p:g.p,q:g.q,scale:g.scale*1.48}))}
- ghosts.group.visible=true;ghosts.meshes.forEach((g,i)=>{let a=active[i];g.visible=!!a;if(!a)return;g.position.set(...a.p);g.scale.setScalar(Math.max(.01,a.scale)*(1+.08*(star-1)));let dx=a.q[0]-a.p[0],dz=a.q[2]-a.p[2];g.rotation.y=Math.atan2(dx,dz)})}
-// V3 native VFX: independent of the detail-command renderer and its mobile cap.
+function drawGhosts(TH,scene){
+ if(id!==H||clip!=='cast'){if(ghosts)ghosts.group.visible=false;return}
+ if(!ghosts||ghosts.scene!==scene){if(ghosts){ghosts.group.removeFromParent();ghosts.kit.resources.forEach(r=>r.dispose())}const group=new TH.Group(),kit=makeWraithKit(TH),rigs=Array.from({length:16},()=>{let w=makeWraith(kit);group.add(w.g);return w});scene.add(group);ghosts={scene,group,kit,rigs}}
+ let active=[];if(mode==='r'){for(let e of spirits())if(clock>e.born+.025&&clock<e.home-.025){let p=ghostFlight(e,clock),q=ghostFlight(e,Math.min(e.home,clock+.028));active.push({p,q,scale:Math.min(1,(clock-e.born)/.10,(e.home-clock)/.10)*1.12,seed:e.i})}}else{active=lamentFlights(clock).map((g,i)=>({p:g.p,q:g.q,scale:g.scale*1.36,seed:i}))}
+ ghosts.group.visible=true;ghosts.kit.cloth.uniforms.time.value=clock;ghosts.rigs.forEach((w,i)=>{let a=active[i];w.g.visible=!!a;if(!a)return;w.g.position.set(...a.p);orientWraith(TH,w.g,a.p,a.q);animateWraith(w,clock,a.seed,Math.max(.01,a.scale)*(1+.10*(star-1)),mode==='q'?1.17:1)});
+}
+// V4 native VFX: independent of the detail-command renderer and its mobile cap.
 // Reuse resources, no per-frame mesh creation, no hard-edged rings or box particles.
 let spectral=null;
 function drawSpectral(TH,scene,camera){
@@ -5612,20 +5645,19 @@ function drawSpectral(TH,scene,camera){
  if(!spectral||spectral.scene!==scene){
   if(spectral){spectral.group.removeFromParent();spectral.resources.forEach(r=>r.dispose())}
   const group=new TH.Group(),sphere=new TH.SphereGeometry(1,16,12),plane=new TH.PlaneGeometry(2,2);
-  const coreMat=new TH.MeshBasicMaterial({color:0xe9fff7,toneMapped:false});
-  const shellMat=new TH.MeshBasicMaterial({color:0x42ebdb,transparent:true,opacity:.23,depthWrite:false,blending:TH.AdditiveBlending,toneMapped:false});
+  const kit=makeWraithKit(TH);
   const moteMat=new TH.MeshBasicMaterial({color:0x7fffe8,transparent:true,opacity:.55,depthWrite:false,blending:TH.AdditiveBlending,toneMapped:false});
   const auraMat=new TH.ShaderMaterial({transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.AdditiveBlending,toneMapped:false,uniforms:{time:{value:0}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 vUV;uniform float time;void main(){vec2 p=(vUV-.5)*2.;float r=length(p);float n=.72+.28*sin(p.x*11.+p.y*7.+time*1.7)*cos(p.y*13.-time*1.3);float a=pow(max(0.,1.-r),1.6)*n*.54;vec3 c=mix(vec3(.05,.23,.33),vec3(.18,.92,.79),n);gl_FragColor=vec4(c,a);}'});
   const aura=new TH.Mesh(plane,auraMat);aura.rotation.x=-pi/2;group.add(aura);
   const motes=Array.from({length:9},()=>{let m=new TH.Mesh(sphere,moteMat);group.add(m);return m});
-  const projectile=new TH.Group(),core=new TH.Mesh(sphere,coreMat),shell=new TH.Mesh(sphere,shellMat);projectile.add(core,shell);group.add(projectile);
+  const projectile=new TH.Group(),wraith=makeWraith(kit);projectile.add(wraith.g);group.add(projectile);
   const N=26,geo=new TH.BufferGeometry(),uv=[],idx=[];
   for(let i=0;i<N;i++){uv.push(i/(N-1),0,i/(N-1),1);if(i<N-1){let a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   geo.setAttribute('position',new TH.BufferAttribute(new Float32Array(N*6),3));geo.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));geo.setIndex(idx);
-  const tailMat=new TH.ShaderMaterial({transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.AdditiveBlending,toneMapped:false,vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 vUV;void main(){float e=pow(max(0.,sin(vUV.y*3.14159265)),2.0);float a=e*pow(max(0.,1.-vUV.x),.65);vec3 c=mix(vec3(.07,.72,.64),vec3(.85,1.,.96),pow(e,5.));gl_FragColor=vec4(c,a*.92);}'});
+  const tailMat=new TH.ShaderMaterial({transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.AdditiveBlending,toneMapped:false,vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 vUV;void main(){float e=pow(max(0.,sin(vUV.y*3.14159265)),2.0);float a=e*pow(max(0.,1.-vUV.x),.65);vec3 c=mix(vec3(.07,.72,.64),vec3(.85,1.,.96),pow(e,5.));gl_FragColor=vec4(c,a*.62);}'});
   const tail=new TH.Mesh(geo,tailMat);tail.frustumCulled=false;group.add(tail);
   const sparks=Array.from({length:7},()=>{let m=new TH.Mesh(sphere,moteMat);group.add(m);return m});
-  scene.add(group);spectral={scene,group,aura,auraMat,motes,projectile,core,shell,tail,sparks,N,resources:[sphere,plane,geo,coreMat,shellMat,moteMat,auraMat,tailMat]};
+  scene.add(group);spectral={scene,group,aura,auraMat,motes,projectile,wraith,kit,tail,sparks,N,resources:[sphere,plane,geo,moteMat,auraMat,tailMat,...kit.resources]};
  }
  const fx=spectral,W=viewer.W,I=viewer.jidx,body=W[I.Body],root=W[I.Root];if(!body||!root){fx.group.visible=false;return}
  const time=clock,power=1+.12*(star-1),base=vfxPoint(root,0,0,0),small=typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches;
@@ -5637,15 +5669,15 @@ function drawSpectral(TH,scene,camera){
  if(inAir||time<rel&&charge>.025){
   let p;if(inAir)p=q.p;else{let h1=vfxPoint(W[I.HandR],0,-.10,.025),h2=vfxPoint(W[I.HandL],0,-.10,.025);p=v===2?mix(h1,h2,.5):v===1?h2:h1;}
   fx.projectile.visible=true;fx.projectile.position.set(...p);let z=power*(inAir?1:.32+.58*charge);
-  fx.core.scale.set(.103*z,.102*z,.132*z);fx.shell.scale.set(.195*z,.183*z,.218*z);
+  fx.kit.cloth.uniforms.time.value=time;animateWraith(fx.wraith,time,v,z*(inAir?1.27:.86),v===2?1.18:1.04);
   if(inAir){
    const next=q.arc(Math.min(1,q.u+.025)),prev=q.arc(Math.max(0,q.u-.025)),dir=new TH.Vector3(...next).sub(new TH.Vector3(...prev)).normalize();
    if(dir.lengthSq()>.001)fx.projectile.quaternion.setFromUnitVectors(new TH.Vector3(0,0,1),dir);
    fx.tail.visible=true;let attr=fx.tail.geometry.attributes.position,cam=camera.position;
    for(let i=0;i<fx.N;i++){let k=i/(fx.N-1),f=Math.max(0,q.u-k*Math.min(.60,q.u)),pos=new TH.Vector3(...q.arc(f)),tan=new TH.Vector3(...q.arc(Math.min(1,f+.02))).sub(new TH.Vector3(...q.arc(Math.max(0,f-.02)))),side=tan.cross(new TH.Vector3().subVectors(cam,pos)).normalize();
-    if(side.lengthSq()<.001)side.set(1,0,0);let width=.19*power*Math.pow(1-k,.72)+.004;for(let j=0;j<2;j++){let p=pos.clone().addScaledVector(side,(j?1:-1)*width);attr.setXYZ(i*2+j,p.x,p.y,p.z)}}
+    if(side.lengthSq()<.001)side.set(1,0,0);let width=.13*power*Math.pow(1-k,.72)+.004;for(let j=0;j<2;j++){let p=pos.clone().addScaledVector(side,(j?1:-1)*width);attr.setXYZ(i*2+j,p.x,p.y,p.z)}}
    attr.needsUpdate=true;
-  }else fx.projectile.quaternion.identity();
+  }else fx.projectile.quaternion.setFromUnitVectors(new TH.Vector3(0,0,1),new TH.Vector3(0,.15,1).normalize());
  }
  const age=time-hit;if(age>=0&&age<.39&&dist()<=4){const fade=1-S(age/.39);fx.sparks.forEach((m,i)=>{m.visible=!small||i<4;let a=i*2.399963,r=age*(.85+.22*(i%3));m.position.set(q.dest[0]+Math.cos(a)*r,Math.max(.06,q.dest[1]+age*(1.4+i%3*.25)-3*age*age),q.dest[2]+Math.sin(a)*r);let w=.052*power*fade;m.scale.set(w,w*1.7,w)})}
 }
@@ -5657,7 +5689,7 @@ function drawVeil(TH,scene){
  veil.meshes.forEach((m,i)=>{m.visible=i<(star===1?2:star===2?3:4);if(!m.visible)return;let d=i%2?1:-1,layer=i>1?1:0,attr=m.geometry.attributes.position,length=.94+.10*(star-1)+layer*.14;
  for(let k=0;k<veil.N;k++){let u=k/(veil.N-1),phase=clock*3-u*7+i*.82,spread=(.19+.15*layer)*Math.sin(pi*u),x=d*(.19+layer*.045+spread)+.07*Math.sin(phase)*u,y=.32-length*u+.09*Math.sin(phase*.8)*u,z=-.17-(.30+layer*.23)*u-.10*Math.sin(phase)*u,width=(.025+.26*Math.sin(pi*u))*(1+.09*(star-1)),twist=.55+phase*.28;for(let side of [-1,1]){let pt=vfxPoint(W,x+side*width*.5*Math.cos(twist),y+side*.025*Math.sin(phase),z+side*width*.5*Math.sin(twist));pt[1]=Math.max(.12,pt[1]);attr.setXYZ(k*2+(side===1?1:0),...pt)}}attr.needsUpdate=true})
 }
-window.magpieNativeDraw=function(TH,scene,camera,renderer){oldDraw?.(TH,scene,camera,renderer);try{drawSpectral(TH,scene,camera)}catch(e){if(spectral)spectral.group.visible=false;console.warn('Nesmiyanna spectral V3',e)}try{drawVeil(TH,scene);drawGhosts(TH,scene)}catch(e){if(ghosts)ghosts.group.visible=false;if(veil)veil.group.visible=false;console.warn('Nesmiyanna native renderer',e)}};
+window.magpieNativeDraw=function(TH,scene,camera,renderer){oldDraw?.(TH,scene,camera,renderer);try{drawSpectral(TH,scene,camera)}catch(e){if(spectral)spectral.group.visible=false;console.warn('Nesmiyanna spectral V4',e)}try{drawVeil(TH,scene);drawGhosts(TH,scene)}catch(e){if(ghosts)ghosts.group.visible=false;if(veil)veil.group.visible=false;console.warn('Nesmiyanna native renderer',e)}};
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
 const prevD=clipDuration;clipDuration=function(){return id===H?D():prevD()};const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist()};const prevE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else prevE(dt)};
