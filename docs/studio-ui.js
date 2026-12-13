@@ -6741,7 +6741,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  window.forgeParityReviewV81={version:'8.1',paint};
 })();
 
-/* HUMPBACK_NATIVE_V3 — solar flare, spectral stampede and mana shader, QA candidate */
+/* HUMPBACK_NATIVE_V4 — articulated hoof combat, planted turns and gallop, QA candidate */
 ;(function installHumpback(){
 'use strict';
 const H='humpback';if(MODELS[H])return;
@@ -6771,22 +6771,95 @@ for(let st=1;st<=3;st++){let pal=manePal[st-1];for(let i=0;i<7;i++){let u=i/6;B(
 const legs=[];for(let fore of [true,false])for(let d of [-1,1]){let k=(fore?'F':'H')+(d<0?'L':'R'),z=fore?.32:-.34;legs.push({k,d,z,fore,phase:fore?(d<0?0:.5):(d<0?.5:0)});J(k+'Upper','Body',[d*.19,-.065,z]);J(k+'Lower',k+'Upper',[0,-.34,0]);J(k+'Hoof',k+'Lower',[0,-.32,0]);for(let st=1;st<=3;st++){let p=paints[st-1];for(let i=0;i<6;i++){let u=i/5;B(k+'Upper',[0,-.027-.053*i,0],[.19-.072*u,.072,.20-.075*u],i%2?p[0]:p[2],[st,st])}for(let i=0;i<5;i++){let u=i/4;B(k+'Lower',[0,-.025-.061*i,0],[.12-.025*u,.078,.115-.017*u],i>1?cream:p[0],[st,st])}}B(k+'Hoof',[0,-.049,.018],[.152,.105,.177],dark);B(k+'Hoof',[0,-.09,.025],[.157,.026,.185],'#382823');B(k+'Hoof',[0,.008,.018],[.139,.033,.157],'#674431');B(k+'Lower',[0,-.253,0],[.142,.045,.147],gold,[2,3]);B(k+'Hoof',[0,-.015,.109],[.099,.028,.021],amber,[3,3],.22)}
 for(let d of [-1,1]){for(let i=0;i<5;i++){let z=.19-.102*i;B('Body',[d*.292,.12,z],[.045,.145,.111],red,[2,3]);B('Body',[d*.317,.064,z],[.018,.027,.107],gold,[2,3]);B('Body',[d*.321,.174,z],[.017,.026,.107],cream,[3,3]);if(i%2===0)B('Body',[d*.329,.121,z],[.022,.056,.055],amber,[3,3],.12)}for(let i=0;i<4;i++){let u=i/3;B('Body',[d*(.055+.066*i),.30-.065*u,.11],[.08,.04,.48],red,[2,3])}for(let i=0;i<5;i++){let u=i/4;B('Neck',[d*(.14-.035*u),.035+.065*u,.14+.03*u],[.037,.053,.085],gold,[2,3])}}
 B('Body',[0,.335,-.10],[.29,.052,.44],'#67402c',[2,3]);B('Body',[0,.372,-.09],[.20,.04,.32],'#d6a253',[3,3]);B('Neck',[0,.075,.192],[.105,.115,.035],gold,[2,3]);B('Neck',[0,.075,.214],[.057,.068,.025],amber,[3,3],.38);
-const data={name:'Коник-Горбоконик',no:31,price:3,role:'ranged',class:'Підтримка (попередньо)',origin:'Чарівні помічники (попередньо)',hp:[650,1170,2106],atk:[45,81,146],range:4,as:.85,move:2.5,mana:100,colors:[dark,red,gold,amber,light],q:'Сонячний потік',qt:'Накопичує світло й випускає табун примарних коней, що завдає урону ворогам на лінії.',p:'Чарівна грива',pt:'Періодично відновлює ману союзнику з найбільшим дефіцитом. Режим P демонструє вибір цілі.',e2:'Золота грива, червона попона, чотири сонячні духи.',e3:'Світла шерсть, довша сяюча грива, золота збруя, п’ять сонячних духів.',notes:'V3 · Keeper of the Light; сонячні снаряди, астральний табун, окремий шейдер передачі мани. QA-кандидат; характеристики попередні.'};
+const data={name:'Коник-Горбоконик',no:31,price:3,role:'ranged',class:'Підтримка (попередньо)',origin:'Чарівні помічники (попередньо)',hp:[650,1170,2106],atk:[45,81,146],range:4,as:.85,move:2.5,mana:100,colors:[dark,red,gold,amber,light],q:'Сонячний потік',qt:'Накопичує світло й випускає табун примарних коней, що завдає урону ворогам на лінії.',p:'Чарівна грива',pt:'Періодично відновлює ману союзнику з найбільшим дефіцитом. Режим P демонструє вибір цілі.',e2:'Золота грива, червона попона, чотири сонячні духи.',e3:'Світла шерсть, довша сяюча грива, золота збруя, п’ять сонячних духів.',notes:'V4 · Keeper of the Light; три акцентовані удари копитами, кроковий розворот, підйом на диби, астральний табун. QA-кандидат; характеристики попередні.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#19273b"/><text x="320" y="180" fill="#ffcf55" text-anchor="middle" font-size="32">Коник-Горбоконик</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Keeper of the Light',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'solar_wave',target:'line',preview:true},p:{id:'magic_mane',target:'ally_max_mana_deficit',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Keeper of the Light',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'solar_wave',target:'line',preview:true},p:{id:'magic_mane',target:'ally_max_mana_deficit',preview:true}}}};
 const ds={idle:3,walk:.88,attack:2.05,cast:3.85,hit:.56,stun:1.4,knock:.95,jump:1.05,victory:2.5,death:2};let mode='q';
 const D=()=>ds[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?6.5:training.preset==='near'?2.1:3.2;
 const release=()=>[.56,.86,.75][V()],flight=()=>.24+Math.min(dist(),4.3)*.10,hitTime=()=>release()+flight(),valid=()=>dist()<=4.2,enemy=()=>[0,.93,Math.min(dist(),8)],maxWave=6,waveRelease=1.28,waveSpeed=5;
 function ik(o,target,a,b,pole){let ax=norm(sub(target,o)),l=Math.max(Math.abs(a-b)+.02,Math.min(a+b-.004,Math.hypot(...sub(target,o)))),along=(a*a-b*b+l*l)/(2*l),p=norm(sub(pole,mul(ax,dot(pole,ax)))),h=Math.sqrt(Math.max(0,a*a-along*along));return{mid:add(add(o,mul(ax,along)),mul(p,h)),end:add(o,mul(ax,l))}}
-const kickLeg=()=>['FR','HR','FL'][V()],rearKick=()=>V()===1,turnAt=t=>rearKick()?180*S((t-.05)/.49)*(1-S((t-.99)/.64)):V()===2?-35*S((t-.08)/.40)*(1-S((t-.88)/.48)):0;
-function pose(t,initial=false){const A=initial?'idle':clip,u=C(t/(initial?ds.idle:D())),a=u*tau,W=viewer.W,I=viewer.jidx,P=viewer.pose;for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}const r=(n,x,y,z)=>P[I[n]].r=[x,y,z];let bob=.012*Math.sin(a),pitch=1.5*Math.sin(a),yaw=0,travel=0,stride=0,wind=0,drive=0,leap=0;
- if(A==='walk'){stride=.38;bob=.027*Math.cos(2*a);pitch=3.5*Math.sin(a)}
- if(A==='attack'){let h=release();wind=S((t-(rearKick()?.43:.06))/(rearKick()?.25:h-.24))*(1-S((t-h+.12)/.12));drive=pulse(t,h,.105);let follow=pulse(t,h+.15,.15);pitch=rearKick()?19*drive-12*wind:-(V()===2?27:16)*wind+18*drive-5*follow;yaw=turnAt(t);leap=V()===2?.15*pulse(t,h-.08,.19):0;bob+=.045*wind+.035*drive+leap;travel=-.10*wind+.08*drive}
- if(A==='cast'){wind=mode==='q'?S((t-.1)/.92)*(1-S((t-waveRelease+.12)/.12)):pulse(t,.62,.27)+pulse(t,2.24,.25);drive=mode==='q'?pulse(t,waveRelease,.15):pulse(t,.95,.15)+pulse(t,2.58,.15);pitch=-21*wind+17*drive;bob+=.07*wind-.045*drive;travel=-.08*wind+.06*drive}
- if(A==='hit'||A==='knock'){pitch=-13*Math.sin(pi*u);travel=-.23*Math.sin(pi*u)}if(A==='jump'||A==='victory'){leap=.30*Math.sin(pi*u);bob+=leap;pitch=-12*Math.sin(pi*u)}if(A==='stun'){pitch=4*Math.sin(a*2);yaw=7*Math.sin(a)}
- P[I.Root].t=[0,bob,travel];r('Body',pitch,yaw,A==='death'?67*S(u*3):0);r('Neck',-pitch*.55-12*wind+12*drive,A==='attack'&&rearKick()?-24*wind: -yaw*.22,0);r('Head',-pitch*.30-7*wind+9*drive,A==='idle'?5*Math.sin(a):0,0);for(let k of ['L','R'])r('Ear'+k,7*Math.sin(a+(k==='L'?0:1.7))-18*wind+7*drive,0,(k==='L'?-1:1)*8*Math.sin(a));locks.forEach((n,i)=>r(n,7*Math.sin(a-i*.46)-19*wind+20*drive,5*Math.sin(a-i*.45),0));r('Tail',8*Math.sin(a)-13*wind,15*Math.sin(a),0);r('TailTip',12*Math.sin(a-.8)+13*drive,14*Math.sin(a-.6),0);viewer._fk(0);if(A==='death')return;
- for(let l of legs){let f=((u+l.phase)%1+1)%1,swing=f>.57,k=swing?(f-.57)/.43:f/.57,step=stride*(swing?-.5+S(k):.5-S(k)),lift=swing?Math.sin(pi*S(k))*stride*.54:0,dx=0;if(A==='attack'){let turning=rearKick()?Math.abs(turnAt(t+.04)-turnAt(Math.max(0,t-.04)))/180:0;lift+=turning*.28*Math.max(0,Math.sin(t*22+l.phase*pi*2));if(l.k===kickLeg()||(rearKick()&&!l.fore)){let secondary=l.k!==kickLeg()?.75:1;lift+=secondary*(.26*wind+(rearKick()?.44:.30)*drive);step+=secondary*(rearKick()?.14*wind-.48*drive:-.19*wind+.46*drive);dx=V()===2?-.15*drive:0;}else if(V()===2&&l.fore){lift+=.12*wind+.10*drive;step+=.16*drive;}}if(A==='cast'&&l.fore&&mode==='q'){lift+=.16*wind;step-=.10*wind;step+=.12*drive}let o=vfxPoint(W[I.Body],l.d*.19,-.065,l.z),rot=yaw*pi/180,xx=l.d*.19+dx,zz=l.z+step,target=[xx*Math.cos(rot)+zz*Math.sin(rot),.103+lift+leap,travel-xx*Math.sin(rot)+zz*Math.cos(rot)],q=ik(o,target,.34,.32,[Math.sin(rot)*(l.fore?1:-1),0,Math.cos(rot)*(l.fore?1:-1)]);W[I[l.k+'Upper']]=mvTRS(o,mvSwing([0,-1,0],norm(sub(q.mid,o))));W[I[l.k+'Lower']]=mvTRS(q.mid,mvSwing([0,-1,0],norm(sub(q.end,q.mid))));W[I[l.k+'Hoof']]=mvTRS(q.end,mvQeuler(A==='attack'&&l.k===kickLeg()?(rearKick()?38:-32)*drive:swing?16*Math.sin(pi*k)*Math.min(1,stride*2):0,yaw,0))}
- if(leap<.012){let floor=Math.min(...legs.flatMap(l=>[-1,1].flatMap(x=>[-1,1].map(z=>vfxPoint(W[I[l.k+'Hoof']],x*.079,-.103,z*.09)[1]))));if(Number.isFinite(floor))for(let m of W)m[13]-=floor}}
+// Choreography: deterministic piecewise curves and individually stepped foot locks.
+// All authored timings are relative to the existing release events; no damage or mana changes.
+const kickLeg=()=>['FR','HR','FL'][V()],rearKick=()=>V()===1;
+const E=(t,a,b)=>S((t-a)/(b-a)),lerp=(a,b,u)=>a+(b-a)*u;
+function keys(t,frames){if(t<=frames[0][0])return frames[0][1];for(let i=1;i<frames.length;i++)if(t<=frames[i][0])return lerp(frames[i-1][1],frames[i][1],E(t,frames[i-1][0],frames[i][0]));return frames[frames.length-1][1]}
+const turnFrames=[[0,0],[.12,0],[.30,70],[.50,145],[.63,180],[1.02,180],[1.22,120],[1.43,50],[1.64,0],[2.05,0]];
+const sideFrames=[[0,0],[.14,12],[.38,-48],[.54,-42],[.75,10],[.91,22],[1.18,0],[2.05,0]];
+const turnAt=t=>rearKick()?keys(t,turnFrames):V()===2?keys(t,sideFrames):keys(t,[[0,0],[.24,-12],[.56,0],[.85,5],[1.12,0]]);
+const worldFoot=(l,x,z,angle,travel=0,shift=0)=>{let r=angle*pi/180;return [x*Math.cos(r)+z*Math.sin(r)+shift,0,travel-x*Math.sin(r)+z*Math.cos(r)]};
+function attackBody(t,v=V()){
+ const h=release(),q=t-h,wind=E(q,-.36,-.16)*(1-E(q,-.08,.015)),drive=pulse(q,.005,.080),follow=pulse(q,.135,.13);
+ if(v===0)return {wind,drive,pitch:keys(q,[[-.56,0],[-.27,5],[-.13,-13],[0,-3],[.10,13],[.23,-4],[.48,0]]),roll:keys(q,[[-.56,0],[-.25,8],[0,-5],[.32,0]]),bob:keys(q,[[-.56,0],[-.28,-.055],[-.13,.025],[0,.055],[.14,-.035],[.45,0]]),travel:keys(q,[[-.56,0],[-.24,-.09],[0,.12],[.17,.08],[.48,0]]),shift:-.075*wind+.035*drive,leap:0};
+ if(v===1)return {wind,drive,pitch:keys(q,[[-.86,0],[-.36,2],[-.17,-10],[0,26],[.12,18],[.24,-6],[.48,0]]),roll:keys(q,[[-.86,0],[-.37,-4],[-.17,4],[0,-3],[.30,0]]),bob:keys(q,[[-.86,0],[-.23,-.055],[0,.025],[.12,.045],[.26,-.048],[.48,0]]),travel:keys(q,[[-.86,0],[-.20,-.06],[0,.10],[.18,.06],[.55,0]]),shift:.035*Math.sin(turnAt(t)*pi/180),leap:0};
+ const leap=keys(q,[[-.75,0],[-.25,0],[-.14,.11],[0,.24],[.12,.13],[.25,0],[1,0]]);
+ return {wind,drive,pitch:keys(q,[[-.75,0],[-.32,7],[-.16,-21],[0,-10],[.11,14],[.24,9],[.45,0]]),roll:keys(q,[[-.75,0],[-.25,-10],[0,12],[.15,-7],[.43,0]]),bob:leap-.05*pulse(q,-.30,.10)-.045*pulse(q,.25,.07),travel:keys(q,[[-.75,0],[-.28,-.13],[0,.11],[.16,.19],[.48,0]]),shift:keys(q,[[-.75,0],[-.26,.09],[0,-.08],[.26,-.04],[.52,0]]),leap};
+}
+// Each pivot foot remains at the last contact angle until its own swing.
+function pivotFoot(l,t){
+ const order={FR:0,HL:1,FL:2,HR:3},i=order[l.k];
+ const windows=[[.10+i*.075,.23+i*.075],[.35+i*.066,.48+i*.066],[1.04+i*.076,1.18+i*.076],[1.29+i*.072,1.45+i*.072]];
+ let angle=0,lift=0,active=false;
+ for(let [a,b] of windows){if(t<a)break;const dest=turnAt(b);if(t<b){let k=C((t-a)/(b-a));angle=lerp(angle,dest,S(k));lift=.13*Math.sin(pi*k);active=true;return {angle,lift,active}}angle=dest}
+ // At end of each turning phase, feet settle to the facing direction.
+ if(t>=.68&&t<1.04)angle=180;if(t>=1.68)angle=0;
+ return {angle,lift,active};
+}
+function footPlan(l,t,body,yaw){
+ const h=release(),q=t-h,v=V(),isKick=l.k===kickLeg(),rear=v===1;
+ let x=l.d*.19,z=l.z,lift=0,rot=yaw,tilt=0,stepTravel=0,stepShift=0;
+ if(rear){
+  const turn=pivotFoot(l,t);rot=turn.angle;lift=turn.lift;
+  if(!l.fore&&q>=-.19&&q<=.29){rot=180;const d=l.k==='HL'?.035:0,qq=q-d;
+   lift+=keys(qq,[[-.20,0],[-.12,.20],[-.045,.32],[.02,.37],[.11,.25],[.24,0]]);
+   z+=keys(qq,[[-.20,0],[-.12,.12],[0,-.43],[.075,-.48],[.22,0]]);
+   tilt=keys(qq,[[-.20,0],[-.12,-26],[0,57],[.12,20],[.24,0]]);
+  }else if(l.fore&&q>=-.23&&q<.31){rot=180;z+=.10*E(q,-.23,-.13)*(1-E(q,.17,.31));}
+ }else if(v===0){
+  if(isKick){lift=keys(q,[[-.56,0],[-.29,0],[-.19,.16],[-.10,.28],[0,.29],[.10,.17],[.26,0]]);z+=keys(q,[[-.56,0],[-.25,-.08],[-.12,-.19],[0,.39],[.085,.46],[.28,0]]);tilt=keys(q,[[-.56,0],[-.14,35],[0,-42],[.10,-18],[.28,0]]);}
+  else if(l.k==='FL'){z+=.07*E(q,-.35,-.20)*(1-E(q,.20,.43))}
+  rot=0;
+ }else{
+  rot=keys(q,[[-.75,0],[-.35,-18],[-.19,-30],[0,10],[.22,12],[.44,0]]);
+  lift=body.leap;
+  if(isKick){lift+=keys(q,[[-.75,0],[-.19,.12],[0,.22],[.12,.07],[.28,0]]);z+=keys(q,[[-.75,0],[-.22,-.13],[0,.43],[.12,.32],[.34,0]]);x-=.11*pulse(q,0,.12);tilt=-46*pulse(q,0,.14)}
+  else if(l.fore){lift+=.11*pulse(q,-.055,.16);z+=.12*pulse(q,.04,.16)}
+  else {z-=.12*pulse(q,-.09,.18)}
+  stepTravel=body.travel*(body.leap>.015?1:0);stepShift=body.shift*(body.leap>.015?1:0);
+ }
+ const p=worldFoot(l,x,z,rot,stepTravel,stepShift);p[1]=.103+lift;return {p,tilt,rot,lift};
+}
+function pose(t,initial=false){
+ const A=initial?'idle':clip,u=C(t/(initial?ds.idle:D())),a=u*tau,W=viewer.W,I=viewer.jidx,P=viewer.pose;
+ for(let p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
+ const r=(n,x,y,z)=>P[I[n]].r=[x,y,z];let bob=.009*Math.sin(a),pitch=1.1*Math.sin(a),yaw=0,roll=0,travel=0,shift=0,stride=0,wind=0,drive=0,leap=0,body=null;
+ if(A==='walk'){stride=.36;bob=.027*Math.cos(2*a);pitch=3.5*Math.sin(a);roll=2.2*Math.sin(a)}
+ if(A==='attack'){body=attackBody(t);({wind,drive,pitch,roll,bob,travel,shift,leap}=body);yaw=turnAt(t)}
+ if(A==='cast'){
+  if(mode==='q'){let q=t-waveRelease;wind=E(q,-1.12,-.35)*(1-E(q,-.10,.015));drive=pulse(q,.015,.11);pitch=keys(q,[[-1.28,0],[-.80,9],[-.38,-17],[-.16,-26],[0,-11],[.12,16],[.27,-5],[.55,0]]);bob=keys(q,[[-1.28,0],[-.76,-.065],[-.28,.08],[0,.10],[.15,-.045],[.36,0]]);travel=keys(q,[[-1.28,0],[-.48,-.10],[0,.09],[.20,.12],[.55,0]])}
+  else {wind=pulse(t,.62,.27)+pulse(t,2.24,.25);drive=pulse(t,.95,.15)+pulse(t,2.58,.15);pitch=-12*wind+10*drive;bob+=.04*wind-.025*drive;shift=.035*Math.sin(t*5)*wind;}
+ }
+ if(A==='hit'||A==='knock'){let k=Math.sin(pi*u);pitch=-14*k;roll=9*k;travel=-.23*k;bob=-.045*k}
+ if(A==='jump'||A==='victory'){leap=.30*Math.sin(pi*u);bob+=leap;pitch=-12*Math.sin(pi*u)}
+ if(A==='stun'){pitch=4*Math.sin(a*2);yaw=7*Math.sin(a);roll=6*Math.sin(a)}
+ P[I.Root].t=[shift,bob,travel];r('Body',pitch,yaw,A==='death'?67*S(u*3):roll);
+ let recoil=A==='attack'?pulse(t,release()+.11,.11):A==='cast'&&mode==='q'?pulse(t,waveRelease+.12,.14):0;
+ r('Neck',-pitch*.55-12*wind+12*drive-8*recoil,A==='attack'&&rearKick()?-32*wind:-yaw*.22,-roll*.40);
+ r('Head',-pitch*.30-7*wind+9*drive+6*recoil,A==='idle'?5*Math.sin(a):A==='attack'&&rearKick()?-12*wind:0,roll*.22);
+ for(let k of ['L','R'])r('Ear'+k,5*Math.sin(a+(k==='L'?0:1.7))-18*wind+10*drive+8*recoil,0,(k==='L'?-1:1)*7*Math.sin(a));
+ locks.forEach((n,i)=>r(n,6*Math.sin(a-i*.46)-19*wind+20*drive+12*recoil,5*Math.sin(a-i*.45)+roll*.5,0));
+ r('Tail',8*Math.sin(a)-13*wind+15*drive,15*Math.sin(a)+roll*1.4,0);r('TailTip',12*Math.sin(a-.8)+13*drive-12*recoil,14*Math.sin(a-.6)+roll,0);
+ viewer._fk(0);if(A==='death')return;
+ for(let l of legs){
+  let f=((u+l.phase)%1+1)%1,swing=f>.57,k=swing?(f-.57)/.43:f/.57,step=stride*(swing?-.5+S(k):.5-S(k)),lift=swing?Math.sin(pi*S(k))*stride*.54:0,plan;
+  if(A==='attack')plan=footPlan(l,t,body,yaw);
+  else {if(A==='cast'&&l.fore&&mode==='q'){let q=t-waveRelease;lift+=keys(q,[[-1.28,0],[-.58,0],[-.29,.21],[-.12,.25],[0,.12],[.14,0]]);step+=keys(q,[[-1.28,0],[-.30,-.10],[0,.19],[.24,.06],[.52,0]])}let p=worldFoot(l,l.d*.19,l.z+step,yaw,A==='walk'||leap>.015?travel:0);p[1]=.103+lift+leap;plan={p,rot:yaw,tilt:swing?16*Math.sin(pi*k)*Math.min(1,stride*2):0};}
+  let o=vfxPoint(W[I.Body],l.d*.19,-.065,l.z),rot=yaw*pi/180,q=ik(o,plan.p,.34,.32,[Math.sin(rot)*(l.fore?1:-1),0,Math.cos(rot)*(l.fore?1:-1)]);
+  W[I[l.k+'Upper']]=mvTRS(o,mvSwing([0,-1,0],norm(sub(q.mid,o))));
+  W[I[l.k+'Lower']]=mvTRS(q.mid,mvSwing([0,-1,0],norm(sub(q.end,q.mid))));
+  W[I[l.k+'Hoof']]=mvTRS(q.end,mvQeuler(plan.tilt,plan.rot,0));
+ }
+ if(leap<.012){let floor=Math.min(...legs.flatMap(l=>[-1,1].flatMap(x=>[-1,1].map(z=>vfxPoint(W[I[l.k+'Hoof']],x*.079,-.103,z*.09)[1]))));if(Number.isFinite(floor))for(let m of W)m[13]-=floor}
+}
 const cache=new Map();function source(t){let key=[star,V(),clip,mode,dist(),Math.round(t*120)].join('/');if(cache.has(key))return cache.get(key);let W=viewer.W,P=viewer.pose,p;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(t);p=clip==='attack'?vfxPoint(viewer.W[viewer.jidx[kickLeg()+'Hoof']],0,-.035,rearKick()?-.09:.11):vfxPoint(viewer.W[viewer.jidx.Body],0,.16,.50)}finally{viewer.W=W;viewer.pose=P}if(cache.size>240)cache.clear();cache.set(key,p);return p}
 function shot(u){let a=source(release()),b=valid()?enemy():[0,.9,4.2],v=V();return [a[0]+(b[0]-a[0])*u+(v===1?.62:v===2?-.22:0)*Math.sin(pi*u),Math.max(.055,a[1]+(b[1]-a[1])*u+(v===2?.65:v===1?.23:.10)*Math.sin(pi*u)),a[2]+(b[2]-a[2])*u]}
 const spiritCount=()=>star+2;
@@ -6926,10 +6999,10 @@ void main(){
 function clearHerd(){if(herdKit){herdKit.group.removeFromParent();herdKit.geo.dispose();herdKit.units.forEach(u=>u.mat.dispose());herdKit=null}}
 function drawHerd(TH,scene){if(id!==H||clip!=='cast'||mode!=='q'){clearHerd();return}if(!herdKit||herdKit.scene!==scene){clearHerd();let group=new TH.Group(),geo=new TH.SphereGeometry(1,16,10),units=[];for(let i=0;i<5;i++){let g=new TH.Group(),mat=new TH.ShaderMaterial({vertexShader:ghostVS,fragmentShader:ghostFS,transparent:true,depthWrite:false,depthTest:true,blending:TH.NormalBlending,toneMapped:false,uniforms:{tm:{value:0},alpha:{value:0},seed:{value:i*3.17},rank:{value:1}}});let mk=(p,s)=>{let m=new TH.Mesh(geo,mat);m.position.set(...p);m.scale.set(...s);g.add(m);return m};mk([0,.72,-.06],[.24,.26,.49]);mk([0,.75,-.36],[.25,.25,.25]);let neck=mk([0,.99,.24],[.14,.33,.16]);neck.rotation.x=.44;mk([0,1.25,.39],[.16,.19,.24]);mk([0,1.16,.56],[.13,.11,.21]);for(let d of [-1,1]){let ear=mk([d*.10,1.45,.31],[.045,.14,.055]);ear.rotation.z=-d*.19;}let mane=[];for(let j=0;j<5;j++)mane.push(mk([0,1.15-j*.10,.11-j*.045],[.11,.16,.20]));let tail=[];for(let j=0;j<5;j++)tail.push(mk([0,.77-j*.065,-.48-j*.11],[.075,.095,.17]));let legs=[];for(let fore of [true,false])for(let d of [-1,1]){legs.push({fore,d,upper:mk([0,0,0],[1,1,1]),lower:mk([0,0,0],[1,1,1]),hoof:mk([0,0,0],[.075,.055,.10])})}group.add(g);units.push({g,mat,legs,mane,tail})}scene.add(group);herdKit={scene,group,geo,units}}
  const states=herd(clock);for(let u of herdKit.units)u.g.visible=false;let up=new TH.Vector3(0,1,0);function limb(m,a,b,r){let av=new TH.Vector3(...a),bv=new TH.Vector3(...b),v=bv.clone().sub(av);m.position.copy(av.add(bv).multiplyScalar(.5));m.scale.set(r,v.length()*.58,r);m.quaternion.setFromUnitVectors(up,v.normalize())}
- for(let h of states){let u=herdKit.units[h.i];u.g.visible=h.alpha>.008;u.g.position.set(h.x,h.y,h.z);u.g.scale.setScalar(h.scale);u.mat.uniforms.tm.value=clock;u.mat.uniforms.alpha.value=h.alpha;u.mat.uniforms.rank.value=star;u.g.rotation.x=.045*Math.sin(h.phase);for(let l of u.legs){let p=h.phase+(l.fore?0:Math.PI)+l.d*.95,k=Math.sin(p),z=l.fore?.23:-.33;let a=[l.d*.14,.68,z],b=[l.d*.15,.38,z+.23*k],c=[l.d*.15,.065+.25*Math.max(0,-Math.cos(p)),z+.42*k];limb(l.upper,a,b,.073);limb(l.lower,b,c,.051);l.hoof.position.set(...c);l.hoof.rotation.x=k*.48}u.mane.forEach((m,j)=>m.rotation.x=.25*Math.sin(h.phase-j*.45));u.tail.forEach((m,j)=>{m.position.x=.065*Math.sin(h.phase-j*.7);m.rotation.x=.33*Math.sin(h.phase-j*.5)})}
+ for(let h of states){let u=herdKit.units[h.i];u.g.visible=h.alpha>.008;u.g.position.set(h.x,h.y,h.z);u.g.scale.setScalar(h.scale);u.mat.uniforms.tm.value=clock;u.mat.uniforms.alpha.value=h.alpha;u.mat.uniforms.rank.value=star;u.g.rotation.x=.045*Math.sin(h.phase);for(let l of u.legs){let f=((h.phase/tau+(l.fore?0:.46)+(l.d<0?0:.16))%1+1)%1,sw=f>.56,k=sw?(f-.56)/.44:f/.56,z=l.fore?.23:-.33,step=sw?lerp(-.34,.34,S(k)):lerp(.34,-.34,k),lift=sw?.31*Math.sin(pi*k):0;let a=[l.d*.14,.68,z],b=[l.d*.15,.37+lift*.36,z+step*.45+(l.fore?.09:-.09)],c=[l.d*.15,.065+lift,z+step];limb(l.upper,a,b,.073);limb(l.lower,b,c,.051);l.hoof.position.set(...c);l.hoof.rotation.x=sw?Math.sin(pi*k)*.48:0}u.mane.forEach((m,j)=>m.rotation.x=.25*Math.sin(h.phase-j*.45));u.tail.forEach((m,j)=>{m.position.x=.065*Math.sin(h.phase-j*.7);m.rotation.x=.33*Math.sin(h.phase-j*.5)})}
 }
 
 const prevDraw=window.magpieNativeDraw;window.magpieNativeDraw=function(TH,scene,camera,renderer){prevDraw?.(TH,scene,camera,renderer);try{draw(TH,scene,camera);drawHerd(TH,scene)}catch(e){if(kit)kit.group.visible=false;if(herdKit)herdKit.group.visible=false;console.warn('Humpback solar shader',e)}};
-window.humpbackQA={model:MODELS[H],pose,scene,events,manaEvents,shot,source,release,hitTime,herd,kickLeg,turnAt,duration:D,setMode(v){if(!['q','p'].includes(v))throw Error('invalid mode');mode=v;select.value=v;cache.clear()}};
+window.humpbackQA={model:MODELS[H],pose,scene,events,manaEvents,shot,source,release,hitTime,herd,kickLeg,turnAt,attackBody,footPlan,legs,duration:D,setMode(v){if(!['q','p'].includes(v))throw Error('invalid mode');mode=v;select.value=v;cache.clear()}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
