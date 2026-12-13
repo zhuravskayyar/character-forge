@@ -5397,9 +5397,9 @@ g.derezaPose=pose;g.derezaArm=solveArm;
 'use strict';
 const H='dereza';if(MODELS[H])return;
 const model=window.buildDereza(),C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},pi=Math.PI,T=2*pi;
-const data={name:'Коза-дереза',no:17,price:2,role:'melee',class:'Танк / Воїн',origin:'Обійстя',hp:[800,1440,2600],atk:[55,99,178],range:1,as:.75,move:1.55,mana:100,colors:['#46332c','#e2d7c3','#343b43','#bd914d','#892a31'],q:'Провокація',qt:'Примушує ворогів поблизу атакувати Козу-дерезу, підвищує її броню.',p:'Скажений оберт',pt:'При отриманні удару має шанс завдати кругового контрудару з чистою шкодою. У стенді: кліп отримання удару.',e2:'Сталеві обладунки, золоті кільця рогів.',e3:'Багряна мантія, темна броня і дволеза сокира.',notes:'V6: дворучна кінематика, контрудар і провокація. Результат нативного візуального QA фіксується окремо. Ціна, характеристики, шанс, радіус і тривалість — лише параметри стенду, не затверджений баланс.'};
+const data={name:'Коза-дереза',no:17,price:2,role:'melee',class:'Танк / Воїн',origin:'Обійстя',hp:[800,1440,2600],atk:[55,99,178],range:1,as:.75,move:1.55,mana:100,colors:['#46332c','#e2d7c3','#343b43','#bd914d','#892a31'],q:'Провокація',qt:'Примушує ворогів поблизу атакувати Козу-дерезу, підвищує її броню.',p:'Скажений оберт',pt:'При отриманні удару має шанс завдати кругового контрудару з чистою шкодою. У стенді: кліп отримання удару.',e2:'Сталеві обладунки, золоті кільця рогів.',e3:'Багряна мантія, темна броня і дволеза сокира.',notes:'V6.1: дворучна кінематика та справжня модель шкоди манекенам у лабораторії. Контрудар — 100/150/200 чистої шкоди (попередні значення стенду). Ціна, характеристики, шанс, радіус і тривалість — лише параметри стенду, не затверджений баланс.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#30282a"/><text x="320" y="180" text-anchor="middle" fill="#e2d7c3" font-size="36">Коза-дереза · WIP</text></svg>');
-info[H]=data;MODELS[H]={...model,meta:{id:H,version:'0.6.0',name:data.name,archetype:'Axe',deathEffect:'voxel_fracture_v1',skills:{q:{id:'taunt',radius:2,armorBonus:15,duration:2.5,preview:true},p:{id:'counter_spin',trigger:'incoming_attack',chance:.25,damageType:'pure',radius:1.55,preview:true}}}};
+info[H]=data;MODELS[H]={...model,meta:{id:H,version:'0.6.1',name:data.name,archetype:'Axe',deathEffect:'voxel_fracture_v1',skills:{q:{id:'taunt',radius:2,armorBonus:15,duration:2.5,preview:true},p:{id:'counter_spin',trigger:'incoming_attack',chance:.25,damageType:'pure',radius:1.55,damage:[100,150,200],preview:true,damageBalance:'provisional'}}}};
 const durations={idle:3,walk:.90,attack:1.55,cast:2.1,hit:1.15,death:2,stun:1.4,knock:.9,jump:1.1,victory:2.1};
 const D=()=>durations[clip]||1.2,action=()=>clip==='hit'?'spin':clip;
 function pose(t,initial=false){const A=initial?'idle':action(),u=C(t/(initial?durations.idle:D())),P=viewer.pose,I=viewer.jidx;
@@ -5418,7 +5418,28 @@ let contactKey='',contactValue=null;function contact(){if(!training.enabled||cli
 // Radius and damage mechanics stay unchanged; the visual hit arrives during the sweep.
 const counterCache=new Map();
 function counterAt(x,z){const key=[star,x,z].join('/');if(counterCache.has(key))return counterCache.get(key);let best=Infinity,when=.43*D();for(let i=0;i<=72;i++){let t=(.23+.50*i/72)*D(),b=blade(t);let d=Math.abs(Math.atan2(b.edge[0]*z-b.edge[2]*x,b.edge[0]*x+b.edge[2]*z));if(d<best){best=d;when=t;}}counterCache.set(key,when);if(counterCache.size>80)counterCache.delete(counterCache.keys().next().value);return when;}
-function scene(){if(clip==='death'||!training.enabled&&clip!=='cast'&&clip!=='hit')return [];let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});let hit=contact();for(let [x,z] of targets()){let aggro=clip==='cast'&&clock>=aggroAt(x,z)&&Math.hypot(x,z)<=2,counter=clip==='hit'&&Math.hypot(x,z)<=1.55&&Math.abs(clock-counterAt(x,z)-.06)<.12,affected=aggro||counter||clip==='attack'&&hit&&clock>=hit.time&&clock<hit.time+.18;box([x,.055,z],[.42,.11,.44],'#394550');box([x,.44,z],[.13,.68,.15],'#766650');box([x,.92,z],[.40,.53,.30],affected?'#d97555':'#a98060');box([x,1.32,z],[.29,.28,.29],affected?'#e1a47c':'#c6af91');for(let d of [-1,1])box([x+d*.30,.92,z],[.18,.39,.22],affected?'#c86f57':'#9e7659');box([x,1.55,z],[.44,.04,.05],aggro?'#d65337':'#35434a');}return out;}
+function derezaDamageState(points,events,t,maxHP=500){
+ return points.map(([x,z],target)=>{let hit=events.filter(e=>e.target===target&&e.time<=t),damage=Math.min(maxHP,hit.reduce((sum,e)=>sum+e.amount,0));return {target,x,z,maxHP,hp:maxHP-damage,damage,hit:hit.length>0,hitTime:hit.length?hit[hit.length-1].time:null};});
+}
+function derezaCounterEvents(points,rank,impactTime){return points.flatMap(([x,z],target)=>Math.hypot(x,z)<=1.55?[{type:"damage",skill:"counter_spin",damageType:"pure",target,time:impactTime(x,z),amount:[100,150,200][rank-1],point:[x,.96,z]}]:[]);}
+function counterEvents(){return clip==='hit'?derezaCounterEvents(targets(),star,counterAt):[];}
+function damageEvents(){if(clip==='hit')return counterEvents();if(clip==='attack'){let h=contact();if(h)return [{...h,type:'damage',skill:'attack',damageType:'physical',target:0,amount:data.atk[star-1]}];}return [];}
+function damageState(t=clock){return derezaDamageState(targets(),damageEvents(),t);}
+function scene(){
+ if(clip==='death'||!training.enabled&&clip!=='cast'&&clip!=='hit')return [];
+ let out=[];const box=(p,s,col)=>out.push({p,s:Math.max(...s),scale:s,col,em:0,forgeSolid:true});
+ for(const st of damageState()){let {x,z,hp,maxHP,hitTime}=st,aggro=clip==='cast'&&clock>=aggroAt(x,z)&&Math.hypot(x,z)<=2,impact=hitTime!==null?clock-hitTime:Infinity,affected=aggro||impact>=0&&impact<.19;
+ let recoil=impact>=0&&impact<.23?Math.sin(pi*impact/.23)*.095:0,dx=x/Math.max(.5,Math.hypot(x,z))*recoil,dz=z/Math.max(.5,Math.hypot(x,z))*recoil;
+ box([x,.055,z],[.42,.11,.44],'#394550');box([x,.44,z],[.13,.68,.15],'#766650');
+ box([x+dx,.92,z+dz],[.40,.53,.30],affected?'#d97555':'#a98060');box([x+dx,1.32,z+dz],[.29,.28,.29],affected?'#e1a47c':'#c6af91');
+ for(let d of [-1,1])box([x+d*.30+dx,.92,z+dz],[.18,.39,.22],affected?'#c86f57':'#9e7659');
+ const width=.44,f=hp/maxHP;
+ box([x,1.58,z],[.48,.064,.071],'#182028');
+ if(f>0)box([x-width/2+width*f/2,1.58,z+.045],[width*f,.037,.029],f<.45?'#e47538':'#60c67b');
+ if(aggro)box([x,1.65,z],[.44,.024,.035],'#d65337');
+ }
+ return out;
+}
 const path=(fn,n=24)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 window.forgeVfxV2.register(H,f=>{
  const {t,clip,star,joint,ribbon,glow,ground,small}=f,u=t/D(),power=1+.13*(star-1),hot='#fff1cc',orange='#ff984f',red='#bc3436',dark='#572029';
@@ -5429,7 +5450,7 @@ window.forgeVfxV2.register(H,f=>{
   if(counter){let a=S((u-.04)/.07)*(1-S((u-.17)/.09));if(a>.01){let target=joint('Body',0,.32,.22);glow(target,.25*power,orange,.6*a);glow(target,.085,hot,.85*a);}}
   if(alpha>.01){sweep('edge',begin,end,counter?.27:.22,counter?.32:.23,alpha);let mid=path(k=>blade(Math.max(begin*D(),t-.17*(1-k))).mid,18);ribbon(mid,.18*power,red,alpha*.34);glow(blade(t).edge,.18*power,orange,alpha*.55);if(star===3)sweep('back',begin,end,.18,.18,alpha*.70);
     if(counter){let o=joint('Root',0,.08,0),p=blade(t).edge;let dx=p[0]-o[0],dz=p[2]-o[2],th=Math.atan2(dz,dx),r=.95+.40*alpha;let dust=path(k=>[o[0]+r*Math.cos(th-1.25+1.25*k),.08+.07*Math.sin(pi*k),o[2]+r*Math.sin(th-1.25+1.25*k)],small?13:24);ribbon(dust,.22*power,'#936249',alpha*.27,true);}}
-  if(!counter){let h=contact();if(h)flare(h.point,t-h.time,1,small?4:8);}else for(let [x,z] of targets())if(Math.hypot(x,z)<=1.55)flare([x,.96,z],t-counterAt(x,z),.84,small?2:4);
+  if(!counter){let h=contact();if(h)flare(h.point,t-h.time,1,small?4:8);}else for(const event of counterEvents())flare(event.point,t-event.time,.84,small?2:4);
   return;
  }
  if(clip!=='cast')return;
@@ -5449,11 +5470,11 @@ const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t
 const prevD=clipDuration;clipDuration=function(){return id===H?D():prevD()};
 const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist()};
 const prevE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else prevE(dt)};
-const prevC=trainingContact;trainingContact=function(){if(id!==H)return prevC();return training.contact=clip==='attack'?contact():training.enabled&&clip==='cast'&&dist()<=2?{type:'hit',time:.44*D(),point:[0,.9,dist()],preview:true}:null;};
-const prevS=syncTraining;syncTraining=function(){if(id!==H)return prevS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast'&&clip!=='hit';let h=contact();el.textContent=clip==='hit'?'Скажений оберт · демонстрація пасивної':clip==='cast'?(clock<.44*D()?'ПРОВОКАЦІЯ · ПІДГОТОВКА':'ПРОВОКАЦІЯ · БРОНЯ'):(clip==='attack'?(h?(clock<h.time?'ЗАМАХ':'КОНТАКТ'):'ПОЗА ДАЛЬНІСТЮ'):'Коза-дереза');el.style.color='#ef713f';trainingContact()};
+const prevC=trainingContact;trainingContact=function(){if(id!==H)return prevC();return training.contact=clip==='attack'?contact():clip==='hit'?(counterEvents().find(e=>e.target===0)||null):training.enabled&&clip==='cast'&&dist()<=2?{type:'hit',time:.44*D(),point:[0,.9,dist()],preview:true}:null;};
+const prevS=syncTraining;syncTraining=function(){if(id!==H)return prevS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast'&&clip!=='hit';let h=contact();el.textContent=clip==='hit'?(()=>{let st=damageState(),n=st.filter(q=>q.hit).length,total=st.reduce((a,q)=>a+q.damage,0);return 'КОНТРХЕЛІКС · '+n+'/'+counterEvents().length+' цілей · '+total+' чистої шкоди · HP '+st.map(q=>q.hp+'/'+q.maxHP).join(' | ')})():clip==='cast'?(clock<.44*D()?'ПРОВОКАЦІЯ · ПІДГОТОВКА':'ПРОВОКАЦІЯ · БРОНЯ'):(clip==='attack'?(h?(clock<h.time?'ЗАМАХ':'КОНТАКТ'):'ПОЗА ДАЛЬНІСТЮ'):'Коза-дереза');el.style.color='#ef713f';trainingContact()};
 const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.22,training.enabled?dist()*.18:0];viewer.dist=(clip==='cast'?6.5:5.9)*Math.max(1,1.05/(rect.width/Math.max(1,rect.height)));}return prevCam(dt)};
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="dereza"] .avatar');if(a)a.textContent='КД'};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.derezaQA={model:MODELS[H],pose,blade,scene,targets,contact,duration:D,draft:false,gripSpacing:.31,counterAt,aggroAt};
+window.derezaQA={model:MODELS[H],pose,blade,scene,targets,contact,duration:D,draft:false,gripSpacing:.31,counterAt,aggroAt,counterEvents,damageEvents,damageState};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
