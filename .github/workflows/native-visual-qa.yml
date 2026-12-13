@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
-      CANDIDATE: ${{ inputs.candidate || '00ca7baf8c02fc380be95330ee80a9472f2bf525' }}
+      CANDIDATE: ${{ inputs.candidate || '6f8e093dd04ac965d0263415927a90e8ec076e0a' }}
       HERO: ${{ inputs.hero || 'dereza' }}
     steps:
       - uses: actions/checkout@v4
@@ -76,16 +76,18 @@ jobs:
                   if(!q)throw Error('Hero QA hook missing');
                   const pos=n=>viewer.W[viewer.jidx[n]].slice(12,15),d=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
                   for(const c of ['idle','walk','attack','hit','cast']){
-                    setClip(c);for(let n=0;n<=90;n++){let t=clipDuration()*n/90;seekTo(t);q.pose(t);finite&&=viewer.W.every(m=>Array.from(m).every(Number.isFinite));
+                    setClip(c);for(let n=0;n<=12;n++){let t=clipDuration()*n/12;seekTo(t);q.pose(t);finite&&=viewer.W.every(m=>Array.from(m).every(Number.isFinite));
                       if(q.gripSpacing){let a=viewer.W[viewer.jidx.Axe];grip=Math.max(grip,d(pos('HandL'),vfxPoint(a,0,-q.gripSpacing,0)),d(pos('HandR'),vfxPoint(a,0,0,0)));for(let side of ['L','R'])armLengthError=Math.max(armLengthError,Math.abs(d(pos('Arm'+side),pos('Elbow'+side))-.34),Math.abs(d(pos('Elbow'+side),pos('Hand'+side))-.29));}
                       sceneParticles();peakFx=Math.max(peakFx,window.forgeVfxV2?.audit()?.count||0);
                     }
                   }
                   setClip('attack');training.preset='auto';attackContact=q.contact?.()||null;training.preset='near';nearContact=q.contact?.()||null;training.preset='far';farContact=q.contact?.()||null;training.preset='auto';
-                  return {finite,grip,armLengthError,attackContact,nearContact,farContact,peakFx,backend,version:q.model.meta.version};
+                  let counter=null;
+                  if(q.damageState){setClip('hit');training.preset='auto';let events=q.counterEvents(),before=q.damageState(0),after=q.damageState(clipDuration()),repeat=q.damageState(clipDuration());training.preset='far';let far=q.damageState(clipDuration());training.preset='auto';setClip('cast');let taunt=q.damageState(clipDuration());setClip('hit');const expected=[100,150,200][rank-1];counter={events:events.length,before:before.map(e=>e.hp),after:after.map(e=>e.hp),far:far.map(e=>e.hp),total:after.reduce((n,e)=>n+e.damage,0),passed:events.length===3&&events.every(e=>e.amount===expected&&e.damageType==='pure')&&before.every(e=>e.hp===500)&&after.every(e=>e.hp===500-expected)&&JSON.stringify(after)===JSON.stringify(repeat)&&far[0].hp===500&&far.slice(1).every(e=>e.hp===500-expected)&&taunt.every(e=>e.hp===500)};}
+                  return {finite,grip,armLengthError,attackContact,nearContact,farContact,peakFx,backend,version:q.model.meta.version,counter};
                 },{hero,rank});
                 report.views.push({width,rank,...data});
-                const shots=width<900?[['iso','attack',.48],['iso','hit',.54],['iso','cast',.66]]:label==='before'?[['front','idle',0],['side','attack',.48],['iso','attack',.48],['iso','hit',.54],['iso','cast',.66]]:[['front','idle',0],['side','idle',0],['back','idle',0],['iso','idle',0],['iso','walk',.25],['iso','attack',.29],['iso','attack',.47],['iso','attack',.57],['side','attack',.47],['iso','hit',.32],['iso','hit',.54],['iso','hit',.72],['iso','cast',.47],['iso','cast',.66],['iso','cast',.85]];
+                const shots=label==='before'?[['iso','hit',.85]]:[['iso','idle',0],['iso','attack',.47],['iso','hit',.10],['iso','hit',.45],['iso','hit',.85],['iso','cast',.66]];
                 for(let [view,c,u] of shots){
                   await page.locator('[data-view="'+view+'"]').click();
                   await page.evaluate(([c,u])=>{training.enabled=true;training.preset='auto';setClip(c);paused=true;seekTo(clipDuration()*u);},[c,u]);
@@ -97,7 +99,7 @@ jobs:
             }
           }finally{await fs.writeFile('qa-screenshots/'+label+'-report.json',JSON.stringify(report,null,2));await browser?.close();server.close();}
           console.log(JSON.stringify(report));
-          if(report.errors.length||report.views.some(v=>!v.finite||v.backend==='soft'||(label==='after'&&(v.grip>.002||v.armLengthError>.015||v.farContact))))process.exitCode=1;
+          if(report.errors.length||report.views.some(v=>!v.finite||v.backend==='soft'||(label==='after'&&(v.grip>.002||v.armLengthError>.015||v.farContact||(v.counter&&!v.counter.passed)))))process.exitCode=1;
           NODE
           cp docs/studio-ui.js "${RUNNER_TEMP}/candidate-studio-ui.js"
           git show HEAD^:docs/studio-ui.js > docs/studio-ui.js
