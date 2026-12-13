@@ -282,6 +282,38 @@ window.vovkulakaV9FX=function(f){
   }
  }
 };
+// Three.js default renderer: procedurally animate blood grooves in the batched model
+// without per-frame materials/geometry allocation. Uses the same red masks as WebGL.
+window.vovkulakaR2ThreeMaterial=function(material){
+ if(!material||id!==H)return;
+ material.onBeforeCompile=function(shader){
+  shader.uniforms.uBloodTime={value:0};
+  shader.vertexShader=shader.vertexShader.replace('void main() {',
+   'varying vec3 vBloodLocal; void main() {')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n vBloodLocal = position;');
+  shader.fragmentShader=shader.fragmentShader.replace('void main() {',
+   'uniform float uBloodTime; varying vec3 vBloodLocal; void main() {')
+   .replace('#include <color_fragment>',
+    '#include <color_fragment>\n'+
+    ' float crimson=max(0.0,diffuseColor.r-diffuseColor.g*.85-diffuseColor.b*.75);\n'+
+    ' float bloodFlow=.56+.44*sin(uBloodTime*6.6+vBloodLocal.y*11.0+vBloodLocal.x*4.0);\n'+
+    ' diffuseColor.rgb+=vec3(.30,.017,.024)*bloodFlow*clamp(crimson*3.2,0.0,1.0);');
+  material.userData.bloodseekerShader=shader;
+ };
+ material.customProgramCacheKey=()=>nowVersion;
+ material.needsUpdate=true;
+};
+window.vovkulakaR2ThreeFrame=function(batch,items,time){
+ if(id!==H||!batch)return;
+ const shader=batch.solid?.material?.userData?.bloodseekerShader;
+ if(shader?.uniforms?.uBloodTime)shader.uniforms.uBloodTime.value=time;
+ // Independent pulsation of physical rune plates; light and geometry stay attached to the rig.
+ for(let i=0;i<viewer.parts.length;i++){
+  const p=viewer.parts[i],o=items[i];
+  if(o&&p.em===2&&p.st[0]<=star&&star<=p.st[1]&&model.parts[i]?.n?.startsWith('BSR2_'))
+   o.material.emissiveIntensity=.60+.55*(.5+.5*Math.sin(time*6.4+p.ph));
+ }
+};
 window.vovkulakaR2QA={
  version:nowVersion, model:()=>MODELS[H], verify:()=>{
   const forms=[1,2,3].map(st=>model.parts.filter(p=>p.st[0]<=st&&st<=p.st[1]).length);
