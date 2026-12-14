@@ -10,7 +10,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
 | hare · Зайчик | R V5 | R V5 | L ★3 Mana Break | R Shukuchi transit | D | Chest-origin braid, transit contact, no blade or paw gun; visual QA pending |
-| molfar · Мольфар | R2 | R2 | L | R fate knot | D | 4 layered staff attacks, transverse grip and IK, 6/8/10 animated serpent wards with fixed mouth sockets; math QA only |
+| molfar · Мольфар | R3 | R3 | L | R fate knot | D | registered isolated VFX, bright projectile head and trail, 6/8/10 animated wards, 8 s lifetime; registry + math QA only |
 | frog · Жабка | R | R | P | R mana | D | Mana reward distinct from projectile impact |
 | crayfish · Рак-неборак | R | R V5 | P | R poison | D | 3.5 s mark, toxic death burst, ground rupture |
 | goats · Семеро козенят | R | R V5 | P | R live brothers | D | Summon/death change reflected on leader; no guide rings |
@@ -106,3 +106,9 @@ Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live s
 
 ### Мольфар R2 — QA pending (14.12.2026)
 - Математичний стенд 120 Гц: 10581 кадр, 10641 перевірка суглобів/хвату, 60 змішувань, 15144 перевірки вардів, 247584 перевірки дескрипторів; max 25/26 mobile, 31/48 desktop команд VFX, максимум 240 деталей, 6/8/10 вардів, перевірено промахи, очищення, межі згину, хват і наближені колізійні об’єми. Візуальний огляд, GLSL, реальний FPS і штатні тести не підтверджено. Кількість вардів — стендова; експорт/баланс гри не змінено.
+
+### Мольфар R3 — QA pending (14.12.2026)
+- R3: виправлено конкретну регресію R2 — paint існувала, але не була зареєстрована у forgeVfxV2, тому автоатаки й розряди зміїв не потрапляли в рендер. Відновлено register і scoped replace, яскравий наконечник, багатошаровий шлейф, довше згасання, камеру атаки центровано навіть без манекена.
+- Q: 6/8/10 живих дерев’яних зміїв, 8 с життя кожного від появи, 9 пострілів за життя при доступній цілі, інтервал .84 с, .26 с згасання. Кліп 10.1 с включає підготовку й поетапну появу; індикатор кількості живих вардів і часу до зникнення останнього. Це попередні параметри стенда, не баланс гри. Збережено R2 IK, хват, геометрію й шейдери.
+- Повний JS parse; математичний стенд 120 Гц: 12327 кадрів, 12387 перевірок суглобів/хвату, 60 змішувань, 29112 перевірок вардів, 569664 перевірки геометрії. Додано 576 перевірок через справжню forgeVfxV2.sample, а не прямий виклик paint: ядро й шлейф кожної автоатаки/пострілу варда, desktop/mobile. Бюджет 26/26 mobile, 36/48 desktop загалом; через registry у контрольних точках 26/26 та 34/48. Життєвий цикл, таймінги, промахи пройшли.
+- Не виконано: фактичний WebGL-огляд і штатні browser/Playwright тести; FPS не виміряно. Експорт/гра не змінені. Візуальна якість ще не підтверджена.

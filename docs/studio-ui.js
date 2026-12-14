@@ -9276,7 +9276,7 @@ if(id===H)load(H);
 })();
 
 
-/* MOLFAR_NATIVE_R2 */
+/* MOLFAR_NATIVE_R3 */
 ;(function installMolfar(){
 'use strict';
 const H='molfar';if(MODELS[H])return;
@@ -9314,12 +9314,12 @@ for(let d of [-1,1]){const k=d<0?'L':'R';J('Arm'+k,'Body',[d*.29,.39,0]);J('Elbo
  J('Hip'+k,'Root',[d*.15,.83,0]);J('Knee'+k,'Hip'+k,[0,-.34,0]);J('Foot'+k,'Knee'+k,[0,-.33,0]);for(let i=0;i<7;i++){let u=i/6;layer('Hip'+k,[0,-.023-u*.29,0],.118-.019*u,.12-.02*u,.057,i%2?ink:cloth);layer('Knee'+k,[0,-.024-u*.28,0],.10,.11,.055,i<2?cloth:dark)}B('Foot'+k,[0,-.052,.06],[.24,.15,.37],dark);B('Foot'+k,[0,-.068,.15],[.25,.13,.23],leather);B('Foot'+k,[0,-.119,.066],[.25,.05,.39],ink)}
 J('Staff','HandR',[0,-.068,0]);B('Staff',[0,.25,0],[.085,1.56,.087],wood);B('Staff',[.044,.25,0],[.021,1.48,.058],dark);B('Staff',[0,-.44,0],[.098,.15,.10],dark);B('Staff',[0,.03,0],[.106,.13,.108],leather);for(let i=0;i<5;i++)B('Staff',[0,-.035+i*.032,.049],[.112,.018,.024],gold);
 for(let r=1;r<=3;r++){let st=[r,r],cy=1.08,rad=.18+.035*(r-1);for(let i=0;i<=10;i++){let a=pi*.17+(r===1?pi*1.72:tau)*i/10;B('Staff',[rad*Math.sin(a),cy-rad*Math.cos(a),0],[.088,.088,.108],i%3?wood:gold,st)}if(r>1)for(let i=0;i<7;i++){let u=(i-3)/3,k=.20+.80*(1-Math.abs(u));B('Staff',[0,cy+u*.15,0],[(.19+.03*r)*k,.055,(.19+.03*r)*k],i===3?hot:purple,st,.65)}else B('Staff',[0,cy,.015],[.09,.12,.08],purple,st,.22);if(r===3)for(let d of [-1,1])line('Staff',[d*.11,.89,0],[d*.28,1.13,0],.055,gold,st)}
-const data={name:'Мольфар',no:36,price:3,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[650,1170,2106],atk:[50,90,162],range:4,as:1,move:1.9,mana:100,colors:[cloth,wood,linen,rust,gold,purple],q:'Прокляття духів',qt:'Викликає 6/8/10 живих дерев’яних зміїв-оберегів довкола цілі. Вони повертаються, замахуються й атакують із пащі. Кількість і таймінги — стендові.',p:'Вузол долі',pt:'Періодично сковує ціль магічними нитками. У стенді спрацьовує на четвертій варіації атаки; не затверджений ігровий баланс.',e2:'Довша мантія, рогата шапка, кристал і обереги.',e3:'Мантія прадавнього шамана, високі роги та посилений посох.',notes:'Shadow Shaman · R2 · усі числа лише для прев’ю кузні; не інтегровано у гру; visual QA pending.'};
+const data={name:'Мольфар',no:36,price:3,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[650,1170,2106],atk:[50,90,162],range:4,as:1,move:1.9,mana:100,colors:[cloth,wood,linen,rust,gold,purple],q:'Прокляття духів',qt:'Викликає 6/8/10 живих дерев’яних зміїв-оберегів довкола цілі. Вони повертаються, замахуються й атакують із пащі. Кожен живе 8 с від появи, після чого розчиняється. Кількість і час життя — попередні параметри.',p:'Вузол долі',pt:'Періодично сковує ціль магічними нитками. У стенді спрацьовує на четвертій варіації атаки; не затверджений ігровий баланс.',e2:'Довша мантія, рогата шапка, кристал і обереги.',e3:'Мантія прадавнього шамана, високі роги та посилений посох.',notes:'Shadow Shaman · R3 · усі числа лише для прев’ю кузні; не інтегровано у гру; visual QA pending.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#26212a"/><text x="320" y="160" fill="#e1cda8" text-anchor="middle" font-size="35">Мольфар</text><text x="320" y="205" fill="#c99bff" text-anchor="middle" font-size="20">Референс погоджено в чаті</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'2.0.0',name:data.name,archetype:'Shadow Shaman',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'spirit_totems',preview:true,wardCounts:[6,8,10]},p:{id:'fate_knot',preview:true}}}};
-const durations={idle:3.2,walk:1.2,attack:2.55,cast:5.25,hit:.72,stun:1.6,knock:1.04,jump:1.16,victory:2.7,death:2.2};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Shadow Shaman',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'spirit_totems',preview:true,wardCounts:[6,8,10],wardLifetime:8,wardAttackInterval:.84},p:{id:'fate_knot',preview:true}}}};
+const durations={idle:3.2,walk:1.2,attack:2.55,cast:10.1,hit:.72,stun:1.6,knock:1.04,jump:1.16,victory:2.7,death:2.2};
 const D=()=>durations[clip]||1.2,V=()=>((attackIndex-1)%4+4)%4,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='near'?1.5:training.preset==='far'?6:3.6;
-const release=()=>[.53,.70,.61,.79][V()],impact=()=>release()+Math.max(.16,Math.min(.55,dist()/9)),castRelease=1.02;
+const release=()=>[.53,.70,.61,.79][V()],impact=()=>release()+Math.max(.27,Math.min(.60,Math.min(dist(),4)/7.5)),castRelease=1.02;
 function frame(p,down,n){const y=mul(norm(down),-1),x=norm(sub(n,mul(y,dot(n,y)))),z=norm(cross(x,y));return [...x,0,...y,0,...z,0,...p,1]}
 function ik(o,target,a,b,pole,min=15,max=138){const delta=sub(target,o),raw=Math.hypot(...delta),ax=raw>1e-6?mul(delta,1/raw):[0,-1,0],reach=f=>Math.sqrt(a*a+b*b+2*a*b*Math.cos(f*pi/180)),len=Math.max(reach(max),Math.min(reach(min),raw)),along=(a*a-b*b+len*len)/(2*len);let p=sub(pole,mul(ax,dot(pole,ax)));if(Math.hypot(...p)<1e-4){let f=Math.abs(ax[2])<.9?[0,0,1]:[1,0,0];p=sub(f,mul(ax,dot(f,ax)))}p=norm(p);const mid=add(add(o,mul(ax,along)),mul(p,Math.sqrt(Math.max(0,a*a-along*along))));return {mid,end:add(o,mul(ax,len)),normal:norm(cross(ax,p))}}
 const pos=m=>m.slice(12,15),dir=(m,v)=>sub(vfxPoint(m,...v),pos(m));
@@ -9347,15 +9347,26 @@ function blend(a,b,t){const I=viewer.jidx;for(const side of ['L','R'])leg(side,m
 if(typeof forgeBlend==='function'){const old=forgeBlend;forgeBlend=function(a,b,t){old(a,b,t);if(id===H&&t>0&&t<1&&a.length===joints.length&&b.length===joints.length)blend(a,b,t)}}
 let cache=new Map();function source(t){let key=[star,clip,V(),Math.round(t*120)].join('/');if(cache.has(key))return cache.get(key);let W=viewer.W,P=viewer.pose,p;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(t);p=vfxPoint(viewer.W[viewer.jidx.Staff],0,1.08,.015)}finally{viewer.W=W;viewer.pose=P}if(cache.size>100)cache.clear();cache.set(key,p);return p}
 // A ring of rooted serpent spirits. Each ward has its own body phase, target facing and shot clock.
-const wardCounts=[6,8,10],wardRadius=[.88,1.04,1.23];
-const totems=()=>{const n=wardCounts[star-1],r=wardRadius[star-1],z=Math.max(r+.85,Math.min(dist(),4));return Array.from({length:n},(_,i)=>{const a=tau*(i+.5)/n;return {x:r*Math.sin(a),z:z+r*Math.cos(a),born:castRelease+i*.075,end:4.83+i*.018,i,rank:star}})};
-function wardTiming(o,n){const time=o.born+.42+n*.84;return {time,hit:time+.18}}
-function wardPose(o,t){const life=S((t-o.born)/.23)*(1-S((t-o.end+.24)/.24)),target=[0,1.02,dist()],yaw=Math.atan2(target[0]-o.x,target[2]-o.z),F=[Math.sin(yaw),0,Math.cos(yaw)],R=[Math.cos(yaw),0,-Math.sin(yaw)];let wind=0,strike=0,recoil=0;
- for(let n=0;n<3;n++){const {time,hit}=wardTiming(o,n);wind=Math.max(wind,bell(t,time-.23,time-.085,time));strike=Math.max(strike,bell(t,time-.07,time,time+.14));recoil=Math.max(recoil,bell(t,time,time+.13,time+.34))}
+const wardCounts=[6,8,10],wardRadius=[.88,1.04,1.23],wardLifetime=8,wardInterval=.84,wardFlight=.26,wardFade=.26;
+const totems=()=>{const n=wardCounts[star-1],r=wardRadius[star-1],z=Math.max(r+.85,Math.min(dist(),4));return Array.from({length:n},(_,i)=>{const a=tau*(i+.5)/n;return {x:r*Math.sin(a),z:z+r*Math.cos(a),born:castRelease+i*.075,end:castRelease+i*.075+wardLifetime,i,rank:star}})};
+function wardTiming(o,n){const time=o.born+.42+n*wardInterval;return {time,hit:time+wardFlight}}
+const wardSchedule=o=>Array.from({length:Math.ceil(wardLifetime/wardInterval)},(_,n)=>wardTiming(o,n)).filter(e=>e.hit<=o.end-.06);
+const wardLife=(o,t)=>S((t-o.born)/.23)*(1-S((t-o.end)/wardFade));
+function wardPose(o,t){const life=wardLife(o,t),target=[0,1.02,dist()],yaw=Math.atan2(target[0]-o.x,target[2]-o.z),F=[Math.sin(yaw),0,Math.cos(yaw)],R=[Math.cos(yaw),0,-Math.sin(yaw)];let wind=0,strike=0,recoil=0;
+ for(const {time,hit} of wardSchedule(o)){wind=Math.max(wind,bell(t,time-.23,time-.085,time));strike=Math.max(strike,bell(t,time-.07,time,time+.14));recoil=Math.max(recoil,bell(t,time,time+.13,time+.34))}
  const phase=t*3.1+o.i*1.83,H=(.99+.055*(o.rank-1))*life,root=[o.x,.12*life,o.z],points=path(u=>{const side=.105*Math.sin(phase-u*4.4)*Math.sin(pi*u*.85),along=-.14*Math.sin(pi*u)+u*u*(.07-.17*wind+.22*strike-.075*recoil);return add(add(root,mul(R,side*life)),add(mul(F,along*life),[0,H*u,0]))},7);
  const neck=points[points.length-1],head=add(neck,add(mul(F,.063*life),[0,.045*life,0])),pitch=-.10+.22*wind-.25*strike+.10*Math.sin(phase),nose=add(head,add(mul(F,.16*life),[0,pitch*.12*life,0])),mouth=add(nose,add(mul(F,.048*life),[0,-.045*life,0]));return {life,root,points,head,nose,mouth,F,R,yaw,wind,strike,recoil,pitch};
 }
-const shots=()=>totems().flatMap(o=>Array.from({length:3},(_,n)=>{const {time,hit}=wardTiming(o,n);return {o,time,hit,target:[0,1.02,dist()],source:wardPose(o,time).mouth,valid:Math.hypot(o.x,o.z-dist())<=3.4&&dist()<=4.6}}));
+let shotCache=null;
+function shots(){const key=[star,dist()].join('/');if(shotCache?.key===key)return shotCache.list;const list=totems().flatMap(o=>wardSchedule(o).map(({time,hit})=>({o,time,hit,target:[0,1.02,dist()],source:wardPose(o,time).mouth,valid:Math.hypot(o.x,o.z-dist())<=3.4&&dist()<=4.6})));shotCache={key,list};return list}
+function flightPath(a,b,u,phase,v=0){const p=mix(a,b,C(u)),e=Math.sin(pi*C(u));p[0]+=(v%2?-.12:.12)*e;p[1]+=(.13+.045*v)*e;p[2]+=.025*Math.sin(u*tau+phase)*e;return p}
+function shotVisuals(t,A=clip){
+ const out=[];
+ function addFlight(a,b,start,end,fade,v,seed,valid){if(t<start||t>=end+fade)return;const u=C((t-start)/(end-start)),alpha=1-S((t-end)/fade),curve=k=>flightPath(a,b,k,seed,v),p=curve(u);out.push({a,b,start,end,u,alpha,p,curve,v,seed,valid})}
+ if(A==='attack'){const h=release(),end=impact(),v=V();if(t>=h&&t<end+.26)addFlight(source(h),[0,1.02,Math.min(4,dist())],h,end,.26,v,v*3.1,dist()<=4)}
+ if(A==='cast')for(const e of shots())if(e.valid&&t>=e.time&&t<e.hit+.18)addFlight(e.source,e.target,e.time,e.hit,.18,e.o.i%4,e.o.i*1.7,true);
+ return out
+}
 
 function events(){if(clip==='attack'&&dist()<=4){const e=[{type:'hit',skill:'attack',time:impact(),point:[0,1.02,dist()],preview:true}];if(V()===3)e.push({type:'fate_knot',skill:'fate_knot',time:impact(),duration:1.18,point:[0,1.02,dist()],preview:true});return e}if(clip==='cast')return shots().filter(e=>e.valid).map(e=>({type:'totem_hit',skill:'spirit_totems',time:e.hit,point:e.target,preview:true}));return[]}
 function wardGeometry(t){const out=[];for(const o of totems()){const p=wardPose(o,t),a=p.life;if(a<=.005)continue;
@@ -9382,7 +9393,8 @@ function paint(f){const {t,clip,star,small,joint,ribbon,glow,ground}=f;let n=0,m
  const h=release(),end=impact(),p=joint('Staff',0,1.08,.015),charge=bell(t,.045,h-.13,h),v=V(),power=1+.13*(star-1);
  G(p,.35*power,purple,charge*.86);G(p,.13*power,hot,charge*.95);
  if(p&&charge>.005)for(let i=0;i<(small?2:4);i++){let phase=i*tau/4+t*12;R(path(u=>[p[0]+(.29-.23*u)*Math.cos(phase+u*5.5),p[1]+.45*(u-.5),p[2]+(.29-.23*u)*Math.sin(phase+u*5.5)],20),.034*power,i%2?amber:purple,charge*.86)}
- if(t>=h&&t<end+.13){const a=source(h),b=[0,1.02,Math.min(4,dist())],u=C((t-h)/(end-h)),dest=mix(a,b,u),alpha=1-S((t-end)/.13),flash=1-S((t-h)/.16);zap(a,dest,alpha,Math.floor(t*45),v);G(a,.36*power,purple,flash*.9);G(a,.13*power,hot,flash);G(dest,.25*power,purple,alpha*.8);G(dest,.10*power,hot,alpha*.85);if(u>.03){for(let i=0;i<(small?1:3);i++){let phase=t*18+i*tau/3;R(path(k=>{let p=mix(a,dest,.25+.75*k),r=.13*Math.sin(pi*k);p[0]+=r*Math.cos(phase+k*9);p[1]+=r*Math.sin(phase+k*9);return p},20),.028*power,amber,alpha*.68)}}}
+ for(const q of shotVisuals(t,'attack')){let alpha=q.alpha,flash=1-S((t-h)/.20),pts=path(k=>q.curve(Math.max(0,q.u-.70*(1-k))),22);if(q.u>.002){R(pts,.17*power,deep,alpha*.82);R(pts,.085*power,'#bf72ff',alpha*.98);R(pts,.035*power,hot,alpha);zap(q.a,q.p,alpha*.68,Math.floor(t*28),v);if(!small)for(let i=0;i<2;i++)R(path(k=>{let p=q.curve(Math.max(0,q.u-.60*(1-k))),r=.11*Math.sin(pi*k),phase=k*11+t*12+i*pi;return [p[0]+r*Math.cos(phase),p[1]+r*Math.sin(phase),p[2]]},18),.026,amber,alpha*.79)}
+ G(q.a,.36*power,purple,flash*.9);G(q.a,.13*power,hot,flash);G(q.p,.27*power,'#bc78ff',alpha*.96);G(q.p,.105*power,hot,alpha)}
  if(dist()<=4)burst([0,1.02,dist()],t-end);
  if(v===3&&dist()<=4&&t>=end&&t<end+1.18){let a=bell(t,end,end+.12,end+1.18),p=[0,1.02,dist()];for(let i=0;i<3;i++)R(path(u=>[p[0]+.32*Math.cos(u*tau*1.6+i*tau/3),.14+u*1.62,p[2]+.32*Math.sin(u*tau*1.6+i*tau/3)],22),.036,i===0?amber:purple,a*.92);G(p,.39,deep,a*.45)}
  }
@@ -9390,12 +9402,16 @@ function paint(f){const {t,clip,star,small,joint,ribbon,glow,ground}=f;let n=0,m
  const p=joint('Staff',0,1.08,.015),a=bell(t,.10,.72,castRelease);G(p,.48,purple,a*.86);G(p,.18,hot,a*.95);
  if(p&&a>.005)for(let i=0;i<3;i++)R(path(u=>[p[0]+.42*(1-u)*Math.cos(u*6+i*tau/3+t*4),p[1]-.65*(1-u),p[2]+.42*(1-u)*Math.sin(u*6+i*tau/3+t*4)],18),.042,i===1?amber:purple,a*.8);
  // Each visible shot has its own fixed mouth source; prioritize all attacks over optional ambient decoration.
- const active=shots().filter(e=>e.valid&&t>=e.time&&t<e.hit+.08);
- for(const e of active){let a=1-S((t-e.hit)/.08),u=C((t-e.time)/(e.hit-e.time)),dest=mix(e.source,e.target,u);R(bolt(e.source,dest,Math.floor(t*35)+e.o.i),.060,purple,a*.94);R(bolt(e.source,dest,Math.floor(t*35)+e.o.i),.017,hot,a);if(!small)G(e.source,.13,purple,a*.78)}
- if(active.some(e=>t>=e.hit)){G(active[0].target,.32,purple,.82);G(active[0].target,.13,hot,.90)}
+ const active=shotVisuals(t,'cast');
+ for(const q of active){const pts=path(k=>q.curve(Math.max(0,q.u-.76*(1-k))),16);if(q.u>.002){R(pts,.075,'#b66cff',q.alpha*.98);R(pts,.029,hot,q.alpha)}G(q.p,.115,hot,q.alpha*.97)}
+ if(active.some(q=>t>=q.end)){const q=active.find(q=>t>=q.end);G(q.b,.36,purple,q.alpha*.88);G(q.b,.14,hot,q.alpha*.95)}
  for(const o of totems()){let w=wardPose(o,t),rise=bell(t,o.born,o.born+.15,o.born+.48);if(w.life<=.005)continue;if(w.wind>.005)G(w.mouth,.16,purple,w.wind*.9);if(rise>.005){R(path(u=>[o.x+(.27-.13*u)*Math.cos(u*6+o.i),.05+u*1.18,o.z+(.27-.13*u)*Math.sin(u*6+o.i)],16),.046,amber,rise*.92);G([o.x,.60,o.z],.34,purple,rise*.69)}else if(!small&&o.i%2===0)G(w.head,.15,purple,w.life*.46)}
  }
 }
+
+// Register after defining paint; R2 accidentally removed this registration.
+window.forgeVfxV2.register(H,paint);
+window.forgeVfxV2.replace(H,paint);
 
 // Procedural rune emission on summoned objects only, with pooled resources.
 const vs='varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -9405,20 +9421,21 @@ const oldDraw=window.magpieNativeDraw;window.magpieNativeDraw=function(TH,scene,
  if(!kit||kit.scene!==scene){dispose();const group=new TH.Group(),geo=new TH.PlaneGeometry(.31,.60),vox=new TH.BoxGeometry(1,1,1),mats=[],meshes=[],batches=[false,true].map(em=>{const mat=em?new TH.MeshBasicMaterial({color:0xffffff,toneMapped:false}):new TH.MeshStandardMaterial({color:0xffffff,roughness:.86,metalness:.04}),mesh=new TH.InstancedMesh(vox,mat,256);mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(TH.DynamicDrawUsage);mesh.castShadow=!em;mesh.receiveShadow=!em;group.add(mesh);return mesh});
   for(let i=0;i<10;i++){const m=new TH.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.AdditiveBlending,toneMapped:false,uniforms:{time:{value:0},strength:{value:0}}});const mesh=new TH.Mesh(geo,m);group.add(mesh);mats.push(m);meshes.push(mesh)}scene.add(group);kit={scene,group,geo,vox,mats,meshes,batches,matrix:new TH.Matrix4(),p:new TH.Vector3(),s:new TH.Vector3(),q:new TH.Quaternion(),col:new TH.Color()}}
  const ns=[0,0];for(const d of wardGeometry(clock)){const k=d.em>0?1:0,i=ns[k]++,b=kit.batches[k];if(i>=256)continue;kit.matrix.compose(kit.p.fromArray(d.p),kit.q.fromArray(d.rot),kit.s.fromArray(d.scale));b.setMatrixAt(i,kit.matrix);b.setColorAt(i,kit.col.set(d.col))}kit.batches.forEach((b,k)=>{b.count=Math.min(ns[k],256);b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true});
- const os=totems();kit.meshes.forEach((m,i)=>{const o=os[i],a=o?S((clock-o.born)/.23)*(1-S((clock-o.end+.24)/.24)):0;m.visible=a>.005;if(!m.visible)return;const w=wardPose(o,clock),p=add(w.points[3],mul(w.F,.096*a));m.position.set(...p);m.rotation.y=w.yaw;m.scale.set(a,a*.64,1);kit.mats[i].uniforms.time.value=clock;kit.mats[i].uniforms.strength.value=a})
+ const os=totems();kit.meshes.forEach((m,i)=>{const o=os[i],a=o?wardLife(o,clock):0;m.visible=a>.005;if(!m.visible)return;const w=wardPose(o,clock),p=add(w.points[3],mul(w.F,.096*a));m.position.set(...p);m.rotation.y=w.yaw;m.scale.set(a,a*.64,1);kit.mats[i].uniforms.time.value=clock;kit.mats[i].uniforms.strength.value=a})
 };
 const oldU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return oldU.call(this,dt)};
 const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)};
 const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD()};
 const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist()};
 const oldE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else oldE(dt)};
-const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=events()[0]||null};
-const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=(clip==='cast'?'ПРОКЛЯТТЯ ДУХІВ':clip==='attack'?['БОКОВИЙ РОЗРЯД','ВЕРХНІЙ РОЗРЯД','ПРЯМИЙ ВИПАД','ВУЗОЛ ДОЛІ'][V()]:'МОЛЬФАР')+(events().some(e=>e.time<=clock)?' · СПРАЦЮВАННЯ':'');el.style.color=purple;trainingContact()};
-const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,clip==='cast'?Math.max(wardRadius[star-1]+.85,Math.min(dist(),4))*.46:training.enabled?Math.min(dist(),4)*.25:0];viewer.dist=(clip==='cast'?8.5+.32*(star-1):training.enabled?6.8:5.8)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
+const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=events().filter(e=>e.time<=clock&&e.type!=='fate_knot').sort((a,b)=>a.time-b.time).at(-1)||null};
+const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=(clip==='cast'?('ПРОКЛЯТТЯ ДУХІВ · '+totems().filter(o=>clock>=o.born&&clock<o.end).length+'/'+wardCounts[star-1]+' · '+Math.max(0,...totems().filter(o=>clock>=o.born&&clock<o.end).map(o=>o.end-clock)).toFixed(1)+' с'):clip==='attack'?['БОКОВИЙ РОЗРЯД','ВЕРХНІЙ РОЗРЯД','ПРЯМИЙ ВИПАД','ВУЗОЛ ДОЛІ'][V()]:'МОЛЬФАР')+(events().some(e=>e.time<=clock)?' · СПРАЦЮВАННЯ':'');el.style.color=purple;trainingContact()};
+const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,clip==='cast'?Math.max(wardRadius[star-1]+.85,Math.min(dist(),4))*.46:clip==='attack'?Math.min(dist(),4)*.46:training.enabled?Math.min(dist(),4)*.25:0];viewer.dist=(clip==='cast'?8.5+.32*(star-1):clip==='attack'?6.5+Math.min(dist(),4)*.42:training.enabled?6.8:5.8)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();const a=document.querySelector('[data-id="molfar"] .avatar');if(a)a.textContent='МФ'};const opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.molfarQA={version:'R2',model:MODELS[H],pose,events,duration:D,variant:V,staffClear,gripLocal,gait,wardPose,wardGeometry,wardCounts,totems,shots,source,release,impact,paint,shader:{vertex:vs,fragment:fs}};
+window.molfarQA={version:'R3',model:MODELS[H],pose,events,duration:D,variant:V,staffClear,gripLocal,gait,wardPose,wardGeometry,wardCounts,wardLifetime,wardLife,wardSchedule,totems,shots,shotVisuals,source,release,impact,paint,shader:{vertex:vs,fragment:fs}};
 renderCatalog();if(typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
+
 
 
 /* KRUTIVUS_NATIVE_R4 */
