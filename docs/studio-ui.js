@@ -9276,7 +9276,7 @@ if(id===H)load(H);
 })();
 
 
-/* MOLFAR_NATIVE_R4 */
+/* MOLFAR_NATIVE_R5 */
 ;(function installMolfar(){
 'use strict';
 const H='molfar';if(MODELS[H])return;
@@ -9314,9 +9314,9 @@ for(let d of [-1,1]){const k=d<0?'L':'R';J('Arm'+k,'Body',[d*.29,.39,0]);J('Elbo
  J('Hip'+k,'Root',[d*.15,.83,0]);J('Knee'+k,'Hip'+k,[0,-.34,0]);J('Foot'+k,'Knee'+k,[0,-.33,0]);for(let i=0;i<7;i++){let u=i/6;layer('Hip'+k,[0,-.023-u*.29,0],.118-.019*u,.12-.02*u,.057,i%2?ink:cloth);layer('Knee'+k,[0,-.024-u*.28,0],.10,.11,.055,i<2?cloth:dark)}B('Foot'+k,[0,-.052,.06],[.24,.15,.37],dark);B('Foot'+k,[0,-.068,.15],[.25,.13,.23],leather);B('Foot'+k,[0,-.119,.066],[.25,.05,.39],ink)}
 J('Staff','HandR',[0,-.068,0]);B('Staff',[0,.25,0],[.085,1.56,.087],wood);B('Staff',[.044,.25,0],[.021,1.48,.058],dark);B('Staff',[0,-.44,0],[.098,.15,.10],dark);B('Staff',[0,.03,0],[.106,.13,.108],leather);for(let i=0;i<5;i++)B('Staff',[0,-.035+i*.032,.049],[.112,.018,.024],gold);
 for(let r=1;r<=3;r++){let st=[r,r],cy=1.08,rad=.18+.035*(r-1);for(let i=0;i<=10;i++){let a=pi*.17+(r===1?pi*1.72:tau)*i/10;B('Staff',[rad*Math.sin(a),cy-rad*Math.cos(a),0],[.088,.088,.108],i%3?wood:gold,st)}if(r>1)for(let i=0;i<7;i++){let u=(i-3)/3,k=.20+.80*(1-Math.abs(u));B('Staff',[0,cy+u*.15,0],[(.19+.03*r)*k,.055,(.19+.03*r)*k],i===3?hot:purple,st,.65)}else B('Staff',[0,cy,.015],[.09,.12,.08],purple,st,.22);if(r===3)for(let d of [-1,1])line('Staff',[d*.11,.89,0],[d*.28,1.13,0],.055,gold,st)}
-const data={name:'Мольфар',no:36,price:3,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[650,1170,2106],atk:[50,90,162],range:4,as:1,move:1.9,mana:100,colors:[cloth,wood,linen,rust,gold,purple],q:'Прокляття духів',qt:'Викликає 6/8/10 живих дерев’яних зміїв-оберегів довкола цілі. Вони повертаються, замахуються й атакують із пащі. Кожен живе 8 с від появи, після чого розчиняється. Кількість і час життя — попередні параметри.',p:'Вузол долі',pt:'Періодично сковує ціль магічними нитками. У стенді спрацьовує на четвертій варіації атаки; не затверджений ігровий баланс.',e2:'Довша мантія, рогата шапка, кристал і обереги.',e3:'Мантія прадавнього шамана, високі роги та посилений посох.',notes:'Shadow Shaman · R4 · усі числа лише для прев’ю кузні; не інтегровано у гру; visual QA pending.'};
+const data={name:'Мольфар',no:36,price:3,role:'ranged',class:'Чаклун / Містик',origin:'Зачаровані',hp:[650,1170,2106],atk:[50,90,162],range:4,as:1,move:1.9,mana:100,colors:[cloth,wood,linen,rust,gold,purple],q:'Прокляття духів',qt:'Викликає 6/8/10 живих дерев’яних зміїв-оберегів у вибраній точці арени, незалежно від позиції противника. Вони повертаються, замахуються й атакують із пащі. Кожен живе 8 с від появи, після чого розчиняється. Кількість і час життя — попередні параметри.',p:'Вузол долі',pt:'Вузол долі: кожне четверте успішне влучання сковує ціль на 1.18 с; промах не накопичує заряд, Break блокує спрацювання. Попередні параметри стенда.',e2:'Довша мантія, рогата шапка, кристал і обереги.',e3:'Мантія прадавнього шамана, високі роги та посилений посох.',notes:'Shadow Shaman · R5 · усі числа лише для прев’ю кузні; не інтегровано у гру; visual QA pending.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#26212a"/><text x="320" y="160" fill="#e1cda8" text-anchor="middle" font-size="35">Мольфар</text><text x="320" y="205" fill="#c99bff" text-anchor="middle" font-size="20">Референс погоджено в чаті</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'4.0.0',name:data.name,archetype:'Shadow Shaman',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'spirit_totems',preview:true,wardCounts:[6,8,10],wardLifetime:8,wardAttackInterval:.84},p:{id:'fate_knot',preview:true}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Shadow Shaman',deathEffect:'voxel_fracture_v1',qaPending:true,skills:{q:{id:'spirit_totems',preview:true,wardCounts:[6,8,10],wardLifetime:8,wardAttackInterval:.84},p:{id:'fate_knot',preview:true,trigger:'every_fourth_hit',status:'root',duration:1.18,breakable:true}}}};
 const durations={idle:3.2,walk:1.2,attack:2.55,cast:10.1,hit:.72,stun:1.6,knock:1.04,jump:1.16,victory:2.7,death:2.2};
 const D=()=>durations[clip]||1.2,V=()=>((attackIndex-1)%4+4)%4,dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='near'?1.5:training.preset==='far'?6:3.6;
 const release=()=>[.53,.70,.61,.79][V()],impact=()=>release()+Math.max(.27,Math.min(.60,Math.min(dist(),4)/7.5)),castRelease=1.02;
@@ -9348,17 +9348,49 @@ if(typeof forgeBlend==='function'){const old=forgeBlend;forgeBlend=function(a,b,
 let cache=new Map();function source(t){let key=[star,clip,V(),Math.round(t*120)].join('/');if(cache.has(key))return cache.get(key);let W=viewer.W,P=viewer.pose,p;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(t);p=vfxPoint(viewer.W[viewer.jidx.Staff],0,1.08,.015)}finally{viewer.W=W;viewer.pose=P}if(cache.size>100)cache.clear();cache.set(key,p);return p}
 // A ring of rooted serpent spirits. Each ward has its own body phase, target facing and shot clock.
 const wardCounts=[6,8,10],wardRadius=[.88,1.04,1.23],wardLifetime=8,wardInterval=.84,wardFlight=.26,wardFade=.26;
-const totems=()=>{const n=wardCounts[star-1],r=wardRadius[star-1],z=Math.max(r+.85,Math.min(dist(),4));return Array.from({length:n},(_,i)=>{const a=tau*(i+.5)/n;return {x:r*Math.sin(a),z:z+r*Math.cos(a),born:castRelease+i*.075,end:castRelease+i*.075+wardLifetime,i,rank:star}})};
+// R5: selected ground coordinates are independent of target distance. A cast snapshots its layout.
+let selectedPoint=[1.35,2.10],castPoint=null,castDummy=null,layoutCache=null;
+function setWardPoint(x,z){x=Number(x);z=Number(z);if(!Number.isFinite(x)||!Number.isFinite(z))return selectedPoint.slice();const f=Math.min(1,4/(Math.hypot(x,z)||1));selectedPoint=[x*f,z*f];return selectedPoint.slice()}
+const groundPoint=()=>castPoint||selectedPoint;
+function chooseWards(point,rank,dummyZ){
+ const n=wardCounts[rank-1],r=wardRadius[rank-1],out=[],valid=(x,z)=>Math.hypot(x,z)<=4.35&&Math.hypot(x,z)>=.84-1e-8&&Math.hypot(x,z-dummyZ)>=.68&&out.every(w=>Math.hypot(w.x-x,w.z-z)>=.56-1e-8);
+ for(let i=0;i<n;i++){
+  const angle=tau*(i+.5)/n,ideal=[point[0]+r*Math.sin(angle),point[1]+r*Math.cos(angle)];let best=null;
+  for(const off of [0,.16,-.16,.32,-.32,.48,-.48,.65,-.65,.85,-.85,1.10,-1.10,1.45,-1.45,pi]){
+   for(const dr of [0,.20,-.20,.40,-.40,.65,-.65,.90,1.15]){
+    const rad=Math.max(.24,r+dr),x=point[0]+rad*Math.sin(angle+off),z=point[1]+rad*Math.cos(angle+off);
+    if(!valid(x,z))continue;const score=Math.hypot(x-ideal[0],z-ideal[1]);if(!best||score<best.score)best={x,z,score};
+   }
+  }
+  if(!best){for(let x=-4.2;x<=4.21;x+=.28)for(let z=-4.2;z<=4.21;z+=.28){if(!valid(x,z))continue;const score=Math.hypot(x-ideal[0],z-ideal[1]);if(!best||score<best.score)best={x,z,score}}}
+  if(!best)throw Error('Molfar: no legal ward position');
+  out.push({x:best.x,z:best.z,born:castRelease+i*.075,end:castRelease+i*.075+wardLifetime,i,rank});
+ }return out
+}
+function totems(){const p=groundPoint(),d=castDummy??dist(),key=[star,...p,d].join('/');if(layoutCache?.key!==key)layoutCache={key,list:chooseWards(p,star,d)};return layoutCache.list}
+const wardInRange=o=>Math.hypot(o.x,o.z-dist())<=3.4;
+const passiveDuration=1.18,passiveEvery=4;
+let passiveBroken=false,passiveForce=false,passiveHits=0,passiveSeen=null,passiveProc=false,passiveRecorded=false;
+function resetPassive(){passiveHits=0;passiveSeen=null;passiveProc=false;passiveRecorded=false;passiveForce=false;passiveBroken=false}
+function setPassiveBreak(value){passiveBroken=!!value;return passiveBroken}
+const passiveEligible=(hitCount,broken=false,forced=false)=>!broken&&(forced||(hitCount+1)%passiveEvery===0);
+function beginPassive(){
+ if(passiveSeen!==attackIndex){passiveSeen=attackIndex;passiveRecorded=false;passiveProc=passiveEligible(passiveHits,false,passiveForce);passiveForce=false}
+}
+function passiveWillProc(){if(typeof setClip!=='function')return passiveEligible(attackIndex-1,passiveBroken);beginPassive();return !passiveBroken&&passiveProc}
+function recordPassive(){if(clip!=='attack')return;beginPassive();if(!passiveRecorded&&clock>=impact()&&dist()<=4&&!(typeof paused!=='undefined'&&paused)){passiveRecorded=true;if(!passiveBroken)passiveHits++}}
+function passiveStatus(t){const age=t-impact(),proc=clip==='attack'&&dist()<=4&&passiveWillProc();return {proc,active:proc&&age>=0&&age<passiveDuration,remaining:proc?Math.max(0,passiveDuration-Math.max(0,age)):0,age,point:[0,1.02,dist()],status:'root'}}
+
 function wardTiming(o,n){const time=o.born+.42+n*wardInterval;return {time,hit:time+wardFlight}}
 const wardSchedule=o=>Array.from({length:Math.ceil(wardLifetime/wardInterval)},(_,n)=>wardTiming(o,n)).filter(e=>e.hit<=o.end-.06);
 const wardLife=(o,t)=>S((t-o.born)/.23)*(1-S((t-o.end)/wardFade));
 function wardPose(o,t){const life=wardLife(o,t),target=[0,1.02,dist()],yaw=Math.atan2(target[0]-o.x,target[2]-o.z),F=[Math.sin(yaw),0,Math.cos(yaw)],R=[Math.cos(yaw),0,-Math.sin(yaw)];let wind=0,strike=0,recoil=0;
- for(const {time,hit} of wardSchedule(o)){wind=Math.max(wind,bell(t,time-.23,time-.085,time));strike=Math.max(strike,bell(t,time-.07,time,time+.14));recoil=Math.max(recoil,bell(t,time,time+.13,time+.34))}
+ for(const {time,hit} of (wardInRange(o)?wardSchedule(o):[])){wind=Math.max(wind,bell(t,time-.23,time-.085,time));strike=Math.max(strike,bell(t,time-.07,time,time+.14));recoil=Math.max(recoil,bell(t,time,time+.13,time+.34))}
  const phase=t*3.1+o.i*1.83,H=(.99+.055*(o.rank-1))*life,root=[o.x,.12*life,o.z],points=path(u=>{const side=.105*Math.sin(phase-u*4.4)*Math.sin(pi*u*.85),along=-.14*Math.sin(pi*u)+u*u*(.07-.17*wind+.22*strike-.075*recoil);return add(add(root,mul(R,side*life)),add(mul(F,along*life),[0,H*u,0]))},7);
  const neck=points[points.length-1],head=add(neck,add(mul(F,.063*life),[0,.045*life,0])),pitch=-.10+.22*wind-.25*strike+.10*Math.sin(phase),nose=add(head,add(mul(F,.16*life),[0,pitch*.12*life,0])),mouth=add(nose,add(mul(F,.048*life),[0,-.045*life,0]));return {life,root,points,head,nose,mouth,F,R,yaw,wind,strike,recoil,pitch};
 }
 let shotCache=null;
-function shots(){const key=[star,dist()].join('/');if(shotCache?.key===key)return shotCache.list;const list=totems().flatMap(o=>wardSchedule(o).map(({time,hit})=>({o,time,hit,target:[0,1.02,dist()],source:wardPose(o,time).mouth,valid:Math.hypot(o.x,o.z-dist())<=3.4&&dist()<=4.6})));shotCache={key,list};return list}
+function shots(){const key=[star,dist(),...groundPoint(),castDummy??dist()].join('/');if(shotCache?.key===key)return shotCache.list;const list=totems().flatMap(o=>wardSchedule(o).map(({time,hit})=>({o,time,hit,target:[0,1.02,dist()],source:wardPose(o,time).mouth,valid:wardInRange(o)})));shotCache={key,list};return list}
 function targetSurface(a,b){const d=norm([a[0]-b[0],0,a[2]-b[2]]);return add(b,mul(d,.23))}
 function flightPath(a,b,u,phase,v=0){const p=mix(a,b,C(u)),e=Math.sin(pi*C(u));p[0]+=(v%2?-.12:.12)*e;p[1]+=(.13+.045*v)*e;p[2]+=.025*Math.sin(u*tau+phase)*e;return p}
 function shotVisuals(t,A=clip){
@@ -9369,7 +9401,7 @@ function shotVisuals(t,A=clip){
  return out
 }
 
-function events(){if(clip==='attack'&&dist()<=4){const e=[{type:'hit',skill:'attack',time:impact(),point:[0,1.02,dist()],preview:true}];if(V()===3)e.push({type:'fate_knot',skill:'fate_knot',time:impact(),duration:1.18,point:[0,1.02,dist()],preview:true});return e}if(clip==='cast')return shots().filter(e=>e.valid).map(e=>({type:'totem_hit',skill:'spirit_totems',time:e.hit,point:e.target,preview:true}));return[]}
+function events(){if(clip==='attack'&&dist()<=4){const e=[{type:'hit',skill:'attack',time:impact(),point:[0,1.02,dist()],preview:true}];if(passiveWillProc())e.push({type:'fate_knot',skill:'fate_knot',time:impact(),duration:passiveDuration,status:'root',movementLocked:true,point:[0,1.02,dist()],preview:true},{type:'fate_knot_end',skill:'fate_knot',time:impact()+passiveDuration,status:'root',movementLocked:false,point:[0,1.02,dist()],preview:true});return e}if(clip==='cast')return shots().filter(e=>e.valid).map(e=>({type:'totem_hit',skill:'spirit_totems',time:e.hit,point:e.target,preview:true}));return[]}
 function wardGeometry(t){const out=[];for(const o of totems()){const p=wardPose(o,t),a=p.life;if(a<=.005)continue;
  const yawQ=mvQeuler(0,p.yaw*180/pi,0),box=(v,s,col,em=0,rot=yawQ)=>out.push({p:v,s:s[0],scale:s,col,em,rot,forgeSolid:true}),at=(v,x,y,z)=>add(add(v,mul(p.R,x*a)),add([0,y*a,0],mul(p.F,z*a)));
  box([o.x,.06*a,o.z],[.32,.12*a,.32],dark);box([o.x,.12*a,o.z],[.26,.11*a,.26],gold);
@@ -9385,7 +9417,7 @@ function wardGeometry(t){const out=[];for(const o of totems()){const p=wardPose(
  for(const d of [-1,1]){box(at(p.head,d*.088,.033,.115),[.052*a,.047*a,.024*a],hot,.68,headQ);box(at(p.head,d*.093,.12,-.065),[.061*a,.16*a,.074*a],linen,0,headQ);box(at(p.nose,d*.065,-.047,.062),[.027*a,.070*a,.034*a],white,0,headQ)}
  box(p.mouth,[.069*a,.039*a,.035*a],purple,.42+.45*p.strike,headQ);
  }return out}
-function compactTarget(t){if(!training.enabled&&clip!=='cast')return [];const z=dist(),h=events().filter(e=>e.time<=t&&e.type!=='fate_knot').sort((a,b)=>a.time-b.time).at(-1),hit=h&&t-h.time<.14,box=(p,s,col)=>({p,s:s[0],scale:s,col,em:0,forgeSolid:true});return [box([0,.065,z],[.55,.13,.48],'#414c50'),box([0,.49,z],[.18,.72,.18],'#72583c'),box([0,1.02,z],[.43,.67,.40],hit?'#dca478':'#927650'),box([0,1.50,z],[.30,.30,.30],'#c6a575')]}
+function compactTarget(t){if(!training.enabled&&clip!=='cast')return [];const z=dist(),h=events().filter(e=>e.time<=t&&(e.type==='hit'||e.type==='totem_hit')).sort((a,b)=>a.time-b.time).at(-1),hit=h&&t-h.time<.14,box=(p,s,col)=>({p,s:s[0],scale:s,col,em:0,forgeSolid:true});return [box([0,.065,z],[.55,.13,.48],'#414c50'),box([0,.49,z],[.18,.72,.18],'#72583c'),box([0,1.02,z],[.43,.67,.40],passiveStatus(t).active?'#8561a8':hit?'#dca478':'#927650'),box([0,1.50,z],[.30,.30,.30],'#c6a575')]}
 const oldVisual=trainingVisuals;trainingVisuals=function(){if(id!==H)return oldVisual();const out=compactTarget(clock);if(clip==='cast'&&(typeof backend==='undefined'||backend!=='three'))out.push(...wardGeometry(clock));return out};
 function bolt(a,b,phase,v=0){return path(u=>{const p=mix(a,b,u),e=Math.sin(pi*u);p[0]+=(Math.sin(u*19+phase)*.078+Math.sin(u*39-phase)*.036)*e;p[1]+=(Math.sin(u*16-phase)*.09+[.08,.28,.15,.22][v%4])*e;p[2]+=.025*Math.sin(u*28+phase)*e;return p},22)}
 function paint(f){const {t,clip,star,small,joint,ribbon,glow,ground}=f;let n=0,max=small?26:48;const R=(p,w,col,a)=>{if(a>.005&&n<max){n++;ribbon(p,w,col,a)}},G=(p,r,col,a)=>{if(p&&a>.005&&n<max){n++;glow(p,r,col,a)}},F=(p,x,z,col,a)=>{if(a>.005&&n<max){n++;ground(p,x,z,col,a)}};
@@ -9397,11 +9429,14 @@ function paint(f){const {t,clip,star,small,joint,ribbon,glow,ground}=f;let n=0,m
  if(p&&charge>.005)for(let i=0;i<(small?2:4);i++){let phase=i*tau/4+t*12;R(path(u=>[p[0]+(.29-.23*u)*Math.cos(phase+u*5.5),p[1]+.45*(u-.5),p[2]+(.29-.23*u)*Math.sin(phase+u*5.5)],20),.034*power,i%2?amber:purple,charge*.86)}
  for(const q of shotVisuals(t,'attack')){let alpha=q.alpha,flash=1-S((t-h)/.20),pts=path(k=>q.curve(Math.max(0,q.u-.70*(1-k))),22);if(q.u>.002){R(pts,.17*power,deep,alpha*.82);R(pts,.085*power,'#bf72ff',alpha*.98);R(pts,.035*power,hot,alpha);zap(q.a,q.p,alpha*.68,Math.floor(t*28),v);if(!small)for(let i=0;i<2;i++)R(path(k=>{let p=q.curve(Math.max(0,q.u-.60*(1-k))),r=.11*Math.sin(pi*k),phase=k*11+t*12+i*pi;return [p[0]+r*Math.cos(phase),p[1]+r*Math.sin(phase),p[2]]},18),.026,amber,alpha*.79)}
  G(q.a,.36*power,purple,flash*.9);G(q.a,.13*power,hot,flash);G(q.p,.27*power,'#bc78ff',alpha*.96);G(q.p,.105*power,hot,alpha)}
+ const root=passiveStatus(t);
+ if(root.active){const age=root.age,a=S(age/.09)*(1-S((age-.96)/.22)),p=root.point,twist=1.1*(1-S(age/.34));for(let i=0;i<3;i++)R(path(u=>{const ang=u*tau*1.35+i*tau/3+twist,r=.29+.06*Math.sin(pi*u);return [p[0]+r*Math.cos(ang),.10+u*1.67,p[2]+r*Math.sin(ang)]},24),i===0?.045:.036,i===0?amber:purple,a*.98);G([p[0],.25,p[2]],.36,deep,a*.76);G([p[0],1.22,p[2]],.24,hot,a*.70*(1-S(age/.25)))}
  if(dist()<=4&&t>=end&&t<=end+.43)burst(targetSurface(source(h),[0,1.02,dist()]),t-end);
- if(v===3&&dist()<=4&&t>=end&&t<end+1.18){let a=bell(t,end,end+.12,end+1.18),p=[0,1.02,dist()];for(let i=0;i<3;i++)R(path(u=>[p[0]+.32*Math.cos(u*tau*1.6+i*tau/3),.14+u*1.62,p[2]+.32*Math.sin(u*tau*1.6+i*tau/3)],22),.036,i===0?amber:purple,a*.92);G(p,.39,deep,a*.45)}
+ 
  }
  if(clip==='cast'){
  const p=joint('Staff',0,1.08,.015),a=bell(t,.10,.72,castRelease);G(p,.48,purple,a*.86);G(p,.18,hot,a*.95);
+ if(a>.005){const point=groundPoint(),g=[point[0],.05,point[1]];G(g,.42,deep,a*.7);if(p)R(path(u=>{const q=mix(p,g,u);q[1]+=.55*Math.sin(pi*u);return q},20),.034,purple,a*.68)}
  if(p&&a>.005)for(let i=0;i<3;i++)R(path(u=>[p[0]+.42*(1-u)*Math.cos(u*6+i*tau/3+t*4),p[1]-.65*(1-u),p[2]+.42*(1-u)*Math.sin(u*6+i*tau/3+t*4)],18),.042,i===1?amber:purple,a*.8);
  // Each visible shot has its own fixed mouth source; prioritize all attacks over optional ambient decoration.
  const active=shotVisuals(t,'cast');
@@ -9451,12 +9486,17 @@ const oldP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else oldP(t)}
 const oldD=clipDuration;clipDuration=function(){return id===H?D():oldD()};
 const oldDist=trainingDistance;trainingDistance=function(){return id===H?dist():oldDist()};
 const oldE=effects;effects=function(dt){if(id===H){particles=[];flash=0}else oldE(dt)};
-const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=events().filter(e=>e.time<=clock&&e.type!=='fate_knot').sort((a,b)=>a.time-b.time).at(-1)||null};
-const oldS=syncTraining;syncTraining=function(){if(id!==H)return oldS();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=(clip==='cast'?('ПРОКЛЯТТЯ ДУХІВ · '+totems().filter(o=>clock>=o.born&&clock<o.end).length+'/'+wardCounts[star-1]+' · '+Math.max(0,...totems().filter(o=>clock>=o.born&&clock<o.end).map(o=>o.end-clock)).toFixed(1)+' с'):clip==='attack'?['БОКОВИЙ РОЗРЯД','ВЕРХНІЙ РОЗРЯД','ПРЯМИЙ ВИПАД','ВУЗОЛ ДОЛІ'][V()]:'МОЛЬФАР')+(events().some(e=>e.time<=clock)?' · СПРАЦЮВАННЯ':'');el.style.color=purple;trainingContact()};
-const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,clip==='cast'?Math.max(wardRadius[star-1]+.85,Math.min(dist(),4))*.46:clip==='attack'?Math.min(dist(),4)*.46:training.enabled?Math.min(dist(),4)*.25:0];viewer.dist=(clip==='cast'?8.5+.32*(star-1):clip==='attack'?6.5+Math.min(dist(),4)*.42:training.enabled?6.8:5.8)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
-const priorSetClip=typeof setClip==='function'?setClip:null;if(priorSetClip)setClip=function(c){if(id===H&&['attack','cast'].includes(c)){state.yaw=76;state.pitch=17;state.zoom=1;auto=false;if(viewer)viewer._forgeCamera=null;}return priorSetClip.apply(this,arguments)};
+const oldC=trainingContact;trainingContact=function(){if(id!==H)return oldC();return training.contact=events().filter(e=>e.time<=clock&&(e.type==='hit'||e.type==='totem_hit')).sort((a,b)=>a.time-b.time).at(-1)||null};
+function molfarControls(){
+ if(typeof document.getElementById!=='function')return;
+ let el=document.getElementById('molfarControls');if(!el){const anchor=document.getElementById('dummyDistance')?.closest('.training');if(!anchor)return;el=document.createElement('section');el.id='molfarControls';el.style.cssText='padding:9px;margin:6px 0;border:1px solid #6f507d;border-radius:8px;background:#282135;color:#e3c9f8;font-size:12px';el.innerHTML='<div style="font-weight:700;margin-bottom:5px">МОЛЬФАР · ТОЧКА ПРИЗОВУ / ПАСИВКА</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><label>X <input id="molfarX" type="number" min="-4" max="4" step=".1" value="1.35" style="width:60px"></label><label>Z <input id="molfarZ" type="number" min="-4" max="4" step=".1" value="2.1" style="width:60px"></label><button id="molfarQ">Q · Призвати</button><button id="molfarP">P · Тест вузла</button><label><input id="molfarBreak" type="checkbox"> Break</label></div><div id="molfarState" style="margin-top:5px"></div>';anchor.insertAdjacentElement('afterend',el);const x=document.getElementById('molfarX'),z=document.getElementById('molfarZ');const change=()=>{if(x.value===''||z.value==='')return;const p=setWardPoint(x.value,z.value);x.value=Number(p[0].toFixed(2));z.value=Number(p[1].toFixed(2))};x.onchange=z.onchange=change;document.getElementById('molfarQ').onclick=()=>{change();training.enabled=true;setClip('cast')};document.getElementById('molfarP').onclick=()=>{passiveForce=true;training.enabled=true;setClip('attack')};document.getElementById('molfarBreak').onchange=e=>setPassiveBreak(e.target.checked)}
+ el.hidden=id!==H;if(id!==H)return;document.getElementById('molfarBreak').checked=passiveBroken;const p=groundPoint(),r=passiveStatus(clock);document.getElementById('molfarState').textContent='Q: '+p.map(v=>v.toFixed(2)).join(' / ')+' · P: '+(passiveBroken?'Break':r.active?'СКОВАНО · '+r.remaining.toFixed(2)+' с':(passiveHits%4)+'/4 влучань');
+}
+const oldS=syncTraining;syncTraining=function(){if(id!==H){if(typeof document.getElementById==='function'){const el=document.getElementById('molfarControls');if(el)el.hidden=true}resetPassive();castPoint=null;castDummy=null;return oldS()}recordPassive();molfarControls();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled&&clip!=='cast';el.textContent=(clip==='cast'?('ПРОКЛЯТТЯ ДУХІВ · '+totems().filter(o=>clock>=o.born&&clock<o.end).length+'/'+wardCounts[star-1]+' · '+Math.max(0,...totems().filter(o=>clock>=o.born&&clock<o.end).map(o=>o.end-clock)).toFixed(1)+' с'):clip==='attack'?['БОКОВИЙ РОЗРЯД','ВЕРХНІЙ РОЗРЯД','ПРЯМИЙ ВИПАД','ДУГОВИЙ РОЗРЯД'][V()]:'МОЛЬФАР')+(passiveStatus(clock).active?' · ВУЗОЛ ДОЛІ · СКОВАНО '+passiveStatus(clock).remaining.toFixed(2)+' с':events().some(e=>e.time<=clock)?' · ВЛУЧАННЯ':'');el.style.color=purple;trainingContact()};
+const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect();viewer.target=[clip==='cast'?groundPoint()[0]*.5:0,1.12,clip==='cast'?(groundPoint()[1]+Math.min(dist(),4))*.30:clip==='attack'?Math.min(dist(),4)*.46:training.enabled?Math.min(dist(),4)*.25:0];viewer.dist=(clip==='cast'?8.8+.32*(star-1)+Math.max(0,Math.hypot(...groundPoint())-2)*.55:clip==='attack'?6.5+Math.min(dist(),4)*.42:training.enabled?6.8:5.8)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
+const priorSetClip=typeof setClip==='function'?setClip:null;if(priorSetClip)setClip=function(c){if(id===H){if(c==='cast'){castPoint=selectedPoint.slice();castDummy=dist()}else{castPoint=null;castDummy=null}}if(id===H&&['attack','cast'].includes(c)){state.yaw=76;state.pitch=17;state.zoom=1;auto=false;if(viewer)viewer._forgeCamera=null;}return priorSetClip.apply(this,arguments)};
 const oldCat=renderCatalog;renderCatalog=function(){oldCat();const a=document.querySelector('[data-id="molfar"] .avatar');if(a)a.textContent='МФ'};const opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.molfarQA={version:'R4',model:MODELS[H],pose,events,duration:D,variant:V,staffClear,gripLocal,gait,wardPose,wardGeometry,wardCounts,wardLifetime,wardLife,wardSchedule,totems,shots,shotVisuals,projectileGeometry,compactTarget,source,release,impact,paint,shader:{vertex:vs,fragment:fs}};
+window.molfarQA={version:'R5',model:MODELS[H],pose,events,duration:D,variant:V,staffClear,gripLocal,gait,wardPose,wardGeometry,wardCounts,wardLifetime,wardLife,wardSchedule,totems,chooseWards,setWardPoint,groundPoint,passiveEligible,passiveStatus,setPassiveBreak,shots,shotVisuals,projectileGeometry,compactTarget,source,release,impact,paint,shader:{vertex:vs,fragment:fs}};
 renderCatalog();if(typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 

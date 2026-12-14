@@ -10,7 +10,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
 | hare · Зайчик | R V5 | R V5 | L ★3 Mana Break | R Shukuchi transit | D | Chest-origin braid, transit contact, no blade or paw gun; visual QA pending |
-| molfar · Мольфар | R4 | R4 | L | R fate knot | D | independent native and Canvas projectile cores, compact dummy, side camera; math/registry QA only |
+| molfar · Мольфар | R4 | R5 | L | R5 fate knot root | D | R5 independent ground point, collision-safe wards, root status and Break; math/registry QA only |
 | frog · Жабка | R | R | P | R mana | D | Mana reward distinct from projectile impact |
 | crayfish · Рак-неборак | R | R V5 | P | R poison | D | 3.5 s mark, toxic death burst, ground rupture |
 | goats · Семеро козенят | R | R V5 | P | R live brothers | D | Summon/death change reflected on leader; no guide rings |
@@ -116,3 +116,7 @@ Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live s
 ### Мольфар R4 — QA pending
 - R4: після повторного повідомлення про невидимі атаки додано незалежне видиме ядро снаряда (Three.js інстансовані сферичні mesh, Canvas/WebGL1 окремий projected overlay) поверх відновлених VFX R3. Компактний манекен замість непропорційного 3.8u, камера бою збоку, контакт із поверхнею цілі. Оновлено cache key studio-ui.js у docs/index.html. Причину повторної невидимості в реальному браузері не підтверджено; у вихідному HTML був старий cache key. 8 с життя вардів і 6/8/10 кількість збережені.
 - QA: 576 перевірок незалежних ядер та 576 перевірок реєстру VFX, 12327 кадрів, 12387 перевірок IK, 29112 перевірок вардів, 569664 перевірки геометрії. Повний JS parse. Візуальний браузерний огляд не виконано; мережа контейнера не резолвить Pages.
+
+
+### Мольфар R5 — QA pending
+- Незалежна точка X/Z, межа призову, фіксація розкладу, відсутність перетинів, дальність від варда. Вузол долі: четверте успішне влучання, окремі події root/зняття, P і Break. Математичний стенд: 768 позицій, 12 перевірок тригера; візуальний рендер не підтверджено.
