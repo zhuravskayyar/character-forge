@@ -29,6 +29,8 @@ jobs:
           node scripts/install-studio-ui.mjs
           # Cache-bust generated assets without committing generated HTML back to main.
           sed -i -E "s@(studio-ui\.(js|css)\?v=)[^\"]+@\1${GITHUB_SHA:0:12}@g" docs/index.html
+      - name: Build and test Rust core
+        run: bash scripts/build-rust-core.sh
       - name: Validate release
         run: |
           node --check docs/studio-ui.js

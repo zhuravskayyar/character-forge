@@ -1,0 +1,26 @@
+name: Rust core parity QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rust-core/**'
+      - 'docs/studio-ui.js'
+      - 'scripts/build-rust-core.sh'
+      - 'scripts/test-rust-core.mjs'
+      - '.github/workflows/rust-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify Rust core
+        run: |
+          node --check docs/studio-ui.js
+          bash scripts/build-rust-core.sh

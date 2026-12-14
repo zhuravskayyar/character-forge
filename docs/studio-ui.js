@@ -2531,6 +2531,41 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
+/* FORGE_RUST_CORE_V1 — optional numerical backend, JS remains an exact fallback. */
+(function installRustCore(){
+'use strict';
+let mode='loading',reason='',engine=null,lastChunks=null,calls=0;
+function disable(why){mode='js';reason=why;engine=null;lastChunks=null;}
+function sample(chunks,u,duration){
+ if(!engine||chunks.length>engine.capacity()||!Number.isFinite(u)||!Number.isFinite(duration)||duration<0)return null;
+ try{
+  const mem=engine.memory.buffer, input=new Float64Array(mem,engine.input_ptr(),chunks.length*8);
+  if(lastChunks!==chunks){
+   for(let i=0;i<chunks.length;i++){const c=chunks[i];input.set([c.release,c.size,...c.pos,c.vx,c.vy,c.vz],i*8);}
+   lastChunks=chunks;
+  }
+  if(engine.fracture_batch(chunks.length,u,duration)!==chunks.length)throw Error('fracture batch rejected');
+  calls++;
+  return new Float64Array(engine.memory.buffer,engine.output_ptr(),chunks.length*5);
+ }catch(e){disable(String(e));return null;}
+}
+async function load(){
+ try{
+  const href=window.location?.href;
+  if(!href||new URL(href).searchParams.get('core')==='js'||typeof fetch!=='function'||typeof WebAssembly==='undefined'){disable('disabled or unsupported');return;}
+  const url=new URL('rust-core.wasm?v=1',document.currentScript?.src||href);
+  const response=await fetch(url);if(!response.ok)throw Error('WASM HTTP '+response.status);
+  const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
+  const e=instance.exports;
+  if(e.abi_version()!==1||e.capacity()<176||!(e.memory instanceof WebAssembly.Memory)||typeof e.fracture_batch!=='function')throw Error('WASM ABI mismatch');
+  const bytes=e.memory.buffer.byteLength,ip=e.input_ptr(),op=e.output_ptr();
+  if(ip%8||op%8||ip+e.capacity()*64>bytes||op+e.capacity()*40>bytes)throw Error('WASM buffer layout mismatch');
+  engine=e;mode='rust';reason='';
+ }catch(e){disable(String(e));}
+}
+window.forgeRustCore={sample,status:()=>({mode,reason,calls}),ready:load()};
+})();
+
 /* CHEES_GLOBAL_DEATH_V1 — shared, seekable voxel fracture for all character rigs. */
 (function installGlobalDeath(){
 'use strict';
@@ -2565,7 +2600,7 @@ function collect(v,rank,budget){
  }
  return {parts,chunks,center,height,radius};
 }
-function sample(data,u,duration){
+function sampleJS(data,u,duration){
  const hidden=new Set(),fragments=[];
  for(const p of data.parts)if(u>=p.release)hidden.add(p.i);
  if(u>=spec.cleanup)return {hidden,fragments};
@@ -2578,6 +2613,18 @@ function sample(data,u,duration){
   if(age>groundAge){const b=age-groundAge,v=(g*groundAge-c.vy)*.24;y=floor+Math.max(0,v*b-.5*g*b*b);}
   const travel=age<=groundAge?age:groundAge+(1-Math.exp(-(age-groundAge)*4))*.20;
   const p=[c.pos[0]+c.vx*travel,Math.max(floor,y),c.pos[2]+c.vz*travel];
+  fragments.push({p,s:size,scale:[size,size,size],col:c.col,em:0,rot:mvQeuler(...c.spin.map(v=>v*age)),forgeSolid:true,forgeDeathFragment:true});
+ }
+ return {hidden,fragments};
+}
+function sample(data,u,duration){
+ const out=u>=spec.cleanup?null:window.forgeRustCore?.sample(data.chunks,u,duration);
+ if(!out)return sampleJS(data,u,duration);
+ const hidden=new Set(),fragments=[];
+ for(const p of data.parts)if(u>=p.release)hidden.add(p.i);
+ for(let i=0;i<data.chunks.length;i++){
+  const at=i*5,size=out[at+3];if(size<.003)continue;
+  const c=data.chunks[i],age=out[at+4],p=[out[at],out[at+1],out[at+2]];
   fragments.push({p,s:size,scale:[size,size,size],col:c.col,em:0,rot:mvQeuler(...c.spin.map(v=>v*age)),forgeSolid:true,forgeDeathFragment:true});
  }
  return {hidden,fragments};
