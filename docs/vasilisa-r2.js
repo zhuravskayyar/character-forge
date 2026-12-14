@@ -1,8 +1,8 @@
-/* VASILISA_NATIVE_R6 — Model Lab geometry, animation and VFX; legacy file path for compatibility. */
+/* VASILISA_NATIVE_R7 — Model Lab geometry, animation and VFX; legacy file path for compatibility. */
 ;(function installVasilisa(){
 'use strict';
 const H='vasilisa';if(MODELS[H])return;
-/* Vasilisa R6: deterministic procedural voxel model, articulated animation and FX.
+/* Vasilisa R7: deterministic procedural voxel model, articulated animation and FX.
    Standalone Model Lab source. Joint and part records follow Character Forge R2 schema. */
 const Vasilisa=(()=>{
 const pi=Math.PI, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)}, pulse=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c))),lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u), seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1),i));
@@ -17,11 +17,44 @@ function emblem(j,x,y,z,sz,st){for(let i=-2;i<=2;i++){let w=sz*(1-.24*Math.abs(i
 J('Root',null,[0,0,0]);J('Hips','Root',[0,.91,0]);J('Body','Hips',[0,.035,0]);J('Skirt','Hips',[0,.025,0]);J('Head','Body',[0,.60,0]);J('Eyes','Head',[0,0,0]);
 // Sculpted continuous 17x19x17 head with a single colour per occupied cell.
 const N=[17,19,17],hstep=.027,ho=[-.216,.015,-.216];
-function headShape(x,y,z){if(x<0||x>=17||y<0||y>=19||z<0||z>=17)return false;let X=(x-8)/8,Y=(y-9)/9,Z=(z-8)/8;const jaw=.91+.09*clamp((y-1)/7),width=jaw*(.98-.07*Math.abs(Y));let occ=(X/width)**2+(Y*.98)**2+(Z/.94)**2<=1.07;return occ}
-voxel('Head',hstep,ho,N,(x,y,z)=>{if(!headShape(x,y,z))return null;if([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>headShape(x+d[0],y+d[1],z+d[2])))return null;const front=!headShape(x,y,z+1),back=z<7;let ax=Math.abs(x-8),c=P.skin;const hair=back&&y>3 || (y>=15&&z<14) || (y>=6&&ax>=6&&z<12) || (y>=14&&z>=10&&((x+y)%8<4));if(hair)c=(x+2*y+z)%6===0?P.copper:(x+z)%5===0?P.darkHair:P.hair;else if(front){if(y===9&&ax>=2&&ax<=4)c=ax===3?'#653d36':'#e9d8bd';if(y===10&&ax>=2&&ax<=4)c='#633d38';if(y===12&&ax>=2&&ax<=4)c=P.hair;if(y===6&&ax<=1)c=P.shade;if(y===5&&ax<=1)c='#aa5055';if(y===7&&ax===5)c='#df9a85';if(y===8&&ax===0)c=P.light;}else if(ax>6)c='#dda98c';return[c,0,hair?'hair':'skin']});
+function headShape(x,y,z){
+ if(x<0||x>=17||y<0||y>=19||z<0||z>=17)return false;
+ const X=(x-8)/8,Y=(y-9)/9,Z=(z-8)/8,ax=Math.abs(X);
+ const jaw=.76+.24*smooth((y-1)/7),width=jaw*(.99-.065*Math.abs(Y));
+ const facial=z>=12&&y>=4&&y<=12?.10*(1-ax)*Math.sin(pi*(y-3)/10):0;
+ return (X/width)**2+(Y*.99)**2+((Z-facial)/.94)**2<=1.055;
+}
+voxel('Head',hstep,ho,N,(x,y,z)=>{
+ if(!headShape(x,y,z))return null;
+ if([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>headShape(x+d[0],y+d[1],z+d[2])))return null;
+ const front=!headShape(x,y,z+1),ax=Math.abs(x-8);
+ const hair=(z<7&&y>3)||(y>=15&&z<14)||(y>=6&&ax>=6&&z<12)||(y>=14&&z>=10&&ax>=Math.max(1,5-(y-14)*2));
+ let c=P.skin;
+ if(hair)c=(x+2*y+z)%8===0?P.copper:(x+z)%6===0?P.darkHair:P.hair;
+ else if(front){
+  if(y===10&&ax>=2&&ax<=5)c=ax===5?'#67392e':'#40242b';
+  if(y===9&&ax>=2&&ax<=4)c=ax===3?'#76512a':'#ffe6c8';
+  if((y===12&&ax>=2&&ax<=3)||(y===11&&ax>=4&&ax<=5))c='#542a25';
+  if(y===8&&ax===0)c=P.light;
+  if(y===7&&ax===0)c='#e3a281';
+  if(y===7&&ax>=4&&ax<=5)c='#df9a85';
+  if(y===6&&ax===0)c='#b97964';
+  if(y===5&&ax<=1)c=ax===0?'#ab4b4c':'#bd7466';
+  if(y===4&&ax===0)c=P.light;
+ }else if(ax>5)c='#dda98c';
+ return[c,0,hair?'hair':'skin'];
+});
 // Narrow fitted bodice and continuous skirt. Gold embroidery is flush on surface.
 for(let r=1;r<=3;r++){const st=[r,r],main=[P.wine,P.red,P.ink][r-1],panel=[P.red,P.wine,P.red][r-1];for(let i=0;i<13;i++){let u=i/12,y=.025+.040*i,rx=.144+.056*Math.sin(pi*u*.85),rz=.116+.031*Math.sin(pi*u);section('Body',y,rx,rz,.040,f=>Math.abs(Math.abs(f)-.46)<.075?(r===1?P.gold:P.shine):Math.abs(f)>.63?panel:main,st);}
 let L=[.60,.70,.77][r-1],n=[15,18,20][r-1];for(let i=0;i<n;i++){let u=(i+.5)/n,y=-L*u,rx=.168+(.09+r*.051)*u**1.05,rz=.145+(.105+r*.024)*u,h=L/n;section('Skirt',y,rx,rz,h,f=>i===n-1?P.gold:Math.abs(Math.abs(f)-.30)<.075?P.gold:r>1&&i%4===2&&Math.abs(Math.abs(f)-.61)<.078?P.shine:Math.abs(f)<.21||Math.abs(f)>.72?panel:main,st)}
+// Raised textile central placket follows the underlying fitted silhouette; gold is sewn into it.
+for(let i=0;i<10;i++){let u=(i+1)/12,y=.025+.040*(i+1),rz=.116+.031*Math.sin(pi*u);
+ B('Body',[0,y,rz+.007],[.080,.040,.018],r===3?P.wine:panel,st);
+ if(i%2===0){B('Body',[0,y,rz+.019],[.026,.018,.009],P.shine,st,0,'metal');for(let d of [-1,1])B('Body',[d*.031,y-.012,rz+.018],[.012,.013,.008],P.gold,st,0,'metal')}}
+for(let i=0;i<n;i++){let u=(i+.5)/n,y=-L*u,rz=.145+(.105+r*.024)*u,w=.085+.090*u;
+ B('Skirt',[0,y,rz+.009],[w,L/n,.024],r===1?P.red:r===2?P.wine:P.red,st);
+ for(let d of [-1,1])B('Skirt',[d*w*.45,y,rz+.022],[.010,L/n,.009],P.gold,st,0,'metal');
+ if(i%3===1&&i>1){B('Skirt',[0,y,rz+.024],[.025+.015*u,.019,.012],P.shine,st,0,'metal');for(let d of [-1,1])B('Skirt',[d*.020,y-.012,rz+.024],[.014,.013,.012],P.gold,st,0,'metal')}}
 section('Body',.056,.172,.143,.050,P.gold,st,'metal');emblem('Body',0,.055,.143,.060,st);emblem('Body',0,.38,.144,.053,st);
 // distinct silhouettes: headband / circlet / high fan diadem.
 for(let i=-6;i<=6;i++){let u=i/6,x=u*.205,z=.197*Math.sqrt(1-.7*u*u),y=.438-.020*Math.abs(u);B('Head',[x,y,z],[.033,.031,.027],r===1?P.wine:P.gold,st,0,'metal');if(r>1&&i%2===0){let h=(r===2?.06:.17)*(1-.65*Math.abs(u));for(let k=0;k<Math.ceil(h/.025);k++)B('Head',[x,y+.025+k*.025,z-.012*k],[.032*(1-.45*k/Math.max(1,h/.025)),.026,.028],k%2?P.gold:P.shine,st,0,'metal');if(i===0)emblem('Head',0,y+.045,z+.02,.05,st)}}}
@@ -34,7 +67,8 @@ for(let i=0;i<9;i++){let n='Braid'+i;J(n,i?'Braid'+(i-1):'Head',i?[i<3?.014:0,-.
  if(i===7)B(n,[0,-.057,0],[w*.94,.020,w*.91],P.gold,[1,3],0,'metal');
  if(i===8)B(n,[0,-.064,-.003],[w*.56,.032,w*.51],P.copper,[1,3],0,'hair');
 }
-for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.237,.439,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);for(let i=0;i<7;i++){let u=(i+.5)/7;section(k+'Arm',-.244*u,.074-.016*u,.076-.013*u,.244/7,i===0?P.silk:P.red,[1,3]);section(k+'Fore',-.226*u,.057-.010*u,.057-.009*u,.226/7,i>4?P.gold:P.wine,[1,3],i>4?'metal':'cloth')}
+for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.237,.439,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);for(let i=0;i<7;i++){let u=(i+.5)/7;section(k+'Arm',-.244*u,.076+.015*Math.sin(pi*u)-.015*u,.078+.014*Math.sin(pi*u)-.013*u,.244/7,i===0?P.silk:P.red,[1,3]);section(k+'Fore',-.226*u,.059+.008*Math.sin(pi*u)-.012*u,.060+.008*Math.sin(pi*u)-.010*u,.226/7,i===5?P.shine:i===6?P.gold:i===2?P.red:P.wine,[1,3],i>4?'metal':'cloth')}
+for(let j=0;j<3;j++){let y=-.015-j*.030;B(k+'Arm',[0,y,.077],[.042-j*.006,.018,.012],j===1?P.shine:P.gold,[1,3],0,'metal')}
 B(k+'Hand',[0,-.035,0],[.085,.087,.074],P.skin,[1,3],0,'skin');B(k+'Hand',[-d*.038,-.049,.022],[.026,.052,.044],P.shade,[1,3],0,'skin');for(let i=0;i<3;i++)B(k+'Hand',[(i-1)*.025,-.087,.012],[.023,.030,.048],P.skin,[1,3],0,'skin');
 for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<4;i++){let u=i/3;B(k+'Arm',[d*(.023+.010*u),-.020-.024*i,0],[.128-.012*i,.025,.136-.013*i],i===0?P.shine:P.gold,st,0,'metal')}if(r===3)B(k+'Arm',[d*.038,.006,-.009],[.112,.031,.128],P.red,st)}
 J(k+'Thigh','Hips',[d*.106,0,0]);J(k+'Shin',k+'Thigh',[0,-.39,0]);J(k+'Foot',k+'Shin',[0,-.39,0]);// Hidden leg geometry is not drawn through the closed skirt. Rig remains intact for FK/IK.
@@ -45,12 +79,14 @@ J('Doll','Hips',[-.225,-.065,.105]);B('Doll',[0,-.025,0],[.074,.085,.057],P.whit
 const lengths={idle:3.2,walk:1.04,attack:1.45,cast:6.25,hit:1.05,stun:1.5,knock:1.1,jump:1.2,victory:2.9,death:2};
 const release=.55,impact=.91,qRelease=.80,qImpact=1.12;
 
-// R6 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
+// R7 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
 const rest=[-8,0,16,-8,0,-8,0,-16,-8,0];
 const attackFrames=[
  [[0,0,0,0,...rest],[.19,-8,17,-4,20,0,37,-68,12,-32,0,-27,-38,0],[.34,-10,23,-7,37,0,42,-92,18,-46,0,-34,-55,0],[.55,9,-7,3,-83,-5,9,-13,-18,-29,0,-32,-52,0],[.72,12,-10,4,-93,-8,15,-9,-24,-23,0,-28,-41,0],[1.01,2,-3,1,-35,-1,22,-37,6,-14,0,-22,-23,0],[1.45,0,0,0,...rest]],
  [[0,0,0,0,...rest],[.18,-3,-14,5,-27,0,29,-48,0,-23,0,-49,-47,8],[.35,-5,-27,9,-38,0,35,-55,0,-38,-8,-72,-66,12],[.55,5,9,-5,-22,0,28,-42,0,-78,13,-13,-17,-22],[.74,8,15,-7,-15,0,24,-30,0,-49,20,-7,-13,-32],[1.06,2,4,-2,-11,0,19,-14,0,-18,0,-26,-35,0],[1.45,0,0,0,...rest]],
- [[0,0,0,0,...rest],[.18,-6,0,0,-31,0,3,-60,5,-31,0,-3,-60,5],[.34,-10,0,0,-45,0,-5,-76,12,-45,0,5,-76,12],[.55,9,0,0,-82,0,9,-12,-14,-82,0,-9,-12,-14],[.72,11,0,0,-92,0,23,-8,-24,-92,0,-23,-8,-24],[1.02,2,0,0,-31,0,24,-33,2,-31,0,-24,-33,2],[1.45,0,0,0,...rest]]
+ [[0,0,0,0,...rest],[.18,-6,0,0,-31,0,3,-60,5,-31,0,-3,-60,5],[.34,-10,0,0,-45,0,-5,-76,12,-45,0,5,-76,12],[.55,9,0,0,-82,0,9,-12,-14,-82,0,-9,-12,-14],[.72,11,0,0,-92,0,23,-8,-24,-92,0,-23,-8,-24],[1.02,2,0,0,-31,0,24,-33,2,-31,0,-24,-33,2],[1.45,0,0,0,...rest]],
+ // A half-step with a cross-body coil, then a rising one-handed flare.
+ [[0,0,0,0,...rest],[.14,-5,-16,8,-35,-5,33,-69,5,-12,0,-25,-29,0],[.30,-12,-35,12,-23,-15,21,-103,15,-42,10,-43,-63,0],[.55,7,-4,-5,-91,0,13,-8,-20,-28,-5,-39,-53,8],[.72,12,16,-7,-107,9,24,-12,-30,-20,0,-30,-40,4],[.97,4,8,-3,-58,6,36,-32,-4,-13,0,-21,-19,0],[1.45,0,0,0,...rest]]
 ];
 function attackPose(t,v,p){
  const frames=attackFrames[v]||attackFrames[0];let i=0;while(i<frames.length-2&&t>frames[i+1][0])i++;
@@ -60,23 +96,23 @@ function attackPose(t,v,p){
  const side=v===1?-1:1;
  for(let j=0;j<9;j++){let lag=j*.021,whip=pulse(t,.37+lag,.65+lag,.76+lag,1.14+lag),back=pulse(t,.68+lag,.91+lag,1+lag,1.29+lag);
  p['Braid'+j].r=[(j===0?7:0)+2.4*whip-1.6*back,side*(3.1*whip-1.4*back),(j===0?9:0)+side*(3.3*whip-1.5*back)]}
- p.Skirt.r=[2.5*pulse(t,.32,.6,.74,1.2),f[2]*.12,-f[3]*.22];
+ p.Skirt.r=[(v===3?4.5:2.5)*pulse(t,.32,.6,.74,1.2),f[2]*(v===3?.22:.12),-f[3]*.22];
  for(const k of ['L','R']){let d=k==='L'?-1:1,lag=pulse(t,.40,.68,.84,1.3);p['Cape'+k].r=[3+11*lag,d*2*lag,d*(4+4*lag)];p['Train'+k].r=[7*lag,0,d*2*lag]}
 }
 
-function pose(clip,t,v=0){let p=Object.fromEntries(joints.map(j=>[j.n,{r:[0,0,0],t:[0,0,0],w:0}]));const R=(n,x,y=0,z=0)=>p[n].r=[x,y,z],T=(n,x,y,z)=>p[n].t=[x,y,z];const a=t/lengths[clip]*2*pi,s=Math.sin(a),idle=clip==='idle',walk=clip==='walk',attack=clip==='attack',cast=clip==='cast',side=v===1?-1:1,wind=attack?pulse(t,0,[.28,.32,.25][v],[.34,.38,.31][v],.55):0,drive=attack?pulse(t,[.30,.36,.25][v],.55,[.67,.61,.72][v],[1.23,1.32,1.38][v]):0,charge=cast?pulse(t,0,.49,.59,.80):0,fire=cast?pulse(t,.53,.80,1.02,1.73):0,hit=['hit','knock'].includes(clip)?pulse(t,0,.12,.19,.95):0,jump=clip==='jump'?Math.sin(pi*clamp((t-.16)/.85)):0,fall=clip==='death'?smooth(t/.69):0,win=clip==='victory'?pulse(t,.05,.6,1.8,2.85):0,stun=clip==='stun'?Math.sin(a)*8:0;
-let sink=.005+.035*wind+.050*drive+.040*charge+.050*hit+.12*fall+(walk?.015*(1-Math.cos(2*a)):0),shift=(v===2?.055:.035)*drive-.043*wind;
+function pose(clip,t,v=0){let p=Object.fromEntries(joints.map(j=>[j.n,{r:[0,0,0],t:[0,0,0],w:0}]));const R=(n,x,y=0,z=0)=>p[n].r=[x,y,z],T=(n,x,y,z)=>p[n].t=[x,y,z];const a=t/lengths[clip]*2*pi,s=Math.sin(a),idle=clip==='idle',walk=clip==='walk',attack=clip==='attack',cast=clip==='cast',side=v===1?-1:1,wind=attack?pulse(t,0,[.28,.32,.25,.27][v],[.34,.38,.31,.33][v],.55):0,drive=attack?pulse(t,[.30,.36,.25,.29][v],.55,[.67,.61,.72,.74][v],[1.23,1.32,1.38,1.39][v]):0,charge=cast?pulse(t,0,.49,.59,.80):0,fire=cast?pulse(t,.53,.80,1.02,1.73):0,hit=['hit','knock'].includes(clip)?pulse(t,0,.12,.19,.95):0,jump=clip==='jump'?Math.sin(pi*clamp((t-.16)/.85)):0,fall=clip==='death'?smooth(t/.69):0,win=clip==='victory'?pulse(t,.05,.6,1.8,2.85):0,stun=clip==='stun'?Math.sin(a)*8:0;
+let sink=.005+.035*wind+.050*drive+.040*charge+.050*hit+.12*fall+(walk?.015*(1-Math.cos(2*a)):0),shift=(v===2?.055:v===3?.092:.035)*drive-.043*wind;
 T('Root',0,.43*jump,clip==='knock'?-.35*hit:0);T('Hips',0,-sink,shift);let twist=(v===2?5:side*(v===1?32:22))*wind-(v===2?3:side*(v===1?34:24))*drive+7*charge-9*fire+(idle?2*s:0);R('Body',-(v===2?12:7)*wind+(v===2?14:8)*drive-8*charge+12*fire-15*hit+50*fall+(idle?1.5*s:0),twist,-side*5*drive+18*fall+stun*.4);R('Head',-3*wind-5*fire+8*hit, -.8*twist, idle?1.5*s:0);R('Skirt',walk?1.6*Math.sin(2*a):1.2*drive,twist*.10,walk?1.4*Math.sin(a):0);for(let i=0;i<9;i++){let lag=i*.026,b=attack?pulse(t,.28+lag,.55+lag,.65+lag,1.18+lag):cast?pulse(t,.42+lag,.8+lag,1.1+lag,1.85+lag):0;R('Braid'+i,(i===0?7:0)+1.7*Math.sin(a-i*.52)+2.2*b,1.5*Math.sin(a-i*.42)+side*1.6*b,(i===0?9:0)+1.7*Math.sin(a-i*.57)+side*2.1*b)}
 for(let d of [-1,1]){let k=d<0?'L':'R',act=v===2||d===side,w=act?wind:wind*.22,b=act?drive:drive*.15;let pitch=-8+(walk?d*16*s:0)+(v===2?-24:v===1?11:35)*w-(v===2?78:v===1?65:91)*b-42*charge-84*fire-22*win-13*hit;
 R(k+'Arm',pitch,d*(8*w-(v===1?30:9)*b+6*charge),d*(16+(v===2?8:v===1?42:25)*w+(v===2?-8:v===1?28:4)*b+10*charge+4*fire+22*win));R(k+'Fore',-8-(v===2?66:v===1?55:39)*w-(v===2?24:7)*b-48*charge+4*fire-24*win,0,d*3*w);R(k+'Hand',-16*b+10*fire,d*(v===1?16:5)*b,d*(v===2?-7:6)*b);
-let step=walk?d*.10*s:0,lift=walk?.052*Math.max(0,d*Math.cos(a))**2:0,dy=.78-sink-lift,z=step-shift;let knee=Math.acos(clamp(Math.hypot(dy,z)/.78))*180/pi,hip=-Math.atan2(z,dy)*180/pi-knee;R(k+'Thigh',hip);R(k+'Shin',2*knee);R(k+'Foot',-hip-2*knee);R('Cape'+k,3+1.6*Math.sin(a+d*.5)+8*drive+12*fire+9*jump,d*3*fire,d*(4+4*fire));R('Train'+k,2.4*Math.sin(a-d*.4)+5*drive+3*fire,0,d*2*s)}R('Doll',3*s,0,3*Math.sin(a+.7));if(attack)attackPose(t,v,p);return p}
+let step=walk?d*.10*s:attack&&v===3&&d===1?.15*pulse(t,.10,.41,.81,1.38):0,lift=walk?.052*Math.max(0,d*Math.cos(a))**2:attack&&v===3&&d===1?.035*(pulse(t,.10,.23,.26,.41)+pulse(t,.81,.99,1.06,1.38)):0,dy=.78-sink-lift,z=step-shift;let knee=Math.acos(clamp(Math.hypot(dy,z)/.78))*180/pi,hip=-Math.atan2(z,dy)*180/pi-knee;R(k+'Thigh',hip);R(k+'Shin',2*knee);R(k+'Foot',-hip-2*knee);R('Cape'+k,3+1.6*Math.sin(a+d*.5)+8*drive+12*fire+9*jump,d*3*fire,d*(4+4*fire));R('Train'+k,2.4*Math.sin(a-d*.4)+5*drive+3*fire,0,d*2*s)}R('Doll',3*s,0,3*Math.sin(a+.7));if(attack)attackPose(t,v,p);return p}
 // deterministic FK, degrees XYZ, column-major matrices.
 const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], mul=(a,b)=>{let o=Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}, tr=(x,y,z)=>{let m=I();m[12]=x;m[13]=y;m[14]=z;return m}, rot=([x,y,z])=>{x*=pi/180;y*=pi/180;z*=pi/180;let a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);return mul(mul([1,0,0,0,0,a,b,0,0,-b,a,0,0,0,0,1],[c,0,-d,0,0,1,0,0,d,0,c,0,0,0,0,1]),[e,f,0,0,-f,e,0,0,0,0,1,0,0,0,0,1])};
 function point(m,p=[0,0,0]){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]}
 function fk(p){let w={};for(const j of joints){let q=p[j.n],m=mul(tr(...j.t.map((x,i)=>x+q.t[i])),rot(q.r));w[j.n]=j.p?mul(w[j.p],m):m}return w}
 const socket=(clip,t,v,k)=>point(fk(pose(clip,t,v))[k+'Palm']);
 
-// R6: articulated voxel apparition. All coordinates derive from fixed release sockets.
+// R7: articulated voxel apparition. All coordinates derive from fixed release sockets.
 // Transparent feather geometry is separate from the additive fire/embers profile.
 function phoenix(t,r,v,dist=2.7,small=false){
  if(t<.51||t>=qImpact+.105)return [];
@@ -128,17 +164,24 @@ function phoenix(t,r,v,dist=2.7,small=false){
 function effects(clip,t,r,v,dist=2.7,enabled=true,small=false){const commands=[],budget=small?26:48,power=1+.14*(r-1),valid=enabled&&dist<=4,target=[0,1.05,dist-.16],end=[0,1.05,Math.min(4,dist-.16)],W=fk(pose(clip,t,v));const G=(p,s,c,a,kind='glow')=>{if(a>.004&&commands.length<budget)commands.push({type:kind,p,s,c,a})},R=(p,s,c,a)=>{if(a>.004&&commands.length<budget)commands.push({type:'ribbon',p,s,c,a})},trail=(fn,n=20)=>seq(n,fn),start=(A,tt)=>A==='cast'||v===2?lerp(socket(A,tt,v,'L'),socket(A,tt,v,'R'),.5):socket(A,tt,v,v===1?'L':'R');
 function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+Math.cos(a)*age*1.1,p[1]+age*(.5+.11*(i%4))-age*age*.45,p[2]+Math.sin(a)*age*.85];G(q,.025*power,P.shine,fade)}}
 
- // R6: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
+ // R7: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
  if(clip==='attack'){
  const a=start('attack',release),activeHands=v===2?['L','R']:[v===1?'L':'R'];
- const arc=k=>{let p=lerp(a,end,k),h=Math.sin(pi*k);p[0]+=h*[.18,-.30,0][v];p[1]+=h*[.12,.28,.45][v];return p};
- const prep=pulse(t,.08,.28,.41,release+.015),muzzle=pulse(t,release-.025,release+.015,release+.045,release+.15);
- for(const k of activeHands){const p=point(W[k+'Palm']);G(p,.11*power,P.fire,prep*.73);G(p,.038*power,P.white,prep);
+ const arc=k=>{let p=lerp(a,end,k),h=Math.sin(pi*k);p[0]+=h*[.18,-.30,0,.37][v];p[1]+=h*[.12,.28,.45,.62][v];return p};
+ const prep=pulse(t,.06,.28,.41,release+.015),muzzle=pulse(t,release-.025,release+.015,release+.045,release+.19);
+ const shimmer=(p,f,size)=>{if(f<.012)return;for(let j=0;j<(small?2:3);j++){let phase=j*2.094;R(trail(u=>[p[0]+Math.sin(u*6+phase+t*18)*size*(.15+.28*u),p[1]+u*size*1.35,p[2]+Math.cos(u*6+phase+t*15)*size*.30],12),.018*power,'#e5a078',f*.27)}};
+ // Intermittent white-hot charge and cuff reflection, not an always-on aura.
+ const throb=.72+.28*Math.sin(t*35)**2;
+ for(const k of activeHands){const p=point(W[k+'Palm']);G(p,.16*power,P.deep,prep*.43);G(p,.105*power,P.fire,prep*throb);G(p,.044*power,P.white,prep);G(point(W[k+'Hand'],[0,-.005,0]),.080*power,P.shine,prep*.42);
  if(prep>.01)for(let j=0;j<2;j++)R(trail(u=>[p[0]+.10*Math.sin(7*u+t*15+j*pi)*(1-u),p[1]+.13*Math.cos(7*u+t*15+j*pi)*(1-u),p[2]-.15*(1-u)],14),.018*power,P.shine,prep*.75)}
+ if(v===2&&prep>.04){const l=point(W.LPalm),r=point(W.RPalm),mid=lerp(l,r,.5);
+ for(let j=0;j<2;j++)R(trail(u=>{let p=lerp(l,r,u);p[1]+=.065*Math.sin(pi*u)*Math.cos(t*22+j*pi);p[2]+=.085*Math.sin(pi*u)*Math.sin(t*22+j*pi);return p},16),.025*power,j?P.fire:P.white,prep*.85);
+ G(mid,.13*power,P.fire,prep*.68);G(mid,.044*power,P.white,prep*.90)}
+ if(v===3&&t>.27&&t<.77){let f=pulse(t,.27,.54,.60,.77);let p=trail(u=>socket('attack',Math.max(.25,Math.min(t,release+.12)-u*.24),v,'R'),14);R(p,.087*power,P.deep,f*.50);R(p,.035*power,P.shine,f*.9)}
  if(v===1&&t>.33&&t<.67){let f=pulse(t,.33,.51,.55,.67);const swipe=trail(u=>socket('attack',Math.max(.32,Math.min(t,release)-u*.19),v,'L'),16);R(swipe,.075*power,P.deep,f*.65);R(swipe,.028*power,P.shine,f*.9)}
- if(muzzle>.01){G(a,.22*power,P.fire,muzzle*.65);G(a,.068*power,P.white,muzzle);for(let j=0;j<3;j++){let angle=j*2.094;R(trail(u=>[a[0]+Math.cos(angle)*u*.10,a[1]+Math.sin(angle)*u*.10,a[2]-u*.23]),.035*power,P.fire,muzzle*.7)}}
+ if(muzzle>.01){G(a,.27*power,P.deep,muzzle*.45);G(a,.18*power,P.fire,muzzle*.82);G(a,.068*power,P.white,muzzle);shimmer(a,muzzle,.23*power);for(let j=0;j<3;j++){let angle=j*2.094;R(trail(u=>[a[0]+Math.cos(angle)*u*.10,a[1]+Math.sin(angle)*u*.10,a[2]-u*.23]),.035*power,P.fire,muzzle*.7)}}
  if(t>=release&&t<impact){
- const u=clamp((t-release)/(impact-release)),p=arc(u),length=v===0?.34:v===1?.26:.42;
+ const u=clamp((t-release)/(impact-release)),p=arc(u),length=[.34,.26,.42,.46][v];
  const path=trail(k=>arc(Math.max(0,u-k*length)),20);
  R(path,.12*power,P.deep,.64);R(path,.065*power,P.fire,.93);R(path,.020*power,P.white,.98);
  G(p,.13*power,P.fire,.85);G(p,.045*power,P.white,.97);
@@ -147,19 +190,25 @@ function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+M
  q[0]+=w*Math.cos(phase+k*5+t*22);q[1]+=w*Math.sin(phase+k*5+t*22)+k*.045;return q},16);
  R(tongue,(j===0?.036:.024)*power,j===0?P.shine:P.fire,.76)}
  if(v===1){const edge=trail(k=>[p[0]+(k-.5)*.24*power,p[1]+Math.sin(k*pi)*.10*power,p[2]-.11*Math.abs(k-.5)],16);R(edge,.035*power,P.shine,.9)}
- if(v===2)G(p,.18*power,P.deep,.34);
+ if(v===2){G(p,.18*power,P.deep,.34);for(let d of [-1,1])R(trail(k=>{let q=arc(Math.max(0,u-k*.36));q[0]+=d*.13*Math.sin(pi*k);q[1]+=.09*Math.sin(pi*k);return q},16),.039*power,P.shine,.80)}
+ if(v===3){for(let d of [-1,1])R(trail(k=>{let q=arc(Math.max(0,u-k*.42));q[0]+=d*.20*Math.sin(pi*k);q[1]+=.14*Math.sin(pi*k);q[2]-=.08*k;return q},16),.045*power,d===1?P.shine:P.fire,.83)}
+ shimmer(p,.65,.25*power);
+ if(u>.12){let ghost=arc(Math.max(0,u-.12));G(ghost,.16*power,P.deep,.22);}
  for(let j=0;j<(small?3:6);j++){let k=(j+.5)/(small?3:6),q=arc(Math.max(0,u-k*.27));q[0]+=.09*k*Math.sin(t*23+j*2.4);q[1]+=.14*k*(.5+.5*Math.cos(t*18+j));G(q,.018*power,P.shine,.7*(1-k))}
  }
  const age=t-impact;if(valid&&age>=0&&age<.46){let f=1-smooth(age/.46);G(target,.32*power*(.65+age),P.fire,.84*f);G(target,.09*power,P.white,Math.max(0,1-age/.14));sparks(target,age,f,small?5:9);
  for(let j=0;j<(small?4:7);j++){let angle=j*2.39996;R(trail(k=>[target[0]+Math.cos(angle)*age*1.6*k,target[1]+age*(1.2*k-.45*k*k),target[2]+Math.sin(angle)*age*k]),.026*power,P.shine,f*.85)}
- if(age>.08)G([target[0],target[1]+age*.55,target[2]],.14+age*.16,'#75605a',.20*f,'smoke');
+ // Open, irregular flame petals convey the shock wave without debug rings.
+ for(let j=0;j<(small?3:5);j++){let a=j*2.39996;R(trail(k=>[target[0]+Math.cos(a+.48*k)*age*2.2*k,target[1]+.06+age*(.28+1.25*Math.sin(pi*k)),target[2]+Math.sin(a+.48*k)*age*1.6*k],12),.038*power,P.fire,f*.72)}
+ shimmer(target,f,.25+age*.45);
+ if(age>.08){G([target[0],target[1]+age*.55,target[2]],.14+age*.16,'#75605a',.20*f,'smoke');if(!small)G([target[0]+age*.12,target[1]+age*.8,target[2]-.07],.10+age*.15,'#50423f',.16*f,'smoke')}
  }
  return commands;
  }
 
 if(clip==='attack'||clip==='cast'){let Q=clip==='cast',rel=Q?qRelease:release,imp=Q?qImpact:impact,prep=pulse(t,.04,Q?.50:.31,Q?.62:.40,rel),hands=Q||v===2?['L','R']:[v===1?'L':'R'];for(const k of hands){let p=point(W[k+'Palm']);G(p,.17*power,P.fire,prep*.73);G(p,.05*power,P.white,prep);if(prep>.01)for(let j=0;j<2;j++)R(trail(u=>[p[0]+.13*(1-u)*Math.cos(8*u+t*10+j*pi),p[1]+.15*(1-u)*Math.sin(8*u+t*10+j*pi),p[2]-.16*(1-u)]),.024,P.shine,prep*.86)}
 if(Q&&t>=.51&&t<rel){let a=start('cast',Math.min(t,rel)),f=smooth((t-.51)/.19);G([a[0],a[1]+.08,a[2]+.16],.22*power,P.fire,.46*f);for(let d of [-1,1])R(trail(k=>[a[0]+d*.22*k*f,a[1]+.15*Math.sin(k*pi)*f,a[2]+.16-.20*k]),.035,P.shine,.63*f)}
-if(t>=rel&&t<imp+(Q?.12:0)){let u=clamp((t-rel)/(imp-rel)),a=start(clip,rel),arc=k=>{let p=lerp(a,end,k),h=Math.sin(k*pi);p[0]+=h*(Q?0:[.18,-.30,0][v]);p[1]+=h*(Q?.12:[.12,.28,.45][v]);return p},mid=arc(u),fade=1-smooth((t-imp)/.12);let path=trail(k=>arc(Math.max(0,u-k*.65)));R(path,(Q?.16:.115)*power,P.deep,.54*fade);R(path,(Q?.079:.065)*power,P.fire,.76*fade);R(path,(Q?.022:.023)*power,P.white,.76*fade);G(mid,(Q?.16:.12)*power,P.fire,.54*fade);G(mid,(Q?.050:.047)*power,P.white,.82*fade);
+if(t>=rel&&t<imp+(Q?.12:0)){let u=clamp((t-rel)/(imp-rel)),a=start(clip,rel),arc=k=>{let p=lerp(a,end,k),h=Math.sin(k*pi);p[0]+=h*(Q?0:[.18,-.30,0,.37][v]);p[1]+=h*(Q?.12:[.12,.28,.45,.62][v]);return p},mid=arc(u),fade=1-smooth((t-imp)/.12);let path=trail(k=>arc(Math.max(0,u-k*.65)));R(path,(Q?.16:.115)*power,P.deep,.54*fade);R(path,(Q?.079:.065)*power,P.fire,.76*fade);R(path,(Q?.022:.023)*power,P.white,.76*fade);G(mid,(Q?.16:.12)*power,P.fire,.54*fade);G(mid,(Q?.050:.047)*power,P.white,.82*fade);
 if(Q){let span=.35+.13*r,flap=.53*Math.sin((t-.52)*24);
  for(let d of [-1,1]){let w=trail(k=>[mid[0]+d*span*(.25+.75*k),mid[1]+Math.sin(flap)*span*k-.10*k*k,mid[2]-.16-.55*k]);R(w,.072*power,P.deep,.48*fade);R(w,.027*power,P.shine,.74*fade)}
  for(let d of [-1,0,1])R(trail(k=>[mid[0]+d*.17*k+.036*Math.sin(k*7+t*16),mid[1]-.12*k+.07*Math.sin(k*5),mid[2]-.12-k*.70]),.046*power,d===0?P.shine:P.fire,.76*fade);
@@ -168,19 +217,19 @@ if(Q){let span=.35+.13*r,flap=.53*Math.sin((t-.52)*24);
 let age=t-imp;if(valid&&age>=0&&age<(Q?5:.42)){let f=1-smooth(age/.38);if(age<.38){G(target,(Q?.6:.28)*power,P.fire,f*.8);G(target,(Q?.19:.10)*power,P.white,f);sparks(target,age,f,small?5:10);if(Q){for(let d of [-1,1])R(trail(k=>[target[0]+d*.55*k*smooth(age/.20),target[1]+.16*Math.sin(pi*k)+age*.38,target[2]-.24*k]),.082*power,P.fire,f*.72)}for(let i=0;i<(small?3:5);i++){let a=i*2.39996;R(trail(k=>[target[0]+Math.cos(a)*age*1.0*k,target[1]+age*.68*k,target[2]+Math.sin(a)*age*.85*k]),.022*power,P.shine,f)}}if(Q){let fade=Math.min(1,(5-age)/.30);for(let i=0;i<(small?6:9);i++){let a=i*2.39996+age*.72,k=(age*.66+i*.17)%1;R(trail(u=>[target[0]+(.22-.16*u)*Math.cos(a+u*1.3),.15+u*(.65+k*.55),target[2]+(.20-.13*u)*Math.sin(a+u*1.3)]),(.058-.017*k)*power,i%3===0?P.shine:P.fire,fade*.67)}for(let i=0;i<(small?3:5);i++){let k=(age*.52+i*.23)%1;G([.13*Math.sin(i*2.4+age),.75+k*.86,target[2]-.03],.15+.09*k,'#71605a',.19*(1-k)*fade,'smoke')}G([0,.25,target[2]],.28*power,P.deep,.18*fade)}}}
 if(clip==='hit'){G(point(W.Body,[0,.25,.16]),.19,P.fire,pulse(t,0,.12,.18,.45)*.5)}return commands}
 function events(clip,r,dist,enabled){if(!enabled||dist>4)return[];return clip==='cast'?[{type:'damage',time:qImpact,amount:[600,800,1500][r-1]},{type:'burn',time:qImpact,end:qImpact+5}]:clip==='attack'?[{type:'damage',time:impact,amount:[50,90,162][r-1]}]:[]}
-return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R6-lab',deathEffect:'voxel_fracture_v1'}}})();
+return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R7-lab',deathEffect:'voxel_fracture_v1'}}})();
 
 const {joints,parts,baseEuler,lengths}=Vasilisa;
 const {wine,red,gold,fire:ember,white:ivory,shine:bright}=Vasilisa.palette;
 const C=x=>Math.max(0,Math.min(1,x)),pi=Math.PI,mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
-const data={name:'Василіса Прекрасна',no:37,price:3,role:'ranged',class:'Шаман / Чаклун',origin:'Царський двір',hp:[650,1170,2106],atk:[50,90,162],range:4,as:.85,move:1.75,mana:100,colors:[wine,red,gold,ember,ivory],q:'Удар Жар-птиці',qt:'Одна ціль: 600 / 800 / 1500 магічної шкоди; горіння 5 секунд.',p:'—',pt:'Окрема пасивна здібність не передбачена.',e2:'800 магічної шкоди.',e3:'1500 магічної шкоди.',notes:'R6 · три авторські ключові атаки, інерція коси/мантії, турбулентні вогняні шлейфи та воксельна Жар-птиця. QA preview. Поза Q числові характеристики попередні; burn DPS не затверджено.'};
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'0.6.0-r6',name:data.name,archetype:'Lina (Underlords)',deathEffect:'voxel_fracture_v1',skills:{q:{id:'laguna_blade',damage:[600,800,1500],burnSeconds:5,targetCount:1,damageType:'magic'}}}};
+const data={name:'Василіса Прекрасна',no:37,price:3,role:'ranged',class:'Шаман / Чаклун',origin:'Царський двір',hp:[650,1170,2106],atk:[50,90,162],range:4,as:.85,move:1.75,mana:100,colors:[wine,red,gold,ember,ivory],q:'Удар Жар-птиці',qt:'Одна ціль: 600 / 800 / 1500 магічної шкоди; горіння 5 секунд.',p:'—',pt:'Окрема пасивна здібність не передбачена.',e2:'800 магічної шкоди.',e3:'1500 магічної шкоди.',notes:'R7 · чотири авторські атаки (поштовх, розріз, подвійний каст, напівкрок), багатошаровий вогонь, теплове мерехтіння, царський крій і воксельна Жар-птиця. QA preview. Поза Q числові характеристики попередні; burn DPS не затверджено.'};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'0.7.0-r7',name:data.name,archetype:'Lina (Underlords)',deathEffect:'voxel_fracture_v1',skills:{q:{id:'laguna_blade',damage:[600,800,1500],burnSeconds:5,targetCount:1,damageType:'magic'}}}};
 const dist=()=>training.preset==='custom'?Math.max(1.3,training.distance):training.preset==='near'?1.65:training.preset==='far'?6.2:3.4;
-const variant=()=>((attackIndex||0)%3+3)%3,release=.55,impact=.91,qRelease=.80,qImpact=1.12;
+const variant=()=>(((attackIndex||0)-1)%4+4)%4,release=.55,impact=.91,qRelease=.80,qImpact=1.12;
 function pose(t,initial=false,A=clip){if(initial)A='idle';const p=Vasilisa.pose(A,t,variant());for(const [n,q] of Object.entries(p)){const i=viewer.jidx[n];if(i!==undefined){viewer.pose[i].r=q.r;viewer.pose[i].t=q.t;viewer.pose[i].w=q.w}}viewer._fk(0);}
 let cache=new Map(),cacheViewer=null;function socketAt(A,t,k){if(cacheViewer!==viewer){cache.clear();cacheViewer=viewer}const key=[star,variant(),dist(),A,t,k].join('/');if(cache.has(key))return cache.get(key).slice();let W=viewer.W,P=viewer.pose;try{viewer.W=[];viewer.pose=viewer._emptyPose();pose(t,false,A);let p=vfxPoint(viewer.W[viewer.jidx[k+'Palm']],0,0,0);if(cache.size>40)cache.clear();cache.set(key,p);return p.slice()}finally{viewer.W=W;viewer.pose=P}}
 const target=()=>[0,1.05,dist()-.16],valid=()=>training.enabled&&dist()<=data.range;
-function flight(t){let v=variant(),p=v===2?mix(socketAt('attack',release,'L'),socketAt('attack',release,'R'),.5):socketAt('attack',release,v===1?'L':'R'),end=[0,1.05,Math.min(data.range,dist()-.16)],u=C((t-release)/(impact-release)),arc=k=>{let q=mix(p,end,k),h=Math.sin(pi*k);q[0]+=h*[.18,-.30,0][v];q[1]+=h*[.12,.28,.45][v];return q};return {u,arc,p:arc(u),end}}
+function flight(t){let v=variant(),p=v===2?mix(socketAt('attack',release,'L'),socketAt('attack',release,'R'),.5):socketAt('attack',release,v===1?'L':'R'),end=[0,1.05,Math.min(data.range,dist()-.16)],u=C((t-release)/(impact-release)),arc=k=>{let q=mix(p,end,k),h=Math.sin(pi*k);q[0]+=h*[.18,-.30,0,.37][v];q[1]+=h*[.12,.28,.45,.62][v];return q};return {u,arc,p:arc(u),end}}
 function events(){if(!valid())return [];if(clip==='attack')return [{type:'damage',time:impact,amount:data.atk[star-1],target:0,point:target()}];if(clip==='cast')return [{type:'damage',time:qImpact,amount:[600,800,1500][star-1],target:0,point:target()},{type:'burn',time:qImpact,end:qImpact+5,target:0,point:target()}];return []}
 function paint(f){
  for(const cmd of Vasilisa.effects(f.clip,f.t,f.star,variant(),dist(),training.enabled,f.small)){
@@ -190,7 +239,7 @@ function paint(f){
 }
 window.forgeVfxV2.register(H,paint);window.forgeVfxV2.replace(H,paint);
 // Existing native procedural molten/sun shader variants, not a new uncompiled GLSL program.
-if(window.forgeSignatures){const old=window.forgeSignatures.paint;window.forgeSignatures.paint=function(f,commands,budget){if(f.id!==H)return old.call(this,f,commands,budget);for(const o of commands){if(!o.smoke)o.signature=f.clip==='cast'?10:1}}}
+if(window.forgeSignatures){const old=window.forgeSignatures.paint;window.forgeSignatures.paint=function(f,commands,budget){if(f.id!==H)return old.call(this,f,commands,budget);for(const o of commands){if(!o.smoke)o.signature=(f.clip==='cast'||o.col===Vasilisa.palette.white||o.col===Vasilisa.palette.shine)?10:1}}}
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H)return pose(0,true);return prevU.call(this,dt)};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
 const prevD=clipDuration;clipDuration=function(){return id===H?(lengths[clip]||lengths.idle):prevD()};const prevDist=trainingDistance;trainingDistance=function(){return id===H?dist():prevDist()};
@@ -200,6 +249,6 @@ const prevC=trainingContact;trainingContact=function(){if(id!==H)return prevC();
 const oldSync=syncTraining;syncTraining=function(){if(id!==H)return oldSync();const z=dist(),el=$('#trainingStatus');$('#dummyDistance').value=z;$('#dummyValue').textContent=z.toFixed(2)+' u';$('#dummyToggle').classList.toggle('active',training.enabled);$('#dummyToggle').setAttribute('aria-pressed',String(training.enabled));el.hidden=!training.enabled;let e=events(),b=e.find(e=>e.type==='burn');el.textContent=!valid()?'ПОЗА ДАЛЬНІСТЮ':b&&clock>=b.time&&clock<b.end?'ГОРІННЯ · '+(b.end-clock).toFixed(1)+' с':e[0]&&clock>=e[0].time?'ВЛУЧАННЯ · '+e[0].amount:'ЦІЛЬ · '+z.toFixed(1)+' u';el.style.color=bright;trainingContact()};
 const oldCam=forgeCamera;forgeCamera=function(dt){if(id===H){const rect=$('#viewport').getBoundingClientRect(),fight=training.enabled&&['attack','cast','hit'].includes(clip);viewer.target=[0,1.12,fight?Math.min(dist(),4)*.43:0];viewer.dist=(fight?7.2:4.7)*Math.max(1,1.04/(rect.width/Math.max(1,rect.height)))}return oldCam(dt)};
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();const el=document.querySelector('[data-id="vasilisa"] .avatar');if(el)el.textContent='ВП'};const opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.vasilisaQA={version:'R6',core:Vasilisa,model:MODELS[H],pose,events,flight,paint,duration:()=>lengths[clip]||lengths.idle,variant,phoenix:Vasilisa.phoenix,base:'437437050bb64f15445223bdbc8a0b2a804bc8c4',socketAt};
+window.vasilisaQA={version:'R7',core:Vasilisa,model:MODELS[H],pose,events,flight,paint,duration:()=>lengths[clip]||lengths.idle,variant,phoenix:Vasilisa.phoenix,base:'5f38a4caa58cd959b98eaae8c6fc9979e9ff2c21',socketAt};
 renderCatalog();if(typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
