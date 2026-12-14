@@ -1,10 +1,10 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Forge · Василиса R7</title><style>
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Forge · Василіса R8</title><style>
 :root{color-scheme:dark;--bg:#111119;--panel:#1a1922;--line:#39303b;--gold:#edc58b;--muted:#a19aa9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 0,#2b1d27,#111119 65%);font:14px system-ui;color:#eee8e2}header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);letter-spacing:.08em}header small{color:var(--muted);font-size:11px}header b{color:var(--gold);font-size:13px}main{max-width:1450px;margin:auto;padding:20px;display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.bar{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1{font-size:24px;margin:0;font-weight:650}h2{font-size:12px;color:var(--gold);letter-spacing:.13em;margin:0 0 12px}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:.16em;margin-bottom:5px}.muted{color:var(--muted);font-size:12px}.viewport{height:clamp(340px,56vh,620px);position:relative;background:radial-gradient(ellipse at 50% 42%,#3b2b32,#1d1b25 60%,#15141c);touch-action:none}canvas{position:absolute;width:100%;height:100%;inset:0}.labels{position:absolute;inset:auto 0 13px;display:flex;justify-content:space-around;pointer-events:none;color:var(--gold);font-size:13px;font-weight:600}.stageinfo{position:absolute;top:14px;left:14px;font:11px monospace;color:#c9afb2;pointer-events:none}.controls{padding:12px 14px;display:grid;gap:10px}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}button,select{background:#24232e;border:1px solid #49414c;color:#eee8e2;border-radius:8px;padding:8px 11px;font:12px system-ui;cursor:pointer}button.active{background:#493127;border-color:#bf8852;color:#ffe0ac}button:hover{border-color:var(--gold)}input[type=range]{accent-color:#e6ad68;flex:1;min-width:60px}.timeline{display:flex;align-items:center;gap:9px}.sidebar{padding:18px;display:flex;flex-direction:column;gap:20px}.sidebar section{border-bottom:1px solid var(--line);padding-bottom:15px}.sidebar section:last-child{border:0}.stat{display:flex;justify-content:space-between;margin:9px 0;color:#c4b9c3}.stat strong{color:#f2d3a7}.skill{font-weight:650;font-size:16px;color:#ffd9a1}.swatches{display:flex;gap:6px}.swatches span{width:24px;height:24px;border:1px solid #ffffff25;border-radius:5px}.note{font-size:12px;line-height:1.55;color:#b6aab6}.k{font:11px monospace;color:var(--gold)}@media(max-width:800px){main{grid-template-columns:1fr;padding:9px}header{padding:12px}h1{font-size:20px}.viewport{height:49vh;min-height:320px}.sidebar{gap:10px}.labels{font-size:10px}.bar{padding:10px}.controls{padding:9px}button{padding:7px 8px}}
-</style><header><div><b>CHEES / CHARACTER FORGE</b> <small> &nbsp; MODEL LAB · R7</small></div><small>LOCAL · WEBGL / CANVAS</small></header><main><div class="panel"><div class="bar"><div><div class="eyebrow">37 / ЦАРСЬКИЙ ДВІР</div><h1>Василиса Прекрасна</h1></div><div class="row" id="stars"><button data-r="0" class="active">Порівняння</button><button data-r="1">★1</button><button data-r="2">★2</button><button data-r="3">★3</button></div></div><div class="viewport" id="view"><canvas id="gl"></canvas><canvas id="fx"></canvas><div class="stageinfo" id="status"></div><div class="labels" id="labels"><span>★1 · Чарівниця</span><span>★2 · Вогняна спадкоємиця</span><span>★3 · Цариця Жар-птиці</span></div></div><div class="controls"><div class="row" id="views"><button data-a="0">Фронт</button><button data-a="1.5708">Профіль</button><button data-a="3.14159">Спина</button><button data-a="0.55" class="active">3/4</button><button id="spin">360°</button><button id="zoomout">−</button><button id="zoomin">+</button></div><div class="row" id="clips"></div><div class="row"><button id="variant">Атака 1 / 4</button><button id="dummy" class="active">Манекен</button><select id="range"><option value="1.65">Ближня</option><option value="2.7" selected>Середня</option><option value="6.2">Промах</option></select><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div class="timeline"><button id="play">Пауза</button><button id="restart">↻</button><input id="time" type="range" min="0" max="3.2" value="0" step=".01"><span class="k" id="clock">0.00</span></div></div></div><aside class="panel sidebar"><section><h2>Паспорт моделі</h2><div class="stat">Архетип <strong>Lina / Underlords</strong></div><div class="stat">Клас <strong>Чаклун</strong></div><div class="stat">Дальність <strong>4 u</strong></div><div class="stat">Суглоби <strong>34</strong></div><div class="stat">Геометрія <strong>Voxel / FK + IK</strong></div><div class="swatches" id="swatches"></div></section><section><h2>Q / Активна здібність</h2><div class="skill">Удар Жар-птиці</div><p class="note">Заряд між долонями → вогняне ядро з крилами → удар → горіння на цілі.</p><div class="stat">Магічна шкода <strong>600 / 800 / 1500</strong></div><div class="stat">Горіння <strong>5 с</strong></div><div class="stat">Пасивка <strong>—</strong></div><div id="event" class="k">ОЧІКУВАННЯ</div></section><section><h2>R7 / Арт-напрям</h2><div class="note">Обличчя — єдина воксельна сітка, без накладних очей і губ. Три різні силуети, стримане золото, шарнірна коса, окремі частини мантії. М'які VFX, шлейфи й іскри без бойових кубів.</div></section><section><h2>Технічний статус</h2><div class="note">Локальний самодостатній стенд WebGL / резервний Canvas 3D. Матеріали GLSL у WebGL, VFX — проєктований Canvas 2D шар. Не штатний рендер Three.js; не опубліковано в main.</div></section></aside></main><script>/* Vasilisa R7: deterministic procedural voxel model, articulated animation and FX.
+</style><header><div><b>CHEES / CHARACTER FORGE</b> <small> &nbsp; MODEL LAB · R8</small></div><small>LOCAL · WEBGL / CANVAS</small></header><main><div class="panel"><div class="bar"><div><div class="eyebrow">37 / ЦАРСЬКИЙ ДВІР</div><h1>Василіса Прекрасна</h1></div><div class="row" id="stars"><button data-r="0" class="active">Порівняння</button><button data-r="1">★1</button><button data-r="2">★2</button><button data-r="3">★3</button></div></div><div class="viewport" id="view"><canvas id="gl"></canvas><canvas id="fx"></canvas><div class="stageinfo" id="status"></div><div class="labels" id="labels"><span>★1 · Чарівниця</span><span>★2 · Вогняна спадкоємиця</span><span>★3 · Цариця Жар-птиці</span></div></div><div class="controls"><div class="row" id="views"><button data-a="0">Фронт</button><button data-a="1.5708">Профіль</button><button data-a="3.14159">Спина</button><button data-a="0.55" class="active">3/4</button><button id="spin">360°</button><button id="zoomout">−</button><button id="zoomin">+</button></div><div class="row" id="clips"></div><div class="row"><button id="variant">Атака 1 / 4</button><button id="dummy" class="active">Манекен</button><select id="range"><option value="1.65">Ближня</option><option value="2.7" selected>Середня</option><option value="6.2">Промах</option></select><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div class="timeline"><button id="play">Пауза</button><button id="restart">↻</button><input id="time" type="range" min="0" max="3.2" value="0" step=".01"><span class="k" id="clock">0.00</span></div></div></div><aside class="panel sidebar"><section><h2>Паспорт моделі</h2><div class="stat">Архетип <strong>Lina / Underlords</strong></div><div class="stat">Клас <strong>Чаклун</strong></div><div class="stat">Дальність <strong>4 u</strong></div><div class="stat">Суглоби <strong>34</strong></div><div class="stat">Геометрія <strong>Voxel / FK + IK</strong></div><div class="swatches" id="swatches"></div></section><section><h2>Q / Активна здібність</h2><div class="skill">Удар Жар-птиці</div><p class="note">Заряд між долонями → вогняне ядро з крилами → удар → горіння на цілі.</p><div class="stat">Магічна шкода <strong>600 / 800 / 1500</strong></div><div class="stat">Горіння <strong>5 с</strong></div><div class="stat">Пасивка <strong>—</strong></div><div id="event" class="k">ОЧІКУВАННЯ</div></section><section><h2>R8 / Арт-напрям</h2><div class="note">Обличчя — єдина воксельна сітка, без накладних очей і губ. Три різні силуети, стримане золото, шарнірна коса, окремі частини мантії. М'які VFX, шлейфи й іскри без бойових кубів.</div></section><section><h2>Технічний статус</h2><div class="note">Локальний самодостатній стенд WebGL / резервний Canvas 3D. Матеріали GLSL у WebGL, VFX — проєктований Canvas 2D шар. Не штатний рендер Three.js; не опубліковано в main.</div></section></aside></main><script>/* Vasilisa R8: deterministic procedural voxel model, articulated animation and FX.
    Standalone Model Lab source. Joint and part records follow Character Forge R2 schema. */
 const Vasilisa=(()=>{
 const pi=Math.PI, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)}, pulse=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c))),lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u), seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1),i));
-const palette={skin:'#edbb9a',shade:'#c98c71',light:'#ffcfab',hair:'#783725',copper:'#b96435',darkHair:'#4a241f',wine:'#511a29',red:'#a82c32',silk:'#d24939',ink:'#251b2c',gold:'#c59045',shine:'#f8d78a',fire:'#ff7625',white:'#fff2bd',deep:'#b62b12'};
+const palette={skin:'#edbb9a',shade:'#c98c71',light:'#ffcfab',hair:'#2b2023',copper:'#533331',darkHair:'#19161e',wine:'#671c2a',red:'#a72b39',silk:'#cd4145',ink:'#173b3e',gold:'#d49a3e',shine:'#ffdf87',cream:'#f2dfbe',creamShade:'#cfb48c',pearl:'#fff0d6',fire:'#ff7625',white:'#fff2bd',deep:'#b62b12'};
 const P=palette,joints=[],parts=[],baseEuler={};
 function J(n,p,t){joints.push({n,p,t,q:[0,0,0,1],br:[0,0,0]});baseEuler[n]=[0,0,0]}
 function B(j,c,s,col,st=[1,3],em=0,material='cloth'){parts.push({n:j+'_'+parts.length,j,c,s,col,st,em,material,form:'box'})}
@@ -19,20 +19,20 @@ function headShape(x,y,z){
  if(x<0||x>=17||y<0||y>=19||z<0||z>=17)return false;
  const X=(x-8)/8,Y=(y-9)/9,Z=(z-8)/8,ax=Math.abs(X);
  const jaw=.76+.24*smooth((y-1)/7),width=jaw*(.99-.065*Math.abs(Y));
- const facial=z>=12&&y>=4&&y<=12?.10*(1-ax)*Math.sin(pi*(y-3)/10):0;
+ const facial=z>=12&&y>=4&&y<=12?.13*(1-ax)*Math.sin(pi*(y-3)/10):0;
  return (X/width)**2+(Y*.99)**2+((Z-facial)/.94)**2<=1.055;
 }
 voxel('Head',hstep,ho,N,(x,y,z)=>{
  if(!headShape(x,y,z))return null;
  if([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>headShape(x+d[0],y+d[1],z+d[2])))return null;
  const front=!headShape(x,y,z+1),ax=Math.abs(x-8);
- const hair=(z<7&&y>3)||(y>=15&&z<14)||(y>=6&&ax>=6&&z<12)||(y>=14&&z>=10&&ax>=Math.max(1,5-(y-14)*2));
+ const hair=(z<7&&y>3)||(y>=15&&z<14)||(y>=5&&ax>=6&&z<13)||(y>=13&&z>=10&&((x<=7&&y>=13+Math.floor(x/3))||(x>=12&&y>=14)));
  let c=P.skin;
  if(hair)c=(x+2*y+z)%8===0?P.copper:(x+z)%6===0?P.darkHair:P.hair;
  else if(front){
-  if(y===10&&ax>=2&&ax<=5)c=ax===5?'#67392e':'#40242b';
-  if(y===9&&ax>=2&&ax<=4)c=ax===3?'#76512a':'#ffe6c8';
-  if((y===12&&ax>=2&&ax<=3)||(y===11&&ax>=4&&ax<=5))c='#542a25';
+  if(y===11&&ax>=2&&ax<=5)c=ax===5?'#67392e':'#302127';
+  if(y===10&&ax>=2&&ax<=5)c=ax===2?'#f7ddc6':ax===3?'#b16c32':ax===4?'#302127':'#7a423a';
+  if((y===13&&ax>=2&&ax<=4)||(y===12&&ax===5))c='#542a25';
   if(y===8&&ax===0)c=P.light;
   if(y===7&&ax===0)c='#e3a281';
   if(y===7&&ax>=4&&ax<=5)c='#df9a85';
@@ -42,42 +42,85 @@ voxel('Head',hstep,ho,N,(x,y,z)=>{
  }else if(ax>5)c='#dda98c';
  return[c,0,hair?'hair':'skin'];
 });
-// Narrow fitted bodice and continuous skirt. Gold embroidery is flush on surface.
-for(let r=1;r<=3;r++){const st=[r,r],main=[P.wine,P.red,P.ink][r-1],panel=[P.red,P.wine,P.red][r-1];for(let i=0;i<13;i++){let u=i/12,y=.025+.040*i,rx=.144+.056*Math.sin(pi*u*.85),rz=.116+.031*Math.sin(pi*u);section('Body',y,rx,rz,.040,f=>Math.abs(Math.abs(f)-.46)<.075?(r===1?P.gold:P.shine):Math.abs(f)>.63?panel:main,st);}
-let L=[.60,.70,.77][r-1],n=[15,18,20][r-1];for(let i=0;i<n;i++){let u=(i+.5)/n,y=-L*u,rx=.168+(.09+r*.051)*u**1.05,rz=.145+(.105+r*.024)*u,h=L/n;section('Skirt',y,rx,rz,h,f=>i===n-1?P.gold:Math.abs(Math.abs(f)-.30)<.075?P.gold:r>1&&i%4===2&&Math.abs(Math.abs(f)-.61)<.078?P.shine:Math.abs(f)<.21||Math.abs(f)>.72?panel:main,st)}
-// Raised textile central placket follows the underlying fitted silhouette; gold is sewn into it.
-for(let i=0;i<10;i++){let u=(i+1)/12,y=.025+.040*(i+1),rz=.116+.031*Math.sin(pi*u);
- B('Body',[0,y,rz+.007],[.080,.040,.018],r===3?P.wine:panel,st);
- if(i%2===0){B('Body',[0,y,rz+.019],[.026,.018,.009],P.shine,st,0,'metal');for(let d of [-1,1])B('Body',[d*.031,y-.012,rz+.018],[.012,.013,.008],P.gold,st,0,'metal')}}
-for(let i=0;i<n;i++){let u=(i+.5)/n,y=-L*u,rz=.145+(.105+r*.024)*u,w=.085+.090*u;
- B('Skirt',[0,y,rz+.009],[w,L/n,.024],r===1?P.red:r===2?P.wine:P.red,st);
- for(let d of [-1,1])B('Skirt',[d*w*.45,y,rz+.022],[.010,L/n,.009],P.gold,st,0,'metal');
- if(i%3===1&&i>1){B('Skirt',[0,y,rz+.024],[.025+.015*u,.019,.012],P.shine,st,0,'metal');for(let d of [-1,1])B('Skirt',[d*.020,y-.012,rz+.024],[.014,.013,.012],P.gold,st,0,'metal')}}
-section('Body',.056,.172,.143,.050,P.gold,st,'metal');emblem('Body',0,.055,.143,.060,st);emblem('Body',0,.38,.144,.053,st);
-// distinct silhouettes: headband / circlet / high fan diadem.
-for(let i=-6;i<=6;i++){let u=i/6,x=u*.205,z=.197*Math.sqrt(1-.7*u*u),y=.438-.020*Math.abs(u);B('Head',[x,y,z],[.033,.031,.027],r===1?P.wine:P.gold,st,0,'metal');if(r>1&&i%2===0){let h=(r===2?.06:.17)*(1-.65*Math.abs(u));for(let k=0;k<Math.ceil(h/.025);k++)B('Head',[x,y+.025+k*.025,z-.012*k],[.032*(1-.45*k/Math.max(1,h/.025)),.026,.028],k%2?P.gold:P.shine,st,0,'metal');if(i===0)emblem('Head',0,y+.045,z+.02,.05,st)}}}
+// R8: palette-first dress, gold floral embroidery embedded into the textile.
+const motif=['000040000','000444000','000454000','020040020','022040220','002242200','000444000','000040000','020040020','022040220','002242200','000040000','000040000'];
+const flower=(x,y)=>(motif[y]||'')[x]||'0';
+function woven(j,y,rx,rz,h,n,col,face,st){for(let i=0;i<n;i++){
+ let f=(i+.5)*2/n-1,x=rx*f,w=2*rx/n,d=rz*Math.sqrt(Math.max(.04,1-f*f)),t=Math.min(.012,d*.4);
+ let c=col(f,i),cf=face(f,i,1)||c,cb=face(f,i,-1)||c,df=cf!==c?t:0,db=cb!==c?t:0;
+ // Do not allocate a separate surface if its pigment matches the structural textile.
+ B(j,[x,y,(db-df)/2],[w,h,2*d-df-db],c,st);
+ if(df)B(j,[x,y,d-df/2],[w,h,df],cf,st);
+ if(db)B(j,[x,y,-d+db/2],[w,h,db],cb,st);
+}}
+for(let r=1;r<=3;r++){const st=[r,r],main=r===1?P.red:P.wine,panel=r===1?P.wine:P.red;
+ for(let i=0;i<13;i++){let u=i/12,y=.025+.040*i,rx=.145+.053*Math.sin(pi*u*.85),rz=.116+.031*Math.sin(pi*u);woven('Body',y,rx,rz,.040,13,f=>Math.abs(f)>.68?panel:main,(f,k,side)=>{const a=Math.abs(f);if(i===0)return P.gold;if(a>.30&&a<.47&&i>2&&i%3!==0)return P.gold;return null},st)}
+ let L=[.69,.75,.80][r-1],n=[20,22,24][r-1];
+ for(let i=0;i<n;i++){let u=(i+.5)/n,y=-L*u,rx=.158+[.142,.218,.281][r-1]*u**1.18,rz=.137+[.130,.155,.184][r-1]*u;
+  woven('Skirt',y,rx,rz,L/n,21,f=>Math.abs(f)>.78?P.wine:main,(f,k,side)=>{
+   const a=Math.abs(f),front=side===1,inner=front&&r>1&&a<.24;
+   if(i>=n-2)return i===n-1?(k%3===0?P.shine:P.gold):P.gold;
+   if(front&&r>1&&a>=.24&&a<.34)return P.shine;
+   if(inner){let x=Math.round((f+.24)/.48*8),yy=Math.floor(i/n*13);return flower(x,yy)!=='0'?P.gold:P.ink}
+   if(r===1&&i<n*.30)return null;
+   let xx=Math.round((a-(front?.55:.49))*19+4),yy=Math.min(12,Math.floor(i/n*13)),m=flower(xx,yy);
+   if(m==='4')return P.gold;if(m==='5')return P.silk;if(m==='2')return i%3===0?P.shine:P.gold;
+   if(a>.86&&a<.96&&r>1)return P.gold;return a>.70?P.wine:(r>1?P.red:main);
+  },st);
+ }
+ section('Body',.056,.174,.144,.055,P.gold,st,'metal');emblem('Body',0,.055,.15,.073,st);
+ for(let d of [-1,1])for(let i=0;i<4;i++){let x=d*(.061+i*.029),y=.055,z=.142*Math.sqrt(1-(x/.18)**2)+.008;B('Body',[x,y,z],[.019,.024,.016],i%2?P.shine:P.wine,st,0,'metal')}
+ for(let row=0;row<r;row++)for(let i=-5;i<=5;i++){let u=i/5,x=u*(.115+row*.014),y=.425-row*.038+.044*u*u,z=.148*Math.sqrt(1-.48*u*u)+.007;B('Body',[x,y,z],[.022,.022,.021],i%2?P.gold:P.shine,st,0,'metal')}
+ // Headband and distinct stepped fan-shaped crowns with ruby enamel.
+ for(let i=-7;i<=7;i++){let u=i/7,x=u*.205,z=.197*Math.sqrt(1-.68*u*u),y=.423-.025*Math.abs(u);
+  B('Head',[x,y,z],[.029,.041,.028],P.wine,st);
+  B('Head',[x,y+.018,z+.005],[.029,.013,.024],P.gold,st,0,'metal');
+  if(i%2===0)B('Head',[x,y-.003,z+.017],[.015,.014,.010],P.shine,st,0,'metal');
+ }
+ if(r>1){let height=r===2?7:10,step=.027;
+  for(let yy=0;yy<height;yy++)for(let xx=-7;xx<=7;xx++){let a=Math.abs(xx),top=Math.round((height-1)*(1-.72*a/7)+.75*Math.cos(a*1.6));if(yy>top)continue;
+   let edge=yy===top||yy===0||a===7||yy===top-1&&a%2===0,diamond=Math.abs(a-3)+Math.abs(yy-3),c=edge?P.shine:diamond===2?P.gold:diamond<2?P.red:yy%2===0?P.wine:P.gold;
+   if(!edge&&a>1&&yy>1&&diamond===3)continue;
+   let u=xx/7,z=.194*Math.sqrt(1-.70*u*u)-.007*yy;
+   B('Head',[xx*step,.45+yy*step,z],[step,step,.031],c,st,0,edge||c===P.gold?'metal':'cloth');
+  }
+  emblem('Head',0,.45+(height-3)*step,.205-(height-3)*.007,.082,st);
+  for(let d of [-1,1])for(let k=0;k<(r===2?2:3);k++){let x=d*(.194-k*.031),z=.141+k*.018,len=3-k;
+   for(let j=0;j<len;j++)B('Head',[x,.392-j*.029,z],[.016,.025,.016],P.gold,st,0,'metal');
+   B('Head',[x,.392-len*.029,z],[.027,.030,.025],P.pearl,st,0,'gem');
+  }
+ }
+}
+for(let d of [-1,1]){B('Head',[d*.185,.247,.017],[.038,.075,.047],P.skin,[1,3],0,'skin');B('Head',[d*.189,.206,.038],[.043,.056,.031],P.gold,[1,3],0,'metal');B('Head',[d*.189,.206,.057],[.023,.031,.011],P.red,[1,3],0,'gem');B('Head',[d*.189,.167,.043],[.022,.023,.022],P.pearl,[2,3],0,'gem')}
 B('Body',[0,.528,0],[.126,.15,.128],P.skin,[1,3],0,'skin');
 // Three-strand sculpted braid. The anchor stays inside the rear hair cap;
 // chain routes behind the shoulder and cape, not through the face or chest.
-for(let i=0;i<9;i++){let n='Braid'+i;J(n,i?'Braid'+(i-1):'Head',i?[i<3?.014:0,-.072,i<4?-.036:-.012]:[.129,.151,-.155]);let w=.086-.005*i;
- B(n,[0,-.034,0],[w*.77,.074,w*.75],P.darkHair,[1,3],0,'hair');
- for(let k=0;k<3;k++){let a=k*2*pi/3+i*1.17;let x=Math.cos(a)*w*.22,z=Math.sin(a)*w*.22;B(n,[x,-.018,z],[w*.53,.043,w*.57],k===0?P.copper:P.hair,[1,3],0,'hair');B(n,[x*.88,-.050,z*.88],[w*.53,.039,w*.55],k===1?P.copper:P.hair,[1,3],0,'hair')}
- if(i===7)B(n,[0,-.057,0],[w*.94,.020,w*.91],P.gold,[1,3],0,'metal');
+for(let i=0;i<9;i++){let n='Braid'+i;J(n,i?'Braid'+(i-1):'Head',i?[i<4?.026:0,-.077,i<4?-.036:-.012]:[.126,.193,-.170]);let w=.124-.006*i;
+ B(n,[0,-.034,0],[w*.73,.079,w*.70],P.darkHair,[1,3],0,'hair');
+ for(let k=0;k<3;k++){let a=k*2*pi/3+i*1.17;let x=Math.cos(a)*w*.28,z=Math.sin(a)*w*.28;B(n,[x,-.018,z],[w*.53,.043,w*.57],k===0?P.copper:P.hair,[1,3],0,'hair');B(n,[x*.88,-.050,z*.88],[w*.53,.039,w*.55],k===1?P.copper:P.hair,[1,3],0,'hair')}
+ if([2,5,7].includes(i))B(n,[0,-.057,0],[w*1.03,.026,w*1.02],P.gold,[1,3],0,'metal');
+ if([2,5,8].includes(i))for(let d of [-1,1])for(let k=0;k<4;k++)B(n,[d*(w*.42+k*.014),-.07-k*.028,-.016-k*.013],[.033,.036,.025],k%2?P.red:P.silk,[1,3]);
  if(i===8)B(n,[0,-.064,-.003],[w*.56,.032,w*.51],P.copper,[1,3],0,'hair');
 }
-for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.237,.439,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);for(let i=0;i<7;i++){let u=(i+.5)/7;section(k+'Arm',-.244*u,.076+.015*Math.sin(pi*u)-.015*u,.078+.014*Math.sin(pi*u)-.013*u,.244/7,i===0?P.silk:P.red,[1,3]);section(k+'Fore',-.226*u,.059+.008*Math.sin(pi*u)-.012*u,.060+.008*Math.sin(pi*u)-.010*u,.226/7,i===5?P.shine:i===6?P.gold:i===2?P.red:P.wine,[1,3],i>4?'metal':'cloth')}
+for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.237,.439,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);for(let i=0;i<7;i++){let u=(i+.5)/7;section(k+'Arm',-.244*u,.076+.015*Math.sin(pi*u)-.015*u,.078+.014*Math.sin(pi*u)-.013*u,.244/7,i===0?P.silk:i===2?P.gold:i<3?P.red:P.cream,[1,3]);section(k+'Fore',-.226*u,.052+.044*u**1.7,.056+.039*u**1.7,.226/7,f=>i===6?P.gold:i===5?P.shine:Math.abs(f)>.70?P.creamShade:P.cream,[1,3],'cloth')}
 for(let j=0;j<3;j++){let y=-.015-j*.030;B(k+'Arm',[0,y,.077],[.042-j*.006,.018,.012],j===1?P.shine:P.gold,[1,3],0,'metal')}
 B(k+'Hand',[0,-.035,0],[.085,.087,.074],P.skin,[1,3],0,'skin');B(k+'Hand',[-d*.038,-.049,.022],[.026,.052,.044],P.shade,[1,3],0,'skin');for(let i=0;i<3;i++)B(k+'Hand',[(i-1)*.025,-.087,.012],[.023,.030,.048],P.skin,[1,3],0,'skin');
 for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<4;i++){let u=i/3;B(k+'Arm',[d*(.023+.010*u),-.020-.024*i,0],[.128-.012*i,.025,.136-.013*i],i===0?P.shine:P.gold,st,0,'metal')}if(r===3)B(k+'Arm',[d*.038,.006,-.009],[.112,.031,.128],P.red,st)}
 J(k+'Thigh','Hips',[d*.106,0,0]);J(k+'Shin',k+'Thigh',[0,-.39,0]);J(k+'Foot',k+'Shin',[0,-.39,0]);// Hidden leg geometry is not drawn through the closed skirt. Rig remains intact for FK/IK.
-B(k+'Shin',[0,-.304,0],[.117,.174,.119],P.ink,[1,1]);B(k+'Shin',[0,-.349,0],[.115,.084,.118],P.wine,[2,2]);B(k+'Foot',[0,-.075,.046],[.148,.11,.217],P.ink);B(k+'Foot',[0,-.024,.048],[.146,.035,.205],P.gold,[1,3],0,'metal');
-J('Cape'+k,'Body',[d*.141,.43,-.184]);J('Train'+k,'Cape'+k,[d*.11,-.50,-.145]);for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<12;i++){let u=(i+.5)/12,y=-.50*u,z=-.025-.12*u*u,x=d*(.02+.09*u);B('Cape'+k,[x,y,z],[.20+.12*u,.50/12,.035],r===2?P.wine:P.red,st);B('Cape'+k,[x+d*(.10+.06*u),y,z],[.017,.50/12,.041],P.gold,st,0,'metal')}
-if(r===3)for(let i=0;i<10;i++){let u=(i+.5)/10,x=d*(.01+.10*u),y=-.39*u,z=-.14*u-.04*u*u;B('Train'+k,[x,y,z],[.32+.045*u,.039,.037],P.wine,st);B('Train'+k,[x+d*(.16+.023*u),y,z],[.019,.039,.041],P.gold,st,0,'metal');if(i%3===0)B('Train'+k,[x,y,z-.022],[.045,.022,.014],P.fire,st,.27,'gem')}}}
+B(k+'Shin',[0,-.304,0],[.117,.174,.119],P.ink,[1,1]);B(k+'Shin',[0,-.349,0],[.115,.084,.118],P.wine,[2,2]);B(k+'Foot',[0,-.075,.046],[.148,.11,.217],P.red);B(k+'Foot',[0,-.024,.048],[.146,.035,.205],P.gold,[1,3],0,'metal');
+J('Cape'+k,'Body',[d*.141,.43,-.184]);J('Train'+k,'Cape'+k,[d*.11,-.50,-.145]);for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<14;i++){let u=(i+.5)/14,y=-.50*u,z=-.025-.15*u*u,x=d*(.016+.10*u),wide=.17+.16*u;
+ for(let j=0;j<7;j++){let f=(j+.5)/7-.5,xx=x+wide*f,c=j===0||j===6?P.gold:flower(Math.round(j*8/6),Math.floor(i*13/14))!=='0'?P.shine:r===2?P.wine:P.red;B('Cape'+k,[xx,y,z-.025*Math.cos(f*pi)],[wide/7,.50/14,.036],c,st);}
+ }
+ if(r===3)for(let i=0;i<11;i++){let u=(i+.5)/11,y=-.38*u,x=d*(.03+.16*u),z=-.14*u-.06*u*u,wide=.24+.13*u;
+  for(let j=0;j<7;j++){let f=(j+.5)/7-.5,c=j===0||j===6?P.gold:flower(Math.round(j*8/6),Math.floor(i*13/11))!=='0'?P.shine:P.wine;B('Train'+k,[x+wide*f,y,z],[wide/7,.38/11,.035],c,st)}
+  if(i>3)for(let j=0;j<3;j++){let q=j/2,xx=x+d*(.05+.09*q),zz=z-.037-.034*q;B('Train'+k,[xx,y+.009*q,zz],[.073-.012*q,.030,.055],j===2?P.shine:j===1?P.gold:P.silk,st,j===2?.06:0,'metal')}
+ }
+}}
 J('Doll','Hips',[-.225,-.065,.105]);B('Doll',[0,-.025,0],[.074,.085,.057],P.white,[1,1]);B('Doll',[0,.038,0],[.051,.051,.049],P.skin,[1,1],0,'skin');B('Doll',[0,.069,0],[.058,.026,.053],P.wine,[1,1]);
 const lengths={idle:3.2,walk:1.04,attack:1.45,cast:6.25,hit:1.05,stun:1.5,knock:1.1,jump:1.2,victory:2.9,death:2};
 const release=.55,impact=.91,qRelease=.80,qImpact=1.12;
 
-// R7 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
+// R8 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
 const rest=[-8,0,16,-8,0,-8,0,-16,-8,0];
 const attackFrames=[
  [[0,0,0,0,...rest],[.19,-8,17,-4,20,0,37,-68,12,-32,0,-27,-38,0],[.34,-10,23,-7,37,0,42,-92,18,-46,0,-34,-55,0],[.55,9,-7,3,-83,-5,9,-13,-18,-29,0,-32,-52,0],[.72,12,-10,4,-93,-8,15,-9,-24,-23,0,-28,-41,0],[1.01,2,-3,1,-35,-1,22,-37,6,-14,0,-22,-23,0],[1.45,0,0,0,...rest]],
@@ -110,7 +153,7 @@ function point(m,p=[0,0,0]){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0
 function fk(p){let w={};for(const j of joints){let q=p[j.n],m=mul(tr(...j.t.map((x,i)=>x+q.t[i])),rot(q.r));w[j.n]=j.p?mul(w[j.p],m):m}return w}
 const socket=(clip,t,v,k)=>point(fk(pose(clip,t,v))[k+'Palm']);
 
-// R7: articulated voxel apparition. All coordinates derive from fixed release sockets.
+// R8: articulated voxel apparition. All coordinates derive from fixed release sockets.
 // Transparent feather geometry is separate from the additive fire/embers profile.
 function phoenix(t,r,v,dist=2.7,small=false){
  if(t<.51||t>=qImpact+.105)return [];
@@ -162,7 +205,7 @@ function phoenix(t,r,v,dist=2.7,small=false){
 function effects(clip,t,r,v,dist=2.7,enabled=true,small=false){const commands=[],budget=small?26:48,power=1+.14*(r-1),valid=enabled&&dist<=4,target=[0,1.05,dist-.16],end=[0,1.05,Math.min(4,dist-.16)],W=fk(pose(clip,t,v));const G=(p,s,c,a,kind='glow')=>{if(a>.004&&commands.length<budget)commands.push({type:kind,p,s,c,a})},R=(p,s,c,a)=>{if(a>.004&&commands.length<budget)commands.push({type:'ribbon',p,s,c,a})},trail=(fn,n=20)=>seq(n,fn),start=(A,tt)=>A==='cast'||v===2?lerp(socket(A,tt,v,'L'),socket(A,tt,v,'R'),.5):socket(A,tt,v,v===1?'L':'R');
 function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+Math.cos(a)*age*1.1,p[1]+age*(.5+.11*(i%4))-age*age*.45,p[2]+Math.sin(a)*age*.85];G(q,.025*power,P.shine,fade)}}
 
- // R7: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
+ // R8: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
  if(clip==='attack'){
  const a=start('attack',release),activeHands=v===2?['L','R']:[v===1?'L':'R'];
  const arc=k=>{let p=lerp(a,end,k),h=Math.sin(pi*k);p[0]+=h*[.18,-.30,0,.37][v];p[1]+=h*[.12,.28,.45,.62][v];return p};
@@ -187,7 +230,7 @@ function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+M
  const tongue=trail(k=>{let q=arc(Math.max(0,u-k*length)),w=Math.sin(pi*k)*(.04+.09*k)*(v===1?1.5:1);
  q[0]+=w*Math.cos(phase+k*5+t*22);q[1]+=w*Math.sin(phase+k*5+t*22)+k*.045;return q},16);
  R(tongue,(j===0?.036:.024)*power,j===0?P.shine:P.fire,.76)}
- if(v===1){const edge=trail(k=>[p[0]+(k-.5)*.24*power,p[1]+Math.sin(k*pi)*.10*power,p[2]-.11*Math.abs(k-.5)],16);R(edge,.035*power,P.shine,.9)}
+ if(v===1){for(let d of [-1,1]){const wing=trail(k=>[p[0]+d*(.035+.19*k)*power,p[1]+Math.sin(k*pi)*.115*power+.035*k*Math.sin(t*35),p[2]-.16*k-.05*k*k],16);R(wing,.055*power,P.deep,.72);R(wing,.025*power,P.shine,.91)}}
  if(v===2){G(p,.18*power,P.deep,.34);for(let d of [-1,1])R(trail(k=>{let q=arc(Math.max(0,u-k*.36));q[0]+=d*.13*Math.sin(pi*k);q[1]+=.09*Math.sin(pi*k);return q},16),.039*power,P.shine,.80)}
  if(v===3){for(let d of [-1,1])R(trail(k=>{let q=arc(Math.max(0,u-k*.42));q[0]+=d*.20*Math.sin(pi*k);q[1]+=.14*Math.sin(pi*k);q[2]-=.08*k;return q},16),.045*power,d===1?P.shine:P.fire,.83)}
  shimmer(p,.65,.25*power);
@@ -215,7 +258,7 @@ if(Q){let span=.35+.13*r,flap=.53*Math.sin((t-.52)*24);
 let age=t-imp;if(valid&&age>=0&&age<(Q?5:.42)){let f=1-smooth(age/.38);if(age<.38){G(target,(Q?.6:.28)*power,P.fire,f*.8);G(target,(Q?.19:.10)*power,P.white,f);sparks(target,age,f,small?5:10);if(Q){for(let d of [-1,1])R(trail(k=>[target[0]+d*.55*k*smooth(age/.20),target[1]+.16*Math.sin(pi*k)+age*.38,target[2]-.24*k]),.082*power,P.fire,f*.72)}for(let i=0;i<(small?3:5);i++){let a=i*2.39996;R(trail(k=>[target[0]+Math.cos(a)*age*1.0*k,target[1]+age*.68*k,target[2]+Math.sin(a)*age*.85*k]),.022*power,P.shine,f)}}if(Q){let fade=Math.min(1,(5-age)/.30);for(let i=0;i<(small?6:9);i++){let a=i*2.39996+age*.72,k=(age*.66+i*.17)%1;R(trail(u=>[target[0]+(.22-.16*u)*Math.cos(a+u*1.3),.15+u*(.65+k*.55),target[2]+(.20-.13*u)*Math.sin(a+u*1.3)]),(.058-.017*k)*power,i%3===0?P.shine:P.fire,fade*.67)}for(let i=0;i<(small?3:5);i++){let k=(age*.52+i*.23)%1;G([.13*Math.sin(i*2.4+age),.75+k*.86,target[2]-.03],.15+.09*k,'#71605a',.19*(1-k)*fade,'smoke')}G([0,.25,target[2]],.28*power,P.deep,.18*fade)}}}
 if(clip==='hit'){G(point(W.Body,[0,.25,.16]),.19,P.fire,pulse(t,0,.12,.18,.45)*.5)}return commands}
 function events(clip,r,dist,enabled){if(!enabled||dist>4)return[];return clip==='cast'?[{type:'damage',time:qImpact,amount:[600,800,1500][r-1]},{type:'burn',time:qImpact,end:qImpact+5}]:clip==='attack'?[{type:'damage',time:impact,amount:[50,90,162][r-1]}]:[]}
-return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R7-lab',deathEffect:'voxel_fracture_v1'}}})();
+return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R8-lab',deathEffect:'voxel_fracture_v1'}}})();
 if(typeof module!=='undefined')module.exports=Vasilisa;
 </script><script>
 (()=>{'use strict';const V=Vasilisa,$=s=>document.querySelector(s),native=$('#gl').getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true}),fx=$('#fx').getContext('2d'),cpu=!native,ctx=cpu?$('#gl').getContext('2d'):null;let pending=[],eyePos=[0,0,5];const gl=native||new Proxy({canvas:$('#gl')},{get:(o,k)=>k in o?o[k]:()=>true});const pi=Math.PI;
