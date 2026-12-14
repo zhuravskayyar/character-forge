@@ -10,7 +10,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
 | hare · Зайчик | R V5 | R V5 | L ★3 Mana Break | R Shukuchi transit | D | Chest-origin braid, transit contact, no blade or paw gun; visual QA pending |
-| molfar · Мольфар | R3 | R3 | L | R fate knot | D | registered isolated VFX, bright projectile head and trail, 6/8/10 animated wards, 8 s lifetime; registry + math QA only |
+| molfar · Мольфар | R4 | R4 | L | R fate knot | D | independent native and Canvas projectile cores, compact dummy, side camera; math/registry QA only |
 | frog · Жабка | R | R | P | R mana | D | Mana reward distinct from projectile impact |
 | crayfish · Рак-неборак | R | R V5 | P | R poison | D | 3.5 s mark, toxic death burst, ground rupture |
 | goats · Семеро козенят | R | R V5 | P | R live brothers | D | Summon/death change reflected on leader; no guide rings |
@@ -112,3 +112,7 @@ Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live s
 - Q: 6/8/10 живих дерев’яних зміїв, 8 с життя кожного від появи, 9 пострілів за життя при доступній цілі, інтервал .84 с, .26 с згасання. Кліп 10.1 с включає підготовку й поетапну появу; індикатор кількості живих вардів і часу до зникнення останнього. Це попередні параметри стенда, не баланс гри. Збережено R2 IK, хват, геометрію й шейдери.
 - Повний JS parse; математичний стенд 120 Гц: 12327 кадрів, 12387 перевірок суглобів/хвату, 60 змішувань, 29112 перевірок вардів, 569664 перевірки геометрії. Додано 576 перевірок через справжню forgeVfxV2.sample, а не прямий виклик paint: ядро й шлейф кожної автоатаки/пострілу варда, desktop/mobile. Бюджет 26/26 mobile, 36/48 desktop загалом; через registry у контрольних точках 26/26 та 34/48. Життєвий цикл, таймінги, промахи пройшли.
 - Не виконано: фактичний WebGL-огляд і штатні browser/Playwright тести; FPS не виміряно. Експорт/гра не змінені. Візуальна якість ще не підтверджена.
+
+### Мольфар R4 — QA pending
+- R4: після повторного повідомлення про невидимі атаки додано незалежне видиме ядро снаряда (Three.js інстансовані сферичні mesh, Canvas/WebGL1 окремий projected overlay) поверх відновлених VFX R3. Компактний манекен замість непропорційного 3.8u, камера бою збоку, контакт із поверхнею цілі. Оновлено cache key studio-ui.js у docs/index.html. Причину повторної невидимості в реальному браузері не підтверджено; у вихідному HTML був старий cache key. 8 с життя вардів і 6/8/10 кількість збережені.
+- QA: 576 перевірок незалежних ядер та 576 перевірок реєстру VFX, 12327 кадрів, 12387 перевірок IK, 29112 перевірок вардів, 569664 перевірки геометрії. Повний JS parse. Візуальний браузерний огляд не виконано; мережа контейнера не резолвить Pages.
