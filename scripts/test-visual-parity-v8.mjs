@@ -28,7 +28,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
 let errors=[],report={shard,shards,mobile,roster:[],frames:0,failures:[],results:[],intentionallyBlockedResources:[]};
 page.on('pageerror',e=>errors.push(String(e)));
-page.on('console',m=>{const message=m.text();if(message==='Failed to load resource: net::ERR_FAILED')return;if(m.type()==='error'||/Forge parity V8|shader error|THREE.WebGLProgram/i.test(message))errors.push(message);});
+page.on('console',m=>{const message=m.text();if(message==='Failed to load resource: net::ERR_FAILED')return;if(m.type()==='error'||/Smooth FX|Forge parity V8|shader error|THREE.WebGLProgram/i.test(message))errors.push(message);});
 page.on('requestfailed',q=>{if(!report.intentionallyBlockedResources.includes(q.url())){const failure=q.failure()?.errorText;if(q.url().startsWith(origin)||q.url().includes('three@0.160.1'))errors.push('Required resource failed '+q.url()+' '+failure);}});
 const origin='http://127.0.0.1';
 await page.route('**/*',route=>{
@@ -43,6 +43,7 @@ try{
  const init=await page.evaluate(()=>{cancelAnimationFrame(raf);paused=true;auto=false;return {backend,roster:Object.keys(info).sort(),profiles:window.forgeVfxV2.ids().sort(),coverage:window.forgeParityV8.coverage()};});
  assert.equal(init.backend,'three','Native Three.js required');
  assert.deepEqual(init.roster,init.profiles);
+ assert.deepEqual(await page.evaluate(()=>window.forgeImpactMotion.ids().sort()),init.roster);
  report.roster=init.roster;report.coverage=init.coverage;
  const selected=init.roster.filter((_,i)=>i%shards===shard);
  for(const hero of selected){
@@ -57,11 +58,14 @@ try{
       if(action==='cast'&&d>3)for(const t of [.38,.62,.86,1.10,1.36,1.64,2.1])if(t<d)samples.push(t);
       for(const t of [...new Set(samples)].sort((a,b)=>a-b)){seekTo(t);sceneParticles();
        const commands=window.forgeVfxV2.commands(),audit=window.forgeVfxV2.audit(),v8=window.forgeParityV8.audit();
+       if(audit.hero!==hero||audit.clip!==action)throw Error('Stale VFX capture '+JSON.stringify(audit));
        if(audit.rejected!==0||commands.length>(mobile?26:48))throw Error('invalid VFX '+JSON.stringify(audit));
        if(v8.hero===hero&&v8.clip===action&&v8.error)throw Error(v8.error);
        if(commands.some(c=>{let pts=c.kind==='ribbon'?c.pts:[c.p];return !pts?.every(p=>p?.length===3&&p.every(Number.isFinite)&&p[1]>=0)||!Number.isFinite(c.a)||c.a<=0||c.a>1}))throw Error('invalid VFX points');
        frames.push({t,commands:commands.length,parity:audit.parity||0,events:v8.hero===hero&&v8.clip===action?v8.events:[]});
       }
+      if(['molfar','nesmiyanna'].includes(hero)&&['attack','cast'].includes(action)&&!frames.some(x=>x.commands))throw Error('Missing native effect');
+      if(action==='hit'&&window.forgeImpactMotion.needsTraces(hero)&&!frames.some(x=>x.commands))throw Error('Missing hit response');
       const chosen=frames.reduce((a,b)=>(b.parity+b.commands*.2)>(a.parity+a.commands*.2)?b:a);
       seekTo(chosen.t);frame(performance.now());cancelAnimationFrame(raf);
       return {duration:d,frames,chosen};

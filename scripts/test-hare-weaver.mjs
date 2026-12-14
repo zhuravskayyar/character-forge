@@ -5,7 +5,7 @@ const test = function(studio,index){
  const math=index.slice(index.indexOf("function mvQmul("),index.indexOf("function mvPersp("));
  const kf=index.slice(index.indexOf("function KF(t, k)"),index.indexOf("var MV_VS"));
  const fkStart=index.indexOf("DomViewer.prototype._fk = function (dt)"),fk=index.slice(fkStart,index.indexOf("\n};",fkStart)+3);
- const code=math+"\n"+kf+"\n"+fk+"\n"+studio.slice(start);
+ const code=math+"\n"+kf+"\n"+fk+"\n"+studio.slice(start,studio.indexOf("\n})();",start)+6);
  const setup=`
  let id='other',star=1,clip='idle',clock=0,attackIndex=0,viewer;
  const MODELS={hare:{}},info={hare:{}},training={enabled:true,preset:'custom',distance:2.55};

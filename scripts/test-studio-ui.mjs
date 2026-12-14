@@ -91,7 +91,7 @@ const motion=await wolf.evaluate(()=>{
  for(let t=0;t<=1.5;t+=.025){q.pose(t);q.art(t);finite=finite&&particles.every(p=>Number.isFinite(p.s)&&p.p.every(Number.isFinite));fxPeak=Math.max(fxPeak,particles.length);}
  q.reset();setClip('idle');paused=true;return {version:q.model.meta.version,count,afterMiss,miss,hits,phases,finite,fxPeak,crouch,front,all,air,landing,goal};
 });
-assert.equal(motion.version,'4.0.0');assert.equal(motion.count,100);assert.equal(motion.afterMiss,100);assert.equal(motion.miss,null);
+assert.equal(motion.version,'5.1.0');assert.equal(motion.count,100);assert.equal(motion.afterMiss,100);assert.equal(motion.miss,null);
 assert(motion.hits.every(Boolean)&&motion.finite,JSON.stringify(motion));
 assert(motion.phases[2].d>=.399&&motion.phases[2].contact>=.102&&motion.phases[2].recovery<motion.phases[0].recovery*.40&&motion.phases[2].bridge<.06,JSON.stringify(motion.phases));
 assert(motion.front[0]<.10&&motion.front[1]<.10&&motion.front[2]>.14&&motion.front[3]>.14&&motion.all.every(y=>Math.abs(y-.071)<.025)&&motion.air.every(y=>y>.45),JSON.stringify(motion));
@@ -128,7 +128,7 @@ for(const hero of roster){
    for(let c of ['idle','attack','cast']){
     setClip(c);paused=true;let d=clipDuration();
     for(let i=0;i<7;i++){
-     seekTo(d*i/7);let physical=q.capture(),a=q.audit(),cmds=q.commands();
+     seekTo(d*i/7);let physical=sceneParticles(),a=q.audit(),cmds=q.commands();
      if(a.boxEffects!==0||a.hero!==hero||physical.some(p=>!p.forgeSolid&&hero!=='greywolf'))bad++;
      for(let o of cmds){kinds.add(o.kind);const p=o.p?[o.p]:o.pts;if(!p||p.some(p=>!p.every(Number.isFinite))||!Number.isFinite(o.a))bad++;}
      max=Math.max(max,cmds.length);solid=Math.max(solid,physical.length);frames++;
@@ -163,7 +163,7 @@ await sand.locator('#crayPoisonDeath').click();await sand.evaluate(()=>seekTo(1.
 assert.equal(sandErrors.length,0,sandErrors.join('\n'));await sand.close();console.log('PASS crayfish Sand King tail and Burrowstrike');
 
  
-// Hare R3: replacement rig, true range-three thread shots, phase timing, and no residual blades.
+// Hare R5: replacement rig, true range-three thread shots, phase timing, and no residual blades.
 const hare=await browser.newPage({viewport:{width:1440,height:900}}),hareErrors=[];
 hare.on('pageerror',e=>hareErrors.push(String(e)));
 await hare.goto(url+'/?hero=hare',{waitUntil:'domcontentloaded'});await hare.waitForSelector('body[data-forge-ui="2"]');
@@ -178,7 +178,7 @@ for(const rank of [1,2,3]){
   }
   return {version:q.version,range:q.range(),badRig:badRig.map(j=>j.n),badParts:badParts.map(p=>p.n),links,finite:finite.every(Boolean),forms:q.forms()};
  });
- assert.equal(geometry.version,'HARE_WEAVER_R3');assert.equal(geometry.range,3);
+ assert.equal(geometry.version,'HARE_WEAVER_R5');assert.equal(geometry.range,3);
  assert.deepEqual(geometry.badRig,[]);assert.deepEqual(geometry.badParts,[]);assert(geometry.links&&geometry.finite,JSON.stringify(geometry));
  assert(geometry.forms[1]>geometry.forms[0]&&geometry.forms[2]>geometry.forms[1],JSON.stringify(geometry.forms));
  const combat=await hare.evaluate(()=>{
@@ -194,26 +194,26 @@ for(const rank of [1,2,3]){
  assert(combat.variants.every(x=>x.hit==='thread'&&x.time>0),JSON.stringify(combat));
  assert.notDeepEqual(combat.variants[0].sides,combat.variants[1].sides);
  assert.deepEqual(combat.variants[2].sides,['L','R']);
- assert.equal(combat.miss,0);assert.equal(combat.phaseHits.length,2);assert(combat.eligible&&combat.arrival);
+ assert.equal(combat.miss,0);assert.deepEqual(combat.phaseHits,['shukuchi']);assert(combat.eligible&&combat.arrival);
  assert(combat.attackAudit.count<=48&&combat.phaseAudit.count<=48&&combat.fx>0,JSON.stringify(combat));
  for(const view of ['front','side','back','iso']){
   await hare.locator('[data-view="'+view+'"]').click();
   await hare.evaluate(()=>{setClip('idle');paused=true;clock=0;forgeRawPose(0);});
-  await hare.waitForTimeout(80);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r3-'+rank+'-'+view+'.png'});
+  await hare.waitForTimeout(80);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r5-'+rank+'-'+view+'.png'});
  }
  await hare.evaluate(()=>{training.enabled=true;training.preset='auto';attackIndex=2;setClip('attack');paused=true;seekTo(.46);});
- await hare.waitForTimeout(100);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r3-'+rank+'-thread-attack.png'});
+ await hare.waitForTimeout(100);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r5-'+rank+'-thread-attack.png'});
  await hare.evaluate(()=>{setClip('cast');paused=true;seekTo(.55);});
- await hare.waitForTimeout(100);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r3-'+rank+'-phase-dash.png'});
+ await hare.waitForTimeout(100);await hare.locator('.viewport').screenshot({path:'qa-screenshots/hare-r5-'+rank+'-phase-dash.png'});
 }
-assert.equal(hareErrors.length,0,hareErrors.join('\n'));await hare.close();console.log('PASS Hare R3 weaponless rig, rank forms, 3-cell thread attacks, phase hits, all clips');
+assert.equal(hareErrors.length,0,hareErrors.join('\n'));await hare.close();console.log('PASS Hare R5 weaponless rig, rank forms, 3-cell thread attacks, phase hits, all clips');
 const hareMobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}),hareMobileErrors=[];
 hareMobile.on('pageerror',e=>hareMobileErrors.push(String(e)));
 await hareMobile.goto(url+'/?hero=hare',{waitUntil:'domcontentloaded'});await hareMobile.waitForSelector('body[data-forge-ui="2"]');
 await hareMobile.evaluate(()=>{document.querySelector('#stars [data-star="3"]').click();training.enabled=true;training.preset='auto';setClip('cast');paused=true;seekTo(.55);});
 const mobileAudit=await hareMobile.evaluate(()=>{const cmds=window.forgeVfxV2.sample();return {...window.forgeVfxV2.audit(),commands:cmds.length};});
 assert(mobileAudit.small&&mobileAudit.count<=26&&mobileAudit.rejected===0,JSON.stringify(mobileAudit));
-await hareMobile.waitForTimeout(120);await hareMobile.locator('.viewport').screenshot({path:'qa-screenshots/hare-r3-mobile-cast.png'});
-assert.equal(hareMobileErrors.length,0,hareMobileErrors.join('\n'));await hareMobile.close();console.log('PASS Hare R3 mobile VFX budget',JSON.stringify(mobileAudit));
+await hareMobile.waitForTimeout(120);await hareMobile.locator('.viewport').screenshot({path:'qa-screenshots/hare-r5-mobile-cast.png'});
+assert.equal(hareMobileErrors.length,0,hareMobileErrors.join('\n'));await hareMobile.close();console.log('PASS Hare R5 mobile VFX budget',JSON.stringify(mobileAudit));
 
 }finally{await browser?.close();server.close()}
