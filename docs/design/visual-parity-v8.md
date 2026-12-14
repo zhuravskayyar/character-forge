@@ -120,3 +120,7 @@ Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live s
 
 ### Мольфар R5 — QA pending
 - Незалежна точка X/Z, межа призову, фіксація розкладу, відсутність перетинів, дальність від варда. Вузол долі: четверте успішне влучання, окремі події root/зняття, P і Break. Математичний стенд: 768 позицій, 12 перевірок тригера; візуальний рендер не підтверджено.
+
+
+### Мольфар R6
+Underlords: cardinal ward layout, ★3 Hex with chicken preview and explicit start/end. Mathematical test passed; actual WebGL/mobile artistic inspection pending. No game integration.
