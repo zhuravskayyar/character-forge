@@ -2534,7 +2534,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 /* FORGE_RUST_CORE_V1 — optional numerical backend, JS remains an exact fallback. */
 (function installRustCore(){
 'use strict';
-let mode='loading',reason='',engine=null,lastChunks=null,calls=0;
+let mode='loading',reason='',engine=null,lastChunks=null,calls=0,blendCalls=0,fkCalls=0,rigFallbacks=0;
 function disable(why){mode='js';reason=why;engine=null;lastChunks=null;}
 function sample(chunks,u,duration){
  if(!engine||chunks.length>engine.capacity()||!Number.isFinite(u)||!Number.isFinite(duration)||duration<0)return null;
@@ -2549,21 +2549,70 @@ function sample(chunks,u,duration){
   return new Float64Array(engine.memory.buffer,engine.output_ptr(),chunks.length*5);
  }catch(e){disable(String(e));return null;}
 }
+function rig(joints,a,b,t,base=null){
+ if(!engine)return null;
+ const n=joints.length;if(!n||n>engine.rig_capacity()||!Number.isFinite(t))return null;
+ try{
+  const input=new Float64Array(engine.memory.buffer,engine.rig_input_ptr(),n*33);
+  for(let i=0;i<n;i++){
+   const j=joints[i],p=j.pi,k=i*33;
+   if(!Number.isInteger(p)||p< -1||p>=i){rigFallbacks++;return null;}
+   input[k]=p;
+   if(base){
+    const pose=a[i];if(!pose||!j.t||!pose.t||!pose.r){rigFallbacks++;return null;}
+    for(let d=0;d<3;d++){input[k+1+d]=j.t[d]+pose.t[d];input[k+4+d]=pose.r[d];}
+   }else{
+    if(a[i]?.length!==16||b[i]?.length!==16){rigFallbacks++;return null;}
+    input.set(a[i],k+1);input.set(b[i],k+17);
+   }
+  }
+  if(engine.rig_batch(n,base?1:0,t,...(base||[0,0,0,0]))!==n){rigFallbacks++;return null;}
+  const out=new Float64Array(engine.memory.buffer,engine.rig_output_ptr(),n*16);
+  const result=Array.from({length:n},(_,i)=>Array.from(out.subarray(i*16,i*16+16)));
+  if(base)fkCalls++;else blendCalls++;
+  return result;
+ }catch(e){disable(String(e));return null;}
+}
 async function load(){
  try{
   const href=window.location?.href;
   if(!href||new URL(href).searchParams.get('core')==='js'||typeof fetch!=='function'||typeof WebAssembly==='undefined'){disable('disabled or unsupported');return;}
-  const url=new URL('rust-core.wasm?v=1',document.currentScript?.src||href);
+  const url=new URL('rust-core.wasm?v=2',document.currentScript?.src||href);
   const response=await fetch(url);if(!response.ok)throw Error('WASM HTTP '+response.status);
   const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
   const e=instance.exports;
-  if(e.abi_version()!==1||e.capacity()<176||!(e.memory instanceof WebAssembly.Memory)||typeof e.fracture_batch!=='function')throw Error('WASM ABI mismatch');
+  if(e.abi_version()!==2||e.capacity()<176||!(e.memory instanceof WebAssembly.Memory)||typeof e.fracture_batch!=='function')throw Error('WASM ABI mismatch');
   const bytes=e.memory.buffer.byteLength,ip=e.input_ptr(),op=e.output_ptr();
   if(ip%8||op%8||ip+e.capacity()*64>bytes||op+e.capacity()*40>bytes)throw Error('WASM buffer layout mismatch');
+  if(typeof e.rig_batch!=='function'||e.rig_capacity()<512)throw Error('WASM rig ABI mismatch');
+  const ri=e.rig_input_ptr(),ro=e.rig_output_ptr(),ranges=[[ip,ip+e.capacity()*64],[op,op+e.capacity()*40],[ri,ri+e.rig_capacity()*264],[ro,ro+e.rig_capacity()*128]];
+  if(ranges.some(([a,b])=>a<0||a%8||b>bytes)||ranges.some(([a,b],i)=>ranges.some(([c,d],j)=>i!==j&&a<d&&c<b)))throw Error('WASM rig buffer layout mismatch');
   engine=e;mode='rust';reason='';
  }catch(e){disable(String(e));}
 }
-window.forgeRustCore={sample,status:()=>({mode,reason,calls}),ready:load()};
+window.forgeRustCore={sample,blend:(j,a,b,t)=>rig(j,a,b,t),fk:(j,p,base)=>rig(j,p,null,0,base),status:()=>({mode,reason,calls,blendCalls,fkCalls,rigFallbacks}),ready:load()};
+// Install before hero-specific blend corrections so their wrappers stay intact.
+if(typeof forgeBlend==='function'){
+ const legacy=forgeBlend;
+ forgeBlend=function(a,b,t){
+  if(t>0&&t<1&&a.length===viewer.J.length&&b.length===viewer.J.length){
+   const w=window.forgeRustCore.blend(viewer.J,a,b,t);
+   if(w){viewer.W=w;return;}
+  }
+  return legacy(a,b,t);
+ };
+}
+if(typeof DomViewer!=='undefined'){
+ const legacy=DomViewer.prototype._fk;
+ DomViewer.prototype._fk=function(dt){
+  // Stateful chains and custom IK remain in JS. Preserve the existing W array identity.
+  if(!this.physics&&this.chains&&this.W&&this.J&&this.pose){
+   const w=window.forgeRustCore.fk(this.J,this.pose,[this.pos[0],this.lift,this.pos[1],this.face]);
+   if(w){for(let i=0;i<w.length;i++){this.W[i]=w[i];const ch=this.chains[i];if(ch)ch.P=null;}return;}
+  }
+  return legacy.call(this,dt);
+ };
+}
 })();
 
 /* CHEES_GLOBAL_DEATH_V1 — shared, seekable voxel fracture for all character rigs. */

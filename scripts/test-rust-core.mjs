@@ -31,3 +31,27 @@ for(const [href,valid] of [['https://forge.test/?core=js',true],['https://forge.
  assert.equal(JSON.stringify(fallback.qa.sample(data,.5,2)),JSON.stringify(fallback.qa.sampleJS(data,.5,2)));
 }
 console.log('PASS Rust/WASM fracture parity:',checks,'numeric checks; JS disable and HTTP fallback');
+
+
+// Exercise the real legacy shared math, including nontrivial parent hierarchies.
+const html=await fs.readFile('docs/index.html','utf8');
+const math=html.slice(html.indexOf('function mvQmul('),html.indexOf('function mvPersp('));
+const blend=html.slice(html.indexOf('function forgeInverse('),html.indexOf('function forgeLoopWindow('));
+const fk=html.slice(html.indexOf('DomViewer.prototype._fk ='),html.indexOf('DomViewer.prototype._chain ='));
+assert(math.includes('function mvMul')&&blend.includes('function forgeBlend')&&fk.includes('this.chains'));
+const ctx=vm.createContext({viewer:{},DomViewer:function(){}});
+vm.runInContext(math+'\n'+blend+'\n'+fk+'\nthis.ops={mvTRS,mvQeuler,mvMul,forgeBlend,DomViewer};',ctx);
+const ops=ctx.ops,core=w.forgeRustCore;
+let rigChecks=0;
+function near(a,b){assert.equal(a.length,b.length);for(let i=0;i<a.length;i++)for(let k=0;k<16;k++){assert(Number.isFinite(a[i][k]));assert(Math.abs(a[i][k]-b[i][k])<1e-8,'rig mismatch '+i+'/'+k+': '+a[i][k]+' vs '+b[i][k]);rigChecks++;}}
+for(const n of [1,2,34,96,256,512]){
+ const joints=Array.from({length:n},(_,i)=>({pi:i===0||i%19===0?-1:Math.floor((i-1)/2),t:[Math.sin(i)*.2,0.25,Math.cos(i)*.13]}));
+ const poses=seed=>joints.map((_,i)=>({r:[Math.sin(i+seed)*179,Math.cos(i*2+seed)*180,(i*19+seed)%360-180],t:[.04*Math.sin(i+seed),.03*Math.cos(i),.06*Math.sin(seed)]}));
+ const worlds=(pose,base)=>{let v=new ops.DomViewer();Object.assign(v,{W:[],J:joints,pose,chains:{},physics:false,pos:[base[0],base[2]],lift:base[1],face:base[3]});v._fk(0);return v.W;};
+ const root=[.7,.1,-.8,53],p=poses(1),q=poses(5),a=worlds(p,root),b=worlds(q,[-.3,1,.5,-121]);
+ near(core.fk(joints,p,root),a);
+ for(const t of [0,.001,.1,.25,.5,.75,.999,1]){ctx.viewer={J:joints};ops.forgeBlend(a,b,t);near(core.blend(joints,a,b,t),ctx.viewer.W);}
+}
+assert.equal(core.blend([{pi:0}],[[...ops.mvTRS([0,0,0],[0,0,0,1])]],[[...ops.mvTRS([0,0,0],[0,0,0,1])]],.5),null);
+assert(core.status().fkCalls>0&&core.status().blendCalls>0);
+console.log('PASS Rust/WASM rig parity:',rigChecks,'matrix elements; FK, blend, invalid topology');
