@@ -1306,6 +1306,43 @@ void main(){
  float wave=.5+.5*sin(phase-t*12.0+n*4.0);
  float outer=smoothstep(0.0,.38,edge),inner=pow(edge,3.0);
  float pattern=1.0,hot=.3,emission=1.0;
+ if(style>30.5){
+  // The travelling contour follows the length coordinate, including on bends.
+  float x=radial?length(uv):uv.x;
+  float y=radial?0.:uv.y;
+  float flow=6.283185*x-t*8.;
+  float line=abs(y);
+  float aa=max(.018,fwidth(x));
+  float detail=1.-smoothstep(.05,.21,aa);
+  float accent=0.;
+  if(style<31.5){ // ember tongues
+   accent=smoothstep(.22,.74,.56*n+.44*fine+.21*sin(flow*2.+n*5.));
+  }else if(style<32.5){ // water caustics
+   accent=pow(1.-abs(sin(flow+2.6*y)*cos(flow*1.6-3.*y+t)),5.);
+  }else if(style<33.5){ // prismatic facets
+   accent=abs(fract(x*4.+y*.61-t*1.9)-.5)*2.;
+  }else if(style<34.5){ // leaf veins
+   accent=pow(.5+.5*cos(x*38.-line*8.-t*3.),3.);
+  }else if(style<35.5){ // smoky shadow
+   accent=smoothstep(.26,.68,n+.19*sin(flow+4.*y)-line*.18);
+  }else if(style<36.5){ // forked discharge
+   accent=1.-smoothstep(.02,.27,abs(line-.35*abs(sin(flow*2.+fine*4.))));
+  }else if(style<37.5){ // polished steel
+   accent=pow(max(0.,cos(flow+.9*y)),8.);
+  }else if(style<38.5){ // frost cleavages
+   accent=pow(1.-abs(sin(14.*x+3.*y)*cos(18.*x-4.*y)),6.);
+  }else if(style<39.5){ // spectral filament
+   accent=pow(.5+.5*sin(7.*y+flow*2.+n),2.);
+  }else{ // sun rays
+   accent=pow(.5+.5*cos(2.*flow-3.*line),3.);
+  }
+  accent=mix(.42,accent,detail);
+  float spine=1.-smoothstep(.0,.24+aa,line);
+  float signal=radial?pow(edge,1.6)*(.9+.28*accent):.48+.47*accent+.26*spine;
+  vec3 tint=mix(vColor.rgb,vec3(1.),.22*spine+.25*accent);
+  gl_FragColor=vec4(tint,clamp(vColor.a*signal*outer,0.,1.));
+  return;
+ }
  if(style>20.5){float edgeWave=pow(.5+.5*sin(uv.x*33.-t*22.+n*1.4),4.);pattern=.42+.58*edgeWave;hot=.90;emission=1.38;}
  else if(style>19.5){float needle=pow(.5+.5*sin(uv.x*28.-t*16.+fine*2.),3.);pattern=.55+.45*needle;hot=.70;emission=1.22;}
  else if(style>18.5){float ward=smoothstep(.15,.83,n*.65+wave*.35);pattern=.30+.70*ward;hot=.52;emission=1.26;}
@@ -1393,7 +1430,7 @@ void main(){
   function disk(b,o){radial(b,o,mul(cr,o.r),mul(cu,o.r));}
   function ring(b,o){let c=rgb(o.col),at=(a,r)=>[o.p[0]+Math.cos(a)*r,o.p[1],o.p[2]+Math.sin(a)*r],n=Math.max(48,o.n);for(let i=0;i<n;i++){let a=i*2*Math.PI/n,z=(i+1)*2*Math.PI/n;quad(b,at(a,o.r),at(z,o.r),at(z,o.r+o.w),at(a,o.r+o.w),c,o.a,o.a,0,0);quad(b,at(a,o.r),at(a,Math.max(0,o.r-o.w)),at(z,Math.max(0,o.r-o.w)),at(z,o.r),c,o.a,0,0,o.a);}}
   function ground(b,o){radial(b,o,[o.rx,0,0],[0,0,o.rz],3);}
-  for(let o of commands){let b=nativeFX.batches[o.smoke?1:0];b.style=o.parityV8??window.forgeTargetV5?.style(id,clip,o)??o.shaderV4??shaderStyle(id,rgb(o.col),!!o.smoke);if(o.kind==='ribbon')strip(b,o);else if(o.kind==='glow')disk(b,o);else if(o.kind==='ring')ring(b,o);else if(o.kind==='ground')ground(b,o);}
+  for(let o of commands){let b=nativeFX.batches[o.smoke?1:0];b.style=o.signature?30+o.signature:o.parityV8??window.forgeTargetV5?.style(id,clip,o)??o.shaderV4??shaderStyle(id,rgb(o.col),!!o.smoke);if(o.kind==='ribbon')strip(b,o);else if(o.kind==='glow')disk(b,o);else if(o.kind==='ring')ring(b,o);else if(o.kind==='ground')ground(b,o);}
   let n=0,calls=0;
   for(let b of nativeFX.batches){
    b.geometry.setDrawRange(0,b.n);b.mesh.visible=b.n>0;
@@ -3818,17 +3855,21 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
   // Keep bespoke hit sequences in control of their full draw budget.
   if(clip==='hit'&&window.forgeImpactMotion?.needsTraces(id))window.forgeImpactMotion.traces(context);
-  if(id==='frog'&&typeof window.frogAstralPaint==='function'){window.frogAstralPaint(context);audit.count=commands.length;return commands;}
+  function finish(){
+   window.forgeSignatures?.paint(context,commands,budget);
+   audit.count=commands.length;
+   return commands;
+  }
+  if(id==='frog'&&typeof window.frogAstralPaint==='function'){window.frogAstralPaint(context);return finish();}
 
-  if(isolatedProfiles.has(id)){paint(context);audit.count=commands.length;return commands;}
+  if(isolatedProfiles.has(id)){paint(context);return finish();}
   window.forgePassiveLogicV7?.paint(context);
   const parityStart=commands.length;
   window.forgeParityV8?.paint(context);
   for(let i=parityStart;i<commands.length;i++)commands[i].parityV8=window.forgeParityV8.material(id,commands[i]);
   audit.parity=commands.length-parityStart;
   if(!window.forgeTargetV5?.paint(context)){paint(context);commands=v4.decorate(id,clip,star,t,commands,budget);}
-  audit.count=commands.length;
-  return commands;
+  return finish();
  }
  function replaceProfile(hero,paint){if(!profiles.has(hero)||typeof paint!=='function')throw Error('Missing VFX profile: '+hero);profiles.set(hero,paint);isolatedProfiles.add(hero);}
  window.forgeVfxV2={register,replace:replaceProfile,sample,ids:()=>Array.from(profiles.keys()),commands:()=>commands.slice(),audit:()=>({...audit})};
@@ -8139,7 +8180,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  function contact(){if(!training?.enabled||typeof trainingContact!=='function')return null;try{const h=trainingContact();return h&&Number.isFinite(h.time)&&valid(h.point)?h:null;}catch{return null;}}
  function paint(f){
   if(base)base(f);
-  const spec=specs[f.id];if(!spec||f.clip!=='attack'||f.t<=0||f.t>=f.duration||f.id==='mouse'||f.id==='hare')return;
+  const spec=specs[f.id];if(!spec||f.clip!=='attack'||f.t<=0||f.t>=f.duration||f.id==='mouse'||f.id==='hare'||f.id==='snigur')return;
   const [shadow,color,core,material,phase,sockets]=spec,rank=Math.max(1,Math.min(3,f.star||1)),small=f.small;
   let used=0;const limit=small?3:5;
   const ribbon=(...a)=>{if(used++<limit)f.ribbon(...a);};
@@ -9766,4 +9807,255 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
    if(i<3)f.glow(points[6],.085*reach,'#fff7dd',energy);
   }
  }};
+})();
+
+// FORGE_SIGNATURES_V2. Each beat is a figure drawn from a live socket.
+// Times are visual accents in seconds, independent of targeting and damage.
+;(function installSignatures(){
+ const profiles={};
+ const beat=(form,socket,peak,radius,lift=0,forward=0)=>({form,socket,peak,radius,lift,forward});
+ function hero(name,style,hue,light,attack,cast,gain=1){
+  profiles[name]={style,hue:'#'+hue,light:'#'+light,attack,cast,gain};
+ }
+ // Molten, current, prism, leaf, shade, static, metal, frost, silk, sun.
+ hero('bull',1,'eb8629','ffde76',beat('hook','RHornTip',.53,.61),beat('sap','Jaw',.47,.88,.15,.41));
+ hero('crayfish',4,'87dc27','eaff93',beat('pincer','Fan',.52,.55),beat('fault','Body',.16,1.46,.02));
+ hero('dereza',7,'e23c39','ffcb74',beat('crescent','Axe',.46,.75),beat('horns','Body',.68,1.05,.26),.64);
+ hero('domovyk',10,'f0972c','fff1a7',beat('spark','Staff',.43,.57,.45),beat('lattice','Body',.57,.82,.22),.78);
+ hero('duckhealer',9,'71eab1','fffee5',beat('plume','DWingR',.44,.73),beat('wings','DWingL',.74,.89));
+ hero('emelia',1,'ff541a','ffca52',beat('cinder','Saber',.43,.62),beat('furnace','Body',.83,.91,-.33),.74);
+ hero('fox',5,'9852ff','efbbff',beat('silk','RBlade',.44,.84),beat('tails','TailTip',.52,.91));
+ hero('frog',3,'9466fc','83ffe3',beat('lens','Throat',.43,.47,0,.22),beat('orbit','Staff',.46,.68,.28));
+ hero('goats',9,'72bfff','e7fcff',beat('fork','G0HandR',.54,1.17,.23),beat('twins','G0Body',.81,1.37,.52));
+ hero('greywolf',5,'478bdb','9bffec',beat('rake','FRPaw',.37,.64,.12),beat('wake','Chest',.55,1.05));
+ hero('hare',6,'2fb6ff','afffff',beat('helix','EmitterR',.38,.84,.12),beat('shuttle','Chest',.46,1.63,.19));
+ hero('hedgehog',7,'e48b49','fff3b4',beat('needle','FistR',.38,.96,.16),beat('fan','Body',.65,1.34,.43));
+ hero('humpback',10,'ff992b','fff1a2',beat('comet','FLHoof',.66,.68,.13),beat('dawn','Neck',.74,1.03,.22));
+ hero('ivan',1,'fd571e','ffb647',beat('kiln','Club',.54,.58),beat('flare','HandR',.52,.77),.56);
+ hero('ivasyk',2,'1eaeed','9bfff2',beat('bow','Bow',.88,.75),beat('tide','Prow',1.08,1.19));
+ hero('kolobok',10,'e39521','fff08b',beat('wheel','Body',.38,.71),beat('roll','Body',.87,1.55,.13));
+ hero('kotsky',5,'c23487','ff9fa4',beat('rapier','Saber',.78,.74),beat('claws','Body',.94,1.48,.29));
+ hero('krutivus',2,'0ca6bc','94faff',beat('curl','Anchor',.75,.88,-.43),beat('depth','Anchor',.81,1.64,-.21));
+ hero('magpie',6,'9565ff','9cffe7',beat('quill','Crystal',.46,.58),beat('bolt','Crystal',.54,1.06));
+ hero('masha',1,'fa5f31','ffd067',beat('spark','Breech',.67,.67),beat('cinder','Basket',.82,.81,.11));
+ hero('mavka',4,'62d75a','dbff94',beat('leaf','PalmR',.58,.59),beat('bloom','PalmL',.98,.76));
+ hero('molfar',6,'9751ed','ffe19b',beat('bolt','Staff',.64,.63,.66),beat('serpent','Staff',.55,.74,.66));
+ hero('mouse',3,'ef4385','ffc7f4',beat('shard','Blade',.34,.43),beat('prism','Shard',.56,.59));
+ hero('mykyta',3,'58e4a5','f2ffac',beat('orbit','Staff',.47,.49,.43),beat('mirror','Staff',1.22,.74,.43));
+ hero('nesmiyanna',9,'438ecd','79ffe0',beat('silk','HandR',.48,.61),beat('wail','HandL',.66,.86));
+ hero('pike',8,'56c7e5','ccffff',beat('fin','Jaw',.55,.79),beat('chain','Fish',.66,.96));
+ hero('ramrider',7,'d9883a','fff4a8',beat('hook','HandR',.53,.68),beat('horns','RamHead',.62,.92,0,.18));
+ hero('ryaba',10,'ffa925','fff7bd',beat('plume','WingR',.37,.86,.12),beat('shell','Body',.85,.93,-.19));
+ hero('silverhoof',8,'39d7ed','e2ffff',beat('star','FRHoof',.59,.84,.23),beat('helix','Neck',.71,.98,.12));
+ hero('sirko',7,'e8a553','fff5cc',beat('crescent','Hammer',.61,1.41,.72),beat('guard','LHand',.47,.95));
+ hero('sivka',6,'5197fe','c9fffe',beat('fork','FLHoof',.46,1.06,.31),beat('mane','Neck',.79,1.28),.79);
+ hero('snigur',8,'60a3ff','dfffff',beat('star','StaffTip',.61,.57),beat('snow','Mouth',.69,.89,0,.19),.85);
+ hero('sumy_twins',3,'e5ab55','99ffe8',beat('shard','HandR',.53,.58),beat('mirror','Sack',.77,.89,.26));
+ hero('tsarevich',7,'efa955','fff3d4',beat('rapier','Sword',.57,.82),beat('crown','Sword',.92,1.08),.77);
+ hero('vernedub',4,'8ed346','ffed9c',beat('vine','HandR',.64,1.14,.29),beat('roots','Body',.71,1.96,-.36));
+ hero('vernyhora',1,'ef5825','ffc866',beat('fault','HandR',.75,1.38,.28),beat('lava','Body',.97,1.16,.22));
+ hero('vovkulaka',5,'ca163a','ff9373',beat('rake','RLowerArm',.43,1.64,.16),beat('hunt','UpperTorso',.56,1.46));
+ hero('zmey',1,'ff5023','ffda70',beat('flare','JawC',.36,1.09,0,.72),beat('breath','JawC',.57,1.56,0,.74),.78);
+ const {sin,cos,PI,abs}=Math,turn=2*PI;
+ // Local path in hero space, +Z is forward. Each stroke is drawn from
+ // its socket afresh on seek. The strokes never stand in for a hit event.
+ function trace(form,u,i,n,t){
+  const k=i/(n-1),s=i%2?-1:1,b=k-.5,h=sin(PI*u),a=turn*i/n;
+  const z=u-.5,w=sin(7*u+t*4+i),rip=sin(12*u-t*5+i);
+  switch(form){
+   case 'hook':return [s*(.22+.56*h),u-.16+.18*b,.63*u+.27*w*h];
+   case 'pincer':return [s*(.68-.56*u),.58*h+b*.53,1.15*u];
+   case 'crescent':return [1.9*z,.31*b+.51*h-.47*u,.62*h+.23*k];
+   case 'rapier':return [.46*s*h+b*.6,z+u*.36,1.52*u-.46];
+   case 'rake':return [.66-u*1.35+.46*b,.74-u*1.3-.45*b,.66*h];
+   case 'claws':return [s*(.18+.91*u),.62*h-.43*u+.39*b,.4*sin(5*u+i)];
+   case 'needle':return [1.34*b*u,.51*h+.58*b*u,u*1.72];
+   case 'fan':return [1.22*sin(a)*u,.42+u*(.24+.38*cos(a)),1.22*cos(a)*u];
+   case 'quill':return [.36*b+.38*s*h,z*1.45,.76*u+.18*w*h];
+   case 'fork':return [s*(.49*u+.12*rip*h),.24*b+.16*h,1.42*u-.28];
+   case 'bolt':return [b*u*1.84+.23*sin(17*u+2*i)*h,.24*rip*h+.49*u,1.24*u-.16];
+   case 'spark':return [u*cos(a),u*sin(a)+.21*h,u*(.56+.21*w)];
+   case 'cinder':return [.55*cos(a)*u+.17*w*h,1.32*u-.3,.54*sin(a)*u+.22*h];
+   case 'furnace':return [s*(.5+.55*h),1.51*u+.21*rip*h,.45*b-.91*u];
+   case 'flare':return [u*cos(a+t)*.87,u*sin(a+t)*.87,1.18*u-.21+.32*h];
+   case 'breath':return [.62*u*cos(a+5*u-t),.62*u*sin(a+5*u-t),1.74*u];
+   case 'sap':return [.64*b+.41*h*s,.79*h-.47*u*u,u*1.04];
+   case 'fault':return [1.28*u*cos(a)+.17*rip*h,.1+.68*h,1.23*u*sin(a)+.17*w*h];
+   case 'lava':return [cos(a)*(.34+.68*u),1.32*h-.44,.91*sin(a)*u+.32*w*h];
+   case 'kiln':return [.57*cos(a+4*u)*h,1.44*u-.49,.57*sin(a+4*u)*h];
+   case 'lens':return [s*.69*h,1.25*z,.47*cos(PI*u)+.37*b];
+   case 'orbit':return [.72*cos(a+4*u+t),.36*sin(4*u+a)+b*.25,.68*sin(a+4*u+t)];
+   case 'shard':return [cos(a)*(.1+h*.57),sin(a)*(.1+h*.57),1.32*u-.25];
+   case 'prism':return [cos(a)*(.83-abs(z)*1.62),z*1.71,sin(a)*(.83-abs(z)*1.62)];
+   case 'mirror':return [s*(.24+.65*h),1.71*z,.72*b+.15*sin(turn*u)];
+   case 'plume':return [.76*u*s,.96*u+.29*h,.48*b+.18*w*h];
+   case 'wings':return [s*(.23+1.02*u),.25+.46*h+.62*u-.38*k,-.44*u+.28*b];
+   case 'leaf':return [.75*u+s*.28*h,u*.96+.14*b,.46*b+.23*w*h];
+   case 'bloom':return [cos(a)*h*.86,.79*u+.24*h,sin(a)*h*.86];
+   case 'vine':return [.41*sin(a+7*u+t)*h,.23*cos(a+7*u+t)+.28*h,1.47*u];
+   case 'roots':return [1.16*u*cos(a)+.13*w*h,.1+.42*sin(PI*u)**3-.34*u,1.18*u*sin(a)+.19*rip*h];
+   case 'silk':return [.51*b+.47*sin(4*u+t+i)*h,.34*cos(5*u+t+i),1.5*u-.38];
+   case 'tails':return [1.86*b*u+.28*w*h,1.32*u-.3,.38*sin(4*u+a)-.35*u];
+   case 'wail':return [1.73*u*b,.37*sin(6*u+a)*h+.39*u,1.29*u];
+   case 'twins':return [s*(.2+.65*h),1.33*u-.43,.45*b+.25*w];
+   case 'helix':return [.32*cos(a+8*u-t),.32*sin(a+8*u-t),1.69*u-.48];
+   case 'shuttle':return [s*(.28+.32*h),.39*b+.15*w,-1.92*u];
+   case 'wake':return [s*(.27+.54*u),.32*b+.42*h,-1.46*u];
+   case 'mane':return [b*.97+.12*rip,.67*h-.19*u,-1.81*u];
+   case 'hunt':return [s*(.18+.94*h),.86-.75*u+.24*b,-1.19*u];
+   case 'comet':return [.31*b+.18*w*h,.65*h-.18*u,1.46*u];
+   case 'dawn':return [1.22*cos(PI*k)*u,1.24*sin(PI*k)*u+.19*h,-.41*u];
+   case 'wheel':return [b*.67,.83*cos(a+3*u+t),.83*sin(a+3*u+t)];
+   case 'roll':return [s*(.58+.52*u),.8*h-.38,-1.69*u];
+   case 'curl':return [s*(.17+.54*sin(5*u)*u),.58*cos(5*u)*u+.33*b,1.09*u];
+   case 'depth':return [cos(a+2*u)*u*1.23,.86*h-.22*u,sin(a+2*u)*u*1.23];
+   case 'tide':return [s*(.22+u),.68*h+.35*b,-1.13*u];
+   case 'bow':return [.41*h*s,1.93*z,.83*h+.23*b];
+   case 'fin':return [s*(.67*h),.69*u+.33*b,1.17*u];
+   case 'chain':return [.43*sin(turn*u+i),.42*cos(turn*u+i),1.38*u-.22];
+   case 'serpent':return [.41*sin(9*u+a+t),1.75*z,.41*cos(9*u+a+t)];
+   case 'shell':return [cos(a)*(.65-.42*u)*h,1.45*u-.32,sin(a)*(.65-.42*u)*h];
+   case 'snow':return [.95*cos(a)*u,.95*sin(a)*u,.76*u+.23*h];
+   case 'star':return [cos(a)*(u+.09),sin(a)*(u+.09),.13*h];
+   case 'guard':return [s*.66*h,1.62*z,.56*h+.23*b];
+   case 'lattice':return [.71*cos(a+u*s*2),1.68*z,.71*sin(a+u*s*2)];
+   case 'horns':return [s*(.19+.77*h),.94*u+.25*b,.69*u];
+   case 'crown':return [1.72*b*u,.72*h+.52*u,1.33*u];
+  }
+  throw Error('Unknown VFX figure '+form);
+ }
+ const many=new Set(['bloom','prism','snow','star','fan','dawn','shell','flare','spark','lava','roots','depth','serpent','lattice','crown','tails','wail','fault','breath','cinder']);
+ function paint(f,commands,budget){
+  const profile=profiles[f.id],beat=profile?.[f.clip];
+  if(!beat||!['cast','attack'].includes(f.clip))return;
+  const q=f.clip==='cast',rank=f.star,small=f.small;
+  // Give existing projectiles a readable edge even at the compact camera scale.
+  for(const o of commands){
+   if(o.smoke||o.kind==='ground')continue;
+   if(o.kind==='ribbon'&&o.w<.052)o.w*=small?1.32:1.19;
+   if(o.kind==='glow'&&o.r<.26)o.r*=small?1.25:1.16;
+   if(o.a>.18)o.a*=profile.gain;
+  }
+  const {form,socket,radius,lift,forward}=beat;
+  let peak=beat.peak;
+  if(f.id==='ivasyk'&&!q)peak=window.ivasykR1QA.release();
+  if(f.id==='masha')peak=window.mashaR1QA.shots()[0].fire;
+  if(f.id==='hare'&&!q)peak=window.hareWeaverQA.shots()[0]?.release??peak;
+  // Follow the authored flight paths. No extra simulated shots or impacts.
+  const mark=commands.length;
+  if(f.id==='masha'){
+   const api=window.mashaR1QA;
+   for(const shot of api.shots()){
+    const age=(f.t-shot.fire)/shot.flight;
+    if(age<=0||age>=1||commands.length+2>budget)continue;
+    const tail=Array.from({length:10},(_,i)=>api.shotPos(shot,Math.max(0,age-.29*(1-i/9))));
+    const k=sin(age*PI)**.53;
+    f.ribbon(tail,.106,'#ff7327',.74*k);
+    f.ribbon(tail,.031,'#ffdf76',k);
+   }
+  }
+  if(f.id==='goats'&&typeof goatSwarmOn==='function'&&goatSwarmOn()){
+   // Strike glints only for real per-kid contacts, including late swarm attacks.
+   for(const e of goatsEvents(f.t)){
+    const age=(f.t-e.time)/.31;
+    if(e.type!=='hit'||!(age>=0&&age<1)||commands.length+3>budget)continue;
+    const [x,y,z]=e.point;
+    f.glow(e.point,.49*(1-age),profile.light,.8*(1-age));
+    for(const side of [-1,1]){
+     const trail=Array.from({length:8},(_,j)=>{
+      const u=j/7;
+      return [x+side*u*(.54+age),y+u*(1.17-age)+.21*sin(PI*u),z+.34*u];
+     });
+     f.ribbon(trail,.108,profile.hue,.93*(1-age));
+    }
+   }
+  }
+  if(f.id==='goats'&&q&&typeof goatSwarmOn==='function'&&goatSwarmOn()){
+   for(const kid of goatVisualState(f.t).a){
+    const age=(f.t-kid.spawn)/.59;
+    if(!kid.alive||!kid.i||!(age>0&&age<1)||commands.length+2>budget)continue;
+    for(const side of [-1,1]){
+     const trail=Array.from({length:12},(_,i)=>{
+      const u=i/11,r=.49*sin(PI*u);
+      return [kid.x+side*r*cos(age*4+u*3),.08+1.4*u,kid.z+side*r*sin(age*4+u*3)];
+     });
+     f.ribbon(trail,.088,profile.hue,.87*sin(PI*age));
+    }
+   }
+  }
+  if(f.id==='ivasyk'&&q){
+   const age=(f.t-window.ivasykR1QA.release())/.49;
+   if(age>0&&age<1&&commands.length+2<=budget){
+    const p=window.ivasykR1QA.origin();
+    for(const side of [-1,1])f.ribbon(Array.from({length:12},(_,i)=>{
+     const u=i/11;
+     return [p[0]+side*.19*sin(6*u+age*7),p[1]+.14*cos(6*u+age*7),p[2]-.41*u];
+    }),.069,profile.hue,.86*sin(PI*age));
+   }
+  }
+  for(let i=mark;i<commands.length;i++)commands[i].signature=profile.style;
+  const start=Math.max(.015,peak-(q?.49:.29));
+  const stop=q&&f.id==='crayfish'?.35:q&&f.id==='hare'?.78:f.duration;
+  const end=Math.min(stop,peak+(q?.62:.35));
+  if(f.t<=start||f.t>=end||commands.length>=budget)return;
+  // Keep the burrow wake on the surface as the model disappears.
+  const girl=f.id==='duckhealer'&&typeof duckFormAt==='function'&&duckFormAt(f.t);
+  let center=girl?f.joint(q?'GHandL':'GHandR'):f.joint(socket,0,lift,forward);
+  if(f.id==='krutivus'&&!q&&window.krutivusQA.lashIndex()>=0)center=window.krutivusQA.sample(f.t);
+  if(center&&q&&f.id==='crayfish')center=[center[0],.065,center[2]];
+  function clawSide(){
+   const variant=((viewer.atk||0)%3+3)%3;
+   return variant===1||(variant===2&&f.t>.52)?'L':'R';
+  }
+  if(f.id==='vovkulaka'&&!q)center=f.joint(clawSide()+'LowerArm',0,-2.475,.50);
+  if(!center||center[1]<-.02)return;
+  const u=(f.t-start)/(end-start),fade=f.t<peak?(f.t-start)/(peak-start):(end-f.t)/(end-peak);
+  const energy=fade*fade*(3-2*fade),reach=radius*(.86+.085*rank)*(.56+.58*u);
+  const n=many.has(form)?(small?4:5)+rank:2+(rank===3?1:0);
+  const steps=small?10:16,phase=u*3.6;
+  const first=commands.length;
+  if(!q&&(f.id==='vovkulaka'||f.id==='sirko')){
+   const wolf=f.id==='vovkulaka';
+   const side=wolf?clawSide():'R';
+   const trail=Array.from({length:8},(_,i)=>{
+    const at=Math.max(0,f.t-(wolf?.145:.19)*(1-i/7));
+    return wolf?clawPositions(at,[side])[0][1]:sirkoHammerPoint(sirkoSampleHammer(at));
+   });
+   f.ribbon(trail,wolf?.24:.16,profile.hue,.73*energy);
+   if(commands.length<budget)f.ribbon(trail,.055,profile.light,.92*energy);
+  }
+  if(f.id==='zmey'&&q&&rank>1){
+   for(const head of ['JawL','JawR'].slice(0,rank-1)){
+    const jaw=f.joint(head,0,0,.72);
+    if(!jaw||commands.length>=budget)continue;
+    const side=head==='JawL'?-1:1;
+    f.ribbon(Array.from({length:12},(_,j)=>{
+     const v=j/11;
+     return [jaw[0]+side*.34*v,jaw[1]+.17*sin(5*v+phase)*v,jaw[2]+v*reach*1.41];
+    }),.128,profile.hue,.92*energy);
+   }
+  }
+  const cap=Math.min(budget,first+(small?7:12));
+  for(let i=0;i<n&&commands.length<cap;i++){
+   const pts=[];
+   for(let j=0;j<=steps;j++){
+    const v=j/steps;
+    const k=(u<.52?v*(.34+.66*u/.52):v+(1-v)*(u-.52)*1.38);
+    const p=trace(form,k,i,n,phase);
+    if(rank===2)p[1]+=.14*sin(PI*k)*sin(phase+i);
+    if(rank===3)p[0]+=.16*sin(turn*k+phase+i)*sin(PI*k);
+    pts.push([center[0]+reach*p[0],Math.max(.055,center[1]+reach*p[1]),center[2]+reach*p[2]]);
+   }
+   const width=(q?.095:.078)*(small?1.22:1)*(.73+.32*radius)*(1-.18*(i%2));
+   f.ribbon(pts,width,i%3===2?profile.light:profile.hue,energy*.79);
+   if(commands.length<cap&&i<2&&(!small||!many.has(form)))f.ribbon(pts,width*.31,profile.light,energy*.88);
+   if(commands.length<cap&&i<(small?(many.has(form)?0:1):2))f.glow(pts[steps-2],width*1.72,profile.light,.72*energy);
+  }
+  // Soft reflected light behind the narrow core. Use spare capacity only.
+  if(commands.length<cap&&energy>.08&&form!=='roots'&&form!=='roll'){
+   f.glow(center,reach*.52,profile.hue,energy*.33);
+  }
+  for(let i=first;i<commands.length;i++)commands[i].signature=profile.style;
+ }
+ window.forgeSignatures={profiles,paint};
 })();
