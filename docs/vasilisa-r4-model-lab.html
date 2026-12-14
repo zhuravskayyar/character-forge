@@ -1,6 +1,6 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Forge · Василіса R8</title><style>
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character Forge · Василіса R9</title><style>
 :root{color-scheme:dark;--bg:#111119;--panel:#1a1922;--line:#39303b;--gold:#edc58b;--muted:#a19aa9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 0,#2b1d27,#111119 65%);font:14px system-ui;color:#eee8e2}header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);letter-spacing:.08em}header small{color:var(--muted);font-size:11px}header b{color:var(--gold);font-size:13px}main{max-width:1450px;margin:auto;padding:20px;display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.bar{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1{font-size:24px;margin:0;font-weight:650}h2{font-size:12px;color:var(--gold);letter-spacing:.13em;margin:0 0 12px}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:.16em;margin-bottom:5px}.muted{color:var(--muted);font-size:12px}.viewport{height:clamp(340px,56vh,620px);position:relative;background:radial-gradient(ellipse at 50% 42%,#3b2b32,#1d1b25 60%,#15141c);touch-action:none}canvas{position:absolute;width:100%;height:100%;inset:0}.labels{position:absolute;inset:auto 0 13px;display:flex;justify-content:space-around;pointer-events:none;color:var(--gold);font-size:13px;font-weight:600}.stageinfo{position:absolute;top:14px;left:14px;font:11px monospace;color:#c9afb2;pointer-events:none}.controls{padding:12px 14px;display:grid;gap:10px}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}button,select{background:#24232e;border:1px solid #49414c;color:#eee8e2;border-radius:8px;padding:8px 11px;font:12px system-ui;cursor:pointer}button.active{background:#493127;border-color:#bf8852;color:#ffe0ac}button:hover{border-color:var(--gold)}input[type=range]{accent-color:#e6ad68;flex:1;min-width:60px}.timeline{display:flex;align-items:center;gap:9px}.sidebar{padding:18px;display:flex;flex-direction:column;gap:20px}.sidebar section{border-bottom:1px solid var(--line);padding-bottom:15px}.sidebar section:last-child{border:0}.stat{display:flex;justify-content:space-between;margin:9px 0;color:#c4b9c3}.stat strong{color:#f2d3a7}.skill{font-weight:650;font-size:16px;color:#ffd9a1}.swatches{display:flex;gap:6px}.swatches span{width:24px;height:24px;border:1px solid #ffffff25;border-radius:5px}.note{font-size:12px;line-height:1.55;color:#b6aab6}.k{font:11px monospace;color:var(--gold)}@media(max-width:800px){main{grid-template-columns:1fr;padding:9px}header{padding:12px}h1{font-size:20px}.viewport{height:49vh;min-height:320px}.sidebar{gap:10px}.labels{font-size:10px}.bar{padding:10px}.controls{padding:9px}button{padding:7px 8px}}
-</style><header><div><b>CHEES / CHARACTER FORGE</b> <small> &nbsp; MODEL LAB · R8</small></div><small>LOCAL · WEBGL / CANVAS</small></header><main><div class="panel"><div class="bar"><div><div class="eyebrow">37 / ЦАРСЬКИЙ ДВІР</div><h1>Василіса Прекрасна</h1></div><div class="row" id="stars"><button data-r="0" class="active">Порівняння</button><button data-r="1">★1</button><button data-r="2">★2</button><button data-r="3">★3</button></div></div><div class="viewport" id="view"><canvas id="gl"></canvas><canvas id="fx"></canvas><div class="stageinfo" id="status"></div><div class="labels" id="labels"><span>★1 · Чарівниця</span><span>★2 · Вогняна спадкоємиця</span><span>★3 · Цариця Жар-птиці</span></div></div><div class="controls"><div class="row" id="views"><button data-a="0">Фронт</button><button data-a="1.5708">Профіль</button><button data-a="3.14159">Спина</button><button data-a="0.55" class="active">3/4</button><button id="spin">360°</button><button id="zoomout">−</button><button id="zoomin">+</button></div><div class="row" id="clips"></div><div class="row"><button id="variant">Атака 1 / 4</button><button id="dummy" class="active">Манекен</button><select id="range"><option value="1.65">Ближня</option><option value="2.7" selected>Середня</option><option value="6.2">Промах</option></select><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div class="timeline"><button id="play">Пауза</button><button id="restart">↻</button><input id="time" type="range" min="0" max="3.2" value="0" step=".01"><span class="k" id="clock">0.00</span></div></div></div><aside class="panel sidebar"><section><h2>Паспорт моделі</h2><div class="stat">Архетип <strong>Lina / Underlords</strong></div><div class="stat">Клас <strong>Чаклун</strong></div><div class="stat">Дальність <strong>4 u</strong></div><div class="stat">Суглоби <strong>34</strong></div><div class="stat">Геометрія <strong>Voxel / FK + IK</strong></div><div class="swatches" id="swatches"></div></section><section><h2>Q / Активна здібність</h2><div class="skill">Удар Жар-птиці</div><p class="note">Заряд між долонями → вогняне ядро з крилами → удар → горіння на цілі.</p><div class="stat">Магічна шкода <strong>600 / 800 / 1500</strong></div><div class="stat">Горіння <strong>5 с</strong></div><div class="stat">Пасивка <strong>—</strong></div><div id="event" class="k">ОЧІКУВАННЯ</div></section><section><h2>R8 / Арт-напрям</h2><div class="note">Обличчя — єдина воксельна сітка, без накладних очей і губ. Три різні силуети, стримане золото, шарнірна коса, окремі частини мантії. М'які VFX, шлейфи й іскри без бойових кубів.</div></section><section><h2>Технічний статус</h2><div class="note">Локальний самодостатній стенд WebGL / резервний Canvas 3D. Матеріали GLSL у WebGL, VFX — проєктований Canvas 2D шар. Не штатний рендер Three.js; не опубліковано в main.</div></section></aside></main><script>/* Vasilisa R8: deterministic procedural voxel model, articulated animation and FX.
+</style><header><div><b>CHEES / CHARACTER FORGE</b> <small> &nbsp; MODEL LAB · R9</small></div><small>LOCAL · WEBGL / CANVAS</small></header><main><div class="panel"><div class="bar"><div><div class="eyebrow">37 / ЦАРСЬКИЙ ДВІР</div><h1>Василіса Прекрасна</h1></div><div class="row" id="stars"><button data-r="0" class="active">Порівняння</button><button data-r="1">★1</button><button data-r="2">★2</button><button data-r="3">★3</button></div></div><div class="viewport" id="view"><canvas id="gl"></canvas><canvas id="fx"></canvas><div class="stageinfo" id="status"></div><div class="labels" id="labels"><span>★1 · Чарівниця</span><span>★2 · Вогняна спадкоємиця</span><span>★3 · Цариця Жар-птиці</span></div></div><div class="controls"><div class="row" id="views"><button data-a="0">Фронт</button><button data-a="1.5708">Профіль</button><button data-a="3.14159">Спина</button><button data-a="0.55" class="active">3/4</button><button id="spin">360°</button><button id="zoomout">−</button><button id="zoomin">+</button></div><div class="row" id="clips"></div><div class="row"><button id="variant">Атака 1 / 4</button><button id="dummy" class="active">Манекен</button><select id="range"><option value="1.65">Ближня</option><option value="2.7" selected>Середня</option><option value="6.2">Промах</option></select><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div class="timeline"><button id="play">Пауза</button><button id="restart">↻</button><input id="time" type="range" min="0" max="3.2" value="0" step=".01"><span class="k" id="clock">0.00</span></div></div></div><aside class="panel sidebar"><section><h2>Паспорт моделі</h2><div class="stat">Архетип <strong>Lina / Underlords</strong></div><div class="stat">Клас <strong>Чаклун</strong></div><div class="stat">Дальність <strong>4 u</strong></div><div class="stat">Суглоби <strong>34</strong></div><div class="stat">Геометрія <strong>Voxel / FK + IK</strong></div><div class="swatches" id="swatches"></div></section><section><h2>Q / Активна здібність</h2><div class="skill">Удар Жар-птиці</div><p class="note">Заряд між долонями → вогняне ядро з крилами → удар → горіння на цілі.</p><div class="stat">Магічна шкода <strong>600 / 800 / 1500</strong></div><div class="stat">Горіння <strong>5 с</strong></div><div class="stat">Пасивка <strong>—</strong></div><div id="event" class="k">ОЧІКУВАННЯ</div></section><section><h2>R9 / Арт-напрям</h2><div class="note">Обличчя — єдина воксельна сітка, без накладних очей і губ. Три різні силуети, стримане золото, шарнірна коса, окремі частини мантії. М'які VFX, шлейфи й іскри без бойових кубів.</div></section><section><h2>Технічний статус</h2><div class="note">Локальний самодостатній стенд WebGL / резервний Canvas 3D. Матеріали GLSL у WebGL, VFX — проєктований Canvas 2D шар. Не штатний рендер Three.js; не опубліковано в main.</div></section></aside></main><script>/* Vasilisa R9: deterministic procedural voxel model, articulated animation and FX.
    Standalone Model Lab source. Joint and part records follow Character Forge R2 schema. */
 const Vasilisa=(()=>{
 const pi=Math.PI, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)}, pulse=(t,a,b,c,d)=>smooth((t-a)/(b-a))*(1-smooth((t-c)/(d-c))),lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u), seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1),i));
@@ -13,36 +13,50 @@ function voxel(j,step,origin,dim,fn,st=[1,3]){for(let y=0;y<dim[1];y++)for(let z
 function section(j,y,rx,rz,h,col,st,material='cloth',z0=0){const n=13;for(let i=0;i<n;i++){let f=(i+.5)*2/n-1;B(j,[rx*f,y,z0],[2*rx/n,h,2*rz*Math.sqrt(Math.max(.04,1-f*f))],typeof col==='function'?col(f):col,st,0,material)}}
 function emblem(j,x,y,z,sz,st){for(let i=-2;i<=2;i++){let w=sz*(1-.24*Math.abs(i));B(j,[x,y+i*sz/5,z],[w,sz/5,.016],P.gold,st,0,'metal');if(i!==-2&&i!==2)B(j,[x,y+i*sz/5,z+.013],[w*.58,sz/5,.012],P.fire,st,.22,'gem')}}
 J('Root',null,[0,0,0]);J('Hips','Root',[0,.91,0]);J('Body','Hips',[0,.035,0]);J('Skirt','Hips',[0,.025,0]);J('Head','Body',[0,.60,0]);J('Eyes','Head',[0,0,0]);
-// Sculpted continuous 17x19x17 head with a single colour per occupied cell.
-const N=[17,19,17],hstep=.027,ho=[-.216,.015,-.216];
+// R9: planar sculpt, with separately occupied hair volume on the same lattice.
+const N=[19,20,19],hstep=.027,ho=[-.243,.015,-.243];
+const widths=[3,4,5,6,6,7,7,7,7,7,7,7,7,7,7,7,6,5,4,0];
+const fronts=[11,12,13,14,15,16,16,16,16,15,15,15,16,16,16,15,14,13,11,0];
 function headShape(x,y,z){
- if(x<0||x>=17||y<0||y>=19||z<0||z>=17)return false;
- const X=(x-8)/8,Y=(y-9)/9,Z=(z-8)/8,ax=Math.abs(X);
- const jaw=.76+.24*smooth((y-1)/7),width=jaw*(.99-.065*Math.abs(Y));
- const facial=z>=12&&y>=4&&y<=12?.13*(1-ax)*Math.sin(pi*(y-3)/10):0;
- return (X/width)**2+(Y*.99)**2+((Z-facial)/.94)**2<=1.055;
+ if(x<0||x>=19||y<0||y>=19||z<0||z>=19)return false;
+ const a=Math.abs(x-9),w=widths[y];if(a>w)return false;
+ let f=fronts[y]-(a>=w?2:a>=w-1?1:0);
+ if(a<=1&&y>=7&&y<=11)f+=y===8||y===9?2:1;
+ if(a>=2&&a<=5&&y>=10&&y<=11)f-=1;
+ if(y===5&&a<=2)f+=1;
+ const back=(y<3?6:y>15?4:3)+(a>=w?2:a>=w-1?1:0);
+ return z>=back&&z<=f;
 }
+function hairShape(x,y,z){
+ const a=Math.abs(x-9);
+ if(a>8||y<4||y>19||z<1||z>17)return false;
+ const cap=y>=15&&a<= (y===19?5:y===18?7:8)&&z>=2+(a===8?1:0)&&z<= (y>=18?13:15);
+ const back=y>=6&&y<=18&&a<=(y===6?5:y===7?7:8)&&z<= (a>=7?9:6)&&z>= (a>=7?3:1);
+ const side=y>=7&&y<=15&&a>=6&&z>=5&&z<=(y<=9?12:14);
+ // Forehead fringe stays below the crown, with sculpted temple locks.
+ const fringe=y>=13&&y<=15&&z>=14&&z<=(y===15?15:17)&&((x<=8&&y>=13+Math.floor(x/4)&&a<=7)||(x>=12&&y>=14&&a<=7));
+ return cap||back||side||fringe;
+}
+const solid=(x,y,z)=>headShape(x,y,z)||hairShape(x,y,z);
 voxel('Head',hstep,ho,N,(x,y,z)=>{
- if(!headShape(x,y,z))return null;
- if([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>headShape(x+d[0],y+d[1],z+d[2])))return null;
- const front=!headShape(x,y,z+1),ax=Math.abs(x-8);
- const hair=(z<7&&y>3)||(y>=15&&z<14)||(y>=5&&ax>=6&&z<13)||(y>=13&&z>=10&&((x<=7&&y>=13+Math.floor(x/3))||(x>=12&&y>=14)));
+ if(!solid(x,y,z))return null;
+ if([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(d=>solid(x+d[0],y+d[1],z+d[2])))return null;
+ const a=Math.abs(x-9),hair=hairShape(x,y,z),front=!solid(x,y,z+1);
+ if(hair){const streak=(x+Math.floor(y/3)+Math.floor(z/4))%6;return[streak===0?'#70473c':streak===1?P.copper:streak===4?P.darkHair:P.hair,0,'hair']}
  let c=P.skin;
- if(hair)c=(x+2*y+z)%8===0?P.copper:(x+z)%6===0?P.darkHair:P.hair;
- else if(front){
-  if(y===11&&ax>=2&&ax<=5)c=ax===5?'#67392e':'#302127';
-  if(y===10&&ax>=2&&ax<=5)c=ax===2?'#f7ddc6':ax===3?'#b16c32':ax===4?'#302127':'#7a423a';
-  if((y===13&&ax>=2&&ax<=4)||(y===12&&ax===5))c='#542a25';
-  if(y===8&&ax===0)c=P.light;
-  if(y===7&&ax===0)c='#e3a281';
-  if(y===7&&ax>=4&&ax<=5)c='#df9a85';
-  if(y===6&&ax===0)c='#b97964';
-  if(y===5&&ax<=1)c=ax===0?'#ab4b4c':'#bd7466';
-  if(y===4&&ax===0)c=P.light;
- }else if(ax>5)c='#dda98c';
- return[c,0,hair?'hair':'skin'];
+ if(front){
+  if(y===12&&a>=2&&a<=5)c=a===5?'#79493a':'#55322e';
+  if(y===11&&a>=2&&a<=5)c='#39262a';
+  if(y===10&&a>=2&&a<=5)c=a===2?'#f8e1cd':a===3?'#ae713e':a===4?'#302127':'#704137';
+  if(y>=7&&y<=10&&a<=1)c=y===8?P.light:y===7?P.shade:P.skin;
+  if(y===8&&a>=4&&a<=5)c='#e7a28d';
+  if(y===6&&a<=1)c='#b97c68';
+  if(y===5&&a<=2)c=a===0?'#a8494b':'#c5746b';
+  if(y===4&&a<=1)c=P.light;
+ }else if(a>=6)c='#d39a80';
+ return[c,0,'skin'];
 });
-// R8: palette-first dress, gold floral embroidery embedded into the textile.
+// R9: palette-first dress, gold floral embroidery embedded into the textile.
 const motif=['000040000','000444000','000454000','020040020','022040220','002242200','000444000','000040000','020040020','022040220','002242200','000040000','000040000'];
 const flower=(x,y)=>(motif[y]||'')[x]||'0';
 function woven(j,y,rx,rz,h,n,col,face,st){for(let i=0;i<n;i++){
@@ -102,10 +116,17 @@ for(let i=0;i<9;i++){let n='Braid'+i;J(n,i?'Braid'+(i-1):'Head',i?[i<4?.026:0,-.
  if([2,5,8].includes(i))for(let d of [-1,1])for(let k=0;k<4;k++)B(n,[d*(w*.42+k*.014),-.07-k*.028,-.016-k*.013],[.033,.036,.025],k%2?P.red:P.silk,[1,3]);
  if(i===8)B(n,[0,-.064,-.003],[w*.56,.032,w*.51],P.copper,[1,3],0,'hair');
 }
-for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.237,.439,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);for(let i=0;i<7;i++){let u=(i+.5)/7;section(k+'Arm',-.244*u,.076+.015*Math.sin(pi*u)-.015*u,.078+.014*Math.sin(pi*u)-.013*u,.244/7,i===0?P.silk:i===2?P.gold:i<3?P.red:P.cream,[1,3]);section(k+'Fore',-.226*u,.052+.044*u**1.7,.056+.039*u**1.7,.226/7,f=>i===6?P.gold:i===5?P.shine:Math.abs(f)>.70?P.creamShade:P.cream,[1,3],'cloth')}
-for(let j=0;j<3;j++){let y=-.015-j*.030;B(k+'Arm',[0,y,.077],[.042-j*.006,.018,.012],j===1?P.shine:P.gold,[1,3],0,'metal')}
-B(k+'Hand',[0,-.035,0],[.085,.087,.074],P.skin,[1,3],0,'skin');B(k+'Hand',[-d*.038,-.049,.022],[.026,.052,.044],P.shade,[1,3],0,'skin');for(let i=0;i<3;i++)B(k+'Hand',[(i-1)*.025,-.087,.012],[.023,.030,.048],P.skin,[1,3],0,'skin');
-for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<4;i++){let u=i/3;B(k+'Arm',[d*(.023+.010*u),-.020-.024*i,0],[.128-.012*i,.025,.136-.013*i],i===0?P.shine:P.gold,st,0,'metal')}if(r===3)B(k+'Arm',[d*.038,.006,-.009],[.112,.031,.128],P.red,st)}
+// Shoulder pivots enter the bodice; stepped cloth planes replace round sleeve sections.
+function sleeve(j,y,rx,rz,h,c,edge,st=[1,3]){
+ B(j,[0,y,0],[rx*1.48,h,rz*2],c,st);
+ for(let d of [-1,1])B(j,[d*rx*.87,y,0],[rx*.26,h,rz*1.48],edge,st);
+}
+for(let d of [-1,1]){let k=d<0?'L':'R';J(k+'Arm','Body',[d*.213,.433,0]);J(k+'Fore',k+'Arm',[0,-.244,0]);J(k+'Hand',k+'Fore',[0,-.226,0]);J(k+'Palm',k+'Hand',[0,-.079,.024]);
+for(let i=0;i<8;i++){let u=(i+.5)/8,rx=[.073,.089,.092,.084,.076,.070,.065,.060][i],rz=[.070,.083,.086,.080,.072,.066,.062,.060][i];let c=i<2?P.red:i===2?P.gold:i===3?P.wine:P.cream; sleeve(k+'Arm',-.244*u,rx,rz,.244/8,c,i===2?P.shine:i<4?P.wine:P.creamShade)}
+for(let i=0;i<7;i++){let u=(i+.5)/7,rx=.055+.035*u**1.8,rz=.058+.033*u**1.8,c=i===6?P.gold:i===5?P.shine:P.cream; sleeve(k+'Fore',-.226*u,rx,rz,.226/7,c,i>=5?P.gold:P.creamShade)}
+B(k+'Hand',[0,-.032,0],[.077,.074,.065],P.skin,[1,3],0,'skin');B(k+'Hand',[-d*.039,-.041,.019],[.026,.041,.039],P.shade,[1,3],0,'skin');
+for(let i=0;i<3;i++)B(k+'Hand',[(i-1)*.025,-.072,.009],[.024,.027,.049],P.skin,[1,3],0,'skin');
+for(let r=2;r<=3;r++){const st=[r,r];for(let i=0;i<3;i++){let u=i/2;B(k+'Arm',[d*(.033+.008*u),-.026-.028*i,-.002],[.123-.013*i,.028,.141-.011*i],i===0?P.shine:i===1?P.red:P.gold,st,0,'metal')}}
 J(k+'Thigh','Hips',[d*.106,0,0]);J(k+'Shin',k+'Thigh',[0,-.39,0]);J(k+'Foot',k+'Shin',[0,-.39,0]);// Hidden leg geometry is not drawn through the closed skirt. Rig remains intact for FK/IK.
 B(k+'Shin',[0,-.304,0],[.117,.174,.119],P.ink,[1,1]);B(k+'Shin',[0,-.349,0],[.115,.084,.118],P.wine,[2,2]);B(k+'Foot',[0,-.075,.046],[.148,.11,.217],P.red);B(k+'Foot',[0,-.024,.048],[.146,.035,.205],P.gold,[1,3],0,'metal');
 J('Cape'+k,'Body',[d*.141,.43,-.184]);J('Train'+k,'Cape'+k,[d*.11,-.50,-.145]);for(let r=2;r<=3;r++){let st=[r,r];for(let i=0;i<14;i++){let u=(i+.5)/14,y=-.50*u,z=-.025-.15*u*u,x=d*(.016+.10*u),wide=.17+.16*u;
@@ -120,28 +141,29 @@ J('Doll','Hips',[-.225,-.065,.105]);B('Doll',[0,-.025,0],[.074,.085,.057],P.whit
 const lengths={idle:3.2,walk:1.04,attack:1.45,cast:6.25,hit:1.05,stun:1.5,knock:1.1,jump:1.2,victory:2.9,death:2};
 const release=.55,impact=.91,qRelease=.80,qImpact=1.12;
 
-// R8 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
+// R7 authored key poses: body XYZ, then right and left shoulder XYZ/elbow/wrist.
 const rest=[-8,0,16,-8,0,-8,0,-16,-8,0];
+// R9: four flank-driven spell throws. The opposite hand counterbalances, never joins the projectile socket.
+const attackHand=v=>v%2===0?'R':'L';
 const attackFrames=[
- [[0,0,0,0,...rest],[.19,-8,17,-4,20,0,37,-68,12,-32,0,-27,-38,0],[.34,-10,23,-7,37,0,42,-92,18,-46,0,-34,-55,0],[.55,9,-7,3,-83,-5,9,-13,-18,-29,0,-32,-52,0],[.72,12,-10,4,-93,-8,15,-9,-24,-23,0,-28,-41,0],[1.01,2,-3,1,-35,-1,22,-37,6,-14,0,-22,-23,0],[1.45,0,0,0,...rest]],
- [[0,0,0,0,...rest],[.18,-3,-14,5,-27,0,29,-48,0,-23,0,-49,-47,8],[.35,-5,-27,9,-38,0,35,-55,0,-38,-8,-72,-66,12],[.55,5,9,-5,-22,0,28,-42,0,-78,13,-13,-17,-22],[.74,8,15,-7,-15,0,24,-30,0,-49,20,-7,-13,-32],[1.06,2,4,-2,-11,0,19,-14,0,-18,0,-26,-35,0],[1.45,0,0,0,...rest]],
- [[0,0,0,0,...rest],[.18,-6,0,0,-31,0,3,-60,5,-31,0,-3,-60,5],[.34,-10,0,0,-45,0,-5,-76,12,-45,0,5,-76,12],[.55,9,0,0,-82,0,9,-12,-14,-82,0,-9,-12,-14],[.72,11,0,0,-92,0,23,-8,-24,-92,0,-23,-8,-24],[1.02,2,0,0,-31,0,24,-33,2,-31,0,-24,-33,2],[1.45,0,0,0,...rest]],
- // A half-step with a cross-body coil, then a rising one-handed flare.
- [[0,0,0,0,...rest],[.14,-5,-16,8,-35,-5,33,-69,5,-12,0,-25,-29,0],[.30,-12,-35,12,-23,-15,21,-103,15,-42,10,-43,-63,0],[.55,7,-4,-5,-91,0,13,-8,-20,-28,-5,-39,-53,8],[.72,12,16,-7,-107,9,24,-12,-30,-20,0,-30,-40,4],[.97,4,8,-3,-58,6,36,-32,-4,-13,0,-21,-19,0],[1.45,0,0,0,...rest]]
+ [[0,0,0,0,...rest],[.16,-5,9,-5,13,0,42,-40,8,-12,0,-25,-17,0],[.34,-8,14,-7,34,-8,63,-79,19,-20,0,-31,-26,0],[.55,5,-4,4,-78,-8,45,-15,-17,-17,0,-32,-25,0],[.72,8,-6,5,-92,-3,52,-9,-26,-10,0,-30,-20,0],[1.02,2,-1,1,-33,0,32,-32,4,-10,0,-22,-12,0],[1.45,0,0,0,...rest]],
+ [[0,0,0,0,...rest],[.18,-4,-10,5,-13,0,27,-18,0,13,6,-45,-46,7],[.35,-7,-15,8,-21,0,33,-29,0,32,8,-65,-82,15],[.55,6,4,-4,-15,0,30,-25,0,-77,8,-47,-13,-18],[.74,9,7,-6,-12,0,31,-16,0,-94,4,-52,-8,-24],[1.06,2,2,-2,-10,0,22,-12,0,-28,0,-31,-31,3],[1.45,0,0,0,...rest]],
+ [[0,0,0,0,...rest],[.14,-4,8,-5,-22,0,48,-55,8,-12,0,-27,-20,0],[.30,-12,17,-8,-51,-9,65,-82,12,-24,0,-35,-35,0],[.55,-4,-5,2,-97,-6,39,-14,-12,-12,0,-36,-29,0],[.69,5,-9,4,-106,-6,53,-7,-25,-16,0,-30,-19,0],[1.03,1,-2,1,-36,0,34,-37,4,-9,0,-24,-14,0],[1.45,0,0,0,...rest]],
+ [[0,0,0,0,...rest],[.15,-3,-9,6,-12,0,30,-24,0,17,7,-42,-42,6],[.31,-8,-20,10,-16,0,34,-29,0,46,11,-68,-88,15],[.55,8,7,-5,-18,0,34,-28,0,-73,9,-54,-17,-20],[.73,11,11,-8,-15,0,32,-18,0,-91,6,-61,-8,-28],[1.00,3,4,-3,-12,0,23,-14,0,-36,0,-35,-30,3],[1.45,0,0,0,...rest]]
 ];
 function attackPose(t,v,p){
  const frames=attackFrames[v]||attackFrames[0];let i=0;while(i<frames.length-2&&t>frames[i+1][0])i++;
  const a=frames[i],b=frames[i+1],f=lerp(a,b,smooth((t-a[0])/(b[0]-a[0])));
  p.Body.r=f.slice(1,4);p.Head.r=[-f[1]*.35,-f[2]*.75,-f[3]*.28];
  for(const [k,o] of [['R',4],['L',9]]){p[k+'Arm'].r=f.slice(o,o+3);p[k+'Fore'].r=[f[o+3],0,0];p[k+'Hand'].r=[f[o+4],0,0]}
- const side=v===1?-1:1;
+ const side=v%2===1?-1:1;
  for(let j=0;j<9;j++){let lag=j*.021,whip=pulse(t,.37+lag,.65+lag,.76+lag,1.14+lag),back=pulse(t,.68+lag,.91+lag,1+lag,1.29+lag);
  p['Braid'+j].r=[(j===0?7:0)+2.4*whip-1.6*back,side*(3.1*whip-1.4*back),(j===0?9:0)+side*(3.3*whip-1.5*back)]}
  p.Skirt.r=[(v===3?4.5:2.5)*pulse(t,.32,.6,.74,1.2),f[2]*(v===3?.22:.12),-f[3]*.22];
  for(const k of ['L','R']){let d=k==='L'?-1:1,lag=pulse(t,.40,.68,.84,1.3);p['Cape'+k].r=[3+11*lag,d*2*lag,d*(4+4*lag)];p['Train'+k].r=[7*lag,0,d*2*lag]}
 }
 
-function pose(clip,t,v=0){let p=Object.fromEntries(joints.map(j=>[j.n,{r:[0,0,0],t:[0,0,0],w:0}]));const R=(n,x,y=0,z=0)=>p[n].r=[x,y,z],T=(n,x,y,z)=>p[n].t=[x,y,z];const a=t/lengths[clip]*2*pi,s=Math.sin(a),idle=clip==='idle',walk=clip==='walk',attack=clip==='attack',cast=clip==='cast',side=v===1?-1:1,wind=attack?pulse(t,0,[.28,.32,.25,.27][v],[.34,.38,.31,.33][v],.55):0,drive=attack?pulse(t,[.30,.36,.25,.29][v],.55,[.67,.61,.72,.74][v],[1.23,1.32,1.38,1.39][v]):0,charge=cast?pulse(t,0,.49,.59,.80):0,fire=cast?pulse(t,.53,.80,1.02,1.73):0,hit=['hit','knock'].includes(clip)?pulse(t,0,.12,.19,.95):0,jump=clip==='jump'?Math.sin(pi*clamp((t-.16)/.85)):0,fall=clip==='death'?smooth(t/.69):0,win=clip==='victory'?pulse(t,.05,.6,1.8,2.85):0,stun=clip==='stun'?Math.sin(a)*8:0;
+function pose(clip,t,v=0){let p=Object.fromEntries(joints.map(j=>[j.n,{r:[0,0,0],t:[0,0,0],w:0}]));const R=(n,x,y=0,z=0)=>p[n].r=[x,y,z],T=(n,x,y,z)=>p[n].t=[x,y,z];const a=t/lengths[clip]*2*pi,s=Math.sin(a),idle=clip==='idle',walk=clip==='walk',attack=clip==='attack',cast=clip==='cast',side=v%2===1?-1:1,wind=attack?pulse(t,0,[.28,.32,.25,.27][v],[.34,.38,.31,.33][v],.55):0,drive=attack?pulse(t,[.30,.36,.25,.29][v],.55,[.67,.61,.72,.74][v],[1.23,1.32,1.38,1.39][v]):0,charge=cast?pulse(t,0,.49,.59,.80):0,fire=cast?pulse(t,.53,.80,1.02,1.73):0,hit=['hit','knock'].includes(clip)?pulse(t,0,.12,.19,.95):0,jump=clip==='jump'?Math.sin(pi*clamp((t-.16)/.85)):0,fall=clip==='death'?smooth(t/.69):0,win=clip==='victory'?pulse(t,.05,.6,1.8,2.85):0,stun=clip==='stun'?Math.sin(a)*8:0;
 let sink=.005+.035*wind+.050*drive+.040*charge+.050*hit+.12*fall+(walk?.015*(1-Math.cos(2*a)):0),shift=(v===2?.055:v===3?.092:.035)*drive-.043*wind;
 T('Root',0,.43*jump,clip==='knock'?-.35*hit:0);T('Hips',0,-sink,shift);let twist=(v===2?5:side*(v===1?32:22))*wind-(v===2?3:side*(v===1?34:24))*drive+7*charge-9*fire+(idle?2*s:0);R('Body',-(v===2?12:7)*wind+(v===2?14:8)*drive-8*charge+12*fire-15*hit+50*fall+(idle?1.5*s:0),twist,-side*5*drive+18*fall+stun*.4);R('Head',-3*wind-5*fire+8*hit, -.8*twist, idle?1.5*s:0);R('Skirt',walk?1.6*Math.sin(2*a):1.2*drive,twist*.10,walk?1.4*Math.sin(a):0);for(let i=0;i<9;i++){let lag=i*.026,b=attack?pulse(t,.28+lag,.55+lag,.65+lag,1.18+lag):cast?pulse(t,.42+lag,.8+lag,1.1+lag,1.85+lag):0;R('Braid'+i,(i===0?7:0)+1.7*Math.sin(a-i*.52)+2.2*b,1.5*Math.sin(a-i*.42)+side*1.6*b,(i===0?9:0)+1.7*Math.sin(a-i*.57)+side*2.1*b)}
 for(let d of [-1,1]){let k=d<0?'L':'R',act=v===2||d===side,w=act?wind:wind*.22,b=act?drive:drive*.15;let pitch=-8+(walk?d*16*s:0)+(v===2?-24:v===1?11:35)*w-(v===2?78:v===1?65:91)*b-42*charge-84*fire-22*win-13*hit;
@@ -153,7 +175,7 @@ function point(m,p=[0,0,0]){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0
 function fk(p){let w={};for(const j of joints){let q=p[j.n],m=mul(tr(...j.t.map((x,i)=>x+q.t[i])),rot(q.r));w[j.n]=j.p?mul(w[j.p],m):m}return w}
 const socket=(clip,t,v,k)=>point(fk(pose(clip,t,v))[k+'Palm']);
 
-// R8: articulated voxel apparition. All coordinates derive from fixed release sockets.
+// R9: articulated voxel apparition. All coordinates derive from fixed release sockets.
 // Transparent feather geometry is separate from the additive fire/embers profile.
 function phoenix(t,r,v,dist=2.7,small=false){
  if(t<.51||t>=qImpact+.105)return [];
@@ -202,23 +224,20 @@ function phoenix(t,r,v,dist=2.7,small=false){
  return out.filter(o=>o.a>.012);
 }
 
-function effects(clip,t,r,v,dist=2.7,enabled=true,small=false){const commands=[],budget=small?26:48,power=1+.14*(r-1),valid=enabled&&dist<=4,target=[0,1.05,dist-.16],end=[0,1.05,Math.min(4,dist-.16)],W=fk(pose(clip,t,v));const G=(p,s,c,a,kind='glow')=>{if(a>.004&&commands.length<budget)commands.push({type:kind,p,s,c,a})},R=(p,s,c,a)=>{if(a>.004&&commands.length<budget)commands.push({type:'ribbon',p,s,c,a})},trail=(fn,n=20)=>seq(n,fn),start=(A,tt)=>A==='cast'||v===2?lerp(socket(A,tt,v,'L'),socket(A,tt,v,'R'),.5):socket(A,tt,v,v===1?'L':'R');
+function effects(clip,t,r,v,dist=2.7,enabled=true,small=false){const commands=[],budget=small?26:48,power=1+.14*(r-1),valid=enabled&&dist<=4,target=[0,1.05,dist-.16],end=[0,1.05,Math.min(4,dist-.16)],W=fk(pose(clip,t,v));const G=(p,s,c,a,kind='glow')=>{if(a>.004&&commands.length<budget)commands.push({type:kind,p,s,c,a})},R=(p,s,c,a)=>{if(a>.004&&commands.length<budget)commands.push({type:'ribbon',p,s,c,a})},trail=(fn,n=20)=>seq(n,fn),start=(A,tt)=>A==='cast'?lerp(socket(A,tt,v,'L'),socket(A,tt,v,'R'),.5):socket(A,tt,v,attackHand(v));
 function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+Math.cos(a)*age*1.1,p[1]+age*(.5+.11*(i%4))-age*age*.45,p[2]+Math.sin(a)*age*.85];G(q,.025*power,P.shine,fade)}}
 
- // R8: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
+ // R9: distinct attack profiles using native smooth ribbons, time-driven turbulence and sparks.
  if(clip==='attack'){
- const a=start('attack',release),activeHands=v===2?['L','R']:[v===1?'L':'R'];
- const arc=k=>{let p=lerp(a,end,k),h=Math.sin(pi*k);p[0]+=h*[.18,-.30,0,.37][v];p[1]+=h*[.12,.28,.45,.62][v];return p};
+ const a=start('attack',release),activeHands=[attackHand(v)];
+ const arc=k=>{let p=lerp(a,end,k),h=Math.sin(pi*k);p[0]+=h*[.18,-.30,.24,-.37][v];p[1]+=h*[.12,.28,.45,.62][v];return p};
  const prep=pulse(t,.06,.28,.41,release+.015),muzzle=pulse(t,release-.025,release+.015,release+.045,release+.19);
  const shimmer=(p,f,size)=>{if(f<.012)return;for(let j=0;j<(small?2:3);j++){let phase=j*2.094;R(trail(u=>[p[0]+Math.sin(u*6+phase+t*18)*size*(.15+.28*u),p[1]+u*size*1.35,p[2]+Math.cos(u*6+phase+t*15)*size*.30],12),.018*power,'#e5a078',f*.27)}};
  // Intermittent white-hot charge and cuff reflection, not an always-on aura.
  const throb=.72+.28*Math.sin(t*35)**2;
  for(const k of activeHands){const p=point(W[k+'Palm']);G(p,.16*power,P.deep,prep*.43);G(p,.105*power,P.fire,prep*throb);G(p,.044*power,P.white,prep);G(point(W[k+'Hand'],[0,-.005,0]),.080*power,P.shine,prep*.42);
  if(prep>.01)for(let j=0;j<2;j++)R(trail(u=>[p[0]+.10*Math.sin(7*u+t*15+j*pi)*(1-u),p[1]+.13*Math.cos(7*u+t*15+j*pi)*(1-u),p[2]-.15*(1-u)],14),.018*power,P.shine,prep*.75)}
- if(v===2&&prep>.04){const l=point(W.LPalm),r=point(W.RPalm),mid=lerp(l,r,.5);
- for(let j=0;j<2;j++)R(trail(u=>{let p=lerp(l,r,u);p[1]+=.065*Math.sin(pi*u)*Math.cos(t*22+j*pi);p[2]+=.085*Math.sin(pi*u)*Math.sin(t*22+j*pi);return p},16),.025*power,j?P.fire:P.white,prep*.85);
- G(mid,.13*power,P.fire,prep*.68);G(mid,.044*power,P.white,prep*.90)}
- if(v===3&&t>.27&&t<.77){let f=pulse(t,.27,.54,.60,.77);let p=trail(u=>socket('attack',Math.max(.25,Math.min(t,release+.12)-u*.24),v,'R'),14);R(p,.087*power,P.deep,f*.50);R(p,.035*power,P.shine,f*.9)}
+ if(v===3&&t>.27&&t<.77){let f=pulse(t,.27,.54,.60,.77);let p=trail(u=>socket('attack',Math.max(.25,Math.min(t,release+.12)-u*.24),v,attackHand(v)),14);R(p,.087*power,P.deep,f*.50);R(p,.035*power,P.shine,f*.9)}
  if(v===1&&t>.33&&t<.67){let f=pulse(t,.33,.51,.55,.67);const swipe=trail(u=>socket('attack',Math.max(.32,Math.min(t,release)-u*.19),v,'L'),16);R(swipe,.075*power,P.deep,f*.65);R(swipe,.028*power,P.shine,f*.9)}
  if(muzzle>.01){G(a,.27*power,P.deep,muzzle*.45);G(a,.18*power,P.fire,muzzle*.82);G(a,.068*power,P.white,muzzle);shimmer(a,muzzle,.23*power);for(let j=0;j<3;j++){let angle=j*2.094;R(trail(u=>[a[0]+Math.cos(angle)*u*.10,a[1]+Math.sin(angle)*u*.10,a[2]-u*.23]),.035*power,P.fire,muzzle*.7)}}
  if(t>=release&&t<impact){
@@ -247,9 +266,9 @@ function sparks(p,age,fade,n){for(let i=0;i<n;i++){let a=i*2.39996;let q=[p[0]+M
  return commands;
  }
 
-if(clip==='attack'||clip==='cast'){let Q=clip==='cast',rel=Q?qRelease:release,imp=Q?qImpact:impact,prep=pulse(t,.04,Q?.50:.31,Q?.62:.40,rel),hands=Q||v===2?['L','R']:[v===1?'L':'R'];for(const k of hands){let p=point(W[k+'Palm']);G(p,.17*power,P.fire,prep*.73);G(p,.05*power,P.white,prep);if(prep>.01)for(let j=0;j<2;j++)R(trail(u=>[p[0]+.13*(1-u)*Math.cos(8*u+t*10+j*pi),p[1]+.15*(1-u)*Math.sin(8*u+t*10+j*pi),p[2]-.16*(1-u)]),.024,P.shine,prep*.86)}
+if(clip==='attack'||clip==='cast'){let Q=clip==='cast',rel=Q?qRelease:release,imp=Q?qImpact:impact,prep=pulse(t,.04,Q?.50:.31,Q?.62:.40,rel),hands=Q?['L','R']:[attackHand(v)];for(const k of hands){let p=point(W[k+'Palm']);G(p,.17*power,P.fire,prep*.73);G(p,.05*power,P.white,prep);if(prep>.01)for(let j=0;j<2;j++)R(trail(u=>[p[0]+.13*(1-u)*Math.cos(8*u+t*10+j*pi),p[1]+.15*(1-u)*Math.sin(8*u+t*10+j*pi),p[2]-.16*(1-u)]),.024,P.shine,prep*.86)}
 if(Q&&t>=.51&&t<rel){let a=start('cast',Math.min(t,rel)),f=smooth((t-.51)/.19);G([a[0],a[1]+.08,a[2]+.16],.22*power,P.fire,.46*f);for(let d of [-1,1])R(trail(k=>[a[0]+d*.22*k*f,a[1]+.15*Math.sin(k*pi)*f,a[2]+.16-.20*k]),.035,P.shine,.63*f)}
-if(t>=rel&&t<imp+(Q?.12:0)){let u=clamp((t-rel)/(imp-rel)),a=start(clip,rel),arc=k=>{let p=lerp(a,end,k),h=Math.sin(k*pi);p[0]+=h*(Q?0:[.18,-.30,0,.37][v]);p[1]+=h*(Q?.12:[.12,.28,.45,.62][v]);return p},mid=arc(u),fade=1-smooth((t-imp)/.12);let path=trail(k=>arc(Math.max(0,u-k*.65)));R(path,(Q?.16:.115)*power,P.deep,.54*fade);R(path,(Q?.079:.065)*power,P.fire,.76*fade);R(path,(Q?.022:.023)*power,P.white,.76*fade);G(mid,(Q?.16:.12)*power,P.fire,.54*fade);G(mid,(Q?.050:.047)*power,P.white,.82*fade);
+if(t>=rel&&t<imp+(Q?.12:0)){let u=clamp((t-rel)/(imp-rel)),a=start(clip,rel),arc=k=>{let p=lerp(a,end,k),h=Math.sin(k*pi);p[0]+=h*(Q?0:[.18,-.30,.24,-.37][v]);p[1]+=h*(Q?.12:[.12,.28,.45,.62][v]);return p},mid=arc(u),fade=1-smooth((t-imp)/.12);let path=trail(k=>arc(Math.max(0,u-k*.65)));R(path,(Q?.16:.115)*power,P.deep,.54*fade);R(path,(Q?.079:.065)*power,P.fire,.76*fade);R(path,(Q?.022:.023)*power,P.white,.76*fade);G(mid,(Q?.16:.12)*power,P.fire,.54*fade);G(mid,(Q?.050:.047)*power,P.white,.82*fade);
 if(Q){let span=.35+.13*r,flap=.53*Math.sin((t-.52)*24);
  for(let d of [-1,1]){let w=trail(k=>[mid[0]+d*span*(.25+.75*k),mid[1]+Math.sin(flap)*span*k-.10*k*k,mid[2]-.16-.55*k]);R(w,.072*power,P.deep,.48*fade);R(w,.027*power,P.shine,.74*fade)}
  for(let d of [-1,0,1])R(trail(k=>[mid[0]+d*.17*k+.036*Math.sin(k*7+t*16),mid[1]-.12*k+.07*Math.sin(k*5),mid[2]-.12-k*.70]),.046*power,d===0?P.shine:P.fire,.76*fade);
@@ -258,7 +277,7 @@ if(Q){let span=.35+.13*r,flap=.53*Math.sin((t-.52)*24);
 let age=t-imp;if(valid&&age>=0&&age<(Q?5:.42)){let f=1-smooth(age/.38);if(age<.38){G(target,(Q?.6:.28)*power,P.fire,f*.8);G(target,(Q?.19:.10)*power,P.white,f);sparks(target,age,f,small?5:10);if(Q){for(let d of [-1,1])R(trail(k=>[target[0]+d*.55*k*smooth(age/.20),target[1]+.16*Math.sin(pi*k)+age*.38,target[2]-.24*k]),.082*power,P.fire,f*.72)}for(let i=0;i<(small?3:5);i++){let a=i*2.39996;R(trail(k=>[target[0]+Math.cos(a)*age*1.0*k,target[1]+age*.68*k,target[2]+Math.sin(a)*age*.85*k]),.022*power,P.shine,f)}}if(Q){let fade=Math.min(1,(5-age)/.30);for(let i=0;i<(small?6:9);i++){let a=i*2.39996+age*.72,k=(age*.66+i*.17)%1;R(trail(u=>[target[0]+(.22-.16*u)*Math.cos(a+u*1.3),.15+u*(.65+k*.55),target[2]+(.20-.13*u)*Math.sin(a+u*1.3)]),(.058-.017*k)*power,i%3===0?P.shine:P.fire,fade*.67)}for(let i=0;i<(small?3:5);i++){let k=(age*.52+i*.23)%1;G([.13*Math.sin(i*2.4+age),.75+k*.86,target[2]-.03],.15+.09*k,'#71605a',.19*(1-k)*fade,'smoke')}G([0,.25,target[2]],.28*power,P.deep,.18*fade)}}}
 if(clip==='hit'){G(point(W.Body,[0,.25,.16]),.19,P.fire,pulse(t,0,.12,.18,.45)*.5)}return commands}
 function events(clip,r,dist,enabled){if(!enabled||dist>4)return[];return clip==='cast'?[{type:'damage',time:qImpact,amount:[600,800,1500][r-1]},{type:'burn',time:qImpact,end:qImpact+5}]:clip==='attack'?[{type:'damage',time:impact,amount:[50,90,162][r-1]}]:[]}
-return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R8-lab',deathEffect:'voxel_fracture_v1'}}})();
+return {joints,parts,baseEuler,pose,fk,point,events,effects,phoenix,lengths,palette:P,release,impact,qRelease,qImpact,meta:{id:'vasilisa',version:'R9-lab',deathEffect:'voxel_fracture_v1'}}})();
 if(typeof module!=='undefined')module.exports=Vasilisa;
 </script><script>
 (()=>{'use strict';const V=Vasilisa,$=s=>document.querySelector(s),native=$('#gl').getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true}),fx=$('#fx').getContext('2d'),cpu=!native,ctx=cpu?$('#gl').getContext('2d'):null;let pending=[],eyePos=[0,0,5];const gl=native||new Proxy({canvas:$('#gl')},{get:(o,k)=>k in o?o[k]:()=>true});const pi=Math.PI;

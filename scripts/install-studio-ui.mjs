@@ -29,5 +29,5 @@ if(!h.includes('MAVKA_INSTANCED_V1')&&!h.includes('makeVoxelBatch')){
 h=h.replace(/<script src="\.\/kotsky-r31\.js(?:\?v=[^"]*)?"(?: data-kotsky-r31)?><\/script>/g,'');
 h=h.replace('</body>','<script src="./kotsky-r31.js?v=3.1.1" data-kotsky-r31></script></body>');
 h=h.replace(/<script src="\.\/vasilisa-r2\.js(?:\?v=[^"]*)?" data-vasilisa><\/script>/g,'');
-h=h.replace('</body>','<script src="./vasilisa-r2.js?v=8.0.0" data-vasilisa></script></body>');
+h=h.replace('</body>','<script src="./vasilisa-r2.js?v=9.0.0" data-vasilisa></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
