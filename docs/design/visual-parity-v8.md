@@ -10,6 +10,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
 | hare · Зайчик | R V5 | R V5 | L ★3 Mana Break | R Shukuchi transit | D | Chest-origin braid, transit contact, no blade or paw gun; visual QA pending |
+| molfar · Мольфар | R1 | R1 | L | R fate knot | D | 4 staff attacks, physical spirit totems, rune shader; math QA only, all ranks and render pending |
 | frog · Жабка | R | R | P | R mana | D | Mana reward distinct from projectile impact |
 | crayfish · Рак-неборак | R | R V5 | P | R poison | D | 3.5 s mark, toxic death burst, ground rupture |
 | goats · Семеро козенят | R | R V5 | P | R live brothers | D | Summon/death change reflected on leader; no guide rings |
@@ -99,3 +100,6 @@ Status remains QA COMMIT, not PUBLISHED VERIFIED. Hare R3 is also pending live s
 ### Крутивус R4 — QA pending (13.12.2026)
 - R4: локальні осі IK, межі згину ліктів 18–142°, колін 14–125°, кисті 55°; нижча стійка; повторний IK при змішуванні поз. Збережено 6 атак, 2/4/6 щупалець, модель, VFX, Q, пасивку й баланс.
 - JS parse; 2745 кадрів, 90 переходів, 2652 перевірок довжин/кутів/прив'язок кінцівок, 6/6 контактів ★1, 23/26 мобільних VFX. Візуальний WebGL, штатні тести й Pages не підтверджено.
+
+### Мольфар R1 — QA pending (14.12.2026)
+- Математичний стенд V8: 2379 кадрів, 60 змішувань, 2439 перевірок, 20/26 мобільних і 23/48 desktop команд VFX; перевірено відсутність промаху поза дальністю (немає подій), кількість тотемів і контактів, межі згину й хват. Усі параметри нового героя стендові; художнього рейтингу немає. WebGL, GLSL і CI не перевірені.
