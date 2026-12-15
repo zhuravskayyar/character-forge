@@ -1,5 +1,9 @@
 # Character Forge
 
+## Robin Hood R4 — experimental Model Lab
+
+[Open the QA prototype](https://zhuravskayyar.github.io/character-forge/robin-hood-r4.html) after Pages deployment. Standalone preview, not a native roster entry; visual QA pending.
+
 Chees — 3D voxel character studio. This repository imports the complete public V9 studio and 15 versioned character exports, then applies the verified Masha V10 poison-visibility patch. The committed `docs/` snapshot is self-contained; future releases should edit it directly rather than fetching Vercel again.
 
 ## Publishing
