@@ -31,7 +31,9 @@ function sync(){
  if(last.clip!==c){last.clip=c;last.clock=undefined;lab.setClip(c)}
  // The studio clock drives the lab, so seek, frame step, replay and loop work; the lab never runs its own clock.
  if(c==='attack'&&last.clock!==undefined&&clock<last.clock-.05)st.variant=(st.variant+1)%attacks(doc);
- last.clock=clock;st.playing=false;st.t=Math.max(0,clock);st.dummy=!!training.enabled;st.dist=dist();
+ last.clock=clock;st.playing=false;
+ // Looping clips (idle, walk, stun) are never rewound by the studio; the lab plays victory once and holds.
+ st.t=labLen>0&&['idle','walk','stun'].includes(c)?Math.max(0,clock)%labLen:labLen>0&&c==='victory'?Math.min(clock,labLen):Math.max(0,clock);st.dummy=!!training.enabled;st.dist=dist();
  const cam=[state.yaw,state.pitch,state.zoom,auto].join();
  if(last.cam!==cam){last.cam=cam;st.spin=!!auto;if(!auto)st.az=state.yaw*Math.PI/180;st.el=Math.min(.9,Math.max(-.05,state.pitch*Math.PI/180));st.zoom=Math.min(2.6,Math.max(.6,state.zoom))}
  lab.syncUI();
@@ -42,6 +44,8 @@ function tick(){
  try{if(id===H){if(!frame)mount();sync()}else if(frame)unmount()}catch(e){console.error('vasilisa R11 host',e)}
  requestAnimationFrame(tick);
 }
+// The studio's loop bridge blends R9 poses; R11 has none, so it would freeze on the last frame (pause between attacks).
+const prevBridge=forgeBridge;forgeBridge=function(d){return id===H&&frame&&labLen>0?0:prevBridge(d)};
 const prevDur=clipDuration;clipDuration=function(){return id===H&&frame&&labLen>0?labLen:prevDur()};
 window.vasilisaR11Host={version:'R11-host',src:SRC,frame:()=>frame};
 requestAnimationFrame(tick);
