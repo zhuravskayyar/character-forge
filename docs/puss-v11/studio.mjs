@@ -2,8 +2,8 @@
  * Source: private studio c4a692750a445a0514a5cee3900c70af7950d7e7.
  * Forge receives real joints and parts; the training opponent is not exported. */
 import * as T from './assets/three.module.js';
-import {model,data,getRig,sample,duration,point,clipEvents} from './native-rig.mjs';
-import {createTailCape} from './tail-physics.mjs';
+import {model,data,getRig,sample,duration,point,clipEvents} from './native-rig.mjs?v=walk1';
+import {createTailCape} from './tail-physics.mjs?v=walk1';
 import {attackChainFrame,attackChainLayout,sampleAttackChain,chainedRapierAt} from './attack-chain.mjs';
 import {createRapierPath} from './rapier-path.mjs';
 import {createOpponentReaction,rivalReactionAt} from './opponent-motion.mjs';
@@ -21,7 +21,7 @@ for(let i=0;i<exportModel.parts.length;i++){
  const parent=p.j,n='PussFabric_'+i;fabricBindings.push({parent,n,key:p.n});
  exportModel.joints.push({n,p:parent,t:[0,0,0],q:[0,0,0,1],br:[0,0,0]});p.j=n;
 }
-exportModel.meta.version='11.0.0';exportModel.meta.source='approved V11';
+exportModel.meta.version='11.0.1';exportModel.meta.source='approved V11';
 exportModel.meta.skills.q.cooldown=40;
 exportModel.meta.skills.q.retargetAgainstDuelistAtRank3=true;
 exportModel.meta.skills.q.attacksOnly=true;

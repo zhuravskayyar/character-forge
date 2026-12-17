@@ -57,6 +57,29 @@ export function plantFencingFeet(W,I,P,s){
  }
 }
 
+// In-place preview of a two-beat gait. Add travel at WALK_SPEED in a moving host
+// and planted soles stay fixed in world space; Forge keeps the selected camera.
+export const WALK_CYCLE=.96,WALK_SPEED=.88,WALK_SUPPORT=.62;
+const stride=WALK_SPEED*WALK_CYCLE;
+const phaseAt=x=>x-Math.floor(x);
+export function walkingStep(t,k){
+ const side=k==='R'?-1:1, phase=phaseAt(t/WALK_CYCLE+(side===1?.5:0));
+ const swing=phase>=WALK_SUPPORT;
+ let z=stride*(WALK_SUPPORT*.5-phase),lift=0,tilt=0,spread=0;
+ if(swing){
+  const u=(phase-WALK_SUPPORT)/(1-WALK_SUPPORT),w=u*(1-u),edge=stride*(1-WALK_SUPPORT);
+  // Cubic-Hermite position: preserve rearward stance speed on both contacts.
+  z=stride*WALK_SUPPORT*(u*u*(3-2*u)-.5)-edge*w*(1-2*u);
+  lift=.142*16*w*w*(1+.34*(1-2*u));
+  tilt=.29*16*w*w*Math.cos(PI*u);
+  spread=.018*16*w*w;
+ }
+ return {p:[side*(.167+spread),0,z+.022],y:lift,tilt,yaw:side*(.075+.026*spread/.018),support:!swing};
+}
+export function plantWalkingFeet(W,I,P,t){
+ pinFencingAnkles(W,I,P,['R','L'].map(k=>bootAt(walkingStep(t,k))));
+}
+
 /** Preserve the departing step's exact ankle transforms while its torso is blended
  *  into the next anticipation. Drop the shared root only to prevent overextension. */
 export function pinFencingAnkles(W,I,P,ankles){

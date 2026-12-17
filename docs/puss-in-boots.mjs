@@ -1,7 +1,7 @@
 /* Native Character Forge catalog adapter for approved #39 V11.
  * No standalone HTML, iframe, gameplay state, or common renderer changes. */
 import * as T from './puss-v11/assets/three.module.js';
-import {HERO as H,NEAR,forgeData,exportModel,rawModel,createPussStudio,previewDuration,applyExportPose} from './puss-v11/studio.mjs';
+import {HERO as H,NEAR,forgeData,exportModel,rawModel,createPussStudio,previewDuration,applyExportPose} from './puss-v11/studio.mjs?v=walk1';
 import {planDuel} from './puss-v11/duel-rules.mjs';
 import {attackChainLayout} from './puss-v11/attack-chain.mjs';
 import {createPussForgePresentation,createPussAtelierBatch} from './puss-v11-render.mjs';

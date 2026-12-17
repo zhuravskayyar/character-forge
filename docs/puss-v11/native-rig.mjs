@@ -1,4 +1,4 @@
-import {plantFencingFeet} from './footwork.mjs';
+import {plantFencingFeet,plantWalkingFeet,WALK_CYCLE} from './footwork.mjs?v=walk1';
 import {ATTACK_RATE,DUEL_START,DUEL_DURATIONS,DUEL_VICTORY_ATK,RIVAL_FIRST,duelEnd,attackContacts} from './duel-rules.mjs';
 const HERO_BEATS=[1,2,3].map(r=>attackContacts(r)),RIVAL_BEATS=[1,2,3].map(r=>attackContacts(r,'rival'));
 // Derived from native Character Forge a655d53. Isolated renderer inputs; no studio UI.
@@ -311,7 +311,7 @@ B('Rapier',[0,0,.107],[.254,.029,.035],C.gold);for(let side of [-1,1]){let arc=p
 for(let i=0;i<12;i++){let u=i/12,w=.054*(1-u*.83);B('Rapier',[0,0,.147+i*.076],[w,.027*(1-u*.6),.077],i<2?C.steel:C.edge);if(i<9)B('Rapier',[-w*.28,.009,.147+i*.076],[w*.37,.012,.077],C.steel)}
 const data={name:'Кіт у чоботях',no:39,price:3,role:'melee',class:'Чемпіон / Мечник',origin:'Царський двір',hp:[720,1296,2333],atk:[55,99,178],as:ATTACK_RATE,range:1,move:1.75,mana:100,colors:[C.fur,C.teal,C.blood,C.gold,C.linen],q:'Виклик на дуель',qt:'Виклик сусідньому ворогу з найменшим поточним здоров’ям у пунктах. У двобої лише звичайні атаки, без інших умінь і лікування. Єдиний переможець здобуває +5 / +8 / +12 до атаки в матчі; нічия нічого не дає.',p:'Умовні бонуси альянсів',pt:'Духи: Подвійна шкода Delta Slam лише за власної участі. Дракони: лише після перемоги відновлює 50% від максимального здоров’я. На стенді альянси не симулюються.',e2:'Розділені поли камзола; зіткнення клинків і рипост є постановкою.',e3:'Парадний плюмаж, золотий наплічник, довший плащ.',notes:'Рапіра й хват у правій лапі, рухомі пера, хвіст і півплащ. Стенд показує двох фехтувальників і вибраний результат; не зберігає бонусів між матчами.',ref:'./assets/puss-39-ref.webp'};
 info[H]=data; MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'1.0.1',name:data.name,no:39,archetype:'Duelist',weapon:'rapier',deathEffect:'voxel_fracture_v1',skills:{q:{id:'duel',duration:DUEL_DURATIONS,victoryAtk:DUEL_VICTORY_ATK,target:'lowestAbsoluteHpAdjacentEnemy',regularAttacksOnly:true,activeHealing:false,noDrawReward:true,rank3Redirect:'outsideEnemiesTargetingDuelistExceptPartner'},p:{elementalCharge:{alliance:'Spirit',on:'ownDeltaSlamParticipation',damageMultiplier:2},willOfTheBullsnake:{alliance:'Dragon',on:'wonDuel',healsMaxHpFraction:.5},enabledInPreview:false}}}};
-const dur=(a,r)=>a==='cast'?duelEnd(r)+.3:({idle:2.6,walk:.88,attack:1.13,hit:.72,stun:1.44,knock:1.08,jump:.96,victory:2.36,death:1.8})[a]||1.13;
+const dur=(a,r)=>a==='cast'?duelEnd(r)+.3:({idle:2.6,walk:WALK_CYCLE,attack:1.13,hit:.72,stun:1.44,knock:1.08,jump:.96,victory:2.36,death:1.8})[a]||1.13;
 const strikeTimes=[.48,.55,.44];const variant=()=>((attackIndex||0)%3+3)%3;
 const dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='near'?1.47:training.preset==='far'?3.45:1.48;
 const valid=()=>training.enabled&&dist()<=1.72,target=()=>customAim||[0,1.10,dist()-.13];
@@ -421,7 +421,7 @@ function pose(A,t,r,v,view=viewer){
  const I=view.jidx,W=view.W,P=view.pose,n=dur(A,r),u=clamp(t/n),phase=TAU*u;
  for(const p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0}
  const rot=(j,x,y,z)=>{P[I[j]].r=[x,y,z]},tr=(j,x,y,z)=>{P[I[j]].t=[x,y,z]};
- let prep=0,fwd=0,sweep=0,lunge=0,recoil=0,parry=0,salute=0,hop=0,dead=0,roll=0,gait=0,drive=0,local=0,blade=neutralDir.slice(),rh=guard.slice(),lh=off.slice(),tipAim=0;
+ let prep=0,fwd=0,sweep=0,lunge=0,recoil=0,parry=0,salute=0,hop=0,dead=0,roll=0,gait=0,blade=neutralDir.slice(),rh=guard.slice(),lh=off.slice(),tipAim=0;
  let swing=A==='attack';let cv=v,at=t,stepWindow=undefined,duelBeat=-1,cutTorso=[0,0,0],sink=0,raised=0;
  let invocationLift=0,invocationRelease=0;
  if(A==='cast'){
@@ -485,7 +485,11 @@ function pose(A,t,r,v,view=viewer){
   cutTorso=add(cutTorso,[-7*lift+7*release,15*lift-19*release,-5*lift+13*release]);
  }
  if(A==='victory'){salute=pulse(t,.06,.47,1.40,2.13);rh=mix(rh,[-.415,.45,.212],salute);blade=mix(blade,[-.43,.88,.15],salute);lh=mix(lh,[.30,.25,.19],salute)}
- if(A==='walk'){gait=Math.sin(phase);drive=.10*gait;rh[2]+=.08*gait;lh[2]-=.12*gait}
+ if(A==='walk'){
+  gait=Math.cos(phase);
+  rh=[-.363,.035,.16-.058*gait];lh=[.341,.021,.113+.137*gait];
+  blade=[-.33,-.53,.81];
+ }
  if(A==='jump'){const rise=Math.sin(PI*u);hop=.35*rise**1.35;rh[1]+=.14*rise;lh[1]+=.16*rise;blade=mix(blade,[-.12,.71,.70],rise)}
  if(A==='death'){dead=E(u,0,.27);rh=mix(rh,[-.435,.022,.03],dead);blade=mix(blade,[-.79,.03,.44],dead)}
  // Fade staged footwork and cape momentum before the duel clock closes.
@@ -514,6 +518,15 @@ function pose(A,t,r,v,view=viewer){
       tailYaw[i]+sway*(i?4.1:9)+snap*stun*3,
       2.5*sway);
  }
+ if(A==='walk'){
+  const weight=Math.sin(phase-.22),rise=-.5*(1+Math.cos(2*phase+.3));
+  tr('Root',-.032*weight,.033*rise,.022);
+  tr('Hip',0,-.017,0);rot('Hip',2,5*gait,-2.35*weight);
+  rot('Body',5,-9*gait,1.3*weight);rot('Neck',-4,2*gait,-.6*weight);
+  rot('Head',-2-.7*rise,1.4*gait,.36*weight);
+  rot('Cape',16+2.6*Math.sin(2*phase-.66),-2.6*Math.sin(phase-.56),11+2.8*Math.sin(phase-.69));
+  rot('CapeHem',8+3.4*Math.sin(2*phase-.95),0,1.4*Math.sin(phase-.66));
+ }
  for(let k of ['R','L']){let s=k==='R'?-1:1;rot('Ear'+k,7*recoil-6*prep,3*s,-s*(4+11*recoil));const lead=k==='R'?1:-1;
   rot('Thigh'+k,-22+lead*(-15-24*fwd+gait*24)-hop*46,lead*9,s*19);rot('Shin'+k,34+lead*(6+12*fwd)-gait*13*lead+hop*65,0,0);
   rot('Boot'+k,-12+lead*(9+11*fwd-gait*11)-hop*20,0,-s*17)}
@@ -523,9 +536,7 @@ function pose(A,t,r,v,view=viewer){
  if(A!=='jump'&&A!=='knock'&&A!=='death'&&A!=='walk'){
   plantFencingFeet(W,I,P,{clip:A,t,swing,at,h:strikeTimes[cv],variant:cv,tailWindow:stepWindow,reply,decisive,sink,hasParry:r>1});
  }else if(A==='walk'){
-  let floor=Infinity;for(const k of ['BootR','BootL']){const m=W[I[k]];
-   for(let side of [-1,1])for(const [x,y,z] of [[.075,-.111,-.084],[.068,-.091,.204]])floor=Math.min(floor,vfxPoint(m,side*x,y,z)[1])}
-  const dy=.004-floor;P[I.Root].t[1]+=dy;for(const m of W)m[13]+=dy;
+  plantWalkingFeet(W,I,P,t);
  }
  // The original roll sends the hip below the ground once the body lies on its side.
  // Raise the entire fallen figure, not just the tail socket, so attachment stays exact.
