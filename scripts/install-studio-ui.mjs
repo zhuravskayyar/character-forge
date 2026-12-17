@@ -5,7 +5,7 @@ if(!h.includes('MASHA_POISON_VISIBLE_V10')||!h.includes('MASHA_PIE_VISIBILITY_V1
 const old=/<link rel="stylesheet" href="\.\/studio-ui\.css(?:\?v=[^"]*)?" data-forge-ui>/g;
 h=h.replace(old,'').replace(/<script src="\.\/studio-ui\.js(?:\?v=[^"]*)?" data-forge-ui><\/script>/g,'').replace(/<script src="\.\/vovkulaka-rework\.js(?:\?v=[^"]*)?" data-vovkulaka-rework><\/script>/g,'');
 if(!h.includes('</head>')||!h.includes('</body>'))throw Error('HTML entrypoints missing');
-h=h.replace('</head>','<link rel="stylesheet" href="./studio-ui.css?v=2" data-forge-ui></head>').replace('</body>','<script src="./studio-ui.js?v=signature-fx-v2" data-forge-ui></script><script src="./vovkulaka-rework.js?v=bloodseeker-r3-1" data-vovkulaka-rework></script></body>');
+h=h.replace('</head>','<link rel="stylesheet" href="./studio-ui.css?v=3" data-forge-ui></head>').replace('</body>','<script src="./studio-ui.js?v=signature-fx-v2" data-forge-ui></script><script src="./vovkulaka-rework.js?v=bloodseeker-r3-1" data-vovkulaka-rework></script></body>');
 // Native character-scoped VFX hook; safe no-op for other heroes and legacy snapshots.
 if(!h.includes('MAGPIE_NATIVE_VFX_HOOK_V1')){
  const from="renderer.toneMappingExposure=id==='duckhealer'?.86:1.1;renderer.render(scene,camera);";
@@ -31,5 +31,5 @@ h=h.replace('</body>','<script src="./kotsky-r31.js?v=3.1.1" data-kotsky-r31></s
 h=h.replace(/<script src="\.\/vasilisa-r2\.js(?:\?v=[^"]*)?" data-vasilisa><\/script>/g,'');
 h=h.replace('</body>','<script src="./vasilisa-r2.js?v=9.1.0" data-vasilisa></script></body>');
 h=h.replace(/<script src="\.\/vasilisa-r11-host\.js(?:\?v=[^"]*)?" data-vasilisa-r11><\/script>/g,'');
-h=h.replace('</body>','<script src="./vasilisa-r11-host.js?v=1.1.0" data-vasilisa-r11></script></body>');
+h=h.replace('</body>','<script src="./vasilisa-r11-host.js?v=1.2.0" data-vasilisa-r11></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');

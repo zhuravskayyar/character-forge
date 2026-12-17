@@ -2285,7 +2285,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 const icons={roster:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',viewer:'<path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',stats:'<path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/>',reference:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-5 4 4 4-6 4 5"/>',expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>'};
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[n]+'</svg>';
 function init(){if(document.body.dataset.forgeUi)return;document.body.dataset.forgeUi='2';
-const header=q('header'),brand=header.firstElementChild,mark=document.createElement('span');mark.className='forge-mark';mark.innerHTML=svg('viewer');const group=document.createElement('div');group.className='forge-brand';header.insertBefore(group,brand);group.append(mark,brand);const tools=document.createElement('div');tools.className='forge-head-tools';const v=document.createElement('span');v.className='forge-release';v.textContent='STUDIO 2.0';tools.append(v,q('#rendererLabel'));header.append(tools);
+const header=q('header'),brand=header.firstElementChild,mark=document.createElement('span');mark.className='forge-mark';mark.innerHTML=svg('viewer');const group=document.createElement('div');group.className='forge-brand';header.insertBefore(group,brand);group.append(mark,brand);const tools=document.createElement('div');tools.className='forge-head-tools';const v=document.createElement('span');v.className='forge-release';v.textContent='STUDIO 3.0';tools.append(v,q('#rendererLabel'));header.append(tools);
 const nav=q('.mobile-nav');const roster=document.createElement('button');roster.type='button';roster.dataset.tab='roster';nav.prepend(roster);
 const labels={roster:'Каталог',viewer:'3D-модель',stats:'Уміння',reference:'Референс'};
 function tab(name,scroll=true){document.body.dataset.mobileTab=name;qa('.mobile-nav button').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});if(scroll)window.scrollTo({top:0,behavior:'instant'});}
@@ -2298,12 +2298,16 @@ function updateRoster(){const map=Object.fromEntries(getEntries());let visible=0
 price.addEventListener('change',updateRoster);origin.addEventListener('change',updateRoster);search.addEventListener('input',()=>queueMicrotask(updateRoster));const obs=new MutationObserver(()=>updateRoster());obs.observe(catalog,{childList:true});updateRoster();left.querySelector('.foot').innerHTML=getEntries().length+' персонажів · 3 зіркові форми<br>Chees / Character Forge';
 catalog.addEventListener('click',e=>{if(e.target.closest('.unit')&&matchMedia('(max-width:900px)').matches)tab('viewer');});
 const camera=q('.camera'),full=document.createElement('button');full.className='forge-full';full.type='button';full.textContent='⛶';full.setAttribute('aria-label','Розгорнути 3D-модель');full.title='Повноекранний перегляд';camera.append(full);
-function expand(on){document.body.classList.toggle('forge-expanded',on);full.textContent=on?'✕':'⛶';full.setAttribute('aria-label',on?'Закрити повноекранний режим':'Розгорнути 3D-модель');full.setAttribute('aria-pressed',String(on));requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));}
+function expand(on){document.body.classList.toggle('forge-expanded',on);if(on)q('#viewport').append(camera);else q('#viewport').after(camera);full.textContent=on?'✕':'⛶';full.setAttribute('aria-label',on?'Закрити повноекранний режим':'Розгорнути 3D-модель');full.setAttribute('aria-pressed',String(on));requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));}
 full.onclick=()=>expand(!document.body.classList.contains('forge-expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('forge-expanded'))expand(false)});
 q('#download').textContent='Експорт JSON ↓';q('#search').placeholder='Пошук за назвою…';
 for(const b of qa('.stars button'))b.setAttribute('aria-label','Рівень '+b.dataset.star+' зірки');
 const section=document.createElement('div');section.className='forge-section-title';section.innerHTML='<span>Бойове тестування</span><small>Манекен / VFX</small>';q('.training').before(section);
-const play=document.createElement('div');play.className='forge-section-title';play.innerHTML='<span>Таймлайн і відтворення</span><small>60 FPS</small>';q('.timeline-meta').before(play);
+const play=document.createElement('div');play.className='forge-section-title';play.innerHTML='<span>Таймлайн і відтворення</span><small id="forgeFps">— FPS</small>';q('.timeline-meta').before(play);
+/* FORGE_STUDIO_UI_V3 — one layout: camera bar under the viewport (never over feet or the dummy), player right under the clip list. */
+const vp=q('#viewport');camera.classList.add('forge-camera');vp.after(camera);
+const player=document.createElement('section');player.className='forge-player';player.setAttribute('aria-label','Відтворення анімації');const pcard=q('#pause').closest('.card');pcard.classList.add('forge-playback');player.append(play,q('.timeline-meta'),q('.timeline'),pcard);(q('.mobile-anim')||q('#states')).after(player);
+q('.bottomline .hint').textContent='Тягни — обертання · колесо / щипок — масштаб';
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',()=>{if(!mq.matches)tab('viewer',false);expand(false)});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -5957,7 +5961,7 @@ forgeCamera=function(dt){
    action?Math.max(5.85+z*.50,(z+2.35)*1.76/aspect):
    passiveView?Math.max(6.9,6.1/aspect):(clip==='jump'||clip==='victory'?5.8:4.95)*Math.max(1,.87/aspect);
   // Keep the boots and frost outside the two-row touch controls.
-  const controls=$('#viewport .camera').getBoundingClientRect();
+  const bar=$('#viewport .camera'),controls=bar?bar.getBoundingClientRect():{top:rect.bottom};
   const occupied=Math.max(0,Math.min(.42,(rect.bottom-controls.top)/Math.max(1,rect.height)));
   const extra=Math.max(0,occupied-.125);
   viewer.dist=fit*(1+extra/(1-occupied));
@@ -7350,17 +7354,14 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  let anchor=section;
  for(const key of ['forgePassiveLogicV7','forgeParityV8Status']){const el=document.getElementById(key);if(el){anchor.after(el);anchor=el;}}
  const style=document.createElement('style');style.textContent=`
- .forge-training-extra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #394739;border-radius:12px;background:#181f18;min-width:0}
+ .forge-training-extra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
  .forge-training-extra[hidden],.forge-training-extra [hidden],#forgePassiveLogicV7[hidden],#forgeParityV8Status[hidden]{display:none!important}
- .forge-training-control{min-width:0;max-width:100%;margin:0;position:static!important;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#c5cec1}
- .forge-training-control select,select.forge-training-control{min-width:0;max-width:100%;min-height:44px;padding:8px 10px;color:#f4f1e7;background:#20291f;border:1px solid #46533c;border-radius:9px;font-size:13px}
- .forge-training-control input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#e5bd79}
- #forgePassiveLogicV7{position:static!important;min-width:0;margin:0!important;padding:12px!important;background:#181f18;border:1px solid #394739!important;border-radius:12px!important;overflow-wrap:anywhere}
- #forgePassiveLogicV7 .controls{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0;width:100%}
- #forgePassiveLogicV7 .controls button{flex:1 1 88px;min-width:0;min-height:44px;white-space:normal;padding:7px 10px;font-size:12px}
+ .forge-training-control{min-width:0;max-width:100%;margin:0;position:static!important}
+ .forge-training-control select,select.forge-training-control{min-width:0;max-width:100%;min-height:42px;padding:8px 10px;border-radius:8px;font-size:13px}
+ .forge-training-control input[type=checkbox]{width:17px;height:17px;flex:none}
+ #forgePassiveLogicV7{position:static!important}
  #forgePassiveLogicV7 .hint,#forgeParityV8Status{position:static!important;margin:0;line-height:1.45;overflow-wrap:anywhere}
- #forgeParityV8Status{padding:7px 10px;border:1px solid #394739;border-radius:9px;background:#181f18}
- @media(max-width:600px){.forge-training-extra{padding:9px}.forge-training-control{width:100%;justify-content:space-between}.forge-training-control select,select.forge-training-control{flex:1 1 160px;width:100%}}
+ @media(max-width:600px){.forge-training-control{width:100%;justify-content:space-between}.forge-training-control select,select.forge-training-control{flex:1 1 160px;width:100%}}
  `;document.head.append(style);
  function reconcile(){let visible=0;for(const el of scoped){const owner=el.dataset.forgeControlOwner;const show=owner===id&&(owner!=='sivka'||star===3)&&(owner!=='snigur'||star>=2);el.hidden=!show;if(show)visible++;}section.hidden=visible===0;}
  const previousSync=syncTraining;syncTraining=function(){try{return previousSync.apply(this,arguments)}finally{reconcile()}};
@@ -10154,4 +10155,27 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   for(let i=first;i<commands.length;i++)commands[i].signature=profile.style;
  }
  window.forgeSignatures={profiles,paint};
+})();
+
+/* FORGE_PERF_V1 — adaptive render resolution, no drawing while the viewport is off screen or covered by the R11 lab, live FPS. */
+;(function installForgePerf(){
+'use strict';
+const BASE=1.5,MIN=.75;let cap=BASE,visible=true,ema=16.7,lastT=0,slow=0,fast=0,frames=0,fpsT=0;
+const vp=document.getElementById('viewport');
+if(vp&&'IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es)visible=e.isIntersecting}).observe(vp);
+window.forgeRenderCap=()=>cap;
+window.forgeSkipDraw=()=>!visible||document.body.classList.contains('forge-r11-active');
+function tick(t){
+ requestAnimationFrame(tick);
+ if(document.hidden||!visible){lastT=0;return}
+ if(lastT){const dt=Math.min(100,t-lastT);ema+=(dt-ema)*.06;frames++;
+  // Below ~45 FPS for ~1 s: step resolution down; well above 58 FPS for ~4 s: step back up.
+  if(ema>22){if(++slow>60&&cap>MIN){cap=Math.max(MIN,+(cap-.15).toFixed(2));slow=0;ema=16.7}}else slow=0;
+  if(ema<15.5){if(++fast>240&&cap<BASE){cap=Math.min(BASE,+(cap+.1).toFixed(2));fast=0}}else fast=0;
+ }
+ lastT=t;
+ if(t-fpsT>=500){const el=document.getElementById('forgeFps');if(el&&fpsT){const fps=Math.round(frames*1000/(t-fpsT));el.textContent=fps+' FPS'+(cap<BASE?' · якість '+Math.round(cap/BASE*100)+'%':'');el.title='Роздільність рендера адаптується до швидкодії пристрою';}frames=0;fpsT=t}
+}
+requestAnimationFrame(tick);
+window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
 })();
