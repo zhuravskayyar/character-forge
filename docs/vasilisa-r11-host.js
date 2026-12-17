@@ -3,7 +3,7 @@
    (clip, star, clock, dummy, distance, camera buttons); clip lengths come from the lab. The native R9 module, events and exports stay as they are; the R9 hit readout is hidden while R11 shows, because its timings differ. */
 ;(function installVasilisaR11Host(){
 'use strict';
-const H='vasilisa',SRC='./vasilisa-r4-model-lab.html?v=r11';
+const H='vasilisa',SRC='./vasilisa-r4-model-lab.html?v=r11-face1';
 const CLIPS=['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'];
 const CSS='header,aside,.bar,.controls,#stat{display:none!important}'+
  'html,body{height:100%;overflow:hidden;background:transparent!important}'+
