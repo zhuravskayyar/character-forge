@@ -32,4 +32,21 @@ h=h.replace(/<script src="\.\/vasilisa-r2\.js(?:\?v=[^"]*)?" data-vasilisa><\/sc
 h=h.replace('</body>','<script src="./vasilisa-r2.js?v=9.1.0" data-vasilisa></script></body>');
 h=h.replace(/<script src="\.\/vasilisa-r11-host\.js(?:\?v=[^"]*)?" data-vasilisa-r11><\/script>/g,'');
 h=h.replace('</body>','<script src="./vasilisa-r11-host.js?v=1.3.0" data-vasilisa-r11></script></body>');
+// Puss V11 stays on the existing Forge canvas. Native FK + outline + exporter keep
+// their normal path; only Cat body materials and the staged effect renderer change.
+if(!h.includes('PUSS_V11_RENDER_HOOK')){
+ const batch="if(ramBatch)drawRamBatch();else drawVoxelBatch();";
+ if(h.split(batch).length!==2)throw Error('Puss V11 batch anchor mismatch');
+ h=h.replace(batch,"if(ramBatch)drawRamBatch();else if(window.pussV11UseAtelier?.()){if(voxelBatch){voxelBatch.solid.count=0;voxelBatch.ghost.count=0}for(let o of items)if(o)o.visible=false;}else drawVoxelBatch();");
+ const draw="window.magpieNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);";
+ if(h.split(draw).length!==2)throw Error('Puss V11 draw anchor mismatch');
+ h=h.replace(draw,"window.magpieNativeDraw?.(T,scene,camera,renderer);/* PUSS_V11_RENDER_HOOK */ window.pussV11NativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);");
+}
+if(!h.includes('PUSS_V11_FALLBACK_HOOK')){
+ const from="viewer.props=orig.concat(sceneParticles().map(p=>({mesh:'box',s:p.scale||[p.s,p.s,p.s],mat:fxMat(p),col:mvHex(p.col),em:p.em??1})));";
+ if(h.split(from).length!==2)throw Error('Puss V11 software prop anchor mismatch');
+ h=h.replace(from,"/* PUSS_V11_FALLBACK_HOOK */ viewer.props=orig.concat(window.pussV11SoftwareProps?.()||sceneParticles().map(p=>({mesh:'box',s:p.scale||[p.s,p.s,p.s],mat:fxMat(p),col:mvHex(p.col),em:p.em??1})));");
+}
+h=h.replace(/<script(?: type="module")? src="\.\/puss-in-boots\.(?:mjs|js)(?:\?v=[^"]*)?" data-puss-in-boots><\/script>/g,'');
+h=h.replace('</body>','<script type="module" src="./puss-in-boots.mjs?v=11.0.0" data-puss-in-boots></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');

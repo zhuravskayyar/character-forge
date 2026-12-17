@@ -6,6 +6,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 
 | Hero | Attack | Q | P | Aura/status | Death | Overall / required improvement |
 |---|---|---|---|---|---|---|
+| pussInBoots · Кіт у чоботях №39 | R V11 | R V11 | — | R · огорожа зі шпаг | D | Три рубки з кроками, два фехтувальники й ефект відповіді на лезі без написів; не додає механіки пасивки |
 | zmey · Змій Горинич | R | R | P | R burn | D | Differentiate secondary heads and their confirmed contacts |
 | vovkulaka · Вовкулака | W | W | L | R bleed | D | Wide claw trails, roar and landing; actual bleeding-target heal only |
 | mouse · Мишка | W | W | P | R mana | D | Crystal blade motion, isolation proc and mana transfer |
@@ -164,3 +165,6 @@ Underlords: cardinal ward layout, ★3 Hex with chicken preview and explicit sta
 
 ### Василіса R11 · обличчя (face1)
 Побачено на екрані (локальний Chromium, Three/WebGL SwiftShader): ★1–★3 анфас, 3/4, профіль, спина й ігровий ракурс до і після; у кузні спокій, атака, Q, смерть, хода, перемога. Очі карі з відблиском замість чорних плям, окремі вії й брови, чоло, стрілка вій у профіль; голова +12%. Не перевірено: FPS на реальних пристроях, Pages після публікації (github.io недоступний з середовища).
+
+### 17.12.2026 · Кіт у чоботях №39 V11
+База Forge `f69b0d5`, затверджений стенд `c4a6927`. У штатній кузні оглянуто резервний рендер і кадри Chromium/Three WebGL (1440 та 390 px): три форми, різні автоатаки, підняття огорожі, заряд і золотий спалах при контакті. Виправлено локальну функцію згладжування в WebGL та прибрано окреме змішування контуру при зміні кліпу лише для Кота. Q показує постановку з фіксованою дистанцією; регулятори дистанції працюють для звичайної атаки. Опора, сокети та інтервал 1,25 с перевірені цільовими тестами. Продуктивність на комп’ютері власника і в бою CHEES не вимірювалася.

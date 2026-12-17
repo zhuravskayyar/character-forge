@@ -35,6 +35,8 @@ await page.route('**/*',route=>{
  const u=new URL(route.request().url());
  if(u.href==='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js')return route.fulfill({path:three,contentType:'application/javascript'});
  if(u.origin===origin&&/^\/[\w.-]+\.(?:html|css|js)$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1))});
+ if(u.origin===origin&&/^\/(?:puss-in-boots\.mjs|puss-v11-render\.mjs|puss-v11\/(?:[\w-]+\.mjs|assets\/three\.module\.js))$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'application/javascript'});
+ if(u.origin===origin&&u.pathname==='/puss-v11/reference.webp')return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'image/webp'});
  report.intentionallyBlockedResources.push(u.href);return route.abort();
 });
 try{
@@ -43,7 +45,12 @@ try{
  const init=await page.evaluate(()=>{cancelAnimationFrame(raf);paused=true;auto=false;return {backend,roster:Object.keys(info).sort(),profiles:window.forgeVfxV2.ids().sort(),coverage:window.forgeParityV8.coverage()};});
  assert.equal(init.backend,'three','Native Three.js required');
  assert.deepEqual(init.roster,init.profiles);
- assert.deepEqual(await page.evaluate(()=>window.forgeImpactMotion.ids().sort()),init.roster);
+ // Dedicated runtime hosts own these reaction poses instead of the shared impact list.
+ const nativeImpact=await page.evaluate(()=>[
+  ...(window.pussInBootsQA?.meta?.native===true?['pussInBoots']:[]),
+  ...(window.vasilisaR11Host?.version==='R11-host'?['vasilisa']:[]),
+ ]);
+ assert.deepEqual(await page.evaluate(()=>window.forgeImpactMotion.ids().sort()),init.roster.filter(id=>!nativeImpact.includes(id)));
  report.roster=init.roster;report.coverage=init.coverage;
  const selected=init.roster.filter((_,i)=>i%shards===shard);
  for(const hero of selected){
@@ -65,7 +72,7 @@ try{
        frames.push({t,commands:commands.length,parity:audit.parity||0,events:v8.hero===hero&&v8.clip===action?v8.events:[]});
       }
       if(['molfar','nesmiyanna'].includes(hero)&&['attack','cast'].includes(action)&&!frames.some(x=>x.commands))throw Error('Missing native effect');
-      if(action==='hit'&&window.forgeImpactMotion.needsTraces(hero)&&!frames.some(x=>x.commands))throw Error('Missing hit response');
+      if(action==='hit'&&!(hero==='pussInBoots'&&window.pussInBootsQA?.meta?.native)&&!(hero==='vasilisa'&&window.vasilisaR11Host?.version==='R11-host')&&window.forgeImpactMotion.needsTraces(hero)&&!frames.some(x=>x.commands))throw Error('Missing hit response');
       const chosen=frames.reduce((a,b)=>(b.parity+b.commands*.2)>(a.parity+a.commands*.2)?b:a);
       seekTo(chosen.t);frame(performance.now());cancelAnimationFrame(raf);
       return {duration:d,frames,chosen};
