@@ -64,4 +64,13 @@ h=h.replace(/<script type="module" src="\.\/magpie-clean\.js(?:\?v=[^"]*)?" data
 h=h.replace('||window.rusalkaNativeBody?.()){','||window.rusalkaNativeBody?.()||window.magpieCleanNativeBody?.()){');
 h=h.replace('window.rusalkaNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);','window.rusalkaNativeDraw?.(T,scene,camera,renderer);window.magpieCleanNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
 h=h.replace('</body>','<script type="module" src="./magpie-clean.js?v=5.0.0" data-magpie-clean></script></body>');
+// Robin Hood #38 is a native shared-scene module. Do not publish a separate Model Lab.
+h=h.replace(/<script type="module" src="\.\/robin-hood\.js(?:\?v=[^"]*)?" data-robin-hood><\/script>/g,'');
+if(!h.includes('ROBIN_HOOD_NATIVE_V1')){
+ const body='||window.magpieCleanNativeBody?.()){',draw='window.magpieCleanNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);';
+ if(h.split(body).length!==2||h.split(draw).length!==2)throw Error('Robin Hood native hook anchors mismatch');
+ h=h.replace(body,'||window.magpieCleanNativeBody?.()||window.robinHoodNativeBody?.()){')
+    .replace(draw,'window.magpieCleanNativeDraw?.(T,scene,camera,renderer);/* ROBIN_HOOD_NATIVE_V1 */ window.robinHoodNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
+}
+h=h.replace('</body>','<script type="module" src="./robin-hood.js?v=12.0.0" data-robin-hood></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
