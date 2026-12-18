@@ -24,7 +24,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | duckhealer · Кривенька качечка | R | R | L | R regen | D | Green recipient-only regeneration; distinguish transformation |
 | masha · Маша | R | R V5 | P/L | R poison | D | Poison bubbles on target, no ground markers; innate mana separate |
 | hedgehog · Їжачок-хитрячок | W | W | P | R quill stacks | D | Readable paw motion, physical spikes and reactive back wave |
-| magpie · Сорока-білобока | R | R | P | R life cross | D | Cross on actual protected ally throughout five seconds |
+| magpie · Сорока-білобока №15 | R V5 · три рухи | R V5 · ланцюг | P · 1 HP / 5 с | R V5 · об’ємний Хрест життя | D | Canvas у штатній кузні: перевірено Хвилю, Хрест, цикл автоатаки та перехід до Русалки; 5 GLSL-програм скомпільовано на Mesa. FPS на пристрої власника не перевірено. |
 | ryaba · Курочка Ряба | R | R | P | R summoner bonus | D | Actual empowered chick attack and gold hatch |
 | kotsky · Пан Коцький | R | R | S | R weakening | D | Organic shadow field and affected enemies, no outlined radius |
 | greywolf · Сірий Вовк | R | R | P | R stacks/disarm | D | Stack impulse on confirmed hit, distinct Dark Pact |

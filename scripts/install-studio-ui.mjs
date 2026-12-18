@@ -5,7 +5,7 @@ if(!h.includes('MASHA_POISON_VISIBLE_V10')||!h.includes('MASHA_PIE_VISIBILITY_V1
 const old=/<link rel="stylesheet" href="\.\/studio-ui\.css(?:\?v=[^"]*)?" data-forge-ui>/g;
 h=h.replace(old,'').replace(/<script src="\.\/studio-ui\.js(?:\?v=[^"]*)?" data-forge-ui><\/script>/g,'').replace(/<script src="\.\/vovkulaka-rework\.js(?:\?v=[^"]*)?" data-vovkulaka-rework><\/script>/g,'');
 if(!h.includes('</head>')||!h.includes('</body>'))throw Error('HTML entrypoints missing');
-h=h.replace('</head>','<link rel="stylesheet" href="./studio-ui.css?v=3" data-forge-ui></head>').replace('</body>','<script src="./studio-ui.js?v=signature-fx-v2-kotsky12" data-forge-ui></script><script src="./vovkulaka-rework.js?v=bloodseeker-r3-1" data-vovkulaka-rework></script></body>');
+h=h.replace('</head>','<link rel="stylesheet" href="./studio-ui.css?v=3" data-forge-ui></head>').replace('</body>','<script src="./studio-ui.js?v=signature-fx-v2-magpie5" data-forge-ui></script><script src="./vovkulaka-rework.js?v=bloodseeker-r3-1" data-vovkulaka-rework></script></body>');
 // Native character-scoped VFX hook; safe no-op for other heroes and legacy snapshots.
 if(!h.includes('MAGPIE_NATIVE_VFX_HOOK_V1')){
  const from="renderer.toneMappingExposure=id==='duckhealer'?.86:1.1;renderer.render(scene,camera);";
@@ -59,4 +59,9 @@ h=h.replace(/<script type="module" src="\.\/rusalka\.js(?:\?v=[^"]*)?" data-rusa
 h=h.replace('||window.kotskyV12NativeBody?.()){','||window.kotskyV12NativeBody?.()||window.rusalkaNativeBody?.()){');
 h=h.replace('window.kotskyV12NativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);','window.kotskyV12NativeDraw?.(T,scene,camera,renderer);window.rusalkaNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
 h=h.replace('</body>','<script type="module" src="./rusalka.js?v=1.0.0" data-rusalka-native></script></body>');
+// Replace existing catalog #15 in place. Keep native controls and the common fracture on death.
+h=h.replace(/<script type="module" src="\.\/magpie-clean\.js(?:\?v=[^"]*)?" data-magpie-clean><\/script>/g,'');
+h=h.replace('||window.rusalkaNativeBody?.()){','||window.rusalkaNativeBody?.()||window.magpieCleanNativeBody?.()){');
+h=h.replace('window.rusalkaNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);','window.rusalkaNativeDraw?.(T,scene,camera,renderer);window.magpieCleanNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
+h=h.replace('</body>','<script type="module" src="./magpie-clean.js?v=5.0.0" data-magpie-clean></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
