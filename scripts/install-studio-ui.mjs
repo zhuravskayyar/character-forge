@@ -54,4 +54,9 @@ h=h.replace(/<script type="module" src="\.\/kotsky-v12\.(?:mjs|js)(?:\?v=[^"]*)?
 h=h.replace('else if(window.pussV11UseAtelier?.()){','else if(window.pussV11UseAtelier?.()||window.kotskyV12NativeBody?.()){');
 h=h.replace('window.pussV11NativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);','window.pussV11NativeDraw?.(T,scene,camera,renderer);window.kotskyV12NativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
 h=h.replace('</body>','<script type="module" src="./kotsky-v12.js?v=12.0.0" data-kotsky-v12></script></body>');
+// Rusalka reuses the native Forge viewport, controls and scene lifetime.
+h=h.replace(/<script type="module" src="\.\/rusalka\.js(?:\?v=[^"]*)?" data-rusalka-native><\/script>/g,'');
+h=h.replace('||window.kotskyV12NativeBody?.()){','||window.kotskyV12NativeBody?.()||window.rusalkaNativeBody?.()){');
+h=h.replace('window.kotskyV12NativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);','window.kotskyV12NativeDraw?.(T,scene,camera,renderer);window.rusalkaNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
+h=h.replace('</body>','<script type="module" src="./rusalka.js?v=1.0.0" data-rusalka-native></script></body>');
 await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
