@@ -38,6 +38,8 @@ await page.route('**/*',route=>{
  if(u.origin===origin&&/^\/(?:puss-in-boots\.mjs|puss-v11-render\.mjs|puss-v11\/(?:[\w-]+\.mjs|assets\/three\.module\.js))$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'application/javascript'});
  if(u.origin===origin&&/^\/(?:kotsky-v12\.js|kotsky-v12\/[\w-]+\.js)$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'application/javascript'});
  if(u.origin===origin&&u.pathname==='/kotsky-v12/forms.webp')return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'image/webp'});
+ if(u.origin===origin&&/^\/vovkulaka-r25\/[\w-]+\.js$/.test(u.pathname))return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'application/javascript'});
+ if(u.origin===origin&&u.pathname==='/vovkulaka-r25/forms.webp')return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'image/webp'});
  if(u.origin===origin&&u.pathname==='/puss-v11/reference.webp')return route.fulfill({path:path.join(docs,u.pathname.slice(1)),contentType:'image/webp'});
  report.intentionallyBlockedResources.push(u.href);return route.abort();
 });
