@@ -52,12 +52,12 @@ function makeStrip(T,scene,count,style,pass,key){
  return {mesh,pts,count,pass,key,uniforms,tint:null};
 }
 function makeSoul(T,scene){
- const geometry=new T.SphereGeometry(1,22,14),uniforms={tick:{value:0},energy:{value:0},stretch:{value:0}};
+ const geometry=new T.SphereGeometry(1,22,14),uniforms={tick:{value:0},energy:{value:0},stretch:{value:0},family:{value:0}};
  const material=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
   vertexShader:`varying vec3 localPoint;
   varying vec3 normalView;
   varying vec3 look;
-  uniform float tick,stretch;
+  uniform float tick,stretch,family;
   void main(){
    vec3 n=normalize(position);
    float rip=.055*sin(n.x*8.+n.z*4.-tick*.84)*sin(n.y*7.+tick*1.10)+.026*sin(n.z*22.+n.y*6.+tick*.7);
@@ -66,6 +66,11 @@ function makeSoul(T,scene){
    vec3 form=vec3(n.x*pinch,n.y*pinch,n.z*(1.+rear*.77*stretch));
    form.x+=.17*stretch*rear*sin(tick*.72+n.y*5.);
    form.y-=.13*stretch*rear;
+   float flank=sin(atan(n.y,n.x+1e-5)*(family<.5?3.:(family<1.5?2.:5.))+tick*.82+n.z*3.);
+   float fold=(.09+.13*rear)*flank*stretch;
+   form.xy*=vec2(1.+fold,1.-fold);
+   form.y*=mix(1.,family<.5?.92:(family<1.5?.56:1.21),stretch);
+   form.z+=stretch*.13*pow(max(0.,n.z),2.)*(1.+.32*flank);
    vec4 p=modelViewMatrix*vec4(form*(1.+rip*(1.+.65*stretch)),1.);
    normalView=normalize(normalMatrix*n);look=-p.xyz;
    gl_Position=projectionMatrix*p;
@@ -158,7 +163,7 @@ export function createAttackVFX(T,scene){
   soul.mesh.quaternion.setFromUnitVectors(uZ,forward);soul.mesh.rotateZ(.34+u*.81+z.variant*.14);
   const size=(.146+.021*launch)*(z.miss?.57+.43*missFade:1),compression=Math.sin(Math.PI*u);
   soul.mesh.scale.set(size*(.88+.09*compression),size*.87,size*1.09);
-  soul.uniforms.energy.value=intensity;
+  soul.uniforms.energy.value=intensity;soul.uniforms.family.value=z.variant;
   soul.uniforms.tick.value=z.t*14;
  }
  function heldSoul(z){
@@ -169,7 +174,7 @@ export function createAttackVFX(T,scene){
   soul.mesh.position.copy(z.hand);soul.mesh.position.y+=.045*power;soul.mesh.position.z+=.049*power;
   soul.mesh.rotation.set(.38+power*.18,-.34+z.variant*.18,power*.67);
   const size=.128*(.37+.63*power);soul.mesh.scale.set(size*.94,size*.89,size*1.04);
-  soul.uniforms.energy.value=.81*power;soul.uniforms.tick.value=z.t*14;
+  soul.uniforms.energy.value=.81*power;soul.uniforms.family.value=z.variant;soul.uniforms.tick.value=z.t*14;
  }
  function hit(r,z,style,index,ground){
   const delay=ground?.033:index?.027:0,age=z.impactAge-delay;

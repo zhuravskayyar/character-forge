@@ -38,12 +38,15 @@ function beadGeometry(T){
   // Tiny transparent-water impression using two opaque, closely related values;
   // this reads as a single bead without additive bloom or translucent sort cost.
   const c0=new T.Color(0x709b95),c1=new T.Color(0xb7d4be),c2=new T.Color(0xe4efda);
-  const ring=(y,r,i)=>[Math.cos(i*Math.PI/3)*r,y,Math.sin(i*Math.PI/3)*r];
+  const ring=(y,r,i)=>{const a=i*Math.PI/5;return [Math.cos(a)*r+.09*y,y,Math.sin(a)*r];};
+  const shade=i=>[c0,c1,c1,c2,c1,c0,c0,c0,c1,c0][i%10];
   function tri(a,b,c,k){pos.push(...a,...b,...c);for(let n=0;n<3;n++)col.push(k.r,k.g,k.b);}
-  for(let i=0;i<6;i++){
-    const a=ring(-.14,.90,i),b=ring(-.14,.90,i+1),c=ring(.57,.46,i),d=ring(.57,.46,i+1);
-    const k=(i===1||i===2)?c1:c0;
-    tri([0,-1,0],b,a,k);tri(a,b,c,k);tri(c,b,d,i===2?c2:k);tri(c,d,[0,1.04,0],i===2?c2:c1);
+  for(let i=0;i<10;i++){
+    const a=ring(-.54,.56,i),b=ring(-.54,.56,i+1),c=ring(.04,.89,i),d=ring(.04,.89,i+1),e=ring(.51,.48,i),f=ring(.51,.48,i+1),g=ring(.84,.17,i),h=ring(.84,.17,i+1);
+    const k=shade(i);
+    tri([-.08,-1.03,0],b,a,c0);tri(a,b,c,k);tri(c,b,d,k);
+    tri(c,d,e,k);tri(e,d,f,i===3?c2:k);
+    tri(e,f,g,k);tri(g,f,h,k);tri(g,h,[.11,1.31,0],i===3?c2:c1);
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -55,9 +58,10 @@ export function createReedFlight(T,root){
   const stem=createReedStem(T,{branch:false,variant:0});group.add(stem.group);
   const front=stem.front,geo=beadGeometry(T),mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const beads=[];
-  for(let i=0;i<3;i++){const m=new T.Mesh(geo,mat);m.name='Роса · '+(i+1);m.renderOrder=23;group.add(m);beads.push(m);}
-  // Birth, lifespan, radius and release from the damp shaft (local unit metres).
-  const events=[[.025,.095,.010,.20,1],[.12,.115,.008,.23,-1],[.223,.092,.0085,.19,1]];
+  // Each pair leaves a wet node together, then separates at different speeds.
+  // Choreography is relative to the original projectile trajectory and phase.
+  const events=[[.025,.102,.016,.18,1],[.039,.084,.009,.22,-1],[.112,.119,.013,.21,-1],[.136,.069,.009,.26,-1],[.211,.108,.015,.17,1],[.235,.076,.008,.24,1]];
+  for(let i=0;i<events.length;i++){const m=new T.Mesh(geo,mat);m.name='Роса · '+(i+1);m.renderOrder=23;group.add(m);beads.push(m);}
   const z=new T.Vector3(0,0,1),dir=new T.Vector3(),from=new T.Vector3(),point=new T.Vector3(),forward=new T.Vector3(),bd=new T.Vector3(),bp=new T.Vector3(),side=new T.Vector3(),opt={direction:dir};
   function update(s){
     const shot=s?.attack,age=shot?.age,flight=s?.flight||FLIGHT;
@@ -80,10 +84,10 @@ export function createReedFlight(T,root){
       sampleReed(bp,bd,from,target,ev[0]/flight,opt);
       side.set(bd.z,0,-bd.x).normalize();
       m.position.copy(bp).addScaledVector(bd,-ev[3]+dt*(.24+.09*i)).addScaledVector(side,ev[4]*(.009+dt*.11));
-      m.position.y+=dt*(.10-i*.025)-3.5*dt*dt;
+      m.position.y+=dt*(.13-(i%2)*.15)-3.5*dt*dt;
       // The short register of dew dies between beats. No extending line behind it.
       const k=ev[2]*Math.min(1,u*7)*Math.min(1,(1-u)*3.1);
-      m.scale.set(k*(1-.15*u),k*(1+.65*u),k*(1-.15*u));m.rotation.z=ev[4]*(.23-.13*u);
+      m.scale.set(k*(1-.20*u),k*(1+.95*u),k*(1-.15*u));m.rotation.set(.19*(i%2),0,ev[4]*(.37-.29*u));
     }
   }
   function dispose(){root.remove(group);stem.dispose();geo.dispose();mat.dispose();}

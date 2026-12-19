@@ -41,14 +41,22 @@ void main(){
   float t=clamp(.5+.5*q.y,0.,1.);
   float ridge=sin(3.14159*t)*(.12+.18*vForgeSeed);
   float x=q.x-ridge;
-  float bladeWidth=.09+.44*pow(max(0.,sin(3.14159*t)),.85)*(1.07-.43*t);
-  float barbs=.5+.5*sin(t*(23.+uForgeBird*9.)-abs(x)*(12.+uForgeBird*7.));
-  float vane=(1.-smoothstep(.3,1.,abs(x)/bladeWidth))*pow(max(0.,sin(3.14159*t)),.6);
-  float shaft=exp(-x*x/.014)*smoothstep(.02,.23,t)*(1.-smoothstep(.65,.97,t));
-  float ink=vane*(.4+.6*barbs)*(.78+.18*uForgeBird)+.83*shaft;
+  float taper=pow(max(0.,sin(3.14159*t)),.85);
+  float bladeWidth=.045+taper*mix(.24,.51,uForgeBird)*(1.12-.43*t);
+  float barbPhase=t*(24.+uForgeBird*13.)-abs(x)*(12.+uForgeBird*8.)+step(0.,x)*1.3;
+  float barbs=smoothstep(-.16,.60,sin(barbPhase));
+  float bladeEdge=abs(x)/bladeWidth;
+  float split=1.-uForgeBird*.79*smoothstep(.22,.91,bladeEdge)*(1.-barbs);
+  float vane=(1.-smoothstep(.48,1.,bladeEdge))*taper*split;
+  float shaft=exp(-x*x/.006)*smoothstep(.02,.23,t)*(1.-smoothstep(.65,.97,t));
+  float charEdge=exp(-pow((bladeEdge-.82)*7.,2.))*taper*split;
+  float lick=sin(21.*t-4.*vForgeSeed+uForgePhase*5.);
+  float flame=exp(-pow((x-.10*lick)*8.,2.))*taper*(.78+.22*lick);
+  float ink=mix(flame*.89+.70*shaft,vane*.78+.72*shaft+.18*charEdge,uForgeBird);
   float mixIn=uForgeSong*smoothstep(3.,11.,vForgePx);
   float heat=mix(original,ink*1.25,mixIn);
-  vec3 color=vC*mix(vec3(1.),mix(vec3(.96,.64,.65),vec3(1.1,1.06,.9),shaft),mixIn);
+  vec3 coldTip=mix(vec3(.8,.33,.32),vec3(.86,.43,.70),uForgeBird);
+  vec3 color=vC*mix(vec3(1.),mix(coldTip,vec3(1.13,1.04,.87),clamp(shaft*1.12+t*.28,0.,1.)),mixIn);
   gl_FragColor=vec4(color*heat,1.)*vA;
 }`;
 export function fitR11Materials(lab){

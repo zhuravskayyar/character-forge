@@ -15,7 +15,8 @@ vec4 robinAuto(vec3 rgb,vec3 p,vec3 n,float tag,float time,vec3 viewDir){
  if(tag<1.66){
    float density=clamp((tag-1.50)/.145,0.,1.);
    float tear=smoothstep(-.8,.67,v),edges=smoothstep(.03,.46,density);
-   float gr=smoothstep(.60,.97,v)*edges;
+   float serration=sin(ridgeB*.88+abs(sin(ridgeA*.22+time*3.))*2.4);
+   float gr=smoothstep(.45,.94,v)*smoothstep(-.40,.74,serration)*edges;
    vec3 tint=rgb*(.78+.22*tear)+vec3(.101,.123,.082)*gr;
    return vec4(min(vec3(1.0),tint),density*(.40+.53*tear)*mix(.86,1.,anis));
  }

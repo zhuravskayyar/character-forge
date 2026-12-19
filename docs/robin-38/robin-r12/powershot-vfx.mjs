@@ -18,7 +18,12 @@ vec4 robinPower(vec3 rgb,vec3 worldPos,vec3 normal,float tag,float time,vec3 vie
  // Fresnel-tinted air/shear, not true framebuffer refraction. Inside the
  // authored pale crest the golden rim rides the colder transmitting ink.
  vec3 air=vec3(.066,.145,.150), film=vec3(.039,.108,.085);
- vec3 image=rgb*(.94+.14*crest)+air*grazing*.71+film*(1.0-broken)*.55;
+ float reed=v*.72+.47*sin(v*.87+lane*.83)+time*.32;
+ float herring=smoothstep(.22,.96,sin(reed*3.1+abs(normal.y)*2.8));
+ float pressure=smoothstep(.13+.055*lane,.83,c);
+ float tooth=smoothstep(.34,.98,sin(reed+lane))*herring*pressure;
+ vec3 image=rgb*(.83+.18*crest+.19*tooth)+air*grazing*(.46+.33*pressure)+film*(1.0-broken)*.59;
+ image+=vec3(.11,.18,.12)*tooth*grazing;
  if(lane==2.0&&c>.70)image+=vec3(.16,.103,.057)*crest*c*.62;
  return vec4(min(vec3(1.0),image),alpha);
 }
@@ -152,6 +157,19 @@ export function createPowerVfx(){
   }
   // Toward the final pull, two tightly folded fletches appear and join the
   // real arrowhead. Sheet sides fade independently, no spherical core.
+  const wing=crest*engage;
+  if(wing>.012)for (const sideOf of [-1,1]){
+    const tick=t*(2.9+sideOf*.19);
+    const edge=u=>{
+      const billow=Math.pow(Math.max(0,Math.sin(PI*u)),.92);
+      return point(r,d,.015+.83*u+.31*u*u,side,sideOf*billow*(.21+.18*wing),
+        h,billow*(.10+sideOf*.22+.09*Math.sin(tick-u*6))+.032*u);
+    };
+    const fletch=u=>norm(plus(mul(side,sideOf*(.49+.43*u)),h,.78-.33*u),Y);
+    film(reduced?10:17,edge,fletch,u=>env(u,.47,.74)*wing*(.09+.13*(1-u)),
+      sideOf<0?[C.kelp,C.oil,C.sap]:[C.silt,C.pearl,C.bone],2,
+      u=>env(u,.47,.74)*wing*(.82+.17*Math.sin(u*19-tick)),tick);
+  }
   gatheredCrest(r,d,up,t,crest,1,false);
  }
  // Short continuous bridge: when the held physical shaft leaves the
@@ -182,9 +200,9 @@ export function createPowerVfx(){
    const p=k*TAU/7+.22,layer=k>2?1:0,adv=(k%3-1)*.056,stream=t*(3.1+.33*k);
    const curve=u=>{const roll=p+(1.17+layer*.42)*u+.25*Math.sin(stream*.75+u*17.4),
       w=(.14+layer*.16)*u+.085*Math.sin(PI*u),[h,j]=vec(roll,w*power); 
-      const lag=adv+L*u+(layer?.22*env(u):0);return point(tip,ray.d,-lag,a,h,b,j+.068*u*u);};
+      const lag=adv+L*u+(layer?.27*env(u):0);const split=(k%2?1:-1)*env(u,.62,.68)*power*(layer?.24:.12);return point(tip,ray.d,-lag,a,h+split,b,j+.068*u*u);};
    const guide=u=>norm(plus(mul(a,Math.sin(p+.71*u)),b,Math.cos(p+.71*u)),Y);
-   film(layer?10:17,curve,guide,u=>env(u,.49,.95)*(1-.32*u)*power*(layer?.041:k===0?.114:.078),
+   film(layer?10:17,curve,guide,u=>env(u,.49,.95)*(1-.32*u)*power*(layer?.052:k===0?.144:.096),
      k===0?[C.oil,C.dawn,C.frost]:k%3===0?[C.silt,C.fog,C.pearl]:[C.kelp,C.fog,k%2?C.frost:C.reed],1,
      u=>env(u,.44,.60)*(1-.48*u)*power*(layer?.67:k===0?1.19:.99)*(clip?.79:1),stream);
    if(layer&&!reduced)for(let i=0;i<3;i++){const u=(age*1.62+k*.31+i*.331)%1,w=env(u,.72,.95)*power;

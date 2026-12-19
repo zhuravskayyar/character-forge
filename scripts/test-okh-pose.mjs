@@ -7,6 +7,8 @@ import fs from 'node:fs/promises';
 const cwd=path.resolve(process.argv[2]||'.');
 const get=p=>import(pathToFileURL(path.resolve(cwd,'docs',p)));const text=p=>fs.readFile(path.join(cwd,'docs',p),'utf8');
 const T=await get('puss-v11/assets/three.module.js'),{makeOkh}=await get('okh-r8/model.js'),{createOkhRig}=await get('okh-r8/rig.js'),{sampleOkhMotion,applyMotion,durations,strikes}=await get('okh-r8/motion.js'),{castLayout,density}=await get('okh-r8/cast-layout.js'),{castImpact,CAST_EXIT_PHASE}=await get('okh-r8/cast-impact.js');
+const {createOkhStrikeFx}=await get('okh-r8/attack-vfx.js');
+assert.equal(typeof createOkhStrikeFx,'function');
 const seed=0x9d8c08;
 assert.deepEqual(durations,{idle:3.60,walk:1.52,attack:1.84,cast:3.40});
 assert.equal(strikes.sweep.phase,.615);assert.equal(strikes.smash.phase,.615);assert.equal(CAST_EXIT_PHASE,.616);
@@ -21,6 +23,15 @@ for(let r=1;r<=3;r++){
    const tip=rig.getAnchor('staffAmber').toArray();assert.ok(tip.every(Number.isFinite));positions.push(tip);
   }
   assert.ok(positions.some(p=>Math.hypot(...p.map((v,k)=>v-positions[0][k]))>.01),'static '+c);cases.push(c);
+ }
+ // The visible live amber point has to meet the fixed oak target, not a HUD dot.
+ for(let v=0;v<2;v++){
+  const t=(v+.615)*durations.attack,a=applyMotion(rig,'attack',t,seed);
+  o.updateMatrixWorld(true);
+  const tip=rig.getAnchor('staffAmber').toArray();
+  assert.ok(Math.hypot(...tip.map((x,j)=>x-a.strike.point[j]))<1e-5,'native amber socket vs strike');
+  const radius=Math.hypot(tip[0]-.771,tip[2]-1.207);
+  assert.ok(radius>=.16&&radius<=.29&&tip[1]<=1.42,'visible stump contact');
  }
  observed.push([r,d.voxelCount,d.triangles,bones.length]);o.traverse(x=>{x.geometry?.dispose();if(x.material&&!Array.isArray(x.material))x.material.dispose()});
 }

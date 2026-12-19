@@ -17,7 +17,8 @@ assert((await readFile(new URL('forms.webp',asset))).subarray(8,12).equals(Buffe
 assert.equal((h.match(/data-robin-hood><\/script>/g)||[]).length,1);assert.equal((h.match(/window\.robinHoodNativeDraw\?\./g)||[]).length,1);
 assert.equal((h.match(/window\.robinHoodNativeBody\?\./g)||[]).length,1);
 for(const key of await readdir(asset,{recursive:true}))assert(!key.endsWith('.html'),'Standalone page would bypass Forge');
-for(const [file,expected] of Object.entries(manifest.sha256)){
+assert(Object.keys(manifest.forgeVfxOverrides??{}).every(file=>file in manifest.sha256));
+for(const [file,expected] of Object.entries({...manifest.sha256,...manifest.forgeVfxOverrides})){
  const raw=await readFile(new URL(file,asset));assert.equal(createHash('sha256').update(raw).digest('hex'),expected,file);
 }
 const opts={targetDistance:DUMMY.center[0]};let draws=0,hits=0;

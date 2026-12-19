@@ -158,10 +158,15 @@ export function createRequiemVFX(T,scene){
      const bunch=Math.sin(i*2.7+a*7.7)*(.11+.15*u)*push;
      const headR=Math.max(.14,Math.min(max,r-.08-.14*k*push+(i===0?0:bunch)));
      const x=s0*headR+t0*spr,z=c0*headR+t1*spr;
-     const width=.33+push*(.50+.60*u)+.24*k,high=.40+.63*k+.17*u;
+     const width=.32+push*(.39+.65*u)+.28*k,high=.34+.72*k+.31*u+.27*Math.sin(i*2.399963+a*9.3)*push;
      const layer=f0*(.76+.22*l)*(1+.045*(rank-1));
      const back=Math.max(.11,headR-(.28+.72*u));
-     wake(s0*back+t0*spr*.62,c0*back+t1*spr*.62,th+(k-.5)*.29,width*(.77+.20*k),.51+1.76*u,.91*layer);
+     wake(s0*back+t0*spr*.62,c0*back+t1*spr*.62,th+(k-.5)*.29,width*(.77+.20*k),.51+1.76*u,.81*layer);
+     if(!reduced&&i%2===0&&push>.23){
+      const crack=Math.max(.12,back-.28-.24*l),splay=(.21+.34*l)*push;
+      for(const wing of [-1,1])wake(s0*crack+t0*(spr+wing*splay),c0*crack+t1*(spr+wing*splay),
+       th+wing*(.46+.22*k),.15+.13*u,.34+.80*u,layer*(.35+.24*l),4);
+     }
      const wedge=(i%2===0?1:-1)*(.51+.46*k);
      surf(i%5===0||i===8?6:0,x,.049+high*.60,z,th+wedge,width,high,.61-.34*k,layer,1,wedge*.40);
      if(layer>.03)stat.fronts++;

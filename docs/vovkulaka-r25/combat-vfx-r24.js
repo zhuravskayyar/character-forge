@@ -41,9 +41,13 @@ export function drawHuntBlade({t,tracks,contacts=[],scale,shift,view,emit,reduce
     if(Math.abs(side[0]*view[0]+side[1]*view[1]+side[2]*view[2])>.94)side=unit(cross(view,v),[0,1,0]);
     const env=S(begin,begin+.045,s)*(1-S(.036,age,t-s)),tip=S(0,.15,u)*(1-.55*S(.83,1,u));
     const speed=S(.006,.048,len(v)),alpha=env*tip*(.58+.42*speed)*(main?1:.76);
-    const w=(main?.182:.101)*(auto?[1.02,1.17,.98][variant]:1)*(anime?1.28:.89)*(.35+.65*env)*(.8+.20*Math.sin(11*u+1.6*nail));
+    const serration=Math.sin((auto?[16,22,12][variant]:19)*u+1.5*nail);
+    const tooth=.72+.28*Math.pow(Math.max(0,serration),1.75);
+    const opening=Math.sin(Math.PI*u)**.41;
+    const w=(main?.235:.134)*(auto?[1.02,1.24,.91][variant]:1)*(anime?1.31:.87)*(.27+.73*env)*tooth*opening;
+
     // Keep hot edge on the actual nail. Only the broad wake drifts away.
-    const q=add(p,[0,1,0],(t-s)*.14);broad.push({p:q,l:add(q,side,-w*.31),r:add(q,side,w),alpha});
+    const q=add(p,[0,1,0],(t-s)*.14);broad.push({p:q,l:add(q,side,-w*(.20+nail*.073)),r:add(q,side,w),alpha});
     if(main||anime&&nail===2)edge.push({p,l:add(p,side,-w*(anime?.18:.12)),r:add(p,side,w*(anime?.34:.17)),alpha:alpha*(main?1:.86)});
    }
    strip(broad,emit,main?bladeCore:anime?wineEdge:auto?[.69,.13,.115]:[.79,.084,.114],'cut');

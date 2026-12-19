@@ -108,6 +108,16 @@ const fragmentShader=`
    ink+=uGlint*pow(max(0.,inner),2.8)*.16;
    ink+=uCurrent*shimmer*(.04+realGate*.19*uStrength);
    ink+=uGlint*shimmer*shimmer*realGate*uStrength*.025;
+   // Roots climb square walls and merge into dark grain, following the signed flow.
+   vec2 rootAt=abs(p+slope*.41);
+   float side=max(rootAt.x,rootAt.y), along=min(rootAt.x,rootAt.y);
+   float stemPhase=along*25.4+floor(side*8.+.18*lint)*1.13+uSeed;
+   float march=sin(side*23.+travel*.85+stemPhase*.62);
+   float root=(1.-smoothstep(.035,.19,abs(sin(stemPhase))))*
+      smoothstep(.44,.67,side)*(1.-smoothstep(.89,.97,side));
+   float fork=pow(1.-abs(sin(stemPhase+(side-.67)*11.)),9.)*root;
+   ink+=uCurrent*(root*.51+fork*.42)*smoothstep(-.7,.73,march)*realGate*uStrength;
+   ink+=uGlint*fork*realGate*uStrength*.12;
    // One faint line of wet grit at the mouth, broken by the grain of bark;
    // unlike a highlight ring, corners remain recessed and quiet.
    float lip=(smoothstep(.76,.901,edge)-smoothstep(.913,.978,edge))*lint*strata;

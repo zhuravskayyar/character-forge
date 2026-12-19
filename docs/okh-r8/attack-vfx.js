@@ -63,8 +63,15 @@ export function createOkhStrikeFx(T,scene,initialRig=null){
    if(trail){mat.onBeforeCompile=shader=>{
      shader.uniforms.uSapClock=clock;
      shader.vertexShader='varying vec2 vSap;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSap=uv;');
-     shader.fragmentShader='varying vec2 vSap;\nuniform float uSapClock;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat wash=.5+.5*cos(vSap.x*30.-uSapClock*24.+3.*sin(vSap.x*9.+vSap.y*2.));\nfloat gliss=pow(wash,5.)*smoothstep(.15,.80,vSap.y);\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,1.,.80),gliss*.46);');
-   };mat.customProgramCacheKey=()=>'okh-sapline-v7';}
+     shader.fragmentShader='varying vec2 vSap;\nuniform float uSapClock;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat t=vSap.x, w=vSap.y;
+float branch=sin(t*19.5-uSapClock*16.+3.*sin(t*7.+w*1.6));
+float stem=.56+.09*branch;
+float rib=exp(-19.*abs(w-stem));
+float forks=pow(max(0.,cos(t*33.-uSapClock*22.+abs(w-stem)*13.)),13.);
+float flow=smoothstep(.22,.96,.5+.5*branch);
+float peel=exp(-20.*abs(w-stem-.17*(.62+branch*.38)))*forks;
+diffuseColor.rgb=mix(diffuseColor.rgb*.76,vec3(.98,1.,.80),clamp(rib*(.36+.19*flow)+peel*.52,0.,.75));`);
+   };mat.customProgramCacheKey=()=>'okh-sapline-v8-rework';}
    return mat;
  }
  // CPU painter retains original position buffers. All trail geometry is rewritten
@@ -152,9 +159,11 @@ export function createOkhStrikeFx(T,scene,initialRig=null){
        if(band===1)inset+=.042*Math.sin(Math.PI*1.35*t);if(band===2)inset+=.028*(1-Math.abs(2*t-1));
        // Bring all paths back towards the grip's actual engraved jewel at the leading edge.
        inset*=Math.sin(Math.PI*(.10+.90*t))**.5;
+       // Ragged branching behind the moving tip: the live tip stays on the staff.
+       const nick=1+.22*Math.sin(t*25+band*1.8)*Math.sin(Math.PI*t);
        center.copy(tip).addScaledVector(ray,-inset);
        for(let r=0;r<3;r++){const shift=(r===0?-1:r===1?-.24:.08)*rib;
-         spine.copy(center).addScaledVector(ray,shift);spine.y+=rib*(r===0?-.47:r===1?.06:.17);p.setXYZ(i*3+r,spine.x,spine.y,spine.z);}
+         spine.copy(center).addScaledVector(ray,shift*nick);spine.y+=rib*(r===0?-.47:r===1?.06:.17)*nick;p.setXYZ(i*3+r,spine.x,spine.y,spine.z);}
      }
      p.needsUpdate=true;
    }

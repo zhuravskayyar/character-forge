@@ -3,6 +3,10 @@
   "approvedBundle": "c396fa01017f924cc6f349dcc7c1cf1fc260bd60",
   "entryModule": "robin-r12/geometry.mjs",
   "renderModule": "robin-r12/render.mjs",
+  "forgeVfxOverrides": {
+    "robin-r11/auto-vfx.mjs": "609e18c31d18a3ab45c955de3ec976057a5a9e6a7613ad2b6463768bc39d40ef",
+    "robin-r12/powershot-vfx.mjs": "89336bb1e73ac67064de823d7d15442a8c7e174197b3a7e2a1ed2e14424d7e89"
+  },
   "sha256": {
     "robin-r10/arrow-transfer.mjs": "5d8fdfaa8ccec3e833c6d3c85147c4d97acf9a676917ba22c1e6eceb7a14ed3e",
     "robin-r10/equipment.mjs": "5bea6d61ab35cb841f6a30a4c6214302a1ae915647f4c242fd754b3df00c2fc9",

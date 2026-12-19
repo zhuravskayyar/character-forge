@@ -274,7 +274,7 @@ export function createMagpieWaveVFX({THREE:T,scene}){
   const amp=Math.min(.158,range*.095)*(damage?.56:1)*(.73+.32*fade);
   // A low crest stays readable above the crowd at default/mobile camera yaw;
   // the root and tip still hit the exact animated crystal/chest positions.
-  const crest=damage?.038:jump===0?.12:.32+.13*hash(95+jump*27);
+  const crest=damage?.071:jump===0?.29:.48+.17*hash(95+jump*27);
   const height=crest*(.31+.69*ease(reach));
   for(let k=0;k<=n;k++)section(k,n,from,to,amp,key,t,track[k],height,damage?.01:jump===0?.024:.135);
   const strength=fade*flicker*(damage?.95:1);
@@ -305,7 +305,15 @@ export function createMagpieWaveVFX({THREE:T,scene}){
   const impact=g(after,-.017,.010,.031,.086);
   if(impact>EPS){
    haloP.copy(dst).addScaledVector(cameraOut,.052);
-   glow(lightBatch,haloP,.16,.17,impact*.66,col.main,col.hot,jump+after*6);
+   glow(lightBatch,haloP,.145,.16,impact*.52,col.main,col.hot,jump+after*6);
+   // Three discharge veins curl backward from this actual receiver. The
+   // ally's open crest is pale; the enemy's small fracture stays rose-red.
+   for(let j=0;j<(damage?2:4);j++){
+    const th=j*2.399+jump*.48, k=sat(after/.10);
+    axis.copy(pathSide).multiplyScalar(Math.cos(th)).addScaledVector(up,.52+.30*Math.sin(th)).addScaledVector(pathTangent,-.47).normalize();
+    haloP.copy(dst).addScaledVector(axis,.05+.16*k);
+    petal(lightBatch,haloP,axis,cameraOut,(damage?.13:.24)+.19*k,.020+.017*k,.046,col.source,col.main,impact*.90,j%2?-1:1);
+   }
   }
  }
  function heal(dst,age,index){

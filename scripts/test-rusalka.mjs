@@ -48,6 +48,11 @@ for (let r=1;r<=3;r++){
  }
  scene.frame('attack',release+(land-release)*.74,r,false,2);
  assert.equal(hero.systems.split.group.visible,false);
+ for(const f of [.15,.34,.62]){
+  scene.frame('attack',release+(land-release)*f,r,true,3);
+  const bolt=hero.systems.bolt.group;
+  assert.ok(bolt.visible && bolt.children.some(x=>x.name.startsWith('Роса') && x.visible && x.position.toArray().every(Number.isFinite)));
+ }
  scene.frame('attack',release+(land-release)*.74,r,true,3);
  assert.equal(hero.systems.split.group.visible,true);
  assert.equal(hero.fxState.flightTarget.distanceTo(hero.fxState.targets[0]),0);

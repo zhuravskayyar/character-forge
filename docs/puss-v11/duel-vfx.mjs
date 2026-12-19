@@ -111,7 +111,10 @@ void main(){
    vec3 c=mix(ink,hot,clamp(filament*.94+lip*.22+charged*.19,0.,1.));
    float elec=max(0.,1.-abs(y-edge+sin(25.*x-clock*7.)*.14)*22.);
    float core=1.-fierce*(1.-charged)*.55*(1.-smoothstep(.24,.69,torn));
-   float paint=(filament*.94+lip*.51)*core+fray*wake*(.35+.17*fierce)+elec*(.10+charged*.21)*torn;
+   float split=edge-(.12+.053*sin(x*19.-clock*4.3));
+   float peeled=exp(-abs(y-split)*42.)*smoothstep(.20,.79,torn)*smoothstep(.16,.42,x);
+   float paint=(filament*.98+lip*.37)*core+fray*wake*(.21+.19*fierce)+elec*(.08+charged*.23)*torn+peeled*(.28+.32*charged);
+   c=mix(c,hot,clamp(peeled*(.36+.44*charged),0.,1.));
    gl_FragColor=vec4(c,paint*span*alpha*fade);
  }
 }`;

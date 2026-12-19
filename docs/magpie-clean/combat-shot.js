@@ -70,7 +70,10 @@ const ribbonFragment=`
    float e=abs(vein);
    float cutoff=1.-smoothstep(.66+.10*n,1.,abs(vEdge));
    float endfade=smoothstep(.00,.09,x)*(1.-smoothstep(.88,1.,x));
-   float barbs=mix(1.,.51+.49*smoothstep(.17,.82,fract(x*23.-abs(vEdge)*.72+clock*3.6+n*.49)),feather);
+   float rachis=exp(-19.*e*e);
+   float comb=1.-abs(2.*fract(x*14.5+abs(vEdge)*.69-clock*.72+n*.11)-1.);
+   float barbTaper=smoothstep(.43,.88,comb);
+   float barbs=mix(1.,.19+.45*rachis+.80*barbTaper*(1.-abs(vEdge)*.20),feather);
    if(mode>.5){
      float density=exp(-2.2*e*e)*smoothstep(.17,.69,n)*endfade*cutoff;
      gl_FragColor=vec4(ink*(.65+.65*mix(n,.6,.35)),density*opacity*.83);
@@ -220,7 +223,7 @@ export function createCombatShot({THREE:T,scene}){
  }
  const quill=featherMesh();
  const charging=[makeRibbon('#b772bb',22,7),makeRibbon('#e794c3',19,7,{core:'#fff0cd'}),makeRibbon('#9653b7',18,6)];
- const tails=[makeRibbon('#cd75db',31,5),makeRibbon('#e88dc8',26,5),makeRibbon('#8961bc',24,4)];
+ const tails=[makeRibbon('#aa53c2',31,5,{core:'#fff0df',wiggle:.50}),makeRibbon('#ed91cc',26,5,{core:'#eab5ff',wiggle:.73}),makeRibbon('#6b4cb0',24,4,{core:'#d6c3ff',wiggle:1.04})];
  const edge=makeRibbon('#ffe4da',13,9,{wiggle:.35,fracture:.92,core:'#fff5ed'});
  const contact=[makeRibbon('#f28ed4',18,10,{core:'#ffe5d9'}),makeRibbon('#d9a3ed',17,10,{core:'#fff1d2'}),makeRibbon('#aa60be',17,9),makeRibbon('#f0b887',17,10,{core:'#ffe8ad'})];
  const splinters=Array.from({length:8},(_,k)=>makeRibbon(k%3===0?'#eeb3a8':k%3===1?'#c793dc':'#8c5abe',9,8,{core:k%3===0?'#ffecca':'#ffb9e2',fracture:1,wiggle:.44}));
@@ -283,7 +286,7 @@ export function createCombatShot({THREE:T,scene}){
    const length=.411-(.135*smooth(Math.max(0,land)/.16));
    if(q>.020)for(let k=0;k<3;k++){
     const fade=(k===0?.89:k===1?.70:.47)*trailLife*smooth(q/.17);
-    tails[k](fade,scale*[.058,.039,.037][k]*(cur===1?.86:1),now,(u,v)=>{
+    tails[k](fade,scale*[.075,.061,.043][k]*(cur===1?.78:cur===2?1.18:1),now,(u,v)=>{
      const p=clamp(q-(1-u)*length*(1+k*.115),0,1);
      path(p,v);
      if(k){

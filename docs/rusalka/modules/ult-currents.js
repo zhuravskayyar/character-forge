@@ -23,7 +23,7 @@ export function createUltCurrents(T,root){
    const inds=[];for(let i=0;i<max;i++)for(let j=0;j<N;j++)for(let q=0;q<rows-1;q++){const k=(i*W+j)*rows+q;inds.push(k,k+1,k+rows,k+rows,k+1,k+rows+1);}
    geom.setIndex(inds);geom.setDrawRange(0,0);
    const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity,depthWrite:false,toneMapped:false});
-   mat.forceSinglePass=true;mat.customProgramCacheKey=()=> 'rusalka-capillary:'+shim;
+   mat.forceSinglePass=true;mat.customProgramCacheKey=()=> 'rusalka-capillary-r2:'+shim;
    mat.onBeforeCompile=pr=>{
     pr.uniforms.uFlowTime=clock;
     pr.vertexShader='varying vec2 vStreamChart;varying vec2 vPond;\n'+pr.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStreamChart=uv;vPond=position.xz;');
@@ -32,8 +32,13 @@ export function createUltCurrents(T,root){
       float current=sin(vPond.x*13.+vPond.y*9.-uFlowTime*2.7 + 1.1*sin(uvf.x*13. + vPond.y*6.));
       float silk=sin(uvf.y*11.7 + current*1.35 + sin(vPond.y*13.+uFlowTime));
       float caustic=smoothstep(.22,.96,silk)*(.6+.4*current)*sin(3.14159*clamp(uvf.x,.0,1.));
-      diffuseColor.rgb*=.87+.20*caustic;
-      diffuseColor.rgb+=vec3(.11,.18,.13)*caustic*${shim};
+      float fork=uvf.y*18.-uFlowTime*1.95+sin(vPond.x*17.+uFlowTime*1.6)*1.8;
+      float mother=sin(uvf.x*24.+fork);
+      float child=sin((uvf.x+.02*current)*30.-fork*.63);
+      float pearling=pow(1.-abs(mother),7.)*pow(1.-abs(child),4.);
+      float undertow=pow(.5+.5*current,2.);
+      diffuseColor.rgb*=mix(vec3(.64,.74,.92),vec3(.93,1.03,.96),undertow);
+      diffuseColor.rgb+=(vec3(.09,.17,.14)*caustic+vec3(.22,.32,.28)*pearling)*${shim};
       diffuseColor.a*=smoothstep(.0,.19,uvf.y)*(1.-smoothstep(.74,1.,uvf.y));`);
    };
    const mesh=new T.Mesh(geom,mat);mesh.name=name;mesh.renderOrder=layer;mesh.frustumCulled=false;group.add(mesh);owned.push(geom,mat);
