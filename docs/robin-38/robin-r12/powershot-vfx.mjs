@@ -25,6 +25,13 @@ vec4 robinPower(vec3 rgb,vec3 worldPos,vec3 normal,float tag,float time,vec3 vie
  vec3 image=rgb*(.83+.18*crest+.19*tooth)+air*grazing*(.46+.33*pressure)+film*(1.0-broken)*.59;
  image+=vec3(.11,.18,.12)*tooth*grazing;
  if(lane==2.0&&c>.70)image+=vec3(.16,.103,.057)*crest*c*.62;
+ if(lane==1.0){
+   float folds=sin(worldPos.x*16.5+worldPos.y*26.0-worldPos.z*41.0);
+   float thread=pow(smoothstep(.22,.96,folds*.70+rip*.30),3.0);
+   float holes=smoothstep(-.31,.74,rip*.72+cells*.28);
+   image=mix(rgb*.68,vec3(.94,1.,.51),thread*.64);
+   alpha*=.30+.55*holes+.15*thread;
+ }
  return vec4(min(vec3(1.0),image),alpha);
 }
 `;
@@ -41,21 +48,24 @@ const color=(h)=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const C=Object.fromEntries(Object.entries({ 
  chart:'7f9b72',sedge:'a5ba82',oil:'4c7f7f',fog:'80b4af',dawn:'c6dfb4',silt:'365d68',
  kelp:'548c84',reed:'d7e4ba',frost:'eaf0ce',bone:'eddcae',flint:'d1b785',shadow:'345d65',
- pearl:'dbedcb',steel:'78a0a4',north:'668f9e',sap:'98c5aa',sun:'f0d7a2',blue:'79a4ac'
+ mint:'a8f765', acid:'94f23d', jade:'208a36', moss:'245e32', spring:'d9ff9b', pearl:'dbedcb',steel:'78a0a4',north:'668f9e',sap:'98c5aa',sun:'f0d7a2',blue:'79a4ac'
 }).map(([k,v])=>[k,color(v)]));
 const tag=(i,w)=>2.035+.20*i+.145*clamp(w);
 const env=(u,lead=.62,trail=.9)=>Math.pow(Math.max(0,Math.sin(PI*u)),mix(lead,trail,u));
 const fin=p=>p?.length===3&&p.every(Number.isFinite);
 const point=(p,d,h,b,x,c,z)=>[p[0]+d[0]*h+b[0]*x+c[0]*z,p[1]+d[1]*h+b[1]*x+c[1]*z,p[2]+d[2]*h+b[2]*x+c[2]*z];
 const axis=(d,up=Y)=>{const a=norm(cross(d,Math.abs(dot(d,up))>.98?Z:up),Z);return [a,norm(cross(a,d),Y)];};
-const vec=(t,s)=>[Math.cos(t)*s,Math.sin(t)*s];
+const unitMantle=(right,s)=>norm(plus(mul(Y,.33),right,s),Y);
 export function powerOpacity(em,p,n,t,v=Z){
  if(em<2||em>=3)return 1;
  const lane=Math.floor(clamp((em-2)*5,0,4)),c=clamp((em-(2.035+.2*lane))/.145);
  const a=Math.abs(dot(norm(n,Y),norm(v,Z))),grazing=(1-a)**1.85,
    e=dot(p,[3.2,5.625,-4.1])-t*(8.1-1.42*lane),cells=Math.sin(e*1.52+Math.sin(e*.56+t*.9)*1.13);
  const br=ease((cells+.40)/.96);
- return clamp(Math.pow(c,.79)*(.53+.25*br+.22*a+.15*grazing)*(lane===3?.89:lane===0?.92:1.04),0,.90);
+ const alpha=clamp(Math.pow(c,.79)*(.53+.25*br+.22*a+.15*grazing)*(lane===3?.89:lane===0?.92:1.04),0,.90);
+ if(lane!==1)return alpha;
+ const folds=Math.sin(p[0]*16.5+p[1]*26-p[2]*41), rip=Math.sin(e+Math.sin(dot(p,[7.7,-2.4,8])+t*4.2)*.82);
+ return alpha*(.30+.55*ease((rip*.72+cells*.28+.31)/1.05)+.15*ease((folds*.70+rip*.30-.22)/.74)**3);
 }
 export function createPowerVfx(){
  const data=new Float32Array(18000*10);let n=0,reduced=false;
@@ -95,151 +105,88 @@ export function createPowerVfx(){
   const amp=(.35+.65*ease(time/.16))*(1-ease((time-2.58)/.42));if(amp<.006)return;
   const ls=q.LS??[.35,1.96,.02],rs=q.RS??[-.35,1.96,.03],shoulder=mx(ls,rs,.5),
     right=norm(sub(ls,rs),X),behind=norm(cross(Y,right),[0,0,-1]);
-  // Two offset capes peel behind the scapulae; a higher rim shifts from
-  // one shoulder to the other without closing into a loop or touching face.
-  for(let k=0;k<4;k++){
-   const s=k%2?1:-1,z=k>1?1:0,port=s*.42,ph=time*3.1+k*1.76;
-   const source=point(shoulder,behind,.11+z*.10,right,port,Y,.095-z*.15);
-   const adv=Math.sin(ph)*.13;
-   const curve=u=>{const rise=Math.sin(PI*u),dr=u*u,grain=.086*Math.sin(ph+u*13.8)*rise;
-     return point(source,behind,-.02+u*(.96+.18*z)+adv*rise,right,s*(.42+.250*dr)*rise+grain,
-         Y,-.12*u-(.41+.38*z)*dr+.21*rise+.076*Math.sin(ph*.73+u*9.5)*rise);};
-   const guide=u=>norm(plus(mul(Y,.86),right,-s*(.22+.45*u+.13*Math.sin(u*11+ph))),Y);
-   film(z?11:15,curve,guide,u=>env(u,.55,.72)*(.082-z*.02)*amp,
-    z?[C.shadow,C.steel,C.sap]:[C.silt,C.oil,C.pearl],3,
-    u=>env(u,.65,.82)*amp*(.76+.18*Math.sin(ph+u*8.7)),ph);
-   for(let j=0;j<(reduced?0:z?2:4);j++){const u=(time*(.79+.1*j)+j*.237+k*.213)%1,b=env(u,.85,.77);
-    const p=plus(curve(u),behind,.064*b);shred(p,behind,right,.13*b,.020*b,Math.sin(ph),C.fog,4,b*.65*amp);}
+  // A brief grazing light tight to the shoulders, never a fluttering cloak.
+  for(let k=0;k<2;k++){
+   const s=k?1:-1,anchor=plus(plus(shoulder,right,.33*s),behind,.045),ph=time*3;
+   const curve=u=>point(anchor,behind,.11+.16*u,right,s*(.064+.096*u),Y,.16-.29*u);
+   film(7,curve,()=>unitMantle(right,s),u=>env(u,.55,.72)*.052*amp,
+     [C.silt,C.oil,C.pearl],3,u=>env(u,.65,.82)*amp*.48,ph);
   }
  }
- // The art follows the seated shaft rather than the fist: a still air
- // thread, broad gathering fans, and an obviously compressed pale crest at
- // full draw. Every crest overlaps gradually; no three brightness steps.
- const PHASE=['idle','thread','gather','crest'];
- const artColors=[
-   [C.silt,C.oil,C.sap],[C.shadow,C.fog,C.dawn],
-   [C.oil,C.sap,C.pearl],[C.kelp,C.dawn,C.bone]];
- function drawArt(phase,q){
-  const progress=clamp(phase),bow=q.bow??{};
-  return {progress,r:bow.shaftTip??bow.front??bow.grip??[.9,2.1,0],
-   d:norm(bow.direction??X),up:bow.up??Y,bend:ease((progress-.12)/.51),
-   crest:ease((progress-.52)/.43),fine:ease((progress-.016)/.22),
-   engage:ease((progress-.006)/.09)*(0.27+.73*Math.pow(progress,.79))};
+ // The shaft owns the effect. Each row is a cut of a single pressure pocket,
+ // broad for only a few frames after release; no continuous air ribbons.
+ function compression(p,d,up,length,width,gain,lane,phase){
+  if(gain<.012||length<.015||width<.008)return;
+  const [a,b]=axis(d,up),sides=reduced?10:14,profile=[
+   [-.89,.02],[-.65,.23],[-.34,.40],[-.12,.66],[.03,.96],[.13,.77],[.23,.42],[.32,.014]];
+  const rows=profile.map(([x,r],i)=>Array.from({length:sides},(_,j)=>{
+   const th=j*TAU/sides, grain=.88+.16*Math.sin(j*3.72+i*.95)+.09*Math.cos(j*2.83-i*.71),
+     w=r*width*grain, p0=point(p,d,length*x,a,w*Math.cos(th),b,.53*w*Math.sin(th));
+   return [p0, j%4===0?C.spring:i<3?C.jade:C.mint,
+     tag(lane,gain*(.16+.76*r)*(.61+.36*Math.sin(j*7.41+phase+i*.69)**2))];
+  }));
+  function face(A,B,D){tri(A[0],B[0],D[0],A[1],B[1],D[1],A[2],B[2],D[2]);}
+  for(let i=1;i<rows.length;i++)for(let j=0;j<sides;j++){
+   const k=(j+1)%sides,A=rows[i-1][j],B=rows[i-1][k],D=rows[i][j],E=rows[i][k];
+   face(A,B,E);face(A,E,D);
+  }
  }
  function charge(t,q,p){
   if(t<=0||!Number.isFinite(t))return;
-  const v=drawArt(p,q),{progress,r,d,up,bend,crest,fine,engage}=v,[side,h]=axis(d,up);
-  if(engage<.005)return;
-  // Irregular long, torn pressure bands. Core concentration overtakes the
-  // broad mouth near full draw, so this reads as gathering, not zooming.
-  const spr=.22+bend*.32-crest*.14,L=.32+progress*.35+bend*.18;
-  for(let k=0;k<(reduced?5:7);k++){
-   const permit=k<2?fine:k<5?ease((progress-.25-(k-2)*.083)/.23):ease((progress-.66-(k-5)*.084)/.18);
-   if(permit<.008)continue;
-   const az=[-.47,2.93,1.27,4.27,5.63,2.10,.29][k],tick=t*(1.9+k*.26)+az*.47,
-         exposed=engage*permit,pinch=Math.pow(.83+.17*Math.sin(tick+.22*k),2.0);
-   const curve=u=>{
-    const tail=1-u,roll=az+u*(1.48-.39*crest)+.17*env(u)*Math.sin(tick+u*13.8);
-    const mouth=spr*(.64+.16*Math.cos(k*2.7))*Math.pow(tail,1.25+.71*crest);
-    const kink=env(u,.55,.72)*(.057-.022*crest)*Math.sin(u*12.7-tick);
-    const [x,y]=vec(roll,mouth+kink);
-    return point(r,d,.009+tail*L+env(u)*(.1-.04*crest),side,x,h,y-.031*env(u)*Math.sin(az));};
-   const guide=u=>norm(plus(mul(side,Math.cos(az+u*(.89-.17*crest))),h,Math.sin(az+u*(.89-.17*crest))),Y);
-   const palette=artColors[Math.min(3,k>=5?3:k<2?1:2)];
-   film(k<2?17:k<5?13:10,curve,guide,
-     u=>env(u,.51,.77)*(.035+.043*bend+.052*crest)*exposed*(k>=5?.65:1),
-     palette,0,u=>env(u,.42,.78)*exposed*(.64+pinch*.36)*(.76+.32*crest),tick);
-   if(!reduced)for(let j=0;j<(k<2?2:1);j++){
-    const u=(t*(1.17+j*.28)+k*.413+j*.33)%1,amp=env(u,.57,.97)*exposed;
-    const head=curve(u),flow=norm(plus(mul(d,-1),guide(u),-.47+.12*Math.sin(tick)));
-    const pale=mx(C.sedge,C.bone,.24+.53*crest);shred(head,flow,guide(u),.14*amp+.032,.023*amp+.009,.4,pale,4,amp*.94);
-   }
-  }
-  // Toward the final pull, two tightly folded fletches appear and join the
-  // real arrowhead. Sheet sides fade independently, no spherical core.
-  const wing=crest*engage;
-  if(wing>.012)for (const sideOf of [-1,1]){
-    const tick=t*(2.9+sideOf*.19);
-    const edge=u=>{
-      const billow=Math.pow(Math.max(0,Math.sin(PI*u)),.92);
-      return point(r,d,.015+.83*u+.31*u*u,side,sideOf*billow*(.21+.18*wing),
-        h,billow*(.10+sideOf*.22+.09*Math.sin(tick-u*6))+.032*u);
-    };
-    const fletch=u=>norm(plus(mul(side,sideOf*(.49+.43*u)),h,.78-.33*u),Y);
-    film(reduced?10:17,edge,fletch,u=>env(u,.47,.74)*wing*(.09+.13*(1-u)),
-      sideOf<0?[C.kelp,C.oil,C.sap]:[C.silt,C.pearl,C.bone],2,
-      u=>env(u,.47,.74)*wing*(.82+.17*Math.sin(u*19-tick)),tick);
-  }
-  gatheredCrest(r,d,up,t,crest,1,false);
- }
- // Short continuous bridge: when the held physical shaft leaves the
- // archer, the same compact air wraps the released arrowhead, then draws
- // out to become part of the existing R11 downstream wake.
- function gatheredCrest(p,d,up,t,crest,fade,travelling){
-  if(crest<.007||fade<.006)return;
-  const [a,b]=axis(d,up),L=.21+.18*crest;
-  for(let j=0;j<(reduced?2:3);j++){
-   const q=[-.66,1.36,3.54][j],lag=t*(5.2+j*.80),phase=q+lag*.14;
-   const fn=u=>{const mask=env(u,.47,.68),roll=phase+u*1.72+.21*Math.sin(u*9.3-lag),
-    [x,y]=vec(roll,mask*(.074+.029*Math.cos(lag*.9+j)));
-    return point(p,d,(travelling?-.13:.018)+(travelling?-.93:1.04)*L*u+.036*mask,a,x,b,y);};
-   const G=u=>norm(plus(mul(a,Math.cos(phase+u*.88)),b,Math.sin(phase+u*.88)),Y);
-   film(12,fn,G,u=>env(u,.48,.70)*(.084-.014*j)*crest*fade,
-     j===0?[C.oil,C.dawn,C.frost]:[C.kelp,C.reed,C.bone],
-     travelling?1:0,u=>env(u,.49,.59)*crest*fade*(j===0?1.15:.86),lag);
+  const f=ease((clamp(p)-.023)/.89);if(f<.012)return;
+  const bow=q.bow??{}, r=bow.shaftTip??bow.front??bow.grip??[.9,2.1,0], d=norm(bow.direction??X),up=bow.up??Y;
+  compression(r,d,up,.10+.16*f,.038+.125*f,.18+.78*f,0,t);
+  const [a,b]=axis(d,up);
+  for(let i=0;i<Math.min(reduced?4:7,2+Math.floor(f*6));i++){
+   const u=(t*(2.9+.43*i)+i*.38197)%1,k=Math.sin(u*PI),h=i*2.399963,dr=(1-u)*(.12+.15*f);
+   const p0=point(r,d,.11*(1-u),a,Math.cos(h)*dr,b,Math.sin(h)*dr);
+   shred(p0,d,a,.030+.030*f,.008+.005*f,.05,i%2?C.mint:C.spring,4,k*f*.82);
   }
  }
- function wake(t,age,ray,dist,clip){
-  const [a,b]=axis(ray.d,ray.up),tip=point(ray.p,ray.d,dist,a,0,b,0);
-  const L=Math.min(2.42,dist+.013),flare=ease(age/.079),power=flare*(1-ease((age-.37)/.34));
-  if(L<.085||power<.003)return;
-  // Central pressure fin folds across the two quickest layers. The fringe
-  // stretches farther past the old point; one clipped lane releases as air,
-  // not as a second projectile once the actual arrow exits the scene.
-  for(let k=0;k<(reduced?5:7);k++){
-   const p=k*TAU/7+.22,layer=k>2?1:0,adv=(k%3-1)*.056,stream=t*(3.1+.33*k);
-   const curve=u=>{const roll=p+(1.17+layer*.42)*u+.25*Math.sin(stream*.75+u*17.4),
-      w=(.14+layer*.16)*u+.085*Math.sin(PI*u),[h,j]=vec(roll,w*power); 
-      const lag=adv+L*u+(layer?.27*env(u):0);const split=(k%2?1:-1)*env(u,.62,.68)*power*(layer?.24:.12);return point(tip,ray.d,-lag,a,h+split,b,j+.068*u*u);};
-   const guide=u=>norm(plus(mul(a,Math.sin(p+.71*u)),b,Math.cos(p+.71*u)),Y);
-   film(layer?10:17,curve,guide,u=>env(u,.49,.95)*(1-.32*u)*power*(layer?.052:k===0?.144:.096),
-     k===0?[C.oil,C.dawn,C.frost]:k%3===0?[C.silt,C.fog,C.pearl]:[C.kelp,C.fog,k%2?C.frost:C.reed],1,
-     u=>env(u,.44,.60)*(1-.48*u)*power*(layer?.67:k===0?1.19:.99)*(clip?.79:1),stream);
-   if(layer&&!reduced)for(let i=0;i<3;i++){const u=(age*1.62+k*.31+i*.331)%1,w=env(u,.72,.95)*power;
-    shred(curve(u),ray.d,guide(u),(.21+.11*i)*(1-.42*u),.023*w,Math.sin(stream+u*9),i%2?C.fog:C.pearl,4,w*.76);}
+ // The Valve reference has a narrow yellow-green flash on the path
+ // already travelled, a brighter arrow tip and a faint tail that vanishes
+ // after the pass. It does not have a green projectile shell or wings.
+ function release(age,ray,dist){
+  if(age<0||dist>8.15)return;
+  const frontDist=Math.min(6.75,dist),gain=ease(age/.025)*(1-ease((age-.37)/.28));
+  if(gain<.012||frontDist<.015)return;
+  const [a,b]=axis(ray.d,ray.up),tip=plus(ray.p,ray.d,frontDist);
+  const flash=1-ease((dist-6.75)/.36);
+  compression(plus(tip,ray.d,.037),ray.d,ray.up,.24,.065,gain*flash,1,age);
+  // One straight, tapering flash with a shaded ochre-green fringe. No
+  // waves, curl or strands. Dimming travels down the actual arrow path.
+  const length=Math.min(frontDist,3.8),start=plus(tip,ray.d,-length),steps=reduced?10:17,S=6;
+  const rows=[];
+  for(let i=0;i<=steps;i++){
+   const u=i/steps, tail=ease(u/.39), cutoff=1-ease((u-.92)/.10),
+    intensity=(.23+.82*tail)*cutoff*gain,
+    w=(.017+.038*ease(u))*(.26+.74*tail);
+   const p=plus(start,ray.d,length*u);
+   rows.push(Array.from({length:S},(_,j)=>{
+    const h=j*TAU/S;
+    return [point(p,ray.d,0,a,w*Math.cos(h),b,w*.68*Math.sin(h)),
+       j%2===0?C.spring:C.acid,tag(1,intensity)];
+   }));
+  }
+  function face(A,B,D){tri(A[0],B[0],D[0],A[1],B[1],D[1],A[2],B[2],D[2]);}
+  for(let i=1;i<rows.length;i++)for(let j=0;j<S;j++){
+   const k=(j+1)%S,A=rows[i-1][j],B=rows[i-1][k],D=rows[i][j],E=rows[i][k];
+   face(A,B,E);face(A,E,D);
+  }
+  if(age<.10){
+   const boost=1-ease(age/.10);
+   compression(ray.p,ray.d,ray.up,.14,.037,boost*.64,0,age);
   }
  }
- // Brief recoil sheet at the real release origin, then an open split
- // chasing the bow as the travelling wake leaves; no shock ring or muzzle flash.
- function releasePeel(t,age,ray){
-  if(age<0||age>.23)return;
-  const [a,b]=axis(ray.d,ray.up),u=age/.23,kick=ease(u/.31),amp=(1-ease(u))*.99;
-  for(let k=0;k<3;k++){
-   const ph=k*2.081+.36,[w,z]=vec(ph,1),rad=plus(mul(a,w),b,z),p=plus(ray.p,ray.d,.098+age*1.16);
-   const adv=v=>{const h=env(v,.55,.72),curl=ph+v*1.73+kick*.33,[x,y]=vec(curl,h*(.12+kick*.24));
-     return point(p,ray.d,.08+.47*v-.22*v*v,a,x+y*.23,b,y+h*.04*Math.sin(t*7+v*11));};
-   film(10,adv,v=>norm(plus(mul(rad,.77),b,.26+.29*v),Y),
-      v=>env(v,.43,.70)*(.084-.043*kick)*amp,
-      k%2?[C.oil,C.sap,C.pearl]:[C.kelp,C.reed,C.bone],1,
-      v=>env(v,.51,.73)*(1-.5*v)*amp*(.67+.33*kick),t*4+k);
-  }
- }
- function pierced(t,age,ray,travel,id){
-  const life=.47;if(age<0||age>=life)return;
-  const u=age/life,exp=ease(u),str=(1-exp)*Math.pow(.90,id),[a,b]=axis(ray.d,ray.up),
-     p0=point(ray.p,ray.d,travel,a,0,b,0),snap=(.45+.55*ease(u/.08))*(1-ease((u-.24)/.76));
-  for(let k=0;k<(reduced?4:6);k++){
-   const p=k*2.399963+.18,pull=(k%3?-.17:.26),ph=t*3.6+k*2.67,[h0,v0]=vec(p,1),rad=plus(mul(a,h0),b,v0),T=norm(cross(ray.d,rad),Y);
-   const o=point(p0,ray.d,pull*exp,rad,.017+exp*.057,T,0);
-   const curve=s=>{const ribbon=env(s,.7,.82),dir=plus(mul(rad,Math.cos(s*.84)),T,Math.sin(s*.84));
-    return point(o,ray.d,(pull*.50-(.13+.14*exp)*s)*s+.055*ribbon,
-       dir,(.11+.42*exp)*s,T,(.031+.105*exp)*ribbon*Math.sin(ph+s*5.4));};
-   film(9,curve,s=>norm(plus(mul(T,.79),rad,.31+.19*Math.sin(s*9.1+ph)),Y),
-     s=>env(s,.49,.93)*(.104-.049*u)*str,
-     k%2?[C.silt,C.fog,C.dawn]:[C.oil,C.sun,C.frost],2,
-     s=>env(s,.56,.63)*snap*str*(.79+.19*Math.sin(ph*.51+s*5.9)),ph);
-   for(let j=0;j<(reduced?0:2);j++){const v=.34+j*.31,base=curve(v),dr=norm(plus(mul(rad,1),ray.d,pull+.06*j));
-    shred(base,dr,T,.154*(.5+.5*exp),.035*str,Math.sin(j+ph),j?C.sun:C.fog,4,.83*str);}
+ function pierced(_t,age,ray,travel,id){
+  const life=.135;if(age<0||age>=life)return;
+  const u=age/life,exp=ease(u),str=(1-exp)*Math.pow(.87,id),[a,b]=axis(ray.d,ray.up);
+  const point0=plus(ray.p,ray.d,travel);
+  for(let k=0;k<(reduced?5:9);k++){
+   const h=k*2.399963+.18,rad=plus(mul(a,Math.cos(h)),b,Math.sin(h)),T=norm(cross(ray.d,rad),Y);
+   const p=plus(plus(point0,rad,.016+(.093+.096*(k%4)/3)*exp),ray.d,exp*(k%3-.65)*.11);
+   const D=norm(plus(mul(rad,1),ray.d,(.24+.25*(k%3))/2));
+   shred(p,D,T,.069+.104*str,.009+.019*str,.18,k%3===0?C.spring:C.mint,2,str*.92);
   }
  }
  function sample(rank,pose,t,motion,opts={}){
@@ -256,11 +203,7 @@ export function createPowerVfx(){
   if(!shot.released||!fin(shot.origin))return data.subarray(0,n);
   const age=Math.max(0,shot.secondsSinceRelease??t-1.5),speed=shot.speed||12,dist=age*speed,
     ray={p:shot.origin,d:norm(shot.direction??X),up:shot.up??shot.releaseUp??motion.bow?.up??Y};
-  // Legacy Forge display extent, not the Underlords cell/range rule. One
-  // translucent pressure wake outlives the bolt briefly at its last location.
-  releasePeel(t,age,ray);
-  if(age<.095)gatheredCrest(plus(ray.p,ray.d,dist),ray.d,ray.up,1.5+age,1,1-ease(age/.095),true);
-  if(dist<8.15&&age<.73)wake(t,age,ray,Math.min(dist,6.75),dist>6.75);
+  release(age,ray,dist);
   const ds=Array.isArray(opts.targetDistances)?opts.targetDistances:Number.isFinite(opts.targetDistance)?[opts.targetDistance]:[];
   const p=[];
   if(Math.abs(ray.d[0])>1e-5)for(const x of ds){

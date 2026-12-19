@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const studio=fs.readFileSync('docs/studio-ui.js','utf8');
 const start=studio.lastIndexOf('/* KRUTIVUS_NATIVE_R4 */');assert(start>=0);
-const src=studio.slice(start);
+const end=studio.indexOf('/*',studio.indexOf('renderCatalog();if(new URLSearchParams(location.search).get',start));assert(end>start);
+const src=studio.slice(start,end);
 const pre=`let id='other',clip='idle',star=1,clock=0,attackIndex=1,viewer;const MODELS={},info={},training={enabled:true,preset:'custom',distance:1.25};const window={forgeVfxV2:{register(){}}};function DomViewer(){};let trainingVisuals=()=>[],forgeRawPose=()=>{},clipDuration=()=>1,trainingDistance=()=>1,effects=()=>{},trainingContact=()=>{},syncTraining=()=>{},forgeCamera=()=>{},renderCatalog=()=>{},load=()=>{};const document={createElement:()=>({}),querySelector:()=>null},$=()=>({append(){}}),location={search:''};
 function mvQmul(a,b){const [x1,y1,z1,w1]=a,[x2,y2,z2,w2]=b;return [w1*x2+x1*w2+y1*z2-z1*y2,w1*y2-x1*z2+y1*w2+z1*x2,w1*z2+x1*y2-y1*x2+z1*w2,w1*w2-x1*x2-y1*y2-z1*z2]}
 function mvQaxis(ax,deg){const h=deg*Math.PI/360,s=Math.sin(h);return [ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(h)]}

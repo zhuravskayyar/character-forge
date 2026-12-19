@@ -16,6 +16,7 @@ import {makeHipThighPartR19,writeHipSkinnedR19,HIP_GROUP_R19} from './hip-thigh-
 import {connectedArmModelParts,writeArmSkinned} from './arm-skin-r16\.js?v=r16-arms-final';
 import {makeHandDeformer} from './finger-flex-r9\.js';
 import {writeHandSurface} from './hand-surface-r9\.js';
+import {drawBloodRiteInk} from './blood-rite-forge.js';
 import {drawHuntBlade} from './combat-vfx-r24\.js?v=r24-combat';
 import {drawHuntEyes24,EYE_LOCAL_R24} from './eye-vfx-r24\.js?v=r24-combat';
 import {drawHuntAtmosphere} from './hunt-atmosphere-r23\.js?v=r23-embers';
@@ -185,6 +186,8 @@ function combatFX(t,variant,pose,view,low,contacts){
   const head=matrix(pose,'Head'),root=matrix(pose,'Root');
   const mouth=scaled(transposeUV(head,0,.427,1.562)),forward=unit(transposeUV(head,0,0,1,true),Z);
   drawHuntAtmosphere({t,rank,head:mouth,ground:[root[12]*SCALE,.019,root[14]*SCALE],forward,view,emit,reduced:low});
+  const first=contacts[0];
+  if(first)drawBloodRiteInk({t,rank,center:[first.point[0]*SCALE,.019,first.point[2]*SCALE],impact:first.time,low,emit});
  }
  const key=[rank,clip,variant].join('/');
  if(!huntTracks.has(key))huntTracks.set(key,live.makeHuntNailTracks(rank,120,clip,variant));

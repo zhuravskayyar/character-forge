@@ -148,6 +148,40 @@ if(uSlumberFilm>.001){
     mesh(bodyGeo,bodyMat,pose,'Bound reed charm',20);const droplets=mesh(dewGeo,dewMat,pose,'Song · closed wet lids and caught dew',21);
     units.push({base,pose,droplets});
   }
+  // The actual sleeping effigies carry thin, blue-violet wet vapour.
+  // Three deformed patches per effigy; they dissolve with its real hold.
+  const rows=17, vapourGeo=new T.BufferGeometry(),vpos=new Float32Array(12*rows*6),
+    vc=new Float32Array(vpos.length),vi=[];
+  for(let k=0;k<12;k++)for(let j=0;j<rows;j++){
+    const i=2*(k*rows+j),u=j/(rows-1),peak=Math.sin(pi*u)**1.25;
+    for(let b=0;b<2;b++){
+      const n=(i+b)*3,hot=peak*(b?.53:.91);
+      vc[n]=.09+.28*hot;vc[n+1]=.17+.46*hot;vc[n+2]=.44+.51*hot;
+    }
+    if(j<rows-1)vi.push(i,i+1,i+2,i+1,i+3,i+2);
+  }
+  const va=new T.BufferAttribute(vpos,3).setUsage(T.DynamicDrawUsage);
+  vapourGeo.setAttribute('position',va);vapourGeo.setAttribute('color',new T.BufferAttribute(vc,3));vapourGeo.setIndex(vi);geos.push(vapourGeo);
+  const vapourMat=material(.5),vapour=mesh(vapourGeo,vapourMat,group,'Синій серпанок над завмерлими цілями',23);
+  vapour.frustumCulled=false;vapourMat.forceSinglePass=true;vapourMat.depthWrite=false;
+  function breath(s,age,energy){
+    vapour.visible=s.mode==='song'&&energy>.018;
+    if(!vapour.visible)return;
+    for(let k=0;k<12;k++){
+      const pt=s.targets?.[Math.floor(k/3)],side=k%3,phase=age*.78+k*2.39;
+      for(let j=0;j<rows;j++){
+        const u=j/(rows-1),v=Math.sin(pi*u),a=phase+u*2.65;
+        const y=.18+u*(.39+side*.074),rad=(.034+.092*v)*(.64+.36*energy);
+        const x=(pt?.x??0)+rad*Math.cos(a)+.045*u*u*Math.sin(age*1.7+k),
+          z=(pt?.z??0)+rad*Math.sin(a)-.041*u;
+        const span=pt ? .044*v**1.8*energy*(.72+.28*Math.sin(u*19-phase)**2) : 0;
+        const n=(k*rows+j)*6;
+        vpos[n]=x-Math.sin(a)*span;vpos[n+1]=y;vpos[n+2]=z+Math.cos(a)*span;
+        vpos[n+3]=x+Math.sin(a)*span;vpos[n+4]=y+span*.43;vpos[n+5]=z-Math.cos(a)*span;
+      }
+    }
+    va.needsUpdate=true;vapourMat.opacity=.46*energy;
+  }
   group.visible=false;
   function update(s){
     const isSong=s.mode==='song',isAttack=s.mode==='attack';group.visible=isSong||isAttack;if(!group.visible)return;
@@ -157,6 +191,7 @@ if(uSlumberFilm>.001){
     const delta=Math.max(0,age-8),clock=isSong?(age<=1?age:1+delta*smooth(delta/.62)):s.t;
     const energy=isSong?smooth((age-1)/.33)*(1-smooth(delta/.64)):0;
     paintFilmedWood(energy);wetU.value=energy;clockU.value=age;dewMat.opacity=.87*energy;
+    breath(s,age,energy);
     for(let i=0;i<units.length;i++){
       const u=units[i],pt=s.targets?.[i];u.base.visible=i<show&&Boolean(pt);if(!u.base.visible)continue;
       u.base.position.set(pt.x,0,pt.z);u.base.rotation.y=Math.atan2(-pt.x,-pt.z)+.09*(i-1);

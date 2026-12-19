@@ -629,6 +629,7 @@ function emelia(f,a,G){
   }
   return;
  }
+ if(typeof window!=='undefined'&&window.forgeDotaStoveFire&&typeof backend!=='undefined'&&backend==='three')return;
  const fade=env(u,.24,.34,.72,.90);
  if(fade>.02)for(const d of [-1,1]){
   sheet(v=>{
@@ -750,6 +751,7 @@ function snigur(f,a,G){
    return [add(q,s*.31*v,p*.21*e,0),add(q,s*(.26+.57*v)+.14*b,p*.43*e,.12*v)];
   },s===1?'#96d9f8':'#badff3',.75*p,77,.18);
  }
+ if(typeof window!=='undefined'&&window.forgeDotaStoneFrost&&typeof backend!=='undefined'&&backend==='three')return;
  for(const e of a.events())if(e.type==='freeze'||e.type==='retaliate'){
   const u=(t-e.time)/.85,k=env(u,0,.12,.43,1);if(k<.02)continue;
   for(let j=0;j<(small?4:6);j++){
@@ -920,6 +922,7 @@ function vernyhora(f,a,G){
    return [[p[0]+d*.14,p[1]+.65,p[2]],[p[0]+d*.41*w,p[1]+.51,p[2]-.16*w]];
   },'#c1a08f',.72*k,87,.13);
  }
+ if(clip==='cast'&&typeof window!=='undefined'&&window.forgeDotaStoneFrost&&typeof backend!=='undefined'&&backend==='three')return;
  for(const e of a.events().filter(x=>x.type!=='grab')){
   const u=(t-e.time)/.50;if(u<0||u>=1)continue;
   const p=e.point,n=small?5:9;
@@ -955,6 +958,7 @@ function vernedub(f,a,G){
 }
 function krutivus(f,a,G){
  const {t,clip,star,small}=f,{sheet,line}=G;
+ if(typeof window!=='undefined'&&window.forgeDotaRavage&&typeof backend!=='undefined'&&backend==='three')return;
  if(clip==='attack'){
   const peak=a.peak(),k=env(t,peak-.27,peak-.11,peak+.10,peak+.29);
   sheet(v=>{const p=a.sample(Math.max(0,t-.19*(1-v))),w=std(v);return [add(p,-.12*w,0,-.045*w),add(p,.35*w,.27*w,-.37*w)];},

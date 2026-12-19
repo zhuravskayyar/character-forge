@@ -151,6 +151,25 @@ export function createMagpieGraveVFX({THREE:T,scene}){
   };
  }
  const wisps=Array.from({length:7},(_,i)=>wisp(['#ecafdf','#bb6ddd','#b478d2','#e1b5df','#ca8bcb','#eba061','#f46a80'][i]));
+ // Dazzle reference: cool light descends on the rescued unit for the
+ // protection window. The carved Magpie charm remains a small heraldic accent.
+ const shaftGeo=keep(new T.PlaneGeometry(.76,4.70));
+ const shaftInk=keep(new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+  uniforms:{time:{value:0},seal:{value:0},hit:{value:0}},
+  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 v;uniform float time,seal,hit;
+   void main(){
+    float h=v.y,x=v.x*2.-1., drift=(.07+.075*h)*sin(h*15.+time*3.1)+.035*sin(h*28.+time*8.);
+    float spread=.17+.47*pow(h,1.7),d=(x-drift)/spread;
+    float fold=exp(-abs(d)*3.2), veil=exp(-(d-.19)*(d-.19)*2.)*.38;
+    float crumbs=.57+.43*pow(.5+.5*sin(time*12.-h*25.+x*14.+sin(x*21.-h*17.)*1.1),5.);
+    float density=(fold*.78+veil*.36)*crumbs*smoothstep(.01,.20,h)*(1.-smoothstep(.85,1.,h))*(1.-smoothstep(.78,.97,abs(x)));
+    vec3 ink=mix(vec3(.42,.30,.64),vec3(.86,.91,1.),clamp(fold*.86+hit*.09,0.,1.));
+    gl_FragColor=vec4(ink,seal*density*(.56+hit*.27));
+   }`}));
+ const shaft=mesh(shaftGeo,shaftInk),shaftBehind=mesh(shaftGeo,shaftInk);
+ shaft.name='Life Cross: light descending on the protected unit';
+ shaft.renderOrder=10;shaftBehind.renderOrder=9;
  let state=null;
  function update(ctx={}){
   const {clip='idle',duration=1,phase=0,elapsed,staffTip,camera,anchors,direction}=ctx;
@@ -167,10 +186,17 @@ export function createMagpieGraveVFX({THREE:T,scene}){
   axes.makeBasis(side,up,front);spin.setFromRotationMatrix(axes);
   const strike=anchors.enemy?Math.sign(tmp.subVectors(anchors.enemy,dst).dot(side))||1:1;
   chest.position.copy(dst).addScaledVector(front,.067);chest.quaternion.copy(spin);
+  shaft.visible=shaftBehind.visible=protect;
+  if(protect){
+   shaft.position.copy(ground);shaft.position.y+=2.63;
+   shaft.quaternion.copy(spin);shaftBehind.position.copy(shaft.position);shaftBehind.quaternion.copy(spin);shaftBehind.rotateY(PI*.57);
+   shaftInk.uniforms.seal.value=smooth(age/.10)*(.86+.14*Math.sin(t*8.+hit*2.));
+   shaftInk.uniforms.time.value=t;shaftInk.uniforms.hit.value=hit;
+  }
   const arc=Math.sin(t*2.7),burst=(1-cover)*.31,flutter=.03*arc;
   craft.position.copy(dst).addScaledVector(front,.31);craft.position.y+=.87+.09*cover+flutter+hit*.065;
   craft.quaternion.copy(spin).multiply(tmpQuat(-.04+.045*Math.sin(t*3),.12*Math.sin(t*2.6),-.055+hit*.17*strike));
-  craft.scale.setScalar(.90+.10*guard+.14*hit);
+  craft.scale.setScalar(.68+.10*guard+.09*hit);
   craft.visible=protect||breaking;center.visible=protect||(breaking&&spent<.072);
   center.scale.setScalar(protect?(.82+.18*cover+.20*hit):1-smooth(spent/.08));
   for(let i=0;i<armG.length;i++){

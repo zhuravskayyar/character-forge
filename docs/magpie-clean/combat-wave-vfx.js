@@ -213,7 +213,7 @@ export function createMagpieWaveVFX({THREE:T,scene}){
    layer.face(r0,c,r1,edge,centerColor,edge,a0*glow1,a1,a1*glow0,1,0,1,f,b,b);
   }
  }
- function glow(layer,pos,width,height,strength,col,inner,twist){
+ function glow(layer,pos,width,height,strength,col,inner,twist,soft=false){
   if(strength<EPS)return;
   // Radial falloff inside the lopsided contour; depth test still hides it behind actors.
   function border(out,phase,scale){
@@ -221,8 +221,8 @@ export function createMagpieWaveVFX({THREE:T,scene}){
    return out.copy(pos).addScaledVector(screenX,Math.cos(phase)*tessellate*scale*width)
      .addScaledVector(screenY,Math.sin(phase)*tessellate*scale*height);
   }
-  const rings=[.24,.42,.65,.82,1],intensity=[.60,.31,.095,.023,0];
-  const n=20;
+  const rings=soft?[.32,.68,1]:[.24,.42,.65,.82,1],intensity=soft?[.49,.12,0]:[.60,.31,.095,.023,0];
+  const n=soft?10:20;
   for(let i=0;i<n;i++){
    const a=i/n*tau,b=(i+1)/n*tau;
    border(fl0,a,rings[0]);border(fl1,b,rings[0]);
@@ -255,94 +255,57 @@ export function createMagpieWaveVFX({THREE:T,scene}){
    else sliver(lightBatch,center,axis,north,.08+.08*e,.012,palette.pearl,e*.83);
   }
  }
+ // Dazzle in Dota 2: one dense magenta packet crossing each gap and
+ // blooming briefly inside the receiver, not a lingering lightning network.
+ const waveTip=new T.Vector3(),waveNorm=new T.Vector3(),waveNode=new T.Vector3();
+ const tube0=Array.from({length:8},()=>V()),tube1=Array.from({length:8},()=>V());
  function chain(src,dst,t,at,dt,jump,damage=false){
-  const age=t-at+dt,u=age/dt,col=damage?foeEnergy:canvasEnergy;
-  const fire=at-dt,after=t-at;
-  if(age<.002||after>(damage?.20:.285))return;
-  const speed=damage?.55:.98;
-  const reach=1-Math.pow(1-sat(u/speed),1.31);
-  const late=rise(after,.075,damage?.19:.282);
-  const fade=g(t,fire,fire+.019,at+.013,at+(damage?.20:.28));
-  if(fade<EPS)return;
+  const age=t-at+dt,u=age/dt,after=t-at;
+  if(age<.004||after>(damage?.11:.19))return;
   pathTangent.subVectors(dst,src);const range=pathTangent.length();
-  if(range<.025)return;pathTangent.normalize();
+  if(range<.036)return;pathTangent.normalize();
   pathSide.crossVectors(up,pathTangent).normalize();if(pathSide.lengthSq()<EPS)pathSide.copy(screenX);
-  const n=damage?9:Math.min(18,Math.max(9,Math.ceil(range*8)));
-  const from=move.lerpVectors(src,dst,late*.23),to=hop.lerpVectors(src,dst,reach);
-  if(from.distanceToSquared(to)<.003)return;
-  const key=847+jump*263,flicker=.90+.10*electro(key,t,26.);
-  const amp=Math.min(.158,range*.095)*(damage?.56:1)*(.73+.32*fade);
-  // A low crest stays readable above the crowd at default/mobile camera yaw;
-  // the root and tip still hit the exact animated crystal/chest positions.
-  const crest=damage?.071:jump===0?.29:.48+.17*hash(95+jump*27);
-  const height=crest*(.31+.69*ease(reach));
-  for(let k=0;k<=n;k++)section(k,n,from,to,amp,key,t,track[k],height,damage?.01:jump===0?.024:.135);
-  const strength=fade*flicker*(damage?.95:1);
-  trace(corona,track,n,.074+.036*strength,strength*.82,col,0,t,key,.25);
-  trace(lightning,track,n,.017+.009*strength,strength,col,1,t,key,.13);
-  // Fixed joint on the parent and a fresh crooked branch.
-  const forks=damage?2:jump===0?5:3;
-  for(let j=0;j<forks;j++){
-   const k=Math.round(n*(.19+j*.64/Math.max(1,forks-1))),p=track[k],h=(j*2+3)%5+2;
-   let a=electro(key+71*j,t,12.),branch=.70+.30*a;
-   const dim=fade*(.68+.21*hash(key+j*327))*ease((reach-k/n+.18)/.32);
-   if(dim<.045)continue;
-   const handed=j%2===0?1:-1,span=Math.min(.37,range*.25)*(.66+.56*hash(key+j*73))*(.80+.20*fade)*branch;
-   forkStart.copy(p);forkSide.copy(pathSide).multiplyScalar(handed);
-   forkEnd.copy(p).addScaledVector(forkSide,span*(.61+.28*a)).addScaledVector(pathTangent,span*(.73+.39*branch))
-    .addScaledVector(up,span*(j<2?.58:-.42)+span*.21*electro(key+j,t,17));
-   for(let b=0;b<=h;b++){
-    section(b,h,forkStart,forkEnd,amp*(.23+.085*j),key+(j+3)*797,t,daughter[b]);
+  waveNorm.crossVectors(pathTangent,pathSide).normalize();
+  const head=sat(u/.95),tail=sat(head-.44+rise(after,0,.12)*.41);
+  const power=g(age,0,.032,dt+.03,dt+.16);
+  if(power<EPS)return;
+  const crest=damage?.045:jump===0?.12:.17, lift=damage?.030:.057;
+  const k0=palette.bruise,k1=damage?palette.hot:palette.rose,k2=damage?palette.heat:palette.bloom;
+  const reach=step=>tail+(head-tail)*step;
+  const point=(step,out)=>{const f=reach(step),swell=Math.sin(pi*f);return out.lerpVectors(src,dst,f).addScaledVector(up,(crest+lift*Math.sin(f*13+t*7))*swell);};
+  const rows=12,verts=8;
+  let before=0;
+  if(head-tail>.016)for(let i=0;i<=rows;i++){
+   const h=i/rows,mass=ease(h/.26)*(1-.91*ease((h-.69)/.31)),density=power*mass;
+   point(h,waveNode);
+   const wobble=.84+.16*Math.sin(h*21-t*31+jump*.7),scale=(damage?.091:.125)*mass*wobble;
+   for(let j=0;j<verts;j++){
+    const th=j*tau/verts+h*.55, fold=1+.22*Math.sin(th*3+h*8.6-t*5.);
+    tube1[j].copy(waveNode).addScaledVector(pathSide,Math.cos(th)*scale*fold).addScaledVector(waveNorm,Math.sin(th)*scale*fold*1.21);
    }
-   trace(corona,daughter,h,.033+.028*dim,dim*.58,col,0,t,key+j,.72);
-   trace(lightning,daughter,h,.009+.011*dim,dim,col,1,t,key+j,.74);
-   if(j<3&&!damage){
-    haloP.copy(forkEnd).addScaledVector(cameraOut,.022);
-    axis.copy(forkSide).addScaledVector(up,.44).addScaledVector(pathTangent,.33);
-    sliver(lightBatch,haloP,axis,cameraOut,.044+.043*dim,.006+.008*dim,palette.lilac,dim*.68);
+   if(i)for(let j=0;j<verts;j++){
+    const k=(j+1)%verts,c=(j+i)%3?k1:k0,q=(k+i)%4?k2:k1;
+    shadeBatch.face(tube0[j],tube1[j],tube1[k],c,q,k1,before*.56,density*.63,density*.53,-.90,.17,.73,h-.08,h,h);
+    shadeBatch.face(tube0[j],tube1[k],tube0[k],c,k1,k0,before*.47,density*.70,before*.42,-.51,.59,.97,h-.08,h,h-.08);
    }
+   before=density;for(let j=0;j<verts;j++)tube0[j].copy(tube1[j]);
   }
-  const impact=g(after,-.017,.010,.031,.086);
-  if(impact>EPS){
-   haloP.copy(dst).addScaledVector(cameraOut,.052);
-   glow(lightBatch,haloP,.145,.16,impact*.52,col.main,col.hot,jump+after*6);
-   // Three discharge veins curl backward from this actual receiver. The
-   // ally's open crest is pale; the enemy's small fracture stays rose-red.
-   for(let j=0;j<(damage?2:4);j++){
-    const th=j*2.399+jump*.48, k=sat(after/.10);
-    axis.copy(pathSide).multiplyScalar(Math.cos(th)).addScaledVector(up,.52+.30*Math.sin(th)).addScaledVector(pathTangent,-.47).normalize();
-    haloP.copy(dst).addScaledVector(axis,.05+.16*k);
-    petal(lightBatch,haloP,axis,cameraOut,(damage?.13:.24)+.19*k,.020+.017*k,.046,col.source,col.main,impact*.90,j%2?-1:1);
-   }
+  point(.79,waveTip);
+  glow(lightBatch,waveTip,damage?.12:.18,.14,power*.55,k1,k2,t+jump);
+  if(after>=0){
+   const arr=g(after,0,.025,.060,.16);
+   glow(strikeBatch,dst,.16+after*.87,.22+after*.53,arr*.66,k1,k2,after*16+jump);
   }
  }
  function heal(dst,age,index){
-  if(age<0||age>.62)return;
-  const wave=rise(age,0,.037)*(1-rise(age,.18,.60)),bud=g(age,.028,.12,.26,.59);
-  root.copy(dst);root.y-=.11;
-  lightAnchor.copy(dst).addScaledVector(cameraOut,.13).addScaledVector(screenY,.08+age*.40);
-  const gleam=g(age,0,.037,.14,.395);
-  if(gleam>EPS)glow(lightBatch,lightAnchor,.26+age*.65,.31+age*.66,gleam*.83,palette.bloom,palette.white,index+age*7);
-  for(let j=0;j<7;j++){
-   const k=hash(j*11+index*29),rot=j*2.39996+index*1.49+age*2.6;
-   const a=wave*(.75+.25*k);
-   if(j<3){
-    const r=.12+(.23+k*.22)*ease(age/.34);
-    spiral(center,0,r,rot,-.18+age*(.76+.30*k)).addScaledVector(cameraOut,.10);
-    axis.copy(screenX).multiplyScalar(.71*Math.cos(rot)).addScaledVector(north,.44*Math.sin(rot)).addScaledVector(up,.64).normalize();
-    petal(shadeBatch,center,axis,cameraOut,.40+age*.35,.105+k*.043,.082,palette.velvet,palette.bloom,a*.98,j%2?1:-1);
-    petal(lightBatch,center,axis,cameraOut,.31+age*.19,.053+k*.026,.057,palette.lilac,palette.pearl,a,j%2?1:-1);
-   }else{
-    const r=.08+(.30+.20*k)*ease(age/.51);
-    spiral(center,0,r,rot,-.17+k*.14+age*(.78+.35*k));
-    axis.copy(side).multiplyScalar(.30*Math.cos(rot)).addScaledVector(north,.30*Math.sin(rot)).addScaledVector(up,.92);
-    sliver(lightBatch,center,axis,cameraOut,.20+.055*k,.018+.022*k,palette.pearl,bud*.86);
-   }
-  }
-  const heart=g(age,0,.020,.053,.155);
-  if(heart>EPS)for(let i=0;i<3;i++){
-   axis.copy(side).multiplyScalar(Math.cos(i*tau/3)).addScaledVector(north,Math.sin(i*tau/3)).addScaledVector(up,.14);
-   sliver(lightBatch,dst,axis,up,.25-i*.03,.027,palette.pearl,heart);
+  if(age<0||age>.43)return;
+  const hit=g(age,0,.018,.062,.20),riseV=ease(age/.23),fade=g(age,.005,.056,.139,.41);
+  lightAnchor.copy(dst).addScaledVector(up,.04+age*.58);
+  glow(lightBatch,lightAnchor,.27+age*.49,.32+age*.38,hit*.87,palette.rose,palette.pearl,index+age*7);
+  for(let i=0;i<5;i++){
+   const a=i*2.399+index*.8,rd=.07+riseV*(.10+.17*hash(index*17+i));
+   center.copy(dst).addScaledVector(side,Math.cos(a)*rd).addScaledVector(north,Math.sin(a)*rd).addScaledVector(up,.06+riseV*(.25+.21*hash(i+3)));
+   glow(lightBatch,center,.049+.025*riseV,.059+.032*riseV,fade*.56,palette.lilac,palette.bloom,a+14*age,true);
   }
  }
  function hurt(dst,age){
