@@ -81,7 +81,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | emelia | Giant dummy removed, sword and stove clearly visible | Reduce excess white at peak, actual cleave trigger |
 | pike | Frost chain reads, single shot small | Stronger projectile silhouette and orientation |
 | ivan | Very bright Fireblast | Reduce clipping/overexposure; separate repeat |
-| sivka | V6 · raised withers, tucked flank and rounded croup, longer legs and fitted barding inspected at all ranks | Local flashes and impact dust only, no trails. Three.js / WebGL peak 32 desktop, 20 mobile |
+| sivka | V6 · raised withers, tucked flank and rounded croup, longer legs and fitted barding inspected at all ranks | V7 · target horseshoe, articulated energy shell and contact burst. No trails. Peak 40/22 standard commands plus one native batch. |
 | snigur | Strong frost attack and shield | Preserve face/silhouette under bright effect |
 | dereza | Strong axe arc, almost overexposed | Tone down core to preserve shape |
 | nesmiyanna | Visible spectral attack and Q | Inspect R spirits returning/heal |

@@ -6,6 +6,7 @@ try {
  for(const width of [1280,390]){
   const page=await browser.newPage({viewport:{width,height:800},isMobile:width<500});
   const errors=[];
+  page.on('console',m=>{if(/shader error|ERROR:.*shader/i.test(m.text()))errors.push(m.text())});
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
    const url=new URL(r.request().url());
@@ -19,7 +20,7 @@ try {
    cancelAnimationFrame(raf);
    const qa=window.sivkaQA, fx=window.forgeVfxV2;
    function check(ok,label){if(!ok)throw Error([label,star,clip,clock].join(' '))}
-   check(id==='sivka'&&qa.model.meta.version==='6.0.0'&&window.forgeRosterRework,'load');
+   check(id==='sivka'&&qa.model.meta.version==='7.0.0'&&window.forgeRosterRework,'load');
    if(requireThree)check(backend==='three','backend');
    // Compare skeletal landmarks on the unarmoured torso, independent of camera zoom.
    const slices=qa.model.parts.filter(p=>p.j==='Body'&&p.c[0]===0&&p.st[0]===1);
@@ -62,6 +63,26 @@ try {
       frames++;
      }
     }
+   }
+   if(requireThree){
+    const sample=(c,t)=>{
+     clip=c;clock=t;paused=true;viewer._forgeTransition=null;
+     frame(performance.now());cancelAnimationFrame(raf);
+     return qa.mantleVertices();
+    };
+    training.preset='auto';qa.setKill(true);
+    const charge=sample('cast',.91);
+    check(charge>500,'missing charge shell');
+    check(sample('cast',1.45)>0,'missing impact');
+    check(sample('cast',2.30)>500,'missing second charge');
+    check(sample('cast',3.44)===0,'stale geometry');
+    check(sample('cast',.91)===charge,'seek mismatch');
+    training.preset='custom';training.distance=10;
+    check(sample('cast',.91)===0,'invalid charge');
+    check(sample('attack',.7)===0,'miss geometry');
+    training.preset='near';attackIndex=2;
+    check(sample('attack',.73)>0,'bash geometry');
+    check(sample('idle',.2)===0,'idle geometry');
    }
    check(peak>0,'no effects');load('snigur');check(id==='snigur','unload');
    return {frames,peak,backend};
