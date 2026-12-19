@@ -43,7 +43,7 @@ export function createReedBranches(T,root){
   const hide=()=>{group.visible=false;for(const {group:g} of stems)g.visible=false;};
   function update(s){
     const shot=s?.attack,primary=s?.targets?.[0],origin=s?.origin,age=Number(shot?.age);
-    if(!shot||s.mode!=='attack'||!shot.launched||!origin||!primary||!Number.isFinite(age)){hide();return;}
+    if(!shot||s.mode!=='attack'||s.hasReedTarget===false||!shot.launched||!origin||!primary||!Number.isFinite(age)){hide();return;}
     const flight=s.flight||.40,p=clamp(Number.isFinite(shot.progress)?shot.progress:age/flight);
     // One contact frame at the actual target; impact owns everything after it.
     if(p<=reedPeelPhases[0]||age>flight+1e-8){hide();return;}

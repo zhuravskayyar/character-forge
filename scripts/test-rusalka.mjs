@@ -38,6 +38,19 @@ for (let r=1;r<=3;r++){
  assert.equal(hero.fxState.impacts.length,r+1);
  scene.frame('attack',land+.025,r,false);
  assert.equal(hero.fxState.impacts.length,0);
+ for(const cells of [3.001,4.2]){
+  scene.frame('attack',release+(land-release)*.74,r,true,cells);
+  assert.equal(hero.systems.bolt.group.visible,true);
+  assert.equal(hero.systems.split.group.visible,false);
+  assert.ok(hero.fxState.flightTarget.z<hero.fxState.targets[0].z);
+  scene.frame('attack',land+.025,r,true,cells);
+  assert.equal(hero.fxState.impacts.length,0,'no hit beyond three cells');
+ }
+ scene.frame('attack',release+(land-release)*.74,r,false,2);
+ assert.equal(hero.systems.split.group.visible,false);
+ scene.frame('attack',release+(land-release)*.74,r,true,3);
+ assert.equal(hero.systems.split.group.visible,true);
+ assert.equal(hero.fxState.flightTarget.distanceTo(hero.fxState.targets[0]),0);
  scene.frame('cast',.90,r,true); assert.equal(hero.fxState.song.casting,true);
  scene.frame('cast',1.03,r,true); assert.equal(hero.fxState.song.active,true);
  scene.frame('cast',8.10,r,true); assert.equal(hero.fxState.song.active,false);

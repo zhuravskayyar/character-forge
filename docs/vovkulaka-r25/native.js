@@ -196,6 +196,19 @@ window.magpieNativeDraw=function(THREE,scene,camera,renderer){
  for(const x of [body,fx]){const u=x.material.uniforms;u.tm.value=f.local;u.lightGain.value=show.light?.gain??0;u.lightRadius.value=show.light?.radius??1;}
  stats={backend:'three',faces:show.body.length/30,fx:show.soft.length/30,elapsedMs:performance.now()-start};
 };
+// The old catalog silhouette was made from actor-only export boxes. It drew
+// phantom fingers/knees across the *front* of the solid practice mannequin.
+// Outline the exterior of the same opaque geometry that was actually drawn:
+// overlapping solid silhouettes become one continuous contour; wisps stay out.
+let silhouetteScene,silhouetteMesh;
+window.vovkulakaR25SilhouetteScene=function(material){
+ if(!owned()||!body?.mesh.visible)return null;
+ if(!silhouetteScene){silhouetteScene=new T.Scene();silhouetteScene.background=new T.Color(0);
+  silhouetteMesh=new T.Mesh(body.geometry,material);silhouetteMesh.frustumCulled=false;
+  silhouetteMesh.matrixAutoUpdate=false;silhouetteScene.add(silhouetteMesh);}
+ silhouetteMesh.geometry=body.geometry;silhouetteMesh.material=material;
+ return silhouetteScene;
+};
 window.vovkulakaR2ThreeFrame=(batch,items)=>{
  if(!owned())return;
  if(batch){batch.solid.count=0;batch.ghost.count=0;}

@@ -3314,7 +3314,7 @@ for(const [name,d] of [['Dorsal',-1],['Anal',1]]){
  B(name,[0,y,d*(len+.006)],[.034,.025,.030],ice,[2,3],.20);
  B(name,[0,y,d*(len+.026)],[.027,.023,.024],core,[3,3],.34);}
 }
-const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Уповільнення — концепт.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V3 · голова дивиться вперед, оглядається, компенсує нахили відра та при пострілі супроводжує ціль. Анатомія щуки, стрибки та крижаний ланцюг збережені.'};
+const data={name:'Чарівна щука',no:23,price:2,role:'ranged',class:'Маг / Масова шкода',origin:'Казкові',hp:[540,972,1750],atk:[45,75,125],range:4,as:1,move:2,mana:100,colors:[jade,silver,wood,brass,ice,core],q:'Крижаний ланцюг',qt:'Крижана сфера відскакує між різними ворогами, завдаючи шкоди й уповільнення. Стенд: 4/6/8 влучань; баланс попередній.',p:'Морозний сплеск',pt:'Щука вистрибує з відра, змахом хвоста й рухом тіла випускає крижаний заряд із рота. Підтверджене влучання звичайною атакою уповільнює ціль на 10 / 15 / 20% на 2 с.',e2:'Морозний іней, світні плавники та посилена сфера.',e3:'Яскраві крижано-срібні плавники й руни відра.',notes:'V3 · голова дивиться вперед, оглядається, компенсує нахили відра та при пострілі супроводжує ціль. Анатомія щуки, стрибки та крижаний ланцюг збережені.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16383e"/><text x="320" y="160" fill="#d2f5ee" text-anchor="middle" font-size="35">Чарівна щука</text><text x="320" y="210" fill="#7ee5ef" text-anchor="middle" font-size="19">№23 · Щука у відрі</text></svg>');
 info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'3.0.0',name:data.name,archetype:'Lich',skills:{q:{id:'chain_frost',element:'ice',bounces:[4,6,8],slow:true,preview:true},p:{id:'frost_splash',preview:true}}}};
 const D=()=>({idle:3.2,walk:.90,attack:1.42,cast:4.15,hit:.56,stun:1.6,knock:.95,jump:1.1,victory:2.6,death:1.95})[clip]||1.2,V=()=>((attackIndex||0)%3+3)%3;
@@ -3786,6 +3786,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   if(clip==='hit'&&window.forgeImpactMotion?.needsTraces(id))window.forgeImpactMotion.traces(context);
   function finish(){
    window.forgeSignatures?.paint(context,commands,budget);
+   commands=window.forgeRosterVfx?.polish(context,commands,budget)??commands;
    audit.count=commands.length;
    return commands;
   }
@@ -9777,7 +9778,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  hero('sivka',6,'5197fe','c9fffe',beat('fork','FLHoof',.46,1.06,.31),beat('mane','Neck',.79,1.28),.79);
  hero('snigur',8,'60a3ff','dfffff',beat('star','StaffTip',.61,.57),beat('snow','Mouth',.69,.89,0,.19),.85);
  hero('sumy_twins',3,'e5ab55','99ffe8',beat('shard','HandR',.53,.58),beat('mirror','Sack',.77,.89,.26));
- hero('tsarevich',7,'efa955','fff3d4',beat('rapier','Sword',.57,.82),beat('crown','Sword',.92,1.08),.77);
+ hero('tsarevich',7,'efa955','fff3d4',beat('crescent','Sword',.57,.82),beat('crown','Sword',.92,1.08),.77);
  hero('vernedub',4,'8ed346','ffed9c',beat('vine','HandR',.64,1.14,.29),beat('roots','Body',.71,1.96,-.36));
  hero('vernyhora',1,'ef5825','ffc866',beat('fault','HandR',.75,1.38,.28),beat('lava','Body',.97,1.16,.22));
  hero('vovkulaka',5,'ca163a','ff9373',beat('rake','RLowerArm',.43,1.64,.16),beat('hunt','UpperTorso',.56,1.46));
@@ -9853,6 +9854,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  const many=new Set(['bloom','prism','snow','star','fan','dawn','shell','flare','spark','lava','roots','depth','serpent','lattice','crown','tails','wail','fault','breath','cinder']);
  function paint(f,commands,budget){
   if(f.id==='kotsky'&&window.kotskyV12NativeBody)return; // V12 authors its own soul attacks, never a saber.
+  if(f.id==='mavka'&&f.clip==='cast')return; // Healing VFX follow the recipient in the authored event layer, never the casting hand.
   const profile=profiles[f.id],beat=profile?.[f.clip];
   if(!beat||!['cast','attack'].includes(f.clip))return;
   const q=f.clip==='cast',rank=f.star,small=f.small;
@@ -9927,7 +9929,8 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   if(f.t<=start||f.t>=end||commands.length>=budget)return;
   // Keep the burrow wake on the surface as the model disappears.
   const girl=f.id==='duckhealer'&&typeof duckFormAt==='function'&&duckFormAt(f.t);
-  let center=girl?f.joint(q?'GHandL':'GHandR'):f.joint(socket,0,lift,forward);
+  const liveSocket=f.id==='humpback'&&!q&&window.humpbackQA?.kickLeg?window.humpbackQA.kickLeg()+'Hoof':socket;
+  let center=girl?f.joint(q?'GHandL':'GHandR'):f.joint(liveSocket,0,lift,forward);
   if(f.id==='krutivus'&&!q&&window.krutivusQA.lashIndex()>=0)center=window.krutivusQA.sample(f.t);
   if(center&&q&&f.id==='crayfish')center=[center[0],.065,center[2]];
   function clawSide(){

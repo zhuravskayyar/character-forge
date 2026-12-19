@@ -185,6 +185,7 @@ for(const C of [DomViewer,SoftViewer]){const old=C.prototype.render;C.prototype.
 // surface: render the same bones and positions into the same shared outline pass.
 const masks=new Map();
 window.okhSilhouetteScene=function(material){
+ const wolf=window.vovkulakaR25SilhouetteScene?.(material);if(wolf)return wolf;
  if(!art()||!entry)return null;let x=masks.get(entry.r);
  if(!x){const scene=new T.Scene();scene.background=new T.Color(0);
   const links=[];entry.model.traverse(o=>{if(!o.isSkinnedMesh)return;const m=new T.SkinnedMesh(o.geometry,material);m.frustumCulled=false;m.matrixAutoUpdate=false;m.bind(o.skeleton,o.bindMatrix);scene.add(m);links.push([o,m]);});

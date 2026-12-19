@@ -64,7 +64,7 @@ export function createReedFlight(T,root){
     if((s?.mode&&s.mode!=='attack')||!shot||shot.launched===false||!Number.isFinite(age)||age<-.00001||age>flight+1e-7||!s.origin||!s.targets?.[0]){
       group.visible=false;return;
     }
-    const target=s.targets[0];group.visible=true;
+    const target=s.flightTarget??s.targets[0];group.visible=true;
     if(s.releaseDirection&&s.releaseDirection.lengthSq?.()>TINY)dir.copy(s.releaseDirection).normalize();
     else dir.subVectors(target,s.origin).normalize();
     reedTipFromGrip(from,s.origin,dir,front);

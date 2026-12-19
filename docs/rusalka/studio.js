@@ -1,13 +1,13 @@
 /* Approved private Rusalka art, hosted by the shared Forge scene. */
 import * as T from '../puss-v11/assets/three.module.js';
-import {createCrawler,timings} from './crawler.js';
+import {createCrawler,timings,reedReach} from './crawler.js';
 import {sculpt} from './model.js';
 
 export const ID='rusalka';
 export const SOURCE='61c57e72573912211113e0e0d5884f0a462dc0d9';
 export const data={
  no:41,name:'Русалка',price:5,class:'Водяна істота / Чаклунка',origin:'Лісові',role:'ranged',
- hp:[1275,2550,5100],atk:[78,155,310],attackRange:[[75,80],[150,160],[300,320]],range:3,as:1,move:2.75,mana:100,armor:5,magicResistance:10,
+ hp:[1275,2550,5100],atk:[78,155,310],attackRange:[[75,80],[150,160],[300,320]],range:reedReach,as:1,move:2.75,mana:100,armor:5,magicResistance:10,
  colors:['#213f43','#44665d','#827850','#a3ac94','#639e99'],ref:'./rusalka/forms.webp',
  q:'Пісня заводі',qt:'Після секундного наспіву на 7 с присипляє ворогів поблизу та відновлює союзникам 1 / 2 / 3% здоров’я за секунду. Не завдає шкоди.',
  p:'Очеретяні відгалуження',pt:'Очеретяний постріл може вразити ще 1 / 2 / 3 сусідні цілі.',
@@ -32,7 +32,7 @@ export function sceneFrames(){
  }
  const meta={...data,id:ID,source:SOURCE,archetype:'Medusa / Naga Siren',version:'1.0.0',deathEffect:'voxel_fracture_v1',animations:['idle','walk','attack','cast','hit','stun','knock','jump','victory','death'],skills:{
   q:{id:'song_of_the_marsh',castTime:1,duration:7,damage:0,healingPctPerSecond:[1,2,3],status:'sleep'},
-  p:{id:'reed_split_shot',extraTargets:[1,2,3],secondaryDamagePct:[100,80,70],range:3}}};
+  p:{id:'reed_split_shot',extraTargets:[1,2,3],secondaryDamagePct:[100,80,70],range:reedReach}}};
  const model={joints,parts,baseEuler,meta};
  function frame(c,t,r,showTargets,range=3){
    t=Math.max(0,Math.min(duration(c),t));

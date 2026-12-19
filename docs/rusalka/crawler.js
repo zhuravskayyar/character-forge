@@ -19,6 +19,7 @@ import {createMaterialVfx} from './modules/vfx-materials.js?v=moonlit-tide';
 
 const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+export const reedReach=3;
 export const timings=Object.freeze({attack:throwTiming.cycle,release:throwTiming.release,flight:.40,song:9.4,cast:1,sustain:7});
 const releaseTime=timings.attack*timings.release;
 
@@ -37,15 +38,22 @@ export function createCrawler(T,data){
  const targets=[point(.13,.33,2.37),point(.92,.34,1.83),point(-.94,.31,1.76),point(.96,.34,2.57)];
  const songTargets=[point(.13,.33,1.93),point(.91,.34,1.65),point(-.87,.31,1.58),point(.93,.34,2.13)];
  const defaultTargets=targets.map(p=>p.z), defaultSong=songTargets.map(p=>p.z);
- let practice=true, lastTraining=null;
+ // Keep the carved targets where the training slider put them. A missed reed
+ // still travels, but never snaps to a distant target or peels tracking fibres.
+ const flightTarget=targets[0].clone();
+ let practice=true, reachable=true, lastTraining=null;
  function setTraining(enabled=true,cells=3){
    practice=!!enabled;
-   const shift=(clamp(Number(cells)||3,.5,4.2)-3)*.65;
+   const requested=clamp(Number(cells)||reedReach,.5,4.2);
+   reachable=requested<=reedReach;
+   const shift=(requested-reedReach)*.65;
    if(lastTraining===shift)return;
    lastTraining=shift;
    targets.forEach((v,i)=>{v.z=Math.max(.65,defaultTargets[i]+shift);});
    songTargets.forEach((v,i)=>{v.z=Math.max(.58,defaultSong[i]+shift);});
-   releaseDirection.copy(targets[0]).sub(releaseOrigin).normalize();
+   flightTarget.copy(targets[0]);
+   if(!reachable)flightTarget.z=defaultTargets[0];
+   releaseDirection.copy(flightTarget).sub(releaseOrigin).normalize();
  }
  const releaseOrigin=point(),origin=point(),muzzle=point(),mouth=point(),palm=point(),wrist=point(),scoop=point(),mouthForward=point();
  const palmOffset=point(0,-.015,.058),lipOffset=point(.004,-.126,.196);
@@ -61,7 +69,7 @@ export function createCrawler(T,data){
  for(const crest of tail.wake.children)crest.visible=false; // surface crests now live on the marsh sheet
  const tailContact={position:tail.wake.position,active:false,lift:0,u:0,sign:0};
  const impacts=[],impactStates=targets.map((position,index)=>({position,index,age:0}));
- const fxState={t:0,mode:'crawl',attack:null,song:null,songActing:null,throwActing:null,origin,muzzle,mouth,mouthForward,palm,wrist,scoop,targets,impacts,rank:1,releaseDirection,waist};
+ const fxState={t:0,mode:'crawl',attack:null,song:null,songActing:null,throwActing:null,origin,muzzle,mouth,mouthForward,palm,wrist,scoop,targets,flightTarget,hasReedTarget:true,impacts,rank:1,releaseDirection,waist};
  locomotion.update(pickupPhase*throwTiming.cycle,'attack');handPoint(pickup);scoop.copy(pickup);scoop.y=.016;
  locomotion.update(releaseTime,'attack');handPoint(releaseOrigin);
  releaseDirection.copy(targets[0]).sub(releaseOrigin).normalize();
@@ -89,7 +97,7 @@ export function createCrawler(T,data){
 
  function update(seconds,mode='crawl',rank=1){
   const t=Math.max(0,Number(seconds)||0),debug=locomotion.update(t,mode);
-  fxState.t=t;fxState.mode=mode;fxState.targets=mode==='song'?songTargets:targets;fxState.rank=clamp(Math.trunc(Number(rank)||1),1,3);
+  fxState.hasReedTarget=practice&&reachable;fxState.t=t;fxState.mode=mode;fxState.targets=mode==='song'?songTargets:targets;fxState.rank=clamp(Math.trunc(Number(rank)||1),1,3);
   rig.setRank(fxState.rank);hair.update();
   const fin=tail.update(t,mode,debug,fxState.rank);
   tailContact.active=Boolean(fin.active&&tail.wake.visible);tailContact.u=fin.u;tailContact.lift=fin.lift;tailContact.sign=fin.sign;
@@ -101,7 +109,7 @@ export function createCrawler(T,data){
    const k=t%timings.attack;attack.p=k/timings.attack;attack.age=k-releaseTime;
    attack.launched=attack.age>=-1e-10;attack.progress=clamp(attack.age/timings.flight);
    handPoint(muzzle);root.worldToLocal(joints.handL.localToWorld(palm.copy(palmOffset)));root.worldToLocal(joints.handL.getWorldPosition(wrist));origin.copy(attack.launched?releaseOrigin:muzzle);fxState.attack=attack;poseStem(attack.p,attack.launched);
-   if(attack.launched&&practice){
+   if(attack.launched&&fxState.hasReedTarget){
     for(let i=0;i<=fxState.rank;i++){
      const hit=impactStates[i],age=attack.age-timings.flight;
      if(age>=0&&age<.67){hit.age=age;impacts.push(hit);}

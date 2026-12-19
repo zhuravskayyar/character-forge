@@ -74,7 +74,7 @@ function capture(f){
   const a=runtime.attack,age=a.age;
   if(age<0&&a.p>.09)f.glow(vector(runtime.muzzle),.060,'#dbbd74',.5);
   if(a.launched&&age<.40){
-   const u=a.progress,aim=vector(runtime.targets[0]),point=origin.map((v,k)=>v+(aim[k]-v)*u+(k===1?.16*Math.sin(u*Math.PI):0));
+   const u=a.progress,aim=vector(runtime.flightTarget),point=origin.map((v,k)=>v+(aim[k]-v)*u+(k===1?.16*Math.sin(u*Math.PI):0));
    f.ribbon([origin.map((v,k)=>v+(point[k]-v)*.68),point],.032,'#c7a86f',.78);
    f.glow(point,.065,'#f3d9aa',.82);
   }
