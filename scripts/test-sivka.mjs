@@ -19,8 +19,18 @@ try {
    cancelAnimationFrame(raf);
    const qa=window.sivkaQA, fx=window.forgeVfxV2;
    function check(ok,label){if(!ok)throw Error([label,star,clip,clock].join(' '))}
-   check(id==='sivka'&&qa.model.meta.version==='5.1.0'&&window.forgeRosterRework,'load');
+   check(id==='sivka'&&qa.model.meta.version==='6.0.0'&&window.forgeRosterRework,'load');
    if(requireThree)check(backend==='three','backend');
+   // Compare skeletal landmarks on the unarmoured torso, independent of camera zoom.
+   const slices=qa.model.parts.filter(p=>p.j==='Body'&&p.c[0]===0&&p.st[0]===1);
+   function contour(z){
+    const row=slices.filter(p=>Math.abs(p.c[2]-z)<.025);
+    check(row.length>0,'missing contour');
+    return [Math.max(...row.map(p=>p.c[1]+p.s[1]/2)),Math.min(...row.map(p=>p.c[1]-p.s[1]/2))];
+   }
+   const [shoulder]=contour(.47),[back]=contour(-.05),[croup]=contour(-.67);
+   check(shoulder>back+.10&&croup>back+.06,'flat back');
+   check(contour(-.36)[1]>contour(.31)[1]+.10,'lost tuck');
    let peak=0,frames=0;
    for(const rank of [1,2,3]){
     document.querySelector('#stars [data-star="'+rank+'"]').click();
