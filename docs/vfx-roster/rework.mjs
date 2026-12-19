@@ -701,33 +701,79 @@ function ivan(f,a,G){
  }
 }
 function sivka(f,a,G){
- const {t,clip,small}=f,{sheet,line}=G;
+ const {t,clip,small,star}=f,{sheet,line}=G;
+ const foam='#acfff7',cold='#25cfd9',deep='#176197',gold='#ffc165';
+ // A hot edge rides the pressure front. Sparks move independently once detached.
+ function burst(p,age,power,bash){
+  const u=age/(bash?.51:.32);
+  if(u<0||u>=1)return;
+  const alpha=(1-u)**1.4,r=power*(.1+1.18*(1-(1-u)**3));
+  for(const d of [-1,1]){
+   const arc=v=>add(p,d*r*Math.sin(pi*v),r*(v-.5)*1.84,r*(.38+.49*Math.sin(pi*v))-.19);
+   sheet(v=>{
+    const b=Math.sin(pi*v),q=arc(v);
+    return [q,add(q,-d*.22*b*power,-.11*b,-.47*b*power)];
+   },d<0?deep:cold,.93*alpha,75.3,.22);
+   line(arc,.065*power,foam,alpha,75);
+  }
+  for(let i=0;i<(small?4:bash?10:6);i++){
+   const h=i*2.399+.3,dx=Math.sin(h),dy=Math.cos(h),z=.26+.19*(i%4);
+   line(v=>{
+    const s=r*(.48+.17*(i%3)+v*.52);
+    return add(p,s*dx,s*dy+.19*u-.52*u*u,s*z);
+   },(i%3?.064:.114)*power,i%3===0?gold:foam,alpha,75.3,7);
+  }
+  if(bash)for(const d of [-1,1]){
+   sheet(v=>{
+    const h=pi*v,b=Math.sin(h),q=[p[0]+d*r*Math.sin(h),.048,p[2]+r*Math.cos(h)];
+    return [q,add(q,-d*.17*b,.49*b*(1-u)*(.7+.3*Math.sin(13*h)),.14*b)];
+   },cold,.86*alpha,75.3,.14);
+  }
+ }
  if(clip==='attack'){
-  const stage=a.attackPhase(t);
-  for(const hoof of a.activeHooves())sheet(v=>{
-   const p=a.hoof(t-.15*(1-v),hoof),d=hoof.startsWith('FL')?-1:1,b=Math.sin(pi*v);
-   return [p,add(p,d*.27*b,.14*b,-.20*b)];
-  },'#a8d7f0',.95*stage.drive,75,.14);
-  const hit=a.contact(),age=hit?(t-hit.time)/.35:-1;
-  if(age>=0&&age<1)for(let j=0;j<(small?5:9);j++){
-   const th=j*2.39,r=(.17+.84*age)*(hit.type==='greaterBash'?1.31:.68);
-   line(v=>add(hit.point,Math.cos(th)*r*v,.28*Math.sin(pi*v)-.38*v*age,Math.sin(th)*r*v),.03,hit.type==='greaterBash'?'#ffdd9e':'#c4efff',.89*(1-age),75,9);
+  const hit=a.contact(),phase=a.attackPhase(t);
+  if(hit)burst(hit.point,t-hit.time,hit.type==='greaterBash'?1.16:.76,hit.type==='greaterBash');
+  if(phase.drive<.015)return;
+  for(const hoof of a.activeHooves()){
+   const edge=v=>a.hoof(t-.164*(1-v),hoof),d=hoof.startsWith('FL')?-1:1;
+   sheet(v=>{const p=edge(v),w=Math.sin(pi*v);return [p,add(p,d*.17*w,.25*w,-.24*w)]},cold,phase.drive,75.3,.17);
+   line(edge,.073,foam,phase.drive,75);
   }
   return;
  }
- const R=a.run(t), k=Math.min(1,Math.abs(a.velocity(t))*.65);
- if(k>.02)for(const d of [-1,1])sheet(v=>{
-  const z=a.run(Math.max(0,t-(1-v)*.25)), b=Math.sin(pi*v), x=d*(.37+.39*(1-v));
-  return [[x,.048,z-.71],[x+d*.23*b,.055+.45*b*k,z-.87]];
- },d>0?'#9ae2fb':'#456d9e',.93*k,75,.19);
- for(const h of a.events()){
-  const r=(t-h.time)/.48;if(r<0||r>=1)continue;
-  for(let j=0;j<(small?4:8);j++){
-   const th=j*2.399,d=(.16+.94*r),p=[h.point[0],.046,h.point[2]];
-   sheet(v=>[add(p,d*v*Math.cos(th),.65*Math.sin(pi*v)*(1-r),d*v*Math.sin(th)),add(p,d*v*Math.cos(th+.21),.075,d*v*Math.sin(th+.21))],j%2?'#b3ecfe':'#6aa8e0',.93*(1-r),75,.14);
+ const events=a.events().filter(e=>e.time<=t).reverse();
+ for(const h of events.slice(0,2)){
+  const path=h.type==='pathBash';
+  burst(h.point,t-h.time,path?.52:1.14+.055*star,!path);
+ }
+ const z=a.run(t),speed=sat(a.velocity(t)*.24),wind=env(t,.055,.32,.38,.68);
+ const k=Math.max(speed,wind*.64);
+ if(k<.016||!a.events().length)return;
+ const length=.58+2.48*speed;
+ for(const d of [-1,1]){
+  const rail=v=>{
+   const h=v*4.44-7*t+d*.52,b=Math.sin(pi*v);
+   return [d*(.32+.34*b+.18*v+.09*Math.sin(h)),1.18+.45*Math.sin(h)*b+.28*v,z+.89-length*v];
+  };
+  sheet(v=>{
+   const p=rail(v),w=Math.sin(pi*v)**.75;
+   return [p,add(p,d*w*.11,-w*(.23+.085*star),-.26*w)];
+  },d<0?deep:cold,.91*k,75.3,.21);
+  line(rail,.046,foam,k,75);
+  line(v=>add(rail(v),d*.064,-.33*Math.sin(pi*v),-.14),.026,gold,k*.81,75);
+  if(speed>.04){
+   sheet(v=>{
+    const b=Math.sin(pi*v),p=[d*(.26+.54*v),.052,z+.19-length*v];
+    return [p,add(p,d*.15*b,.39*b*(1-v),-.35*b)];
+   },cold,speed*.86,75.3,.15);
+   for(let j=0;j<(small?1:4);j++){
+    const u=(t*2.7+j*.249)%1;
+    line(v=>[d*(.53+.25*u),.22+j*.395+.16*u,z+.6-length*(u+.19*v)],.028,j===0?gold:foam,speed*Math.sin(pi*u),75.3,6);
+   }
   }
  }
 }
+
 function snigur(f,a,G){
  const {t,clip,small,star}=f,{sheet,line}=G;
  if(clip==='attack'){

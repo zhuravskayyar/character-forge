@@ -1,0 +1,60 @@
+import {chromium} from 'playwright';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+try {
+ for(const width of [1280,390]){
+  const page=await browser.newPage({viewport:{width,height:800},isMobile:width<500});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{
+   const url=new URL(r.request().url());
+   if(url.hostname==='localhost'&&/\.(html|mjs|js|css)$/.test(url.pathname))
+    return r.fulfill({path:fileURLToPath(new URL('../docs'+url.pathname,import.meta.url))});
+   if(url.pathname.endsWith('three.min.js')&&process.env.THREE_JS)return r.fulfill({path:process.env.THREE_JS});
+   return r.abort();
+  });
+  await page.goto('http://localhost/index.html?hero=sivka');
+  console.log(width,await page.evaluate(requireThree=>{
+   cancelAnimationFrame(raf);
+   const qa=window.sivkaQA, fx=window.forgeVfxV2;
+   function check(ok,label){if(!ok)throw Error([label,star,clip,clock].join(' '))}
+   check(id==='sivka'&&qa.model.meta.version==='5.0.0'&&window.forgeRosterRework,'load');
+   if(requireThree)check(backend==='three','backend');
+   let peak=0,frames=0;
+   for(const rank of [1,2,3]){
+    document.querySelector('#stars [data-star="'+rank+'"]').click();
+    check(star===rank,'rank');
+    training.enabled=true;
+    for(const c of ['idle','walk','attack','cast','hit','stun','knock','jump','victory','death']){
+     training.preset='auto';setClip(c);
+     if(c==='attack'){
+      for(const v of [0,1,2]){
+       attackIndex=v;
+       check(qa.contact()?.type===(v===2?'greaterBash':'hit'),'hoof');
+       training.preset='far';check(!qa.contact(),'miss');training.preset='auto';
+      }
+     }
+     if(c==='cast'){
+      qa.setKill(true);check(qa.events().length===[0,1,3,4][star],'charge events');
+      training.preset='custom';training.distance=10;check(!qa.events().length,'range');training.preset='auto';
+     }
+     for(let i=0;i<32;i++){
+      seekTo(qa.duration()*i/32);sceneParticles();
+      check(viewer.W.every(m=>m.every(Number.isFinite)),'pose');
+      if(c==='attack'||c==='cast'){
+       const audit=fx.audit();
+       check(!audit.rejected&&!audit.dropped&&fx.commands().length<=audit.budget,'budget');
+       for(const cmd of fx.commands())check((cmd.pts||[cmd.p]).every(p=>p.every(Number.isFinite)),'vertex');
+       peak=Math.max(peak,fx.commands().length);
+      }
+      frames++;
+     }
+    }
+   }
+   check(peak>0,'no effects');load('snigur');check(id==='snigur','unload');
+   return {frames,peak,backend};
+  },!!process.env.THREE_JS));
+  assert.deepEqual(errors,[]);await page.close();
+ }
+}finally{await browser.close()}

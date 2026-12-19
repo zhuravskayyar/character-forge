@@ -81,7 +81,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | emelia | Giant dummy removed, sword and stove clearly visible | Reduce excess white at peak, actual cleave trigger |
 | pike | Frost chain reads, single shot small | Stronger projectile silhouette and orientation |
 | ivan | Very bright Fireblast | Reduce clipping/overexposure; separate repeat |
-| sivka | Q and spatial burst read; basic hoof contact small | Distinguish normal strike vs Greater Bash |
+| sivka | V5 · layered crest, segmented barding and distance-driven gallop inspected at all ranks | Paired pressure fronts on bash, short hoof cuts on normal hits. Three.js / WebGL peak 36 desktop, 26 mobile |
 | snigur | Strong frost attack and shield | Preserve face/silhouette under bright effect |
 | dereza | Strong axe arc, almost overexposed | Tone down core to preserve shape |
 | nesmiyanna | Visible spectral attack and Q | Inspect R spirits returning/heal |
