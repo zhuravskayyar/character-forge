@@ -4,7 +4,7 @@ export default {
   sivka: {
     attack: { motif: 'sparks', palette: ['#303958', '#739caf', '#e3ece5'], width: 0.79, branch: 2 },
     cast: { motif: 'wind', palette: ['#172f67', '#479fc9', '#cefff5'], width: 1.16, branch: 3 },
-    note: 'Ordinary hoof scuffs read as cold iron; charged mane streaks split the air. Greater Bash keeps its native contact cue.'
+    note: 'Sivka uses local hoof and breastplate lighting, contact dust and a stun cue. No trails.'
   },
   snigur: {
     attack: { motif: 'prism', palette: ['#394773', '#91c4df', '#f0f9ff'], width: 0.72, branch: 1 },

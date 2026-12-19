@@ -76,7 +76,7 @@ with sync_playwright() as pw:
      effects(0);const o=forgeVfxV2.sample([]), a=forgeVfxV2.audit();
      visible+=o.filter(x=>x.heroRework).length;rejected+=a.rejected||0;
      if(o.length>a.budget)budgetFailures++;
-     for(const z of o.filter(x=>x.heroRework))if(z.kind!=='ribbon'||z.pts.some(v=>!v.every(Number.isFinite)||v[1]<.037)||(z.rails||[]).flat().some(v=>!v.every(Number.isFinite)||v[1]<.037))neg++;
+     for(const z of o.filter(x=>x.heroRework))if(z.heroRework==='sivka'?(!['ground','glow'].includes(z.kind)||!!z.rails||!z.p?.every(Number.isFinite)||z.p[1]<.037):z.kind!=='ribbon'||z.pts.some(v=>!v.every(Number.isFinite)||v[1]<.037)||(z.rails||[]).flat().some(v=>!v.every(Number.isFinite)||v[1]<.037))neg++;
      if(o.length>candidate.total)candidate={u,total:o.length};
     }rows.push({clip:c,candidate,visible,budgetFailures,neg,rejected});
    }return rows}""",native)

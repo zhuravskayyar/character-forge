@@ -19,7 +19,7 @@ try {
    cancelAnimationFrame(raf);
    const qa=window.sivkaQA, fx=window.forgeVfxV2;
    function check(ok,label){if(!ok)throw Error([label,star,clip,clock].join(' '))}
-   check(id==='sivka'&&qa.model.meta.version==='5.0.0'&&window.forgeRosterRework,'load');
+   check(id==='sivka'&&qa.model.meta.version==='5.1.0'&&window.forgeRosterRework,'load');
    if(requireThree)check(backend==='three','backend');
    let peak=0,frames=0;
    for(const rank of [1,2,3]){
@@ -41,6 +41,7 @@ try {
      }
      for(let i=0;i<32;i++){
       seekTo(qa.duration()*i/32);sceneParticles();
+      if(c!=='death')check(window.forgeSmoothQA.commands().every(o=>!o.rails&&o.kind!=='ribbon'),'unexpected trail');
       check(viewer.W.every(m=>m.every(Number.isFinite)),'pose');
       if(c==='attack'||c==='cast'){
        const audit=fx.audit();

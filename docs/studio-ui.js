@@ -1160,12 +1160,6 @@ void main(){
    }else if(style>75.5){
      float fracture=abs(sin(x*(style>76.5?23.:38.)-y*9.+n*4.-t*9.));
      r=1.-smoothstep(.06,.32+f,fracture);body=.39+.46*r+.13*edge;
-   }else if(style>75.15){
-     // Sivka: longitudinal slipstream with braided filaments and a ragged wake.
-     float flow=y+.135*sin(12.*x-8.*t+2.*n)+.072*sin(19.*x-9.*t);
-     float vein=abs(sin(flow*7.+x*3.+n*.5));
-     r=1.-smoothstep(.04,.29+f,vein);
-     body=(.43+.4*r+.17*edge)*smoothstep(.11,.46,n+.24-.25*x);
    }else if(style>72.5){
      float fuel=smoothstep(.24,.81,n*.62+fine*.38+.15*sin(x*24.+6.*y-t*18.));
      r=pow(fuel,2.4);body=.31+.55*fuel;
@@ -1677,7 +1671,7 @@ function composeSmooth(physicalScene){
  const base=isWolf?wolfFX:joined;
  const source=id==='magpie'&&prevNative?.sample?prevNative.sample(clock):base;
  const detail=window.forgeVfxV2?.sample(source);
- const primary=window.forgeRosterRework?.base(id,clip,base)??base;
+ const primary=id==='sivka'&&clip!=='death'?[]:window.forgeRosterRework?.base(id,clip,base)??base;
  commonFX=detail?.length?primary.concat(detail):primary;
  window.forgeSmoothFXAudit={hero:id,source:all.length,physical:solid.length,commands:commonFX.length,boxEffects:0,kindCounts:commonFX.reduce((o,p)=>(o[p.kind]=(o[p.kind]||0)+1,o),{})};
  return solid;
@@ -3980,6 +3974,14 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    push({kind:'ribbon',pts,w,col,a,smoke});
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
+  if(id==='sivka'){
+   // Isolate both renderers from generic speed strokes and attack signatures.
+   window.forgePassiveLogicV7?.paint({...context,ribbon:()=>{}});
+   paint(context);
+   for(const cmd of commands){cmd.p=[cmd.p[0],Math.max(.04,cmd.p[1]),cmd.p[2]];cmd.heroRework=id;cmd.artStyle=cmd.smoke?9:2;}
+   audit.count=commands.length;
+   return commands;
+  }
   if(id==='zmey'&&clip==='cast'&&window.forgeDotaDragonBreath&&backend==='three')return commands;
   // Keep bespoke hit sequences in control of their full draw budget.
   if(clip==='hit'&&window.forgeImpactMotion?.needsTraces(id))window.forgeImpactMotion.traces(context);
@@ -5105,7 +5107,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* SIVKA_NATIVE_V5 — equine anatomy, planted gallop, target charge and Greater Bash. */
+/* SIVKA_NATIVE_V5_1 — equine anatomy, planted gallop, target charge and Greater Bash. */
 (function installSivka(){
 'use strict';
 const H='sivka';if(MODELS[H])return;
@@ -5247,7 +5249,7 @@ for(const fore of [true,false])for(const d of [-1,1]){
 }
 const data={name:'Сивка-Бурка',no:25,price:2,role:'melee',class:'Звір / Громила',origin:'Чарівні помічники',hp:[760,1368,2462],atk:[48,86,155],range:1,as:.85,move:2.4,mana:100,colors:[hide,mane,steel,gold,ice],q:'Сивка, вперед!',qt:'Charge: розгін до дальньої цілі, гарантований Greater Bash при контакті. На ★2 збиває також ворогів на шляху.',p:'Копита · Greater Bash',pt:'17% шанс удару з додатковою шкодою від швидкості, відкиданням і оглушенням. У кузні кожна третя варіація демонструє баш; числа попередні.',e2:'Бронювання боків; розгін збиває ворогів на шляху.',e3:'Спектральне спорядження; при добиванні повторний розгін один раз.',notes:'V4 · розрив простору: силовий старт, прискорення, асиметричний галоп, різке гальмування, світні розломи в світових координатах, три окремі копитні хореографії та шлейфи фактичної траєкторії. Попередній баланс; бойовий стенд.'};
 data.ref='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#19273b"/><text x="320" y="180" fill="#a5e5ff" text-anchor="middle" font-size="36">Сивка-Бурка</text></svg>');
-info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.0.0',name:data.name,archetype:'Spirit Breaker',deathEffect:'voxel_fracture_v1',skills:{q:{id:'charge',maxRange:9,stun:1.2,knockback:.55,pathBashRank:2,repeatOnKillRank:3,maxRepeats:1},p:{id:'greater_bash',chance:.17,speedDamage:[.20,.30,.40]}}}};
+info[H]=data;MODELS[H]={joints,parts,baseEuler,meta:{id:H,version:'5.1.0',name:data.name,archetype:'Spirit Breaker',deathEffect:'voxel_fracture_v1',skills:{q:{id:'charge',maxRange:9,stun:1.2,knockback:.55,pathBashRank:2,repeatOnKillRank:3,maxRepeats:1},p:{id:'greater_bash',chance:.17,speedDamage:[.20,.30,.40]}}}};
 let kill=false;const ds={idle:3,walk:.85,attack:1.30,cast:2.25,hit:.56,stun:1.5,knock:.95,jump:1.1,victory:2.6,death:2};
 const dist=()=>training.preset==='custom'?Math.max(.5,training.distance):training.preset==='far'?8.1:training.preset==='near'?1.65:clip==='cast'?5.4:1.65;
 const repeat=()=>star===3&&kill&&dist()<=7.3;
@@ -5265,8 +5267,6 @@ const strikeTimes=[.53,.61,.72],strikeNames=['ЛІВЕ КОПИТО','ПРАВЕ
 const activeHooves=()=>V()===0?['FLHoof']:V()===1?['FRHoof']:['FLHoof','FRHoof'];
 const attackPhase=t=>{let v=V(),h=strikeTimes[v],w=v===2?.22:v===1?.18:.14;
  return {wind:S((t-.04)/(h-.25))*(1-S((t-(h-w)) /w)),drive:S((t-(h-w)) /w)*(1-S((t-h-.025)/.23)),recover:S((t-h)/.35), recoil:pulse(t,h+.10,.09),load:pulse(t,h-w-.05,.13)};};
-const hoofCache=new Map();
-function historicHoof(t,n){const key=[star,V(),dist(),clip,n,repeat(),Math.round(t*120)].join('/');if(hoofCache.has(key))return hoofCache.get(key);const W=viewer.W,P=viewer.pose;let p;viewer.W=[];viewer.pose=viewer._emptyPose();try{pose(Math.max(0,Math.round(t*120)/120));p=vfxPoint(viewer.W[viewer.jidx[n]],0,-.055,.15)}finally{viewer.W=W;viewer.pose=P}if(hoofCache.size>1200)hoofCache.clear();hoofCache.set(key,p);return p;}
 let contactCache=null;
 function contact(){
  if(!training.enabled||!viewer||id!==H)return null;
@@ -5341,49 +5341,41 @@ function scene(){if(!training.enabled&&clip!=='cast')return [];let out=[],z=dist
  for(const e of targets){let dt=clock-e.time,land=dt>=0,dead=kill&&repeat()&&e.type==='chargeBash'&&dt>.2;if(dead)continue;let zz=e.point[2]+(land? (e.type==='hit'?.065:.48)*S(dt/.20):0),x=e.type==='pathBash'?(e.point[2]<goal()*.55+1.42?-1:1)*.86*S(dt/.19):0;box([x,.055,zz],[.42,.11,.44],'#394550');box([x,.44,zz],[.13,.68,.15],'#766650');box([x,.92,zz],[.40,.53,.30],land?'#689aba':'#9e7659');box([x,1.32,zz],[.29,.28,.29],'#c6af91');for(let d of [-1,1])box([d*.30,.92,zz],[.18,.39,.22],'#81634e');box([x,1.55,zz],[.44,.04,.05],'#35434a');box([land?-.10:0,1.555,zz],[land?.24:.44,.044,.052],'#b75756')}
  return out;
 }
-const path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
-window.forgeVfxV2.register(H,f=>{
- const {t,clip,star,joint,ribbon,glow,ground,small}=f;
- const impact=(p,age,bash)=>{
-  const life=bash?.66:.43,u=age/life;if(u<0||u>=1)return;const a=(1-u)**1.4,power=(bash?1.35:1)*(1+.08*(star-1)),r=(.10+1.12*S(u))*power,hot=Math.exp(-(((u-.065)/.12)**2));
-  glow(p,.52*power,ice,.84*a);glow(p,.21*power,white,hot);glow([p[0],.07,p[2]],.49*power,'#61a9e3',.44*a);
-  ground([p[0],.042,p[2]],r,r*.83,'#4e9ddb',.27*a);
-  for(let n=0;n<2;n++){const rr=r*(1-n*.25);ribbon(path(k=>[p[0]+rr*Math.cos(k*tau),.052+n*.023,p[2]+rr*.83*Math.sin(k*tau)],40),(.10-n*.055)*power*a,n?white:ice,a*.82);}
-  for(let i=0;i<(small?3:6);i++){let h=i*2.39996+.4,rad=r*(.44+.12*(i%3));const at=k=>[p[0]+Math.cos(h)*rad*k,.075+Math.max(0,p[1]-.08)*(1-k)+power*.43*Math.sin(pi*k)*u,p[2]+Math.sin(h)*rad*k];let pts=path(at,12);ribbon(pts,.055*power*a,'#438dff',a*.7);ribbon(pts,.018*power*a,white,a*.93);glow(at(1),.065*power,white,a*.65);}
-  for(let i=0;i<(small?2:4);i++){let h=i*2.4;glow([p[0]+Math.cos(h)*r*.58,.10+.30*u,p[2]+Math.sin(h)*r*.58],.18+.23*u,'#8195a8',.22*Math.sin(pi*u),true);}
+// The charge has no wake. Sample only the current socket or a confirmed contact.
+function paintSivka({t,clip,joint,glow,ground,small}){
+ const impact=e=>{
+  const age=t-e.time,bash=e.type!=='hit',major=bash&&e.type!=='pathBash';
+  if(age<0)return;
+  const u=age/(major?.39:.245),p=e.point,k=major?1.18:.74;
+  if(u<1){
+   const fade=(1-u)**1.5;
+   glow(p,k*(.42+.68*u),mint,.92*fade);
+   glow(p,.38*k,white,Math.max(0,1-4*u));
+   ground([p[0],.045,p[2]],k*.62,k*.52,sea,.42*fade);
+   for(let i=0;i<(small?4:8);i++){
+    const h=2.4*i,r=k*(.12+u*(.42+.13*(i%3))),x=p[0]+r*Math.cos(h),z=p[2]+r*Math.sin(h);
+    const y=.08+(.13+.08*(i%4))*Math.sin(pi*u);
+    glow([x,y,z],k*(.17+.28*u),'#ac876c',.69*fade,true);
+    if(i%2===0)glow([x,p[1]+.62*Math.sin(pi*u+i*.28)*u,z],.081*k,light,.95*fade);
+   }
+  }
+  if(bash&&age<1.2&&!(kill&&repeat()&&e.type==='chargeBash'&&age>.2)){
+   const x=e.type==='pathBash'?(p[2]<goal()*.55+1.42?-1:1)*.86*S(age/.19):0;
+   const z=(clip==='attack'?dist():p[2])+.48*S(age/.20);
+   glow([x,1.71,z],.18+.039*Math.cos(age*18),rim,.92*S((1.2-age)/.18));
+  }
  };
- const stun=(p,age,duration)=>{if(age<0||age>=duration)return;let a=Math.min(1,(duration-age)/.18),z=p[2]+.48*S(age/.20);for(let i=0;i<(small?2:3);i++){let h=t*5+i*tau/3,x=.25*Math.cos(h),y=1.69+.065*Math.sin(h*2);glow([x,y,z+.25*Math.sin(h)],.074,white,.85*a);ribbon(path(k=>[.25*Math.cos(h-.65*k),y-.04*k,z+.25*Math.sin(h-.65*k)],8),.025,ice,.72*a);}};
- if(clip==='attack'){const h=contact(),time=strikeTimes[V()],q=attackPhase(t),a=q.wind*.35+q.drive*.9;
-  if(h){impact(h.point,t-h.time,h.type==='greaterBash');if(h.type==='greaterBash')stun([0,.85,dist()],t-h.time,1.2)}
-  if(a>.015&&t<time+.19)for(const hoof of activeHooves()){const p=joint(hoof,0,-.055,.15);glow(p,.31,ice,.70*a);glow(p,.11,white,.9*a);const pts=path(k=>historicHoof(t-.19*k,hoof),small?9:15);ribbon(pts,.24,'#4527a8',.52*a);ribbon(pts,.13,'#4c9ffa',.83*a);ribbon(pts,.035,white,.98*a);}
-  return;
+ if(clip==='attack'){
+  const q=attackPhase(t);
+  for(const hoof of activeHooves())glow(joint(hoof,0,-.045,.13),.18,mint,.8*q.wind);
+  const event=contact();if(event)impact(event);
+ }else if(clip==='cast'&&valid()){
+  const q=chargeBody(t),power=Math.max(q.prepare,q.launch,q.speed);
+  glow(joint('Body',0,.078,1.04),.26+.08*power,mint,.78*power);
+  for(const e of events().reverse())impact(e);
  }
- if(clip!=='cast'||!valid())return;
- // Rifts persist at their world-space crossing coordinates; they never track the horse.
- const rift=(center,age,power,seed)=>{let u=age/.78;if(u<0||u>=1)return;let alpha=S(u*9)*(1-S((u-.38)/.62)),open=(.10+.52*S(u*5))*power;
-  const seam=k=>[center[0]+(.07*Math.sin(k*17+seed)+.12*Math.sin(k*7+seed))*Math.sin(pi*k)*power,Math.max(.05,center[1]+(k-.5)*1.95*power),center[2]+.12*Math.sin(k*10+seed)*power];
-  const core=path(seam,20);ribbon(core,.26*open,'#22204e',alpha*.88,true);ribbon(core,.075*power,'#79abff',alpha*.84);ribbon(core,.024*power,white,alpha*.94);
-  for(const d of [-1,1]){const edge=path(k=>{let q=seam(k);q[0]+=d*open*Math.sin(pi*k)**.85; q[2]-=.16*Math.sin(pi*k);return q},20);ribbon(edge,.095*power,'#7355ee',alpha*.64);ribbon(edge,.023*power,'#b4eaff',alpha*.91);}
-  if(!small){for(let j=0;j<2;j++){let k=.25+j*.45,q=seam(k),d=j?1:-1;const pts=path(v=>[q[0]+d*v*open*1.35,q[1]+v*.28+.065*Math.sin(v*18),q[2]-.18*v],8);ribbon(pts,.022,'#8dcfff',alpha*.8);}}
- };
- const recent=events().filter(e=>e.time<=t),latest=recent.at(-1);
- if(latest){const age=t-latest.time;impact(latest.point,age,true);stun(latest.point,age,1.2);
-  if(latest.type!=='pathBash')rift([0,1.0,latest.point[2]-.32],age,1.12+(star-1)*.08,9);
- }
- const q=chargeBody(t),a=Math.max(q.speed,q.launch*.8,q.prepare*.55);if(a<.012&&t<.12)return;
- // Detached vertical shears at the launch and successive points across the path.
- const stages=[.35,.67,.91,1.12,...(repeat()?[1.82,2.17,2.40]:[])];
- for(let j=stages.length-1,count=0;j>=0&&count<(small?1:2);j--){let age=t-stages[j];if(age<0||age>=.78)continue;rift([0,1.02,run(stages[j])+.76],age,j===0?1:.80,j*2.7);count++;}
- if(a<.02)return;
- const speed=q.speed,body=joint('Body',0,.12,.82),span=.65+1.9*speed;
- // Two forward pressure blades frame the silhouette, the white-hot cores collapse behind.
- for(const d of [-1,1]){const pts=path(k=>[body[0]+d*(.13+.70*Math.sin(k*pi*.65)),Math.max(.055,body[1]+.38*Math.sin(pi*k)-.62*k),body[2]+.27-span*k],24);ribbon(pts,.27,'#4634b9',a*.47);ribbon(pts,.115,'#64baff',a*.83);ribbon(pts,.027,white,a*.95);}
- for(const d of [-1,1]){const p=joint('Neck',d*.14,.38,-.13),pts=path(k=>[p[0]+d*(.12+.32*k)*Math.sin(pi*k*.8),Math.max(.05,p[1]-.30*k+.10*Math.sin(k*9-t*22)*k),p[2]-.48*k-(run(t)-run(Math.max(0,t-.28*k)))],20);ribbon(pts,.18,'#6846da',a*.48);ribbon(pts,.045,white,a*.89);}
- if(speed>.10)for(const l of legs){const p=joint(l.k+'Hoof');const pts=path(k=>historicHoof(t-.11*k,l.k+'Hoof'),small?6:9);ribbon(pts,.084,'#6fceff',a*.77);}
- glow(body,.42+.23*speed,ice,a*.6);
- if(!small)for(let j=0;j<3;j++){let age=(t*.9+j*.27)%1,z=run(Math.max(0,t-.22*age))-.55;glow([.35*Math.sin(j*2.4),.10+.16*age,z],.20+.28*age,'#687a9e',a*.26*Math.sin(pi*age),true);}
-
-});
+}
+window.forgeVfxV2.register(H,paintSivka);
 const prevU=DomViewer.prototype._update;DomViewer.prototype._update=function(dt){if(id===H){pose(0,true);return}return prevU.call(this,dt)};
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)pose(t);else prevP(t)};
 const prevD=clipDuration;clipDuration=function(){return id===H?D():prevD()};
@@ -5395,7 +5387,7 @@ const prevS=syncTraining;syncTraining=function(){toggle.hidden=id!==H||star!==3;
 const prevCam=forgeCamera;forgeCamera=function(dt){if(id===H){let rect=$('#viewport').getBoundingClientRect();viewer.target=[0,1.12,clip==='cast'?Math.min(dist(),9)*.37+run(clock)*.41:training.enabled?dist()*.16:0];viewer.dist=(clip==='cast'?6.25+Math.min(dist(),9)*.49:5.5)*Math.max(1,.95/(rect.width/Math.max(1,rect.height)));}return prevCam(dt)};
 const prevCat=renderCatalog;renderCatalog=function(){prevCat();let a=document.querySelector('[data-id="sivka"] .avatar');if(a)a.textContent='СБ'};
 let opt=document.createElement('option');opt.value=H;opt.textContent=data.name+' · '+data.price+' золота';$('#mobilePick').append(opt);
-window.sivkaQA={model:MODELS[H],pose,scene,events,contact,activeHooves,strikeTimes,attackPhase,maneRoots,duration:D,run,velocity,hoof:historicHoof,ik,setKill:v=>{kill=!!v;check.checked=kill}};
+window.sivkaQA={model:MODELS[H],pose,scene,events,contact,activeHooves,strikeTimes,attackPhase,maneRoots,duration:D,run,velocity,paint:paintSivka,ik,setKill:v=>{kill=!!v;check.checked=kill}};
 renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
