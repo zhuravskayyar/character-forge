@@ -1135,6 +1135,19 @@ void main(){
  float wave=.5+.5*sin(phase-t*12.0+n*4.0);
  float outer=smoothstep(0.0,.38,edge),inner=pow(edge,3.0);
  float pattern=1.0,hot=.3,emission=1.0;
+ if(radial&&style>92.5&&style<94.5){
+   float r=length(uv), theta=atan(uv.y,uv.x);
+   if(style<93.5){
+    float point=abs(uv.x)+.62*abs(uv.y);
+    float facets=.85+.15*cos(3.*theta+.55);
+    float cover=1.-smoothstep(.26,.88,point/facets);
+    float core=1.-smoothstep(.01,.43,r);
+    gl_FragColor=vec4(mix(vColor.rgb,vec3(1.,.96,.81),core*.83),vColor.a*cover*(.58+.42*core));return;
+   }
+   float curl=noise21(uv*5.+vec2(t*.66,-t*.47)+p*.21);
+   float cover=(1.-smoothstep(.08,.98,r))*smoothstep(.22,.74,.72*curl+.28*n);
+   gl_FragColor=vec4(vColor.rgb,vColor.a*cover*.76);return;
+ }
  if(style>40.5){
    float x=uv.x, y=uv.y, f=max(.012,fwidth(x));
    float r=0., body=0.;
@@ -3974,6 +3987,48 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    push({kind:'ribbon',pts,w,col,a,smoke});
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
+  if(id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)){
+   // Contact-local brass flakes, flour dust and one brief blade catch. No
+   // position history, speed strokes, global aura or impact on a miss.
+   const stamp=(p,r,col,a,mist,cue)=>{
+    const at=commands.length;glow(p,r,col,a,mist);
+    if(commands.length>at)Object.assign(commands.at(-1),{heroRework:id,artStyle:mist?94:93,koloCue:cue});
+   };
+   const dust=(p,age,n,cue)=>{
+    const u=age/.27;if(u<0||u>=1)return;
+    for(let i=0;i<n;i++){
+     const a=i*2.399963,dr=(.09+i*.043)*(.22+u*1.35);
+     const vigor=.70+.30*Math.sin(i*8.13+1.6);
+     stamp([p[0]+Math.cos(a)*dr,.068+.12*Math.sin(Math.PI*u)*vigor,p[2]+Math.sin(a)*dr],
+      (.12+.15*u)*vigor,i%2?'#b29371':'#dbbb8d',.54*(1-u)**1.5,true,cue);
+    }
+   };
+   if(clip==='cast'){
+    const stop=window.koloLandingQA.stop();
+    dust([0,.05,.05],t-.40,small?3:5,'launch');
+    if(star>1)dust([0,.05,7.1],t-1.58,small?4:7,'turn');
+    if(t>=stop+.078&&t<stop+.35)dust(window.koloLandingQA.sole('L'),t-stop-.078,small?4:7,'landing');
+   }else{
+    const wind=Math.max(0,1-Math.abs(t-.252)/.055);
+    const blade=wind&&joint('Sword',0,0,.32);
+    if(blade)stamp(blade,.075+wind*.060,'#ffe6af',wind*.74,false,'blade');
+   }
+   const h=training.enabled?koloContact():null;
+   if(h&&t>=h.time&&t<h.time+.29){
+    const u=(t-h.time)/.29,k=1-u,p=h.point,n=small?7:13;
+    if(u<.28){
+     stamp(p,.18+.13*u,'#fff2c9',.96*(1-u/.28),false,'contact');
+     stamp(p,.33+.17*u,'#d57f32',.61*(1-u/.28),false,'contact');
+    }
+    for(let i=0;i<n;i++){
+     const a=i*2.399963+.2,range=(.24+(i%5)*.11)*(1-(1-u)**2),lift=.26+(.42+(i%4)*.11)*u-.64*u*u;
+     stamp([p[0]+Math.cos(a)*range,p[1]+Math.sin(a)*range*.55+lift-.23,p[2]+Math.sin(a)*range*.46-.12*u],
+      (.065+(i%4)*.018)*Math.sqrt(k),i%4===0?'#fff5ce':i%3===0?'#c76b2a':'#ffc374',.91*k**1.25,false,'contact');
+    }
+   }
+   audit.count=commands.length;
+   return commands;
+  }
   if(id==='sivka'){
    // Isolate both renderers from generic speed strokes and attack signatures.
    window.forgePassiveLogicV7?.paint({...context,ribbon:()=>{}});
@@ -10963,4 +11018,188 @@ window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
  }
  window.forgeWoodsDetailQA=notes;
  if(ids.includes(id))load(id);
+})();
+
+/* KOLOBOK_ENAMEL_RELEASE_V1 — character-scoped studio presentation. */
+;(function(){
+ if(new URLSearchParams(location.search).has('koloBaseline'))return;
+ const prev=koloPose, castFloor=.035;
+ const model=MODELS.kolobok, shellPrefix='KoloEnamel', pitch=.064;
+ const palette={
+  wine:['#68223c','#72243f','#7a2c46','#842e49','#8b3650'],
+  crease:['#220f21','#311728','#481c33'],
+  brass:['#9c652f','#ae7539','#c59148','#d0a259','#e1b870'],
+  jade:['#1b6661','#217e77','#2d9585','#63bb9d']
+ };
+ const tint=(a,i)=>a[Math.abs(i)%a.length];
+ const add=(n,j,c,s,col,st=[1,3])=>model.parts.push({n,j,c,s,col,st,em:0});
+ for(let k=0;k<8;k++)model.joints.push({n:shellPrefix+k,p:'Body',t:[0,0,0],q:[0,0,0,1]});
+ // A sculpted voxel skin, not an FX sphere. Each octant is a real articulated plate.
+ const R=[1.24,1.22,1.27], surface=Array.from({length:8},()=>[]);
+ for(let ix=-20;ix<=20;ix++)for(let iy=-20;iy<=20;iy++)for(let iz=-20;iz<=20;iz++){
+  const p=[ix,iy,iz].map(x=>x*pitch), nx=p[0]/R[0],ny=p[1]/R[1],nz=p[2]/R[2];
+  const d=Math.hypot(nx,ny,nz);
+  if(d>1||d<.944)continue;
+  const border=Math.min(Math.abs(nx),Math.abs(ny),Math.abs(nz));
+  const k=(ix>=0?1:0)+(iy>=0?2:0)+(iz>=0?4:0),j=shellPrefix+k;
+  const hash=((ix*374761393)^(iy*668265263)^(iz*60493))>>>0;
+  let band=Math.abs(ny),rosette=Math.hypot(ny+.12,nz-.06),ang=Math.atan2(ny+.12,nz-.06);
+  const side=Math.abs(nx)>.92, petal=.225+.038*Math.cos(8*ang);
+  let color=palette.wine,relief=0;
+  if(border<.035){color=palette.crease;relief=-.026;}
+  else if(border<.088){color=palette.brass;relief=.032;}
+  else if(border<.136&&(Math.abs(nx)>.50||Math.abs(nz)>.58)){color=palette.jade;relief=.006;}
+  else if(Math.abs(band-.53)<.033){color=palette.brass;relief=.019;}
+  if(side&&rosette<.33){
+   if(rosette<.077){color=palette.brass;relief=.052;}
+   else if(Math.abs(rosette-petal)<.034){color=palette.brass;relief=.038;}
+   else if(rosette<petal-.025&&rosette>.10){color=palette.jade;relief=.018;}
+   else{color=palette.crease;relief=.002;}
+  }
+  const q=p.map(v=>v*(1+relief)), size=pitch*(color===palette.crease?1.00:1.04);
+  add(shellPrefix,j,q,[size,size,size],tint(color,hash));
+  surface[k].push([...q,size*.5]);
+ }
+ // Keep the presentation recognisable when the plate opens: felt cavalier hat,
+ // enamel waist sash and separate cape panels. Existing body and weapons are kept.
+ const gearHidden=/^(Hat|CrownFacet|ScarfTail|Bag)/;
+ for(const p of model.parts){
+  if(gearHidden.test(p.j))p.st=[4,4];
+  else if(p.j==='Scarf')p.col=p.n.includes('ornament')?'#c79358':tint(palette.wine,Math.round((p.c[0]+1.5)*75));
+ }
+ for(let rank=1;rank<=3;rank++){
+  const stars=[rank,rank], s=.075, rx=.77+.055*rank,rz=.59+.05*rank;
+  for(let i=-13;i<=13;i++)for(let k=-13;k<=13;k++){
+   const x=i*s,z=k*s,rr=Math.hypot(x/rx,z/rz),bend=.105*(x*x)/(rx*rx);
+   if(rr>1)continue;
+   const edge=rr>.91;
+   add('cavalier-brim','Hat',[x,.16+bend,z],[s*1.04,.082,s*1.04],edge&&rank>1?tint(palette.brass,i+k):tint(palette.wine,i+k),stars);
+   if(rr<.66&&rr>.52){
+    const material=rr>.61?'#a9673d':'#571e37';
+    add('cavalier-crown','Hat',[x,.35,z],[s*1.05,.37,s*1.05],material,stars);
+   }
+   if(rr<.62)add('cavalier-top','Hat',[x,.53-.10*rr,z],[s*1.04,.085,s*1.04],tint(palette.wine,i+k),stars);
+  }
+  for(let i=0;i<13;i++){
+   const t=i/12, p=[.43+.58*t,.43+.65*Math.sin(t*1.83),-.17+.16*t];
+   add('cavalier-feather','Hat',p,[.080,.12*(1.15-t)+.03,.095],i<9?'#257b78':'#e6dcb6',stars);
+  }
+  const L=[.62,.92,1.04][rank-1];
+  for(let i=-8;i<=8;i++)for(let k=0;k<15;k++){
+   const x=i*.085,t=k/14,w=.8+.23*t;
+   if(rank===3&&k>9&&Math.abs(i)<=1)continue;
+   if(k<3&&i < -4||Math.abs(x)>w)continue;
+   const edge=Math.abs(i)===8||k===14||(rank===3&&k>9&&Math.abs(i)===2);
+   add('cavalier-mantle','ScarfTail',[x+.63,-L*t+.48,-.10-.27*t+.29*(x*x)],[.092,L/14+.012,.072],edge?'#bd8950':tint(['#10282c','#17404a','#1b4650','#244d56'],i+Math.floor(k/3)),stars);
+  }
+ }
+ if(id==='kolobok')load(id);
+
+ const clamp01=x=>Math.max(0,Math.min(1,x));
+ const smooth=x=>{x=clamp01(x);return x*x*(3-2*x);};
+ const ease=(a,b,t)=>smooth((t-a)/(b-a));
+ const mix=(a,b,u)=>a+(b-a)*u;
+ function sole(side){
+  const m=viewer.W[viewer.jidx[side+'Foot']], part=MODELS.kolobok.parts.find(x=>x.n===side+'sole');
+  const p=vfxPoint(m,...part.c);
+  p[1]-=(Math.abs(m[1])*part.s[0]+Math.abs(m[5])*part.s[1]+Math.abs(m[9])*part.s[2])*.5;
+  return p;
+ }
+ koloPose=function(t){
+  prev(t);
+  if(id!=='kolobok')return;
+  if(clip!=='cast'){viewer.parts.forEach((v,i)=>{if(model.parts[i].j.startsWith(shellPrefix))v.st=[4,4];});return;}
+  const stop=star===1?1.58:2.53, dt=t-stop;
+  const form=ease(.30,.40,t), open=ease(-.04,.15,dt);
+  const armor=form*(1-open), hasArmor=armor>.018;
+  for(let i=0;i<viewer.parts.length;i++){
+   const p=model.parts[i],v=viewer.parts[i];
+   if(p.j.startsWith(shellPrefix)){v.st=hasArmor?[1,3]:[4,4];continue;}
+   if(form>.80&&open<.28){v.st=[4,4];continue;}
+   if(p.n.startsWith('cavalier-')){
+    const reveal=p.j==='Hat'?open>.69:open>.45;
+    v.st=t<.30||dt>=0&&reveal?p.st:[4,4];
+   }
+  }
+  function armorPose(){
+   // Plates open out along their own normal and shrink toward the belt, never
+   // remain as a second opaque sphere on top of the restored character.
+   if(!hasArmor)return;
+   const W=viewer.W,I=viewer.jidx,B=W[I.Body],scale=.38+.62*armor;
+   let floor=Infinity;
+   for(let k=0;k<8;k++){
+    const sx=k&1?1:-1,sy=k&2?1:-1,sz=k&4?1:-1;
+    const spread=.10*Math.sin(Math.PI*open);
+    const m=mvMul(B,mvTRS([sx*spread,sy*spread-.25*(1-armor),sz*spread],mvQeuler(sz*sy*9*open,0,sx*-8*open)));
+    for(let i of [0,1,2,4,5,6,8,9,10])m[i]*=scale;
+    W[I[shellPrefix+k]]=m;
+    if(form>.99&&dt<-.04){
+     const rows=surface[k], extent=Math.abs(m[1])+Math.abs(m[5])+Math.abs(m[9]);
+     for(const [x,y,z,half] of rows)floor=Math.min(floor,m[13]+m[1]*x+m[5]*y+m[9]*z-extent*half);
+    }
+   }
+   if(Number.isFinite(floor)){
+    // Brief lift on the ★2/★3 turn; the visible shell sets ground clearance.
+    const u=clamp01((t-1.49)/.20), rebound=star===1?0:.115*Math.sin(Math.PI*u)**2;
+    const delta=castFloor-floor+rebound;
+    for(const m of W)m[13]+=delta;
+   }
+  }
+  if(dt<-.22){
+   if(star>1&&t>1.49&&t<1.69){
+    viewer.pose[viewer.jidx.Root].r[1]=-145*ease(1.49,1.69,t);
+    viewer.pose[viewer.jidx.Body].r[2]+=8*Math.sin(Math.PI*clamp01((t-1.49)/.20));
+    viewer._fk(0);
+   }
+   armorPose();return;
+  }
+  const P=viewer.pose, j=n=>P[viewer.jidx[n]], root=j('Root'), body=j('Body');
+  const path=koloPath(t), brake=ease(-.22,0,dt);
+  const oldPhase=path.dist/1.17*180/Math.PI;
+  const fullTurn=Math.ceil(koloPath(stop).dist/(1.17*2*Math.PI))*360;
+  if(dt<0){
+   body.r[0]=mix(oldPhase,fullTurn+11,brake);
+   body.r[2]*=1-brake;
+   viewer._fk(0);armorPose();
+   return;
+  }
+  // Release from the roll into a front foot catch, then step onto the rear foot.
+  const catchWeight=ease(0,.085,dt)*(1-ease(.09,.30,dt));
+  const guard=ease(.10,.29,dt), carry=1-ease(.16,.33,dt);
+  root.t=[path.x,mix(-.32,-.22,ease(0,.23,dt))-.045*catchWeight,path.z];
+  root.r[1]=path.yaw; // No snapping toward an unrelated heading when stopping.
+  body.r=[11*(1-ease(0,.13,dt))+8*catchWeight,-10*guard,5*catchWeight];
+  j('LUpperLeg').r[0]=-24+9*guard;
+  j('LLowerLeg').r[0]=21+15*catchWeight-9*guard;
+  j('RUpperLeg').r[0]=18+8*carry;
+  j('RLowerLeg').r[0]=17*carry;
+  j('LFoot').r[0]=-body.r[0]-j('LUpperLeg').r[0]-j('LLowerLeg').r[0];
+  j('RFoot').r[0]=-body.r[0]-j('RUpperLeg').r[0]-j('RLowerLeg').r[0];
+  j('RUpperArm').r[0]=-24+8*catchWeight;
+  j('RLowerArm').r[0]=-30-9*guard;
+  j('Sword').r[0]=8+18*guard;
+  j('Sword').r[1]=-18+20*guard;
+  j('LUpperArm').r[0]=28-17*guard;
+  j('ScarfTail').r[0]=-30*carry;
+  viewer._fk(0);
+  // Solve the knee from a fixed sole target; do not move the hip socket.
+  const plus=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]);
+  const mul=(a,k)=>a.map(v=>v*k), length=a=>Math.hypot(...a), unit=a=>mul(a,1/(length(a)||1));
+  const dot=(a,b)=>a.reduce((k,v,i)=>k+v*b[i],0);
+  const W=viewer.W,I=viewer.jidx,yaw=path.yaw*Math.PI/180,si=Math.sin(yaw),co=Math.cos(yaw);
+  const a=.23,b=Math.hypot(.17,.08),forward=[si,0,co],rest=unit([0,-.17,.08]);
+  for(const [side,x,z,landing] of [['L',-.53,.29,.078],['R',.53,-.01,.22]]){
+   const u=clamp01(dt/landing), airborne=(side==='L'?.17:.21)*(1-smooth(u));
+   const origin=vfxPoint(W[I[side+'UpperLeg']],0,0,0);
+   const request=[path.x+co*x+si*(z-.13),castFloor+.195+airborne,path.z-si*x+co*(z-.13)];
+   const d=sub(request,origin),l=Math.min(a+b-.001,Math.max(.05,length(d))),axis=unit(d);
+   const end=plus(origin,mul(axis,l)),along=(a*a-b*b+l*l)/(2*l);
+   const knee=plus(plus(origin,mul(axis,along)),mul(unit(sub(forward,mul(axis,dot(axis,forward)))),Math.sqrt(Math.max(0,a*a-along*along))));
+   W[I[side+'UpperLeg']]=mvTRS(origin,mvSwing([0,-1,0],unit(sub(knee,origin))));
+   W[I[side+'LowerLeg']]=mvTRS(knee,mvSwing(rest,unit(sub(end,knee))));
+   W[I[side+'Foot']]=mvTRS(end,mvQeuler(0,path.yaw,0));
+  }
+  armorPose();
+ };
+ window.koloLandingQA={sole,stop:()=>star===1?1.58:2.53};
 })();

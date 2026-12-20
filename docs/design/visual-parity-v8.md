@@ -20,7 +20,7 @@ Legend: W = priority weak effect reported by owner or source-level weakness; R =
 | ramrider · Цап і баран | R | R | P | R stack/armor | D | Stack feedback at rider, armor fracture at victim |
 | sirko · Сірко | W | W | P | R guard/heal | D | Hammer weight, recipient shield, green heal |
 | ivasyk · Івасик-Телесик | R | R | L | R water | D | Water source, distance bonus only under confirmed condition |
-| kolobok · Колобок | W | W | L | R rolling | D | Pangolier-style three rapier thrusts, dynamic roll, bounce |
+| kolobok · Колобок | W | W | L | R rolling | D | Three rapier motions, enamel rolling shield, planted recovery, localized contact sparks |
 | duckhealer · Кривенька качечка | R | R | L | R regen | D | Green recipient-only regeneration; distinguish transformation |
 | masha · Маша | R | R V5 | P/L | R poison | D | Poison bubbles on target, no ground markers; innate mana separate |
 | hedgehog · Їжачок-хитрячок | W | W | P | R quill stacks | D | Readable paw motion, physical spikes and reactive back wave |
@@ -67,7 +67,7 @@ V8.1 code: `37d02710e7ecb502054a57b5028373620dade128`. Second pass [49107002777]
 | ramrider | Good weapon contact; Q still has native overlapping ground curves | Remove remaining technical-looking geometry in native pass |
 | sirko | Strong hammer arc, recipient protection visible | Check guard scenario and ward overdraw |
 | ivasyk | Clear water release; relatively small basic projectile | More readable projectile flight |
-| kolobok | Clearly visible new rapier trail and less obstructed model | Q still too thin in sampled mobile frame; rolling silhouette/energy |
+| kolobok | Contact-only brass sparks and short flour dust; no trails | Timing/range unchanged across 60 paired cases; hardware FPS not measured |
 | duckhealer | Model visible again; green heal targets | Some ring-like native accents remain; check actual regen |
 | masha | Green poison visible and ground marker removal improved | Verify every poison tick/expiry and no residual old rings |
 | hedgehog | Q quills visible; paw attack still comparatively subdued | Stronger motion arc and actual passive auto-Q |
