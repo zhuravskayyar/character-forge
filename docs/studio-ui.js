@@ -1076,6 +1076,8 @@ function tick(dt,t){
 }
 // V4: these commands never enter the studio's box-particle pool.
 let wolfFX=[],nativeFX=null,overlayFX=null;
+const frogWarmScenes=new WeakMap();
+window.forgeFrogWarmState=()=>nativeFX?.scene?frogWarmScenes.get(nativeFX.scene)||null:null;
 const clampAlpha=a=>clamp(a,0,1);
 function cmd(o){if(o.a>.002&&wolfFX.length<1500)wolfFX.push(o);}
 function ribbon(pts,w,col,a=.8){if(pts.length>1&&w>.001)cmd({kind:'ribbon',pts,w,col,a:clampAlpha(a)});}
@@ -1104,9 +1106,11 @@ function nativeDraw(T,scene,camera,renderer,commands=wolfFX,active=id===H){
  if(overlayFX)overlayFX.style.display='none';
  if(!active||!viewer){if(nativeFX)for(let b of nativeFX.batches)b.mesh.visible=false;return;}
  try{
-  if(!nativeFX||nativeFX.scene!==scene){
+  const compactFrog=id==='frog'&&!!window.frogAstralQA?.puck?.enabled();
+  if(!nativeFX||nativeFX.scene!==scene||nativeFX.compact!==compactFrog){
    if(nativeFX)for(let b of nativeFX.batches){nativeFX.scene.remove(b.mesh);b.geometry.dispose();b.material.dispose();}
-   const capacity=72000,batches=[false,true].map(smoke=>{
+   if(compactFrog)frogWarmScenes.delete(scene);
+   const capacity=compactFrog?12288:72000,batches=[false,true].map(smoke=>{
     const positions=new Float32Array(capacity*3),colors=new Float32Array(capacity*4),geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));geometry.setAttribute('fxColor',new T.BufferAttribute(colors,4).setUsage(T.DynamicDrawUsage));
     geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(capacity*2),2).setUsage(T.DynamicDrawUsage));
@@ -1362,8 +1366,12 @@ void main(){
  gl_FragColor=vec4(colour,clamp(alpha,0.,1.));
 }`});
     const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=smoke?8:9;scene.add(mesh);return {smoke,positions,colors,geometry,material,mesh,n:0,capacity};
-   });nativeFX={scene,batches};
+   });nativeFX={scene,batches,compact:compactFrog};
   }
+  let frogWarm=compactFrog?frogWarmScenes.get(scene):null;
+  if(!frogWarm&&compactFrog){frogWarm={draws:0,ink:false,orb:false};frogWarmScenes.set(scene,frogWarm);}
+  const warmInk=!!frogWarm&&clip==='idle'&&!frogWarm.ink&&commands.length===0;
+  if(warmInk)frogWarm.ink=true;
   camera.updateMatrixWorld?.(true);const view=[camera.position.x,camera.position.y,camera.position.z],cam=camera.matrixWorld.elements,cr=[cam[0],cam[1],cam[2]],cu=[cam[4],cam[5],cam[6]],cache=new Map();
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],rgb=col=>{if(!cache.has(col))cache.set(col,mvHex(col));return cache.get(col);};
   for(let b of nativeFX.batches){b.n=0;b.style=0;b.material.uniforms.fxTime.value=Number.isFinite(clock)?clock:0;}
@@ -1424,6 +1432,7 @@ void main(){
   for(let o of commands){let b=nativeFX.batches[o.smoke?1:0];b.style=o.artStyle??(o.signature?30+o.signature:o.parityV8??window.forgeTargetV5?.style(id,clip,o)??o.shaderV4??shaderStyle(id,rgb(o.col),!!o.smoke));if(o.kind==='ribbon')strip(b,o);else if(o.kind==='glow')disk(b,o);else if(o.kind==='ring')ring(b,o);else if(o.kind==='ground')ground(b,o);}
   let n=0,calls=0;
   for(let b of nativeFX.batches){
+   if(warmInk&&!b.n){b.geometry.setDrawRange(0,3);b.mesh.visible=true;continue;}
    b.geometry.setDrawRange(0,b.n);b.mesh.visible=b.n>0;
    if(!b.n)continue;
    for(const a of Object.values(b.geometry.attributes)){
@@ -1702,7 +1711,7 @@ function composeSmooth(physicalScene){
  const base=isWolf?wolfFX:joined;
  const source=id==='magpie'&&prevNative?.sample?prevNative.sample(clock):base;
  const detail=window.forgeVfxV2?.sample(source);
- const primary=(id==='sivka'&&clip!=='death'||id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip))?[]:window.forgeRosterRework?.base(id,clip,base)??base;
+ const primary=(id==='sivka'&&clip!=='death'||id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)||id==='frog'&&window.frogAstralQA?.puck?.enabled()&&['attack','cast'].includes(clip))?[]:window.forgeRosterRework?.base(id,clip,base)??base;
  commonFX=detail?.length?primary.concat(detail):primary;
  window.forgeSmoothFXAudit={hero:id,source:all.length,physical:solid.length,commands:commonFX.length,boxEffects:0,kindCounts:commonFX.reduce((o,p)=>(o[p.kind]=(o[p.kind]||0)+1,o),{})};
  return solid;
@@ -3973,10 +3982,11 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   const small=!!mobile?.matches,budget=small?26:48,paint=profiles.get(id);
   commands=[];
   audit={hero:id,clip,star,small,budget,count:0,rejected:0,dropped:0};
-  if(!paint||!viewer||(!['attack','cast','hit'].includes(clip)&&!(id==='snigur'&&clip==='passive')&&!(id==='ivasyk'&&isolatedProfiles.has(id)&&['idle','walk','jump'].includes(clip))&&!(id==='kotsky'&&star===3&&isolatedProfiles.has(id)&&['idle','walk'].includes(clip))))return commands;
+  const frogPhase=id==='frog'&&window.frogAstralQA?.puck?.shift().active;
+  if(!paint||!viewer||(!frogPhase&&!['attack','cast','hit'].includes(clip)&&!(id==='snigur'&&clip==='passive')&&!(id==='ivasyk'&&isolatedProfiles.has(id)&&['idle','walk','jump'].includes(clip))&&!(id==='kotsky'&&star===3&&isolatedProfiles.has(id)&&['idle','walk'].includes(clip))))return commands;
   const t=clock,duration=clipDuration();
-  if(!(t>0&&t<duration))return commands;
-  const gain=Math.min(forgeEase(t/.045),forgeEase((duration-t)/.10));
+  if(!frogPhase&&!(t>0&&t<duration))return commands;
+  const gain=frogPhase?1:Math.min(forgeEase(t/.045),forgeEase((duration-t)/.10));
   function push(o){
    if(!Number.isFinite(o.a)||!/^#[\da-f]{6}$/i.test(o.col)){audit.rejected++;return;}
    o.a=Math.min(1,o.a*gain);
@@ -4166,6 +4176,9 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    commands=art.rework(context,commands,budget,anchor)??commands;
    audit.count=commands.length;
    return true;
+  }
+  if(id==='frog'&&window.frogAstralQA?.puck?.enabled()&&(clip==='cast'||clip==='attack'||frogPhase)){
+   window.frogAstralPaint?.(context);audit.count=commands.length;return commands;
   }
   if(paintRework())return commands;
   function finish(){
@@ -8948,7 +8961,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 /* FROG_ASTRAL_R3 — planted hind feet, anatomically constrained forelimbs, fixed release sockets. */
-(function installFrogAstral(){
+;(function installFrogAstral(){
 'use strict';
 const H='frog', M=MODELS[H];if(!M||M.meta?.frogAstral)return;
 const C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*(3-2*x)},PI=Math.PI,TAU=PI*2;
@@ -9026,7 +9039,70 @@ M.meta={...(M.meta||{}),frogAstral:'R3'};
 const oldPose=frogPose,baseDuration=frogDuration;
 let phaseMode='proc';
 const phaseTimes={start:.37,hidden:.55,return:1.04,end:1.25};
-function phaseAmount(t){if(clip!=='hit'||phaseMode!=='proc')return 0;const a=phaseTimes;return S((t-a.start)/(a.hidden-a.start))*S((a.end-t)/(a.end-a.return));}
+const puckEnabled=()=>id===H&&M.meta?.frogSculpt==='S2';
+const SHIFT_IN=116,SHIFT_OUT=760,SHIFT_END=908;
+let puckOffset=[0,0],puckFlight=null,shifted=null;
+function newPuckFlight(){return {home:puckOffset.slice(),track:null,jaunt:null};}
+function puckHome(t){
+ if(clip==='cast'&&puckFlight?.jaunt&&t<puckFlight.jaunt.time)return puckFlight.home;
+ return puckOffset;
+}
+function shiftAt(now=performance.now()){
+ if(!puckEnabled()||!shifted||now<shifted.start)return {alpha:0,active:false,protected:false};
+ const age=now-shifted.start,alpha=S(age/SHIFT_IN)*S((SHIFT_END-age)/(SHIFT_END-SHIFT_OUT));
+ return {age,alpha,active:age<SHIFT_END,protected:age>=SHIFT_IN&&age<SHIFT_OUT,at:shifted.at.slice()};
+}
+function phaseAmount(t){
+ const manual=shiftAt();if(manual.active)return manual.alpha;
+ if(clip!=='hit'||phaseMode!=='proc')return 0;const a=phaseTimes;
+ return S((t-a.start)/(a.hidden-a.start))*S((a.end-t)/(a.end-a.return));
+}
+function startShift(now=performance.now()){
+ if(!puckEnabled()||clip==='death'||shiftAt(now).active||!viewer?.W?.length)return false;
+ const mat=viewer.W[viewer.jidx.Root],at=[mat[12],.06,mat[14]];
+ shifted={start:now,at,pose:viewer.W.map(m=>m.slice())};
+ if(paused){paused=false;document.getElementById('pause').textContent='Пауза';}
+ syncTimeline();return true;
+}
+function freezeFrogDuringShift(){
+ if(shiftAt().active&&shifted.pose.length===viewer.W.length)viewer.W=shifted.pose.map(m=>m.slice());
+}
+function movePuckPose(t){
+ if(!puckEnabled())return;
+ const [x,z]=puckHome(t);
+ if(x||z)for(const m of viewer.W){m[12]+=x;m[14]+=z;}
+}
+function orbTrack(t=clock){
+ const cast=puckFlight??(puckFlight=newPuckFlight()),R=frogTiming();
+ if(!cast.track){
+  const muzzle=frogSocket(R.release),range=R.range;
+  const dir=[0,0,1],from=[muzzle[0],muzzle[1],muzzle[2]];
+  const goal=[from[0],1.10,cast.home[1]+range];
+  const at=u=>mix(from,goal,C(u));
+  cast.track={from,goal,at,release:R.release,finish:R.finish,range};
+ }
+ const tr=cast.track;
+ return {...tr,u:(t-tr.release)/(tr.finish-tr.release),cast:true,jaunt:cast.jaunt};
+}
+function orbCanJaunt(t=clock){
+ if(!puckEnabled()||clip!=='cast'||puckFlight?.jaunt)return false;
+ const R=frogTiming();
+ return t>=R.release&&t<R.finish;
+}
+function jaunt(t=clock){
+ if(!orbCanJaunt(t))return null;
+ const track=orbTrack(t),to=track.at(track.u),from=puckFlight.home.slice();
+ const event={type:'ethereal_jaunt',time:t,from:[from[0],0,from[1]],to:to.slice(),preview:true};
+ puckFlight.jaunt=event;puckOffset=[to[0],to[2]];shifted=null;
+ if(paused)seekTo(t);
+ syncTimeline();return event;
+}
+function puppetQ(t=clock){
+ if(!puckEnabled()||clip==='death')return false;
+ if(orbCanJaunt(t))return !!jaunt(t);
+ if(clip==='cast'&&t<frogTiming().finish)return false;
+ shifted=null;setClip('cast');return true;
+}
 frogDuration=function(){return clip==='cast'?2.90:clip==='attack'?1.32:clip==='hit'?1.95:baseDuration();};
 frogTiming=function(){
  const cast=clip==='cast',z=training.enabled?trainingDistance():cast?5.4:3.4,range=cast?8:6;
@@ -9068,9 +9144,12 @@ function solveChain(upper,lower,tip,target,pole,levelTip){
   if(tip==='RHand'&&viewer.jidx.Staff!==undefined){const j=viewer.J[viewer.jidx.Staff];setWorld('Staff',mvMul(world(tip),mvTRS(j.t,[0,0,0,1])));}
  }
 }
+const plantedFeet=new WeakMap();
 function footBottom(h){
- let lo=Infinity;const m=world(h+'Foot');
- for(const p of viewer.model.parts){if(p.j!==h+'Foot'||p.st&&(star<p.st[0]||star>p.st[1]))continue;
+ let lo=Infinity;const m=world(h+'Foot'),model=viewer.model;
+ let picks=plantedFeet.get(model);
+ if(!picks){picks={L:model.parts.filter(p=>p.j==='LFoot'),R:model.parts.filter(p=>p.j==='RFoot')};plantedFeet.set(model,picks);}
+ for(const p of picks[h]){if(p.st&&(star<p.st[0]||star>p.st[1]))continue;
   const y=vfxPoint(m,...p.c)[1],ext=(Math.abs(m[1])*p.s[0]+Math.abs(m[5])*p.s[1]+Math.abs(m[9])*p.s[2])*.5;
   lo=Math.min(lo,y-ext);
  }return lo;
@@ -9109,10 +9188,87 @@ function constrainLimbs(t){
  }
 }
 
+function bloomMotion(t){
+ const {release,finish}=frogTiming(),cast=clip==='cast',v=variant(),side=cast||v===2?0:v===0?1:-1;
+ const P=viewer.pose;for(const p of P){p.r=[0,0,0];p.t=[0,0,0];p.w=0;}
+ const j=n=>P[viewer.jidx[n]],R=(n,i,x)=>j(n).r[i]+=x,T=(n,i,x)=>j(n).t[i]+=x;
+ const rise=(a,b)=>S((t-a)/(b-a)),pulse=(a,b,c)=>rise(a,b)*(1-rise(b,c));
+ // The orb still releases on the native beat. Shape the wind-up and recovery around that exact key.
+ const gather=cast ? rise(.06,release-.17)*(1-rise(release-.16,release+.07)) :
+  pulse(release-[.224,.242,.261][v],release-.102,release+.024);
+ const swell=cast ? rise(release-.22,release-.037)*(1-rise(release+.08,release+.35)) : 0;
+ const spring=pulse(release-(cast?.091:.056),release+.018,release+(cast?.31:.198));
+ const open=cast?pulse(release-.045,release+.092,finish-.13):0;
+ const recoil=pulse(release+.045,release+(cast?.19:.115),release+(cast?.51:.33));
+ const intent=cast?pulse(release+.32,finish-.14,finish+.31):0;
+ const press=cast?Math.min(.92,gather*.64):gather;
+ T('Root',1,-.185-.090*press+.076*spring+.055*swell);
+ T('Root',2,-.067*gather+.121*spring+.028*intent);
+ T('Root',0,-side*.065*gather+side*.036*spring);
+ T('Body',1,-.178-.035*gather+.138*swell+(cast?.113:.047)*spring+.055*intent);
+ R('Body',0,15+16*gather-(cast?38:22)*spring-21*swell+9*recoil);
+ R('Body',2,side*(-11*gather+8*spring-3*recoil));
+ R('Head',0,-13-7*gather+(cast?16:9)*spring+8*swell-7*recoil);
+ R('Head',1,side*(15*gather-8*spring));R('Head',2,side*(7*gather-10*spring));
+ const gape=cast?0:rise(release-.210,release-.072)*(1-rise(release+.076,release+.266));
+ const cup=cast?0:rise(release-.252,release-.094)*(1-rise(release+.127,release+.381));
+ const push=cast?0:pulse(release-.026,release+.107,release+.310);
+ const offer=cast?0:rise(release-.122,release-.058)*(1-rise(release-.015,release+.091));
+ R('Jaw',0,cast?5*gather+27*spring+9*open:2*gather+53*gape);
+ if(!cast){
+  // Stamp with the far palm. The near paddle cups below the muzzle, then
+  // extends after the sphere has already left the jaws.
+  R('Head',0,-8*gape+3*push);
+  R('Head',1,(3-side*(15*gather-8*spring))*gape);
+  T('LArm',2,.065*cup+.060*offer+.057*push);T('LArm',1,.036*cup+.062*push);
+ }
+ T('Throat',2,(cast?.115:.078)*gather+.055*swell);T('Throat',1,.065*swell-.034*recoil);
+ R('Cloak',0,8*gather-12*spring);
+ for(const [h,sgn] of [['L',1],['R',-1]]){
+  const front=cast||!side||sgn===side;
+  T(h+'Arm',1,-.065);
+  R('Leaf'+h,0,16*gather-20*swell-23*spring+8*recoil);
+  R('Leaf'+h,1,sgn*(5*gather-15*open));
+  R('Leaf'+h,2,sgn*(-8*gather+21*swell+9*open+6*recoil)+(front?0:8*side*gather));
+ }
+ viewer.amb=t;viewer._fk(0);constrainLimbs(t);
+ const rot=mvQaxis([0,1,0],viewer.face||0),base=viewer.pos||[0,0];
+ const local=(x,y,z)=>sum([base[0],0,base[1]],mvQrotV(rot,[x,y,z]));
+ for(const [h,sgn] of [['L',1],['R',-1]]){
+  const lead=cast||side===0||sgn===side;
+  const lift=cast?.28*gather+.40*swell+.46*spring+.19*intent:(lead?.105*gather+.117*spring:0);
+  const x=sgn*(.59+(cast?-.085*gather+.37*open+.17*spring:lead?-.08*gather+.05*spring:0));
+  const y=.116+lift,z=.55+(cast?.18*gather+.25*swell-.08*open:lead?-.10*gather+.21*spring:-.032*gather);
+  const pole=mvQrotV(rot,[sgn*.74,(cast?.09:.015),-.75]);
+  if(!cast&&h==='L'){
+   const near=local(.59+.145*cup-.35*offer-.29*push,.116+.425*cup+.092*offer+.192*push,.55-.155*cup+.189*offer+.446*push);
+   solveChain(h+'Arm',h+'Fore',h+'Hand',near,pole,cup<.055&&push<.04);
+   const roll=viewer.face||0,flourish=Math.max(offer,push);
+   // Present the broad webbed palm along the push, not edge-on to the camera.
+   if(flourish>.015)setWorld(h+'Hand',mvTRS(pos(h+'Hand'),mvQeuler(-27*offer-12*push,roll-12*offer+5*push,21*offer+12*push)));
+
+  }else if(!cast){
+   solveChain(h+'Arm',h+'Fore',h+'Hand',local(-.59,.116,.55),pole,true);
+  }else solveChain(h+'Arm',h+'Fore',h+'Hand',local(x,y,z),pole,lift<.045);
+ }
+}
 frogPose=function(t){
  const combat=clip==='attack'||clip==='cast';
+ if(combat&&M.meta?.frogSculpt==='S2'){bloomMotion(t);movePuckPose(t);return;}
  if(!combat){
   oldPose(t);
+  if(M.meta?.frogSculpt){
+   const blink=Math.max(0,1-Math.abs((t%3.1)-1.4)/.085);
+   const pose=(n)=>viewer.pose[viewer.jidx[n]];
+   for(const h of ['L','R'])pose('Lid'+h).t[1]=-.235*blink;
+   if(clip==='idle'){
+    pose('Root').t[1]-=.185;
+    pose('Body').t[1]-=.178;
+    pose('Body').r[0]+=15;
+    pose('Head').r[0]-=13;
+    for(const h of ['L','R'])pose(h+'Arm').t[1]-=.065;
+   }
+  }
   if(clip==='hit'&&phaseMode==='proc'){
    const P=viewer.pose,j=n=>P[viewer.jidx[n]],a=phaseAmount(t),rise=S((t-.18)/.19)*S((1.43-t)/.18);
    j('Root').t[2]=0;j('Root').t[1]=.20*rise+.25*a;
@@ -9160,14 +9316,47 @@ frogPose=function(t){
  }
  // Final world-space IK; do not run FK again after these corrections.
  if(clip==='death'){if(!combat)oldPose(t);}else constrainLimbs(t);
+ if(M.meta?.frogSculpt&&clip==='idle'){
+  const rot=mvQaxis([0,1,0],viewer.face||0),base=viewer.pos||[0,0];
+  const local=(x,y,z)=>sum([base[0],0,base[1]],mvQrotV(rot,[x,y,z]));
+  for(const [h,sgn] of [['L',1],['R',-1]]){
+   const palm=local(sgn*.59,.116,.55),pole=mvQrotV(rot,[sgn*.68,.03,-.74]);
+   solveChain(h+'Arm',h+'Fore',h+'Hand',palm,pole,true);
+  }
+ }
+ movePuckPose(t);
 };
 frogSocket=function(t){
  const P=viewer.pose,W=viewer.W,A=viewer.amb;
  try{viewer.pose=viewer._emptyPose();viewer.W=[];frogPose(t);return mouth();}
  finally{viewer.pose=P;viewer.W=W;viewer.amb=A;}
 };
+const originalFrogContact=frogContact;
+let mouthContactCache=null;
+frogContact=function(){
+ if(!puckEnabled())return originalFrogContact();
+ if(!training.enabled)return null;
+ if(clip==='attack'){
+  const pos=viewer.pos||[0,0],key=[star,variant(),trainingDistance(),viewer.face||0,...pos,...puckOffset].join('/');
+  if(mouthContactCache?.viewer===viewer&&mouthContactCache.key===key)return mouthContactCache.value;
+  const value=originalFrogContact();mouthContactCache={viewer,key,value};return value;
+ }
+ if(clip!=='cast')return originalFrogContact();
+ const F=orbTrack(),z=trainingDistance();
+ if(z<F.from[2]||z>F.goal[2]||Math.abs(F.from[0])>.47)return null;
+ const u=C((z-F.from[2])/(F.goal[2]-F.from[2]));
+ return {type:'hit',time:F.release+(F.finish-F.release)*u,point:F.at(u)};
+};
 frogEvents=function(t){
  const e=[];
+ if(puckEnabled()&&clip==='cast'){
+  const F=orbTrack(t),h=frogContact();
+  if(t>=F.release)e.push({type:'projectile_release',time:F.release,source:'mouth',from:F.from,to:F.goal,flightTime:F.finish-F.release,piercing:true,range:F.range});
+  if(h&&t>=h.time)e.push(h);
+  if(F.jaunt&&t>=F.jaunt.time)e.push(F.jaunt);
+  if(t>=F.finish)e.push({type:'orb_expire',time:F.finish,point:F.goal});
+  return e.sort((a,b)=>a.time-b.time);
+ }
  if(clip==='hit'&&phaseMode==='proc'){
   const a=phaseTimes;
   if(t>=a.start)e.push({type:'phase_enter',time:a.start,preview:true});
@@ -9177,7 +9366,7 @@ frogEvents=function(t){
   return e;
  }
  if(!['attack','cast'].includes(clip))return e;
- const {z,release,finish,end,range}=frogTiming(),cast=clip==='cast',from=frogSocket(release),goal=frogV2Goal(from,z,end,cast),h=frogContact();
+ const {z,release,finish,end,range}=frogTiming(),cast=clip==='cast',from=(!cast&&window.frogMouthAuto())?frogAutoFlight(release).from:frogSocket(release),goal=frogV2Goal(from,z,end,cast),h=frogContact();
  if(t>=release)e.push({type:'projectile_release',time:release,source:'mouth',from,to:goal,flightTime:finish-release,piercing:cast,range});
  if(h&&t>=h.time)e.push(h);
  if(cast&&t>=finish)e.push({type:'aoe',time:finish,point:goal,radius:1.65,preview:true});
@@ -9186,7 +9375,7 @@ frogEvents=function(t){
 const previousVisibility=forgePiePartVisible;
 forgePiePartVisible=function(v,p){
  if(!previousVisibility(v,p))return false;
- if(id!==H||clip!=='hit')return true;
+ if(id!==H||clip!=='hit'&&!shiftAt().active)return true;
  const a=phaseAmount(clock);
  if(a<=.001)return true;if(a>=.999)return false;
  const m=v.W[p.ji],y=m?m[13]+(p.mat?.[13]||0):0;
@@ -9196,27 +9385,84 @@ forgePiePartVisible=function(v,p){
 const prevP=forgeRawPose;forgeRawPose=function(t){if(id===H)frogPose(t);else prevP(t);};
 const prevE=effects;effects=function(dt){if(id===H&&clip!=='death'){particles=[];flash=0;}else prevE(dt);};
 const oldSetClip=setClip;setClip=function(c){
+ if(puckEnabled()){
+  if(c==='cast')puckFlight=newPuckFlight();
+  if(c==='death')shifted=null;
+ }
  if(id===H&&['attack','cast','hit'].includes(c)){
   if(c!=='hit'){training.enabled=true;if(training.preset==='auto')training.cache='';}
-  state.yaw=77;state.pitch=13;state.zoom=1;auto=false;viewer._forgeCamera=null;
+  state.yaw=c==='attack'&&puckEnabled()?46:77;state.pitch=c==='attack'&&puckEnabled()?9:13;state.zoom=1;auto=false;viewer._forgeCamera=null;
   document.getElementById('auto')?.classList.remove('active');
  }
  return oldSetClip(c);
 };
 const oldCamera=forgeCamera;
 forgeCamera=function(dt){
+ if(puckEnabled()&&(puckOffset[0]||puckOffset[1])){
+  const combat=['attack','cast','hit'].includes(clip);
+  const ahead=clip==='cast'&&puckFlight&&!puckFlight.jaunt?2.45:0;
+  viewer.target=[puckOffset[0],1.10,puckOffset[1]+ahead];
+  viewer.dist=clip==='cast'?8.1:combat?7.20:5.7;
+  return oldCamera(dt);
+ }
  if(id===H&&['attack','cast','hit'].includes(clip)){
-  const z=clip==='hit'?Math.min(4,training.enabled?trainingDistance():3.4):frogTiming().end;
+  const z=clip==='hit'?Math.min(4,training.enabled?trainingDistance():3.4):clip==='cast'&&puckEnabled()?6.2:frogTiming().end;
   const rect=document.getElementById('viewport').getBoundingClientRect();
   const aspect=rect.width/Math.max(1,rect.height);
-  viewer.target=[0,1.10,z*.49];viewer.dist=(5.4+z*.65)*Math.max(1,1.12/aspect);
+  const mouthView=clip==='attack'&&puckEnabled();
+  viewer.target=mouthView?[0,.92,z*.40]:[0,1.10,z*.49];
+  viewer.dist=(mouthView?4.8+z*.56:5.4+z*.65)*Math.max(1,1.12/aspect);
  }
  return oldCamera(dt);
 };
 Object.assign(info[H],{q:'Астральна сфера',qt:'Магічна сфера летить крізь ворогів і вибухає наприкінці польоту.',p:'Фазовий зсув',pt:'При спрацюванні жабка тимчасово виходить в астрал і стає невразливою. У кузні обирай сценарій пасивки нижче.',e2:'Передбачено скорочення перезарядки фази; числове значення не затверджено.',e3:'Після матеріалізації випускає додаткову малу сферу.',colors:[deep,jade,mint,cream,violet,pink,white],notes:'Astral R3: анімація фазового зсуву та снарядів; пасивка демонстраційна, реальний тригер і cooldown визначає бойовий рушій.'});
+function puckControls(){
+ const trainingBar=document.querySelector('.training');if(!trainingBar)return;
+ let bar=document.getElementById('frogPuckControls');
+ if(!bar){
+  bar=document.createElement('div');bar.id='frogPuckControls';
+  bar.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0';
+  const qb=document.createElement('button');qb.type='button';qb.id='frogJaunt';qb.textContent='Q ще раз · До орби';
+  qb.onclick=()=>puppetQ();
+  const shift=document.createElement('button');shift.type='button';shift.id='frogShift';shift.textContent='Shift · Фазовий зсув';
+  shift.onclick=()=>startShift();
+  const reset=document.createElement('button');reset.type='button';reset.textContent='На початок';
+  reset.onclick=()=>{puckOffset=[0,0];puckFlight=null;shifted=null;setClip('idle');};
+  const hint=document.createElement('span');hint.id='frogPuckHint';hint.className='hint';
+  bar.append(qb,shift,reset,hint);trainingBar.insertAdjacentElement('afterend',bar);
+ }
+ bar.style.display=puckEnabled()?'flex':'none';
+ const q=document.getElementById('frogJaunt'),sh=document.getElementById('frogShift'),hint=document.getElementById('frogPuckHint'),p=shiftAt();
+ q.disabled=!orbCanJaunt();
+ sh.disabled=p.active;
+ const line=p.protected?'Жабка в астралі · невразлива':p.active?'Фазовий зсув':orbCanJaunt()?'Орба летить · можна переміститися':puckFlight?.jaunt&&clip==='cast'?'Жабка перемістилася до орби':'Q запускає орбу · Shift ховає Жабку';
+ if(hint.textContent!==line)hint.textContent=line;
+}
+document.querySelector('#states')?.addEventListener('click',event=>{
+ if(puckEnabled()&&event.target.closest('button[data-clip="cast"]')){
+  event.stopImmediatePropagation();puppetQ();
+ }
+},true);
+document.addEventListener('keydown',event=>{
+ if(!puckEnabled()||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+ if(event.code==='KeyQ'||event.key==='Shift'){
+  event.preventDefault();
+  if(event.code==='KeyQ')puppetQ();else startShift();
+ }
+});
+const previousFrogLoad=load;
+load=function(n){
+ if(n!==H||id!==H){puckOffset=[0,0];puckFlight=null;shifted=null;}
+ const r=previousFrogLoad(n);puckControls();return r;
+};
 const oldInfo=renderInfo;
 renderInfo=function(){
+ if(puckEnabled()){
+  info[H].qt='Q випускає орбу крізь цілі. Повторне Q під час польоту переносить Жабку в поточну точку орби.';
+  info[H].pt='Shift на короткий час ховає Жабку в астрал на місці. Рух орби не переривається.';
+ }
  const result=oldInfo.apply(this,arguments);if(id!==H)return result;
+ if(puckEnabled()){puckControls();return result;}
  const panel=document.getElementById('abilities');if(!panel)return result;
  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
  const select=document.createElement('select');
@@ -9228,16 +9474,120 @@ renderInfo=function(){
 const oldTimeline=syncTimeline;syncTimeline=function(){
  oldTimeline();if(id!==H)return;
  const t=clock,T=frogTiming(),a=phaseTimes;
+ if(puckEnabled()){
+  puckControls();
+  const p=shiftAt(),node=document.getElementById('phase');
+  if(node&&p.active){node.textContent=p.protected?'SHIFT · АСТРАЛ':'SHIFT · ЗСУВ';return;}
+  if(node&&clip==='cast'){node.textContent=t<T.release?'Q · ЗАРЯД':puckFlight?.jaunt?'Q · АСТРАЛЬНИЙ ПЕРЕХІД':t<T.finish?'Q · ПОЛІТ ОРБИ':'Q · ОРБА ЗГАСЛА';return;}
+ }
  let label=clip==='hit'?(phaseMode==='proc'?(t<a.start?'ВХІДНИЙ УДАР':t<a.hidden?'РОЗЧИНЕННЯ':t<a.return?'АСТРАЛ · НЕВРАЗЛИВІСТЬ':t<a.end?'МАТЕРІАЛІЗАЦІЯ':star===3&&t<a.end+.45?'КОНТР-СФЕРА':'ВІДНОВЛЕННЯ'):phaseMode==='break'?'BREAK · ФАЗА ВИМКНЕНА':'УДАР · БЕЗ ПРОКУ'):['attack','cast'].includes(clip)?(t<T.release?'НАКОПИЧЕННЯ':t<T.finish?'ПОЛІТ СФЕРИ':clip==='cast'&&t<T.finish+.48?'ВИБУХ':'ВІДНОВЛЕННЯ'):'';
  if(label){const el=document.getElementById('phase');if(el)el.textContent='КАДР '+Math.round(t*60)+' / '+Math.round(clipDuration()*60)+' · '+label;}
 };
 const path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 function flight(t){
+ if(puckEnabled()&&clip==='cast')return orbTrack(t);
  const {z,release,finish,end}=frogTiming(),cast=clip==='cast',from=frogSocket(release),goal=frogV2Goal(from,z,end,cast);
  const at=u=>{u=C(u);const p=frogV2Path(from,goal,u,cast?0:[.18,.32,.48][variant()]);if(!cast)p[0]+=[.16,-.16,0][variant()]*Math.sin(PI*u);return p;};
  return {from,goal,at,u:(t-release)/(finish-release),release,finish,cast};
 }
+// The aim point is centered between the sculpt's upper lip and the moving jaw.
+// Start a small radius in front of the mouth: the pellet must never cover the eyes.
+window.frogMouthAuto=()=>M.meta?.frogSculpt==='S2';
+function frogAutoMuzzleAt(t){
+ const P=viewer.pose,W=viewer.W,A=viewer.amb;
+ try{
+  viewer.pose=viewer._emptyPose();viewer.W=[];frogPose(t);
+  const lip=joint('Head',0,-.214,.619),lower=joint('Jaw',0,.012,.326);
+  const forward=norm(sub(joint('Head',0,-.214,.80),lip));
+  return sum(mix(lip,lower,.49),mul(forward,.087));
+ }finally{viewer.pose=P;viewer.W=W;viewer.amb=A;}
+}
+let frogAutoTrajectory=null;
+function frogAutoFlight(t){
+ const {z,release,finish,end}=frogTiming(),v=variant(),[x,y]=viewer.pos||[0,0];
+ const key=[z,release,finish,end,viewer.face||0,x,y,...puckOffset].join('/');
+ let info=frogAutoTrajectory;
+ if(!info||info.viewer!==viewer||info.key!==key){
+  const from=frogAutoMuzzleAt(release),goal=frogV2Goal(from,z,end,false);
+  const at=u=>{u=C(u);const p=frogV2Path(from,goal,u,[.18,.32,.48][v]);p[0]+=[.16,-.16,0][v]*Math.sin(PI*u);return p;};
+  frogAutoTrajectory=info={viewer,key,from,goal,at,release,finish,cast:false};
+ }
+ return {from:info.from,goal:info.goal,at:info.at,release,finish,cast:false,u:(t-release)/(finish-release)};
+}
+function frogAutoOrb(t){
+ const f=frogAutoFlight(t);
+ if(f.u<0||f.u>=1)return null;
+ return {p:f.at(f.u),r:(.116+.009*(star-1))*(.79+.21*S(f.u/.12)),a:1,kind:'auto-water'};
+}
+function frogAutoPaint(f){
+ const t=f.t,F=frogAutoFlight(t),h=frogContact();
+ if(backend==='three'&&kit?.water){paintFrogWaterV12(f,F,h,t);return;}
+ const age=t-F.release,o=frogAutoOrb(t);
+ const water=['#24cca9','#40ddbc','#5df4ce'][star-1],edge='#14635c',white='#eaffea';
+ if(o){
+  const axis=norm(sub(F.at(Math.min(1,F.u+.025)),F.at(Math.max(0,F.u-.025))));
+  const right=norm([axis[2],0,-axis[0]]);
+  const at=(z,y,x=0)=>sum(sum(add(o.p,0,y,0),mul(axis,z)),mul(right,x));
+  if(backend!=='three'){
+   // Compact asymmetrical belly, a hooked crest and milk-white wet rim.
+   const k=.74+.26*S(age/.064),L=.30*k,H=.145*k;
+   const body=[at(-L*.92,-H*.40),at(-L*.57,-H*.02),at(-L*.11,H*.35),at(L*.36,H*.22),at(L*.68,-H*.06)];
+   f.ribbon(body,H*.93,edge,.98);f.ribbon(body,H*.66,water,1);
+   f.ribbon([at(-L*.68,H*.04),at(-L*.23,H*.60),at(L*.18,H*.63),at(L*.52,H*.13)],H*.25,white,1);
+  }
+  // Drops detach at different times and travel with slower ballistic arcs.
+  // They are independent of the image transform and never travel as one stamp.
+  const dur=F.finish-F.release;
+  for(let i=0;i<5;i++){
+   const peel=.029+i*.017,u=age-peel;
+   if(u<=0||u>.19+i*.015)continue;
+   const born=F.at(C((peel-.007)/dur)),now=F.at(C((age-.007)/dur));
+   const along=mix(born,now,[.79,.65,.56,.45,.36][i]);
+   const lateral=[-.16,.18,-.21,.094,.27][i]*S(u/.15),lift=[.23,.13,.06,-.13,.09][i]*S(u/.14)-2.38*u*u;
+   const p=sum(add(along,0,lift,0),mul(right,lateral)),tip=sum(add(p,0,.03+i*.004,0),mul(axis,.060+i*.010));
+   const bright=(1-S((u-.065)/.16))*S(u/.025);
+   f.ribbon([sum(p,mul(axis,-.031)),add(mix(p,tip,.45),0,-.013,0),tip],(.030+i*.002)*bright,i%2?water:white,.93*bright);
+  }
+
+ }
+ if(age>=0&&age<.092&&o){
+  // Visible liquid neck unspools from the real mouth, breaks, then disappears.
+  const k=1-S(age/.077),p=F.from,z=F.at(Math.max(0,F.u-.023));
+  if(Math.hypot(...sub(z,p))>.026){
+   const line=path(u=>{const x=mix(p,z,u),warp=Math.sin(PI*u)*(.017+age*.70);
+    return add(x,warp*.44*Math.sin(u*6-age*53),warp*Math.sin(u*11-age*66),0);},9);
+   f.ribbon(line,.069*k,water,.98*k);
+   f.ribbon(line.map(q=>add(q,0,.023,-.006)),.022*k,white,.96*k);
+  }
+ }
+ if(h&&t>=h.time&&t<h.time+.24){
+  const u=(t-h.time)/.24,k=1-u,p=h.point,d=.12+.58*S(u),fall=.39*u*u;
+  // A low wet crown fans from the exact contact, then falls and breaks.
+  const sheet=[add(p,-.85*d,.01-fall,-.10*d),add(p,-.59*d,.24*d-fall,-.17*d),add(p,-.22*d,.11*d-fall,-.04*d),add(p,.10*d,.26*d-fall,.03*d),add(p,.66*d,.13*d-fall,.19*d)];
+  {
+   f.ribbon(sheet,.090*k,water,.96*k);
+   f.ribbon(sheet.map(q=>add(q,0,.025*k,-.015)),.031*k,white,.97*k);
+  }
+  for(const [x,y,z] of [[-.95,.53,-.42],[.48,1.03,.22],[.92,.47,.40],[-.17,.77,-.60]]){
+   const q=add(p,d*x,d*y-fall,d*z),mid=add(p,d*x*.52,d*y*.79,d*z*.55);
+   const sever=S((u-.16)/.40),start=mix(p,mid,sever);
+   f.ribbon([start,mix(mid,q,sever*.44),q],(.052-.027*u)*k,water,.95*k);
+   f.ribbon([add(mid,0,.027,-.012),mix(mid,q,.8),q],.021*k,white,.90*k);
+  }
+ }
+}
 function orbState(t){
+ if(clip==='attack'&&window.frogMouthAuto())return frogAutoOrb(t);
+ if(puckEnabled()&&clip==='cast'){
+  const F=orbTrack(t),r=.235+.025*(star-1);
+  if(t<F.release){
+   if(t<F.release-.32)return null;
+   const k=S((t-F.release+.32)/.26),p=joint('Head',0,-.31,.91);
+   return p?{p,r:(.046+.083*k),a:.74*k,kind:'charge'}:null;
+  }
+  if(F.u>=0&&F.u<1)return {p:F.at(F.u),r:r*(.77+.23*S(F.u/.09)),a:1,kind:'puck'};
+  return null;
+ }
  if(clip==='hit'){
   if(phaseMode==='proc'&&star===3&&t>=phaseTimes.end&&t<phaseTimes.end+.45){
    const u=C((t-phaseTimes.end)/.45),from=frogSocket(phaseTimes.end),to=[0,1.04,Math.min(6,trainingDistance())];
@@ -9251,10 +9601,285 @@ function orbState(t){
  if(f.u>=0&&f.u<1)return {p:f.at(f.u),r:size,a:1};
  return null;
 }
+function paintFrogPuckJewel(f,F,o){
+ // The approved tile already contains the orbit and both compact wisps.
+ if(backend==='three')return;
+ const t=f.t,r=o.r,k=o.a,charge=t<F.release,roll=t*8.15;
+ if(backend!=='three'){
+  // Keep the near bright scrape and the smaller back scrape distinct
+  // on renderers that lack the layered lacquer material.
+  const a=(state.yaw||0)*PI/180,rx=Math.cos(a),rz=-Math.sin(a),age=t-F.release,slope=.46+.22*Math.sin(roll*.5);
+  const pulse=.5+.5*Math.sin(12.6*age-.42);
+  f.glow(o.p,1.02*r,'#573678',.89*k);
+  f.glow(add(o.p,rx*.04*r,.09*r,rz*.04*r),.64*r,'#9871c5',.82*k);
+  // Canvas/WebGL fallback keeps counter-moving ink and a breathing core.
+  for(const s of [-1,1]){
+   const drift=age*(s===1?2.45:-3.15)+s*.78;
+   const arc=path(v=>{
+    const ang=drift+v*(1.68+.21*Math.sin(roll*.72+s)),d=r*(.43+.55*v+.10*Math.sin(PI*v+roll*.41));
+    return add(o.p,rx*d*Math.cos(ang),d*Math.sin(ang)*.70,rz*d*Math.cos(ang));
+   },6);
+   f.ribbon(arc,r*(s===1?.37:.26),s===1?'#9470c6':'#c095ef',k*.86);
+  }
+  for(const near of [false,true]){
+   const arc=path(v=>{
+    const ang=(near?3.14:.36)+v*(near?2.45:1.55)+age*(near?.95:-.69),x=1.38*r*Math.cos(ang);
+    const y=.44*r*Math.sin(ang)*(1+.12*Math.sin(roll+v*5));
+    const u=x-.21*y;
+    return add(o.p,rx*u,y+slope*x,rz*u);
+   },8);
+   f.ribbon(arc,r*(near?.31:.20),near?'#b98afa':'#785498',k*(near?.89:.66));
+  }
+  f.glow(add(o.p,rx*.10*r,.05*r,rz*.10*r),.38*r,'#e1c4ff',.91*k);
+  f.glow(o.p,(.16+.13*pulse)*r,'#fff5ff',(.71+.25*pulse)*k);
+ }
+ if(!charge&&F.u>.010){
+  // Two ink peels stay on the rear edge rather than drawing a bright
+  // line along the traveled path or giving Q a second projectile.
+  const u=C(F.u),flex=S(u/.05),len=Math.hypot(F.goal[0]-F.from[0],F.goal[2]-F.from[2]);
+  const start=o.p,end=F.at(Math.max(0,u-Math.min(.055,.37/Math.max(len,.01))));
+  for(const d of [-1,1]){
+   const lift=d===1?.49:-.58,pulse=.69+.31*Math.cos(roll+d*.45);
+   const p=path(v=>{
+    const q=mix(start,end,v),flare=Math.sin(PI*v)*pulse;
+    return add(q,d*r*(.50+.33*flare),r*(lift+.47*v+.26*flare),-r*.11*v);
+   },7);
+   f.ribbon(p,r*(d===1?.12:.16),d===1?'#c9a9fc':'#9973d2',flex*(.48+.38*pulse));
+  }
+ }
+}
+function paintFrogQ12(f,F,o,hit,phase,cast){
+ if(!cast||!F)return;
+ const t=f.t,small=f.small,cap=small?(phase?.active?9:12):(phase?.active?17:20);
+ const phaseRelease=t-F.release,J=F.jaunt,arrival=J?t-J.time:-1,impact=hit?t-hit.time:-1;
+ const arrive=!!(J&&arrival>=0&&arrival<.245),land=!!(hit&&impact>=0&&impact<.265);
+ const release=phaseRelease>=0&&phaseRelease<.148,overlap=arrive&&(land||release);
+ const norm=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/d);};
+ const dir=norm(F.goal.map((v,i)=>v-F.from[i])),right=norm([dir[2],0,-dir[0]]);
+ const up=[dir[1]*right[2],dir[2]*right[0]-dir[0]*right[2],-dir[1]*right[0]];
+ const at=(p,x,y,z)=>add(p,right[0]*x+up[0]*y+dir[0]*z,up[1]*y+dir[1]*z,right[2]*x+up[2]*y+dir[2]*z);
+ const violet='#a570e7',lilac='#d9baf9',pale='#fff2ff',ink='#6a4699',blue='#baddff';
+ let used=0;
+ function slash(fn,width,col,a,n=8){
+  if(used<cap&&a>.016&&width>.003){f.ribbon(path(fn,n),width,col,a);used++;}
+ }
+ function light(p,r,col,a){
+  if(used<cap&&a>.024){f.glow(p,r,col,a);used++;}
+ }
+
+ if(arrive){
+  // Origin: two skewed folds peel upwards into a seam, then sink inwards.
+  // Never reuse this geometry at the destination.
+  const z=C(arrival/.245),seal=S(z),pull=1-S(z),P=add(J.from,0,.052,0);
+  for(const s of [-1,1]){
+   const w=.083*(.58+.42*pull),lift=s>0?.85:.70,skew=s>0?.19:-.04;
+   slash(v=>{
+    const lean=Math.sin(v*PI*.88),curl=(v-.39)*v;
+    return at(P,s*(.045+(.32-.23*seal)*lean)+.072*v*v,
+       .05+v*(lift-.18*seal)-.18*v*v,skew+.37*curl-.14*seal);
+   },w,s>0?lilac:ink,(.82-(s>0?0:.20))*pull,9);
+  }
+  if(!small){
+   slash(v=>at(P,-.09+.18*v*v,.14+.61*v,.035+.17*Math.sin(PI*v)-.12*seal),
+     .018,pale,.82*pull,7);
+  }
+  // Arrival is a short crisp quill burst centered on the *actual* Jaunt
+  // point. No phantom model, floor ring, or detached endpoint.
+  const q=C(arrival/.175),flare=1-S(q),spread=.41+.26*S(q);
+  if(flare>.01){
+   const P=J.to;
+   const quill=(s,dy)=>{
+    slash(v=>at(P,s*spread*v*(.75+.25*v),dy*spread*v+.15*Math.sin(PI*v),.16*v-.29*v*v),
+      (s===1?.051:.040)*(.62+.38*flare),s===1?pale:blue,.98*flare,7);
+   };
+   quill(1,.70);quill(-1,-.38);
+   light(P,.139+.105*q,pale,.83*flare);
+  }
+ }
+
+ if(land){
+  // Real-hit profile: broad strokes split across the target and settle
+  // into wash. Everything starts at hit.point, with no drawn miss impact.
+  const u=C(impact/.265),gain=1-S(u),fan=.24+.57*S(u),P=hit.point;
+  const count=small?(overlap?1:2):3;
+  for(let i=0;i<count;i++){
+   const s=[-1,1,.29][i],rise=[.46,.22,.59][i],curl=[.16,.33,-.073][i];
+   slash(v=>{
+    const wave=Math.sin(v*PI*.81),y=rise*wave*(.51+.61*u)-.24*u*v*v;
+    return at(P,fan*s*v*(.81+.19*v),y,curl*wave-.093*v);
+   },(.105-i*.014)*(.66+.34*gain),[violet,ink,lilac][i],gain*(i===0?.97:.82),9);
+  }
+  if(!small){
+   slash(v=>at(P,-fan*.87*v,.25*Math.sin(PI*v*.59)-.14*u*v,.08*v),
+     .022,lilac,gain*.95,8);
+  }
+  light(P,.15+.12*u,lilac,.71*(1-S(u/.76)));
+ }
+
+ if(release){
+  // Pressure breaks at the true release socket at the event time. The
+  // stroke is a pinched forward launch, never a path-length trail.
+  const u=C(phaseRelease/.148),snap=S(u/.49),fade=1-S(u),P=F.from;
+  const count=small?(overlap?1:2):3;
+  for(let i=0;i<count;i++){
+   const s=[.58,-.91,-.16][i],y=[.22,.31,-.34][i],len=[.57,.41,.35][i];
+   slash(v=>{
+    const lean=Math.sin(v*PI*.49);
+    return at(P,(.07+.24*snap)*s*lean,(.15+.16*snap)*y*lean+.055*Math.sin(PI*v),(.15+.31*snap)*v+len*v*.39);
+   },(.064-i*.012)*(.59+.41*fade),[pale,lilac,blue][i],fade*(i===0?1:.84),8);
+  }
+  light(P,.096+.115*snap,pale,.80*fade);
+ }
+
+ if(o&&phaseRelease<0&&phaseRelease>-.30){
+  // Gathering flecks descend and rotate into the moving orb center.
+  // They are three thick petal marks, not a circle or a persistent aura.
+  const clockIn=(phaseRelease+.30)/.30,P=o.p,count=small?2:3;
+  for(let i=0;i<count;i++){
+   const u=C((clockIn-i*.094)/(.96-i*.084)),gain=S(u/.27)*(1-S((u-.71)/.29));
+   if(gain<.025)continue;
+   const r=.18+(.54-.10*(i%2))*(1-S(u)),a=[.71,2.77,4.63][i]+2.35*u;
+   const leaf=v=>{
+    const angle=a+.63*v,rad=r*(1-.38*v),inward=Math.sin(v*PI)*.10;
+    return at(P,rad*Math.cos(angle),.77*rad*Math.sin(angle)+.07*(1-v)+inward,
+       (-.24+.085*i)*(1-S(u))+.21*v*r);
+   };
+   slash(leaf,(.039+.014*(i%2))*(.75+.25*gain),[lilac,violet,blue][i],gain*(.83-.11*(i%2)),8);
+   if(!small&&i===0)slash(v=>leaf(.29+.61*v),.013,pale,.82*gain,6);
+  }
+ }
+}
+
+function paintFrogOrbTailout(f,F,t){
+ const age=t-F.finish;
+ if(age<0||age>=.205)return;
+ const u=age/.205,hold=1-S(u),p=F.at(1),axis=norm(sub(F.at(1),F.at(.978)));
+ const side=norm([axis[2],0,-axis[0]]);
+ for(let i=0;i<(f.small?3:4);i++){
+  const phase=i*2.399963,slip=.38*(1.-u)+.14;
+  const col=i===0?'#ead6ff':i===1?'#8f61d8':'#a16de8';
+  const stroke=path(v=>{
+   const a=phase+v*1.04+u*.88,shrink=slip*(1-.79*v),twist=Math.sin(PI*v);
+   return sum(sum(add(p,0,Math.sin(a)*shrink+.11*twist,0),mul(side,Math.cos(a)*shrink)),mul(axis,-.28*(1.-v)*(1.-u)));
+  },6);
+  f.ribbon(stroke,(.043-i*.004)*hold,col,.90*hold);
+ }
+ if(u<.5)f.glow(add(p,0,.02,0),.108*(1.-u), '#c9a1f7',.51*hold);
+}
+
+/** Frog AA watercolor accents. The painted ribbons are small scene-space
+ * curls on top of the existing 3D water; never the projectile silhouette. */
+function paintFrogWaterV12(f,F,h,t){
+ if(!f||!F||!Number.isFinite(t)||!Number.isFinite(F.release)||!Number.isFinite(F.finish))return;
+ const age=t-F.release,dur=F.finish-F.release,wet=h&&Number.isFinite(h.time)?t-h.time:-1;
+ if(dur<=0||age<0)return;
+ const atImpact=!!(h?.point&&wet>=0&&wet<.196);
+ if(!atImpact&&(wet>=0||age>=Math.min(.147,dur)))return;
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+ const white='#f0fff2',pale='#baf5dc',body='#63cdb4';
+ const budget=f.small?8:12;
+ let emitted=0;
+ function ink(p,w,c,a){
+  if(emitted<budget&&w>.001&&a>.012){f.ribbon(p,w,c,a);emitted++;}
+ }
+ function halo(p,r,a){
+  if(emitted<budget&&a>.012&&typeof f.glow==='function'){f.glow(p,r,pale,a,false);emitted++;}
+ }
+ const cp=atImpact?clamp((h.time-F.release)/dur):clamp(age/dur);
+ const a=F.at(Math.max(0,cp-.039)),b=F.at(Math.min(1,cp+.039));
+ const len=Math.hypot(b[0]-a[0],b[2]-a[2])||1;
+ const dx=(b[0]-a[0])/len,dz=(b[2]-a[2])/len;
+ const rx=dz,rz=-dx;
+ const add=(p,x,y,z)=>[p[0]+rx*x+dx*z,p[1]+y,p[2]+rz*x+dz*z];
+ const line=(n,g)=>Array.from({length:n},(_,i)=>g(i/(n-1)));
+ if(atImpact){
+  // h.point remains the gameplay center. Mount paint just ahead of the same
+  // incoming face as the v11a 3D curls so the mannequin can't eclipse it.
+  const p=add(h.point,0,.056,-.375),s=wet/.196;
+  const bloom=ease(wet/.032)*(1-ease((wet-.081)/.115));
+  const climb=.087+.42*ease(wet/.10),reach=.14+.46*ease(wet/.125),fall=.27*s*s;
+  const plateau=1-ease((wet-.115)/.081);
+  halo(add(p,.02,.031,-.018),.14+.09*ease(wet/.11),.23*(1-ease(wet/.105)));
+  // Two uneven crests, curls pinching up then spilling, not a radial ring.
+  for(let i=0;i<2;i++){
+   const sign=i===0?-1:1, scale=i===0?1:.73;
+   const wave=(u,off=0)=>{
+    const x=sign*reach*scale*(.15+.88*u+.11*Math.sin(5.3*u));
+    const y=climb*scale*(.14+(i===0?1.09:.78)*Math.pow(u,.74))+.044*Math.sin(u*11+wet*26)+off-fall*u*u;
+    const z=-.04-(.12+.053*i)*Math.sin(u*2.35)-.035*u+(i===0?.025:0)*Math.sin(u*8);
+    return add(p,x,y,z);
+   };
+   ink(line(8,u=>wave(u)),(.037-.011*i)*plateau,body,.79*bloom);
+   ink(line(7,u=>wave(.13+.83*u,.013+.006*Math.sin(u*5))),(.021-.004*i)*plateau,i===0?white:pale,.99*bloom);
+  }
+  // An early broken hooked mark where the spit touches, not a star flash.
+  const press=ease(wet/.014)*(1-ease((wet-.032)/.043));
+  ink(line(6,u=>add(p,.13*(u-.42)+.026*Math.sin(u*5),.012+.115*Math.sin(u*2.98)-.028*u,-.066-.02*Math.cos(u*4))),.027*press,white,.96*press);
+  const fragments=f.small?2:5;
+  for(let i=0;i<fragments;i++){
+   const born=[.019,.026,.043,.039,.054][i],d=wet-born;if(d<0)continue;
+   const g=ease(d/.018)*(1-ease((d-.059)/.104)),direction=[-1,1,-1,1,-1][i],stride=[.89,.68,.49,.95,.58][i];
+   const lead=.05+(2.2+i*.14)*d,arrow=(i%2?.054:.071)*g;
+   const q=add(p,direction*lead*stride,[.12,.20,.27,.12,.33][i]+(2.0+.19*(i%3))*d-10.2*d*d,-.076-(.52+(i%3)*.10)*d);
+   ink(line(5,u=>add(q,direction*arrow*u,.05*arrow*Math.sin(u*5.2)+(u-.53)*arrow*(i%2?.52:1.04),-.042*u*g)),(.016+.004*(i%3))*g,i%3===1?pale:white,.92*g);
+  }
+  return;
+ }
+ // Only draw this peel while a real shot is airborne. The roots follow the
+ // original lip socket and the tip samples the same unmodified flight path.
+ if(!F.from||age<.008||cp>=1)return;
+ const from=F.from,tip=F.at(cp);
+ const drawUp=.041+.018*Math.sin(age*39.);
+ const form=ease(age/.026)*(1-ease((age-.046)/.067));
+ const tipDist=Math.hypot(tip[0]-from[0],tip[2]-from[2]);
+ if(tipDist>.02&&age<.095){
+  const reach=Math.min(.32,tipDist+.02);
+  const peel=(u,o=0)=>add(from,-.012+.071*u*u*Math.sin(u*7.9-age*69),drawUp*u+.072*Math.sin(u*2.61)*Math.sin(u*4.7-age*53)+o,reach*u);
+  ink(line(8,u=>peel(u)),.026*form,body,.60*form);
+  ink(line(7,u=>peel(.12+.86*u,.008+.005*Math.sin(u*5))),.015*form,white,.96*form);
+ }
+ const n=f.small?5:7;
+ for(let i=0;i<n;i++){
+  const birth=[.016,.021,.027,.039,.047,.034,.057][i],d=age-birth;
+  if(d<0)continue;
+  const g=ease(d/.014)*(1-ease((d-.047)/(.062+i%3*.008)));
+  const v=clamp((birth+d*[.53,.61,.43,.65,.49,.67,.47][i])/dur),core=F.at(v);
+  const span=[-.70,.93,-.62,1.08,-1.03,.58,-.38][i],sk = [.023,.033,.049,.015,.057,.033,.044][i];
+  const height=[.07,.095,.013,.124,-.026,.108,.042][i];
+  const p=add(core,span*(sk+.78*d),height*ease(d/.035)+.9*d-5.0*d*d,-.020-.44*d);
+  const slip=(.026+i*.004)*g;
+  ink(line(5,u=>add(p,span*.033*u*u*g,-.012*g*Math.sin(u*3.1)+(.017+.009*(i%3))*u*g,slip*(u-.5))),(.015+.004*(i%3))*g,i%3===1?pale:white,.91*g);
+ }
+}
+
 window.frogAstralPaint=function(f){
  const t=f.t,cast=f.clip==='cast',pal=[deep,star===1?mint:star===2?'#8ac9ee':violet,white],n=f.small?10:18;
  const glow=(p,r,c,a)=>{if(p)f.glow(p,r,c,a);};
  const ribbon=(p,w,c,a)=>{if(p.every(Boolean))f.ribbon(p,w,c,a);};
+ if(puckEnabled()){
+  const phase=shiftAt(),F=cast?orbTrack(t):null;
+  const cut=(center,k,dir)=>{
+   for(let j=0;j<3;j++){
+    const s=j===0?-1:1,offset=(j-1)*.13;
+    ribbon(path(u=>add(center,s*(u-.48)*.67,.66*Math.sin(PI*u)+offset,.22*(u-.50)*dir),8),.042*k,j===1?white:violet,.68*k);
+   }
+  };
+  if(phase.active&&(phase.age<165||phase.age>SHIFT_OUT-35)){
+   const k=phase.age<165?1-C(phase.age/165):1-C(Math.abs(phase.age-SHIFT_OUT)/148);
+   if(k>.01)cut(phase.at,k,1);
+  }
+  if(f.clip==='attack'&&window.frogMouthAuto()){frogAutoPaint(f);return;}
+  if(cast){
+   const o=orbState(t);
+   if(o)paintFrogPuckJewel(f,F,o);
+   const h=frogContact();
+   paintFrogQ12(f,F,o,h,phase,true);
+   paintFrogOrbTailout(f,F,t);
+   return;
+  }
+ }
+ if(f.clip==='attack'&&window.frogMouthAuto()){frogAutoPaint(f);return;}
  if(f.clip==='hit'){
   const p=f.joint('Body',0,.22,.07),a=phaseTimes,ph=phaseAmount(t);
   if(!p)return;
@@ -9306,10 +9931,368 @@ window.frogAstralPaint=function(f){
   f.ground([p[0],.05,p[2]],.30+u*1.35,.30+u*1.35,pal[1],.19*k);
  }
 };
+function makeFrogQCoreMaterial(TH){
+ // Opaque spatial core: local 3D turbulence has no sprite UV seam and
+ // writes depth so the front wrap can naturally mask the far fold.
+ return new TH.ShaderMaterial({
+  uniforms:{tm:{value:0},energy:{value:0}},
+  transparent:false,depthTest:true,depthWrite:true,side:TH.FrontSide,toneMapped:false,
+  vertexShader:`
+uniform float tm;
+varying vec3 qLocal;
+varying vec3 qNormal;
+varying vec3 qView;
+void main(){
+ vec3 n=normalize(position);
+ float flex=.035*sin(dot(n,vec3(3.2,3.8,1.1))-tm*5.)+.022*sin(dot(n,vec3(2.4,-5.7,2.1))+tm*7.);
+ vec4 mv=modelViewMatrix*vec4(position*(1.+flex),1.);
+ qLocal=position;
+ qNormal=normalize(normalMatrix*normal);
+ qView=-mv.xyz;
+ gl_Position=projectionMatrix*mv;
+}
+`,
+  fragmentShader:`
+uniform float tm;
+uniform float energy;
+varying vec3 qLocal;
+varying vec3 qNormal;
+varying vec3 qView;
+float qHash(vec3 v){
+ v=fract(v*vec3(.1031,.11369,.13787));
+ v+=dot(v,v.yzx+19.19);
+ return fract((v.x+v.y)*v.z);
+}
+float qCloud(vec3 p){
+ vec3 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(
+  mix(mix(qHash(i),qHash(i+vec3(1.,0.,0.)),f.x),
+      mix(qHash(i+vec3(0.,1.,0.)),qHash(i+vec3(1.,1.,0.)),f.x),f.y),
+  mix(mix(qHash(i+vec3(0.,0.,1.)),qHash(i+vec3(1.,0.,1.)),f.x),
+      mix(qHash(i+vec3(0.,1.,1.)),qHash(i+vec3(1.,1.,1.)),f.x),f.y),f.z);
+}
+void main(){
+ if(energy<.001)discard;
+ vec3 n=normalize(qLocal),nv=normalize(qNormal),from=normalize(qView);
+ float facing=max(0.,dot(nv,from)),rim=pow(1.-facing,2.4);
+ float beat=.5+.5*sin(tm*7.6-.41);
+ vec3 hotspot=normalize(vec3(.29+.27*sin(tm*2.1),.23+.19*cos(tm*2.8),.91));
+ float heading=dot(n,hotspot);
+ // Two differently moving noise scales in object space. Dark ink remains an
+ // opaque surface; color breaks follow the volume, never the canvas.
+ float wide=qCloud(n*3.35+vec3(-.69,.44,.28)*tm);
+ float fine=qCloud(n*6.70+vec3(.76,-.55,.61)*tm+n.yzx*(wide-.48)*.53);
+ float bands=.50+.50*sin(9.2*dot(n,vec3(.46,.79,.39))+3.45*wide+1.62*fine-2.85*tm);
+ float brush=smoothstep(.31,.77,.53*bands+.31*wide+.16*fine);
+ float glaze=smoothstep(.59,.87,bands)*smoothstep(.24,.74,wide);
+ // Keep a soft lens fill if the directional opening rolls around the far side.
+ float crown=smoothstep(.28,.92,heading+.17*(wide-.50)+.080*(bands-.5));
+ float faceLight=pow(facing,4.2);
+ float glow=clamp(.83*crown+.39*faceLight,0.,1.)*(.92+.08*beat)*energy;
+ vec3 shade=vec3(.089,.035,.157);
+ vec3 mid=vec3(.345,.162,.477);
+ vec3 smoke=mix(shade,mid,.39+.55*brush);
+ smoke=mix(smoke,vec3(.59,.365,.735),.43*glaze*(.49+.51*facing));
+ float velvet=smoothstep(.07,.55,facing);
+ smoke*=.67+.33*velvet;
+ float iris=smoothstep(.19,.62,glow)*(.71+.29*brush);
+ vec3 color=mix(smoke,vec3(.68,.425,.89),iris);
+ color=mix(color,vec3(.916,.746,1.),smoothstep(.48,.83,glow)*(.59+.41*fine));
+ float center=smoothstep(.70+.045*(1.-beat),.94,glow)*smoothstep(.16,.71,fine+.37*faceLight);
+ float softHeart=smoothstep(.89,.998,facing)*(.47+.25*beat)*smoothstep(.17,.55,fine+.20);
+ center=max(center,softHeart);
+ color=mix(color,vec3(.985,.965,1.),center*.95);
+ // One quiet cool accent under the lilac, not a second outline or a lightning bolt.
+ float vein=(1.-smoothstep(.027,.107,abs(bands-.72)))*smoothstep(.37,.72,crown)*(1.-center);
+ color=mix(color,vec3(.62,.85,.98),.17*vein*energy);
+ color=mix(color,vec3(.119,.049,.204),rim*.70);
+ gl_FragColor=vec4(clamp(color,0.,1.),1.);
+}
+`
+ });
+}
+
+function makeFrogQOrbitMaterial(TH){
+ return new TH.ShaderMaterial({
+  uniforms:{tm:{value:0},energy:{value:0},gather:{value:0},kick:{value:0}},
+  transparent:true,depthWrite:false,depthTest:true,side:TH.DoubleSide,toneMapped:false,
+  vertexShader:`
+   attribute vec3 orbital;
+   uniform float tm,gather,kick;
+   varying vec3 vInk; varying float vFacing;
+   vec2 turn(vec2 p,float a){return mat2(cos(a),-sin(a),sin(a),cos(a))*p;}
+   void main(){
+    float u=orbital.x,s=orbital.y,branch=orbital.z;
+    float tail=pow(max(0.,sin(3.14159265*u)),.63);
+    float trunk=1.-step(.5,branch);
+    float twin=1.-step(.5,abs(branch-1.));
+    float sweep=mix(1.37,4.14,trunk)+.12*sin(tm*5.+branch)+.27*kick;
+    float a=branch*2.08-u*sweep+tm*mix(-3.75,4.15,trunk)+.45*sin(tm*2.2+branch);
+    float rad=mix(1.46,1.30,trunk)+.19*(1.-u)*(1.-u)+.17*gather+.095*sin(u*6.4+tm*7.1+branch);
+    rad+=s*tail*(.088+.15*trunk)*(.66+.34*sin(u*15.-tm*6.+branch));
+    float y=(.32-.38*u)*sin(a*1.1+tm*.56+branch)+s*tail*(.15+.14*twin);
+    vec3 p=vec3(cos(a)*rad,y,sin(a)*rad);
+    p.yz=turn(p.yz,.54+.20*sin(tm*2.3+branch));
+    p.xy=turn(p.xy,mix(-.83,.56,trunk)+.18*sin(tm*3.+branch));
+    vInk=orbital;
+    vFacing=.56+.44*sin(a+tm*.65);
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+   }`,
+  fragmentShader:`
+   uniform float tm,energy;
+   varying vec3 vInk; varying float vFacing;
+   void main(){
+    if(energy<.004)discard;
+    float u=vInk.x,s=vInk.y,branch=vInk.z;
+    float taper=smoothstep(.01,.17,u)*(1.-smoothstep(.76,.998,u));
+    float torn=.05*sin(u*109.-tm*17.+branch)+.09*sin(u*31.+s*8.+tm*9.);
+    float contour=smoothstep(.99,.50,abs(s+torn));
+    float grain=.68+.32*sin(u*47.-tm*15.+s*8.);
+    float ridge=1.-smoothstep(.03,.24,abs(s-.13-.16*sin(u*9.-tm*5.)));
+    float bright=ridge*smoothstep(.21,.60,grain)*(.70+.30*vFacing);
+    vec3 c=mix(vec3(.23,.095,.46),vec3(.69,.37,.92),smoothstep(.18,.93,grain));
+    c=mix(c,vec3(.90,.73,1.),bright*.83);
+    float teal=bright*(1.-step(.5,branch))*smoothstep(.20,.39,u)*(1.-smoothstep(.72,.93,u));
+    c=mix(c,vec3(.57,.94,1.),teal*.65);
+    gl_FragColor=vec4(c,energy*taper*contour*(.57+.40*grain));
+   }`.replace('smoothstep(.99,.50,abs(s+torn))','(1.-smoothstep(.50,.99,abs(s+torn)))')
+ });
+}
+function makeFrogQ11(TH){
+ const g=new TH.Group(),sphere=new TH.SphereGeometry(1,32,20),paint=makeFrogQCoreMaterial(TH);
+ const core=new TH.Mesh(sphere,paint);core.name='frog-q11-core';core.frustumCulled=false;g.add(core);
+ const surface=new TH.BufferGeometry(),a=[], pos=[],ix=[],N=28;
+ for(let j=0;j<3;j++){
+  const b=pos.length/3;
+  for(let i=0;i<=N;i++)for(let k=0;k<3;k++){
+   pos.push(0,0,0);a.push(i/N,k-1,j);
+   if(i<N&&k<2){const n=b+i*3+k;ix.push(n,n+3,n+1,n+1,n+3,n+4);}
+  }
+ }
+ surface.setAttribute('position',new TH.Float32BufferAttribute(pos,3));
+ surface.setAttribute('orbital',new TH.Float32BufferAttribute(a,3));surface.setIndex(ix);
+ const ink=makeFrogQOrbitMaterial(TH),stream=new TH.Mesh(surface,ink);
+ stream.frustumCulled=false;stream.renderOrder=8;stream.name='frog-q11-orbit';g.add(stream);g.name='frog-q11-volume';g.visible=false;
+ return {
+  group:g,
+  draw(o,F,t,prime,anchor){
+   g.visible=!!(o||prime);
+   if(!g.visible)return;
+   if(prime){
+    g.position.set(...anchor);g.scale.setScalar(.018);paint.uniforms.energy.value=0;ink.uniforms.energy.value=0;
+    return;
+   }
+   const charge=t<F.release,age=Math.max(0,t-F.release),gather=charge?1-C((t-F.release+.31)/.31):0;
+   const kick=charge?0:1-S(age/.19),r=o.r*(charge?1.78:1.57),power=C(o.a*(charge?.91:1));
+   g.position.set(...o.p);
+   g.scale.set(r*(1-.055*kick),r*(1-.10*kick),r*(1+.18*kick));
+   core.rotation.set(.22+age*.88,.11+age*2.7,.32+Math.sin(t*2.9)*.26);
+   const live=charge?t:F.release+age*1.25;
+   paint.uniforms.tm.value=live;paint.uniforms.energy.value=power;
+   ink.uniforms.tm.value=live;ink.uniforms.energy.value=power;
+   ink.uniforms.gather.value=gather;ink.uniforms.kick.value=kick;
+  },
+  dispose(){g.removeFromParent();sphere.dispose();paint.dispose();surface.dispose();ink.dispose();}
+ };
+}
+
+/** Compact 3D water handwriting for Zhabka AA. All geometry is in scene/world
+ * space, no billboard, no copies of poses, no independent projectile clock. */
+function makeFrogWaterV11(TH){
+ const group=new TH.Group(), N=15, K=12, TAU=2*Math.PI;
+ group.name='frog-water-3d-v11';
+ const clamp=(v)=>Math.max(0,Math.min(1,v));
+ const sm=(v)=>{v=clamp(v);return v*v*(3-2*v);};
+ const a=new TH.Vector3(),b=new TH.Vector3(),dir=new TH.Vector3(0,0,1),side=new TH.Vector3(1,0,0),up=new TH.Vector3(0,1,0);
+ const ctr=new TH.Vector3(),old=new TH.Vector3(),axisScratch=new TH.Vector3(),rAxis=new TH.Vector3(),uAxis=new TH.Vector3();
+ const pivot=new TH.Vector3(),offset=new TH.Vector3(),worldUp=new TH.Vector3(0,1,0);
+ const rayScratch=new TH.Vector3(),north=new TH.Vector3(0,0,1);
+ let time=0, opacity=1;
+ const vert=`
+ varying vec2 vUV;varying vec3 vNorm,vEye;
+ void main(){
+  vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.);
+  vNorm=normalize(normalMatrix*normal);vEye=normalize(-p.xyz);
+  gl_Position=projectionMatrix*p;
+ }`;
+ const frag=`
+ varying vec2 vUV;varying vec3 vNorm,vEye;
+ uniform float tm,opacity,mode;
+ void main(){
+  vec3 n=normalize(vNorm),eye=normalize(vEye);
+  if(!gl_FrontFacing)n=-n;
+  float u=vUV.x,theta=vUV.y*6.2831853;
+  float rim=pow(clamp(1.-abs(dot(n,eye)),0.,1.),2.4);
+  float glint=pow(max(0.,dot(n,normalize(vec3(-.44,.67,.67)))),5.);
+  float base=clamp(.53+.45*n.y+.09*sin(u*8.-tm*10.),0.,1.);
+  vec3 col=mix(vec3(.026,.25,.24),vec3(.31,.82,.69),base);
+  col=mix(col,vec3(.74,.97,.86),rim*(.33+.19*sin(theta*2.-u*15.3+tm*10.)));
+  float braid=.82*sin(u*8.+tm*20.)+.23*sin(u*30.-tm*21.);
+  float ridge=pow(max(0.,.5+.5*cos(theta+braid-.16)),16.);
+  float fold=pow(max(0.,.5+.5*cos(theta+braid*.48-2.28)),26.);
+  float pulse=clamp(.46+.40*sin(u*23.-tm*25.)+.19*sin(u*54.+tm*11.),0.,1.);
+  float pigment=ridge*(.68+.29*pulse)+fold*(.19+.44*pulse);
+  if(mode>1.5)pigment=max(glint*.8,pigment*.28);
+  else if(mode>.5)pigment=max(pigment*.88,rim*(.18+.23*pulse));
+  col=mix(col,vec3(.90,.995,.91),clamp(pigment+glint*.52,0.,.97));
+  gl_FragColor=vec4(col,opacity);
+ }`;
+ function material(mode){
+  return new TH.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,depthTest:true,depthWrite:false,side:TH.FrontSide,blending:TH.NormalBlending,toneMapped:false,
+   uniforms:{tm:{value:0},opacity:{value:0},mode:{value:mode}}});
+ }
+ const liquid=material(0),foamed=material(1),beaded=material(2);
+ let cos=[],sin=[];
+ for(let k=0;k<=K;k++){cos[k]=Math.cos(k/K*TAU);sin[k]=Math.sin(k/K*TAU);}
+ function tube(name,mat,n=N,k=K){
+  const g=new TH.BufferGeometry(),p=new Float32Array((n+1)*(k+1)*3),uv=new Float32Array((n+1)*(k+1)*2),I=[];
+  for(let i=0;i<=n;i++)for(let j=0;j<=k;j++){
+   let c=i*(k+1)+j;uv[c*2]=i/n;uv[c*2+1]=j/k;
+   if(i<n&&j<k)I.push(c,c+1,c+k+1,c+1,c+k+2,c+k+1);
+  }
+  g.setAttribute('position',new TH.BufferAttribute(p,3).setUsage(TH.DynamicDrawUsage));
+  g.setAttribute('uv',new TH.BufferAttribute(uv,2));g.setIndex(I);
+  const m=new TH.Mesh(g,mat);m.name=name;m.frustumCulled=false;m.visible=false;m.renderOrder=10;group.add(m);
+  return {g,p,m,n,k};
+ }
+ const mass=tube('frog-water-volume',liquid),neck=tube('frog-water-neck',liquid,11,K);
+ const curls=Array.from({length:5},(_,i)=>tube('frog-hit-water-curl-'+i,foamed,10,K));
+ const beadGeo=new TH.SphereGeometry(1,10,7);
+ const drops=Array.from({length:9},(_,i)=>{const d=new TH.Mesh(beadGeo,beaded);d.name='frog-water-bead-'+i;d.visible=false;d.renderOrder=11;group.add(d);return d;});
+ // One irregular cylindrical cross-section, stitched around a real 3D path.
+ function skin(T,path,rx,ry,seed,endCap=true){
+  const {p,n,k,m,g}=T;
+  path(0,old);path(1/n,ctr);axisScratch.copy(ctr).sub(old).normalize();
+  for(let i=0;i<=n;i++){
+   const u=i/n;
+   path(u,ctr);
+   if(i<n){path((i+1)/n,b);axisScratch.copy(b).sub(ctr).normalize();}
+   if(axisScratch.lengthSq()<.1)axisScratch.copy(dir);
+   rAxis.crossVectors(worldUp,axisScratch);if(rAxis.lengthSq()<.003)rAxis.copy(side);else rAxis.normalize();
+   uAxis.crossVectors(axisScratch,rAxis).normalize();
+   let w=rx(u),height=ry(u);
+   if(endCap&&(i===0||i===n))w=height=.0015;
+   for(let j=0;j<=k;j++){
+    const ix=(i*(k+1)+j)*3,th=j/k*TAU;
+    let ripple=1+.101*Math.sin(th*3.+u*12.-time*24.+seed)+.046*Math.sin(th*5.-u*28.+time*31.);
+    const x=cos[j]*w*ripple, y=sin[j]*height*ripple;
+    p[ix]=ctr.x+rAxis.x*x+uAxis.x*y;
+    p[ix+1]=ctr.y+rAxis.y*x+uAxis.y*y;
+    p[ix+2]=ctr.z+rAxis.z*x+uAxis.z*y;
+   }
+  }
+  g.attributes.position.needsUpdate=true;g.computeVertexNormals();m.visible=opacity>.008;
+ }
+ function axes(x,y){
+  dir.copy(y).sub(x).normalize();if(dir.lengthSq()<.001)dir.copy(north);
+  side.crossVectors(worldUp,dir);if(side.lengthSq()<.003)side.set(1,0,0);else side.normalize();
+  up.crossVectors(dir,side).normalize();
+ }
+ const near=new TH.Vector3(),far=new TH.Vector3(),mouth=new TH.Vector3(),hit=new TH.Vector3();
+ let bodyWidth=.11,len=.35,front=.20,nowU=0,elapsed=0,span=0,contactAge=0,arm=0;
+ function mainPath(u,out){
+  const x=-len+(len+front)*u;
+  const tail=1-sm(u/.67);
+  const sway=(.025+.07*tail)*Math.sin(u*11.-elapsed*28.+.47)*Math.sin(u*Math.PI);
+  const arch=(.015+.05*tail)*Math.sin(u*8.6-elapsed*23.)*Math.sin(u*Math.PI);
+  out.copy(pivot).addScaledVector(dir,x).addScaledVector(side,sway).addScaledVector(up,arch);
+ }
+ const dropRad=u=>Math.pow(Math.max(0,Math.sin(Math.PI*u)),.63)*(.22+.82*sm((u-.15)/.62));
+ const mainW=u=>bodyWidth*dropRad(u)*(1+.12*Math.sin(u*33.-elapsed*37.));
+ const mainH=u=>bodyWidth*1.10*dropRad(u)*(1+.17*Math.sin(u*19.-elapsed*32.));
+ function neckPath(u,out){
+  const env=Math.sin(Math.PI*u),advance=span*u;
+  out.copy(mouth).addScaledVector(dir,advance)
+   .addScaledVector(side,env*.033*Math.sin(u*12.-elapsed*93.))
+   .addScaledVector(up,env*(.038-.09*Math.sin(u*8.-elapsed*72.)));
+ }
+ const neckWidth=u=>(.025+.034*sm(u))*(.85+.22*Math.sin(u*14.-elapsed*53.));
+ function hitPath(u,out){
+  const theta=arm*TAU/5+.33*arm+.28*contactAge;
+  const spread=(.12+.47*sm(contactAge/.113))*(.69+.10*arm);
+  const arch=(.10+.35*sm(contactAge/.105))*(.72+.115*((arm+2)%5));
+  out.copy(hit)
+    .addScaledVector(side,Math.cos(theta)*(spread*u)+.08*Math.sin(u*5.)*contactAge)
+    .addScaledVector(dir,Math.sin(theta)*(spread*u)+.125*u)
+    .addScaledVector(worldUp,.035+(Math.sin(u*2.7)*arch)-(contactAge*contactAge*10.1*u));
+ }
+ const curlW=u=>(.047+.055*Math.sin(u*2.5))*Math.pow(1-u,.62)*(1-.42*sm(contactAge/.2));
+ const curlH=u=>curlW(u)*(.68+.09*arm);
+ function bead(d,pos,r,axis,long=1){
+  d.position.copy(pos);d.scale.set(r,r,r*long);d.quaternion.setFromUnitVectors(north,axis);d.visible=true;
+ }
+ function draw({F,h,o,t,prime=false,anchor}){
+  time=t||0;opacity=prime?0:1;group.visible=false;
+  for(const T of curls)T.m.visible=false;neck.m.visible=mass.m.visible=false;
+  for(const d of drops)d.visible=false;
+  if(prime){
+   // Shader linking occurs with valid draw geometry and an alpha-zero material.
+   pivot.set(...(anchor||[0,1,0]));mouth.copy(pivot);hit.copy(pivot);
+   dir.set(0,0,1);side.set(1,0,0);up.copy(worldUp);span=.13;
+   skin(mass,mainPath,mainW,mainH,1);skin(neck,neckPath,neckWidth,neckWidth,2);
+   contactAge=0;
+   for(arm=0;arm<curls.length;arm++){skin(curls[arm],hitPath,curlW,curlH,arm*1.55);curls[arm].m.visible=true;}
+   mass.m.visible=neck.m.visible=true;bead(drops[0],pivot,.02,dir);
+  }else if(F){
+   elapsed=Math.max(0,t-F.release);nowU=clamp(F.u);contactAge=h?t-h.time:-1;
+   if(contactAge>=0&&contactAge<.205){
+    hit.set(...h.point);
+    near.set(...F.at(Math.max(0,nowU-.05)));far.set(...F.at(Math.min(1,nowU+.05)));
+    axes(near,far);
+    // h.point is the hitbox center. Paint at the incoming face of the dummy;
+    // all timing and gameplay continue to use the original contact untouched.
+    offset.set(dir.x,0,dir.z).normalize();hit.addScaledVector(offset,-.33);hit.y+=.045;
+    opacity=.95*(1-sm((contactAge-.105)/.1));
+    for(arm=0;arm<curls.length;arm++)skin(curls[arm],hitPath,curlW,curlH,arm*1.55);
+    for(let i=0;i<drops.length;i++){
+     const dt=contactAge-.010-i%3*.006;if(dt<0)continue;
+     const ang=i*2.399963,reach=dt*(2.45+i%4*.53),height=dt*(2.9+i%3*.69)-dt*dt*(9.6+i%3);
+     offset.copy(hit).addScaledVector(side,Math.sin(ang)*reach).addScaledVector(dir,Math.cos(ang)*reach+.13*dt).addScaledVector(worldUp,height+.03);
+     rayScratch.copy(side).multiplyScalar(Math.sin(ang)).addScaledVector(dir,Math.cos(ang)).addScaledVector(worldUp,.48-dt*3).normalize();
+     bead(drops[i],offset,(.019+i%3*.009)*(1-.65*sm(dt/.205)),rayScratch,1.56);
+    }
+   }else if(o?.kind==='auto-water'&&F.u>=0&&F.u<1&&contactAge<0){
+    pivot.set(...o.p);
+    mouth.set(...F.from);
+    near.set(...F.at(Math.max(0,nowU-.033)));far.set(...F.at(Math.min(1,nowU+.04)));
+    axes(near,far);
+    const stretch=.42+.58*sm(elapsed/.063),grow=.42+.58*sm(elapsed/.085),rankScale=(o.r||.116)/.116;
+    bodyWidth=.144*grow*rankScale;front=.22*stretch;len=Math.min(.36*stretch,pivot.distanceTo(mouth)+.024);
+    // Jet starts on the actual lip socket. It tears off as a separate front develops.
+    if(elapsed<.069){
+     span=Math.min(.57,near.distanceTo(mouth)+.11+.10*sm(elapsed/.045));
+     skin(neck,neckPath,neckWidth,neckWidth,2,false);
+    }
+    skin(mass,mainPath,mainW,mainH,1);
+    for(let i=0;i<4;i++){
+     const birth=.038+i*.01,age=elapsed-birth;if(age<0)continue;
+     const drip=Math.min(age,.19);
+     offset.copy(pivot).addScaledVector(dir,-len-(.055+i*.061)*(1+.58*sm(age/.13)))
+       .addScaledVector(side,((i&1)?-1:1)*(.034+drip*(.32+.13*i)))
+       .addScaledVector(up,(i%3-1)*.040+drip*(i%2?.15:-.32)-.65*drip*drip);
+     bead(drops[i],offset,(.020+.005*(i%3))*rankScale,dir,1.56+.16*i);
+    }
+   }
+  }
+  for(const m of [liquid,foamed,beaded]){m.uniforms.tm.value=time;m.uniforms.opacity.value=opacity;}
+  group.visible=prime||mass.m.visible||neck.m.visible||curls[0].m.visible;
+ }
+ function dispose(){
+  for(const T of [mass,neck,...curls])T.g.dispose();
+  beadGeo.dispose();liquid.dispose();foamed.dispose();beaded.dispose();
+  group.removeFromParent();
+ }
+ return {group,draw,dispose};
+}
+
 let kit=null;
-const vs='varying vec3 n; varying vec3 p; void main(){n=normalize(normalMatrix*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const fs='varying vec3 n;varying vec3 p;uniform float tm;uniform float alpha;uniform vec3 tint;void main(){float rim=pow(1.-abs(normalize(n).z),2.1);float w=.5+.5*sin(p.y*18.+p.x*11.+sin(p.z*9.+tm*4.)*2.-tm*5.);float band=pow(w,5.);vec3 c=mix(tint,vec3(.95,.99,1.),clamp(rim*.83+band*.38,0.,1.));gl_FragColor=vec4(c,alpha*(.49+.40*rim+.11*band));}';
-function cleanup(){if(kit){kit.group.removeFromParent();kit.geo.dispose();kit.mat.dispose();kit=null;}}
+const pearlVS='varying vec3 n; varying vec3 p; void main(){n=normalize(normalMatrix*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const pearlFS='varying vec3 n;varying vec3 p;uniform float tm;uniform float alpha;uniform vec3 tint;void main(){float rim=pow(1.-abs(normalize(n).z),2.1);float w=.5+.5*sin(p.y*18.+p.x*11.+sin(p.z*9.+tm*4.)*2.-tm*5.);float band=pow(w,5.);vec3 c=mix(tint,vec3(.95,.99,1.),clamp(rim*.83+band*.38,0.,1.));gl_FragColor=vec4(c,alpha*(.49+.40*rim+.11*band));}';
+function cleanup(){
+ if(!kit)return;
+ kit.q?.dispose();kit.water?.dispose();kit.pearl.removeFromParent();kit.geo.dispose();kit.mat.dispose();kit=null;
+}
 function skinShader(scene,t){
  scene.traverse(o=>{
   if(!o.isInstancedMesh||!o.instanceColor||!o.material?.isMeshStandardMaterial||o.count<30)return;
@@ -9331,16 +10314,77 @@ window.magpieNativeDraw=function(TH,scene,camera,renderer){
  if(id!==H){cleanup();return;}
  try{
   skinShader(scene,clock);
-  if(clip==='death'){if(kit)kit.group.visible=false;return;}
   if(!kit||kit.scene!==scene){
-   cleanup();const group=new TH.Group(),geo=new TH.SphereGeometry(1,32,20),mat=new TH.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.NormalBlending,toneMapped:false,uniforms:{tm:{value:0},alpha:{value:0},tint:{value:new TH.Color(mint)}}});
-   const mesh=new TH.Mesh(geo,mat);group.add(mesh);scene.add(group);kit={scene,group,geo,mat,mesh};
+   cleanup();
+   const geo=new TH.SphereGeometry(1,18,12);
+   const mat=new TH.ShaderMaterial({vertexShader:pearlVS,fragmentShader:pearlFS,transparent:true,depthWrite:false,side:TH.DoubleSide,blending:TH.NormalBlending,toneMapped:false,uniforms:{tm:{value:0},alpha:{value:0},tint:{value:new TH.Color(mint)}}});
+   const pearl=new TH.Mesh(geo,mat),q=makeFrogQ11(TH),water=typeof makeFrogWaterV11==='function'?makeFrogWaterV11(TH):null;
+   pearl.name='frog-legacy-pearl';pearl.visible=false;
+   scene.add(pearl,q.group);if(water)scene.add(water.group);
+   kit={scene,pearl,geo,mat,q,water};
   }
-  const ph=phaseAmount(clock),o=ph>.01?{p:joint('Body',0,.22,.07),r:.54+.15*ph,a:.85*ph}:orbState(clock);kit.group.visible=!!(o&&o.p&&o.a>.01);
-  if(kit.group.visible){kit.mesh.position.set(...o.p);kit.mesh.scale.setScalar(o.r);kit.mesh.rotation.set(clock*1.4,clock*.9,0);kit.mat.uniforms.tm.value=clock;kit.mat.uniforms.alpha.value=o.a;kit.mat.uniforms.tint.value.set(star===1?mint:star===2?'#8ac9ee':violet);}
- }catch(e){if(kit)kit.group.visible=false;console.warn('Frog astral R1',e);}
+  kit.pearl.visible=false;kit.q.group.visible=false;if(kit.water)kit.water.group.visible=false;
+  if(clip==='death')return;
+  const ph=phaseAmount(clock);
+  const o=ph>.01&&!(puckEnabled()&&shiftAt().active)?{p:joint('Body',0,.22,.07),r:.54+.15*ph,a:.85*ph}:orbState(clock);
+  const warm=window.forgeFrogWarmState?.(),prime=!!warm&&puckEnabled()&&clip==='idle'&&warm.ink&&!warm.orb&&warm.draws++>=1&&!o;
+  if(prime){
+   warm.orb=true;
+   // Prime both sets of real geometry and shader programs once, on transparent idle.
+   kit.q.draw(null,null,clock,true,viewer.target);
+   kit.water?.draw({prime:true,anchor:viewer.target,t:clock});
+   return;
+  }
+  if(puckEnabled()&&clip==='cast'){
+   if(o)kit.q.draw(o,orbTrack(clock),clock,false,viewer.target);
+   return;
+  }
+  if(clip==='attack'&&window.frogMouthAuto()){
+   kit.water?.draw({F:frogAutoFlight(clock),h:frogContact(),o:frogAutoOrb(clock),t:clock,prime:false,anchor:viewer.target});
+   return;
+  }
+  if(o&&o.p&&o.a>.01){
+   const pearl=kit.pearl;pearl.visible=true;pearl.position.set(...o.p);
+   pearl.scale.setScalar(o.r);pearl.rotation.set(clock*1.4,clock*.9,0);
+   kit.mat.uniforms.tm.value=clock;kit.mat.uniforms.alpha.value=o.a;
+   kit.mat.uniforms.tint.value.set(star===1?mint:star===2?'#8ac9ee':violet);
+  }
+ }catch(e){if(kit){kit.pearl.visible=false;kit.q.group.visible=false;if(kit.water)kit.water.group.visible=false;}console.warn('Frog V11',e);}
 };
-window.frogAstralQA={version:'R3',model:M,pose:frogPose,flight,orbState,events:frogEvents,phaseAmount,footBottom,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes};
+window.frogAstralQA={version:'R3',model:M,pose:frogPose,flight:t=>clip==='attack'&&window.frogMouthAuto()?frogAutoFlight(t):flight(t),orbState,events:frogEvents,phaseAmount,footBottom,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes,puck:{enabled:puckEnabled,track:orbTrack,jaunt,q:puppetQ,canJaunt:orbCanJaunt,startShift,shift:shiftAt,freeze:freezeFrogDuringShift,position:()=>puckOffset.slice()}};
+// Only the Frog selects or fetches its sculpt. Retain the embedded legacy
+// rig if fetching a new artifact fails, and never steal a newer hero selection.
+const frogPublicLoad=load;
+let frogSculptRequest=null;
+function loadPublishedFrogSculpt(){
+ if(M.meta?.frogSculpt==='S2'||frogSculptRequest||typeof window.fetch!=='function')return;
+ frogSculptRequest=Promise.all([
+  fetch('./frog-v12/sculpt.json?v=12').then(r=>{if(!r.ok)throw Error('Missing Frog sculpt');return r.json();}),
+  import('./frog-v12/rigid-skin.js?v=12')
+ ]).then(([spec])=>{
+  const byJoint=new Map(M.joints.map(j=>[j.n,j])),parts=[];
+  for(const [joint,label,step,a,ranks] of spec.fields){
+   if(!byJoint.has(joint)||a.length%4)throw Error('Invalid Frog sculpt field');
+   const cell=step*1.013;
+   for(let i=0;i<a.length;i+=4)parts.push({n:'FS1_'+label+'_'+parts.length,j:joint,c:[a[i]*step,a[i+1]*step,a[i+2]*step],
+    s:[cell,cell,cell],col:spec.pigments[a[i+3]],st:ranks,em:0});
+  }
+  if(parts.length!==spec.counts)throw Error('Incomplete Frog sculpt');
+  for(const [joint,update] of Object.entries(spec.jointUpdates)){
+   if(!byJoint.has(joint))throw Error('Invalid Frog sculpt joint');
+   Object.assign(byJoint.get(joint),update);
+  }
+  M.parts.splice(0,M.parts.length,...parts);
+  M.meta={...M.meta,version:spec.version,frogSculpt:'S2',surfaceVoxels:spec.rankCounts,combatChoreography:'frog-spring-bloom'};
+  info.frog.ref='./frog-v12/reference.webp';info.frog.notes+=' · ★1 Пелюстки · ★2 Квітень · ★3 Астральний цвіт.';
+  if(id===H){puckOffset=[0,0];puckFlight=null;shifted=null;frogPublicLoad(H);}
+ }).catch(e=>{frogSculptRequest=null;console.warn('Frog V12 model:',e.message);});
+}
+load=function(hero){
+ const value=frogPublicLoad.apply(this,arguments);
+ if(hero===H&&typeof document!=='undefined')loadPublishedFrogSculpt();
+ return value;
+};
 if(id===H)load(H);
 })();
 
