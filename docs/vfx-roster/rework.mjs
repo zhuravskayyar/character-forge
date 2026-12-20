@@ -1,3 +1,5 @@
+import './mouse-ink.mjs?v=cel9';
+import './mouse-ink.mjs?v=cel9';
 /* Hand-authored replacement effects. Coordinates are sampled from Forge poses,
    flight or confirmed contacts. No movement, timing, damage or collision changes. */
 const pi=Math.PI, tau=2*pi;
@@ -993,6 +995,8 @@ export function rework(f,prior,budget,anchor){
  return retained.concat(geometry.all.slice(0,Math.max(0,budget-retained.length)));
 }
 export function base(id,clip,input){
+ if(id==='mouse'&&window.mouseInkRelease&&['attack','cast'].includes(clip))return [];
+ if(id==='mouse'&&window.mouseInkRelease&&['attack','cast'].includes(clip))return [];
  if(!['attack','cast'].includes(clip))return input;
  switch(id){
   case 'kolobok': case 'domovyk': return [];
