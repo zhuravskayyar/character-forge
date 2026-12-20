@@ -1711,7 +1711,7 @@ function composeSmooth(physicalScene){
  const base=isWolf?wolfFX:joined;
  const source=id==='magpie'&&prevNative?.sample?prevNative.sample(clock):base;
  const detail=window.forgeVfxV2?.sample(source);
- const primary=(id==='sivka'&&clip!=='death'||id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)||id==='frog'&&window.frogAstralQA?.puck?.enabled()&&['attack','cast'].includes(clip))?[]:window.forgeRosterRework?.base(id,clip,base)??base;
+ const primary=(window.hareRewindPreview?.active()||id==='hare'&&clip==='attack'&&window.forgeHareSpaceDraw||id==='sivka'&&clip!=='death'||id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)||id==='frog'&&window.frogAstralQA?.puck?.enabled()&&['attack','cast'].includes(clip))?[]:window.forgeRosterRework?.base(id,clip,base)??base;
  commonFX=detail?.length?primary.concat(detail):primary;
  window.forgeSmoothFXAudit={hero:id,source:all.length,physical:solid.length,commands:commonFX.length,boxEffects:0,kindCounts:commonFX.reduce((o,p)=>(o[p.kind]=(o[p.kind]||0)+1,o),{})};
  return solid;
@@ -2365,7 +2365,7 @@ function ensure(){
  mask=document.createElement('canvas');tint=document.createElement('canvas');
 }
 function draw(T,camera,renderer){
- if(id!==H||clip!=='cast'||!viewer||(training.enabled?trainingDistance():4.5)>9){if(overlay)overlay.style.display='none';return;}
+ if(id!==H||clip!=='cast'||window.hareRewindPreview?.active()||!viewer||(training.enabled?trainingDistance():4.5)>9){if(overlay)overlay.style.display='none';return;}
  const t=timing(clock,star);if(t.alpha<=.005){if(overlay)overlay.style.display='none';return;}
  ensure();if(!overlay)return;
  const base=renderer?.domElement||document.getElementById('cv'),w=base.width,h=base.height;if(!w||!h)return;
@@ -10788,9 +10788,9 @@ window.r23QA={reload:M.reloadState,arrowRig:I.arrowRig};
 ;(function refreshR1Labels(){const p=document.getElementById('mobilePick');if(p)for(const h of ['masha','ivasyk']){const o=Array.from(p.options).find(x=>x.value===h);if(o)o.textContent=info[h].name+' · '+info[h].price+' золота';}const old=syncTraining;syncTraining=function(){const r=old.apply(this,arguments);if(['masha','ivasyk','kotsky'].includes(id)){const lab=document.getElementById('forgePassiveLogicV7');if(lab)lab.hidden=true;}return r;};})();
 
 
-/* HARE_WEAVER_R4 — quadrupedal voxel chitin runner, natural-paw reference. R5 combat: carapace threads, Shukuchi transit, Mana Break preview. */
+/* HARE_SPACE_V1 — surface-voxel quadruped, woven ear attacks, and Rewind. */
 ;(()=>{'use strict';
-const H='hare',m=MODELS[H],V='HARE_WEAVER_R5',PI=Math.PI;
+const H='hare',m=MODELS[H],woven=true,V='HARE_SPACE_V1',PI=Math.PI;
 if(!m||m.meta?.version===V)return;
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);},bell=x=>Math.sin(PI*clamp(x));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),add=(a,b)=>a.map((v,i)=>v+b[i]),path=(fn,n=16)=>Array.from({length:n+1},(_,i)=>fn(i/n));
@@ -10838,6 +10838,112 @@ for(const [s,k] of sides){
 B('nose','Jaw',[0,.066,.132],[.092,.061,.046],'#8c5a77');B('mouth seam','Jaw',[0,-.054,.129],[.11,.018,.018],'#45314d');B('incisors','Jaw',[0,-.075,.122],[.068,.047,.027],'#f2e5df');
 armor('crown core','Crown',[0,.015,.035],[.35,.105,.29]);plate('crown ridge','Crown',[0,.087,.015],[.22,.07,.22]);rune('forehead diamond upper','Head',[0,.145,.228],[.045,.071,.016]);rune('forehead diamond lower','Head',[0,.093,.239],[.024,.043,.014]);armor('chest carapace','Chest',[0,-.055,.216],[.33,.23,.085]);plate('chest upper shield','Chest',[0,.035,.252],[.25,.09,.055]);rune('chest core','Chest',[0,-.045,.266],[.072,.115,.023]);
 for(let i=0;i<3;i++){const z=.20-i*.21;armor('spinal plate '+i,'Body',[0,.204,z],[.32,.11,.235]);plate('spinal ridge '+i,'Body',[0,.275,z-.02],[.20,.06,.17]);rune('spinal seam '+i,'Body',[0,.309,z-.02],[.027,.014,.14],2);}
+if(woven){
+ // The approved hare is sculpted as surface voxel fields, on its native
+ // quadruped skeleton. Irregular colour runs describe the fur direction.
+ const newParts=parts.filter(p=>/mouth seam|incisors/.test(p.n));
+ parts.length=0;parts.push(...newParts);
+ for(const p of newParts)if(p.n.includes('incisors')){p.s=[.054,.031,.023];p.c[1]+=.011;}
+ for(const j of joints)if(j.n==='EyeL'||j.n==='EyeR'){j.t[0]*=.89;j.t[2]=.168;}
+ const fur=['#70607a','#81718a','#897991','#9b8ba2','#b6a4b8'];
+ const cream=['#a797a8','#baa7b6','#cdb9c2','#dfcbd1','#ece0db'];
+ const plum=['#362337','#4e2c47','#653955','#7c4864','#905673'];
+ const rose=['#663848','#794355','#915469','#b36a80','#c98b9c'];
+ const vein=['#367660','#54a987','#7bd6aa','#a0e9ba'];
+ const seed=(i,j,k)=>((Math.imul(i+29,73856093)^Math.imul(j+71,19349663)^Math.imul(k+43,83492791))>>>0)%997/997;
+ const paletteAt=(p,i,j,k,lift=0)=>p[Math.min(p.length-1,Math.max(0,Math.floor((.45+lift+.23*(seed(i,j,k)-.5)+.19*Math.sin(i*.68+j*.74-k*.58))*p.length)))];
+ const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ function field(label,j,c,e,d,inside,tint,ranks=[1,3],em=0){
+  const n=e.map(k=>Math.ceil(k/d));
+  for(let i=-n[0];i<=n[0];i++)for(let y=-n[1];y<=n[1];y++)for(let k=-n[2];k<=n[2];k++){
+   const x=i*d,h=y*d,z=k*d;
+   if(!inside(x,h,z)||!dirs.some(([a,b,c])=>!inside(x+a*d,h+b*d,z+c*d)))continue;
+   B(label,j,[c[0]+x,c[1]+h,c[2]+z],[d*1.013,d*1.013,d*1.013],tint(x,h,z,i,y,k),ranks,em);
+  }
+ }
+ function ell(label,j,c,e,d=colorStep,coat=fur,light=.04,tilt=0){
+  field(label,j,c,e.map((x,i)=>x+(i===1?Math.abs(tilt)*e[2]:0)),d,
+   (x,y,z)=>(x/e[0])**2+((y+tilt*z)/e[1])**2+(z/e[2])**2<1,
+   (x,y,z,i,h,k)=>paletteAt(coat,i,h,k,light+y*.86-z*.08));
+ }
+ const colorStep=.033;
+ // Soft muzzle, strong haunches, a deep chest and a distinct cream bib.
+ ell('saddle fur','Body',[0,.012,-.075],[.287,.218,.441],.032,fur,.01,.07);
+ ell('haunch bridge','Root',[0,.036,-.390],[.276,.229,.291],.034,fur,.02,-.20);
+ ell('underside','Body',[0,-.159,.006],[.192,.096,.310],.032,cream,-.08);
+ ell('front rib fur','Chest',[0,.010,-.028],[.258,.226,.237],.032,fur,0);
+ ell('white breast','Chest',[0,-.056,.144],[.197,.205,.152],.029,cream,.10,-.29);
+ ell('tapered neck','Neck',[0,-.010,-.022],[.178,.175,.186],.030,fur,.01,-.21);
+ ell('ivory throat','Neck',[0,-.096,.078],[.136,.135,.119],.027,cream,.09,.43);
+ ell('skull planes','Head',[0,.024,-.017],[.249,.207,.249],.027,fur,.05,-.16);
+ ell('closed jaw','Jaw',[0,.019,.034],[.122,.086,.129],.024,cream,.045,-.18);
+ ell('short white nose bridge','Head',[0,-.045,.256],[.096,.067,.099],.023,cream,.12,-.36);
+ ell('nose','Jaw',[0,.070,.133],[.041,.033,.031],.015,['#56344a','#775266','#92687b'],.0);
+ ell('white tail','TailTip',[0,.060,-.019],[.108,.116,.118],.025,cream,.12,.17);
+ ell('tail base','Tail',[0,.021,-.021],[.110,.095,.105],.028,fur,.1);
+ function ear(side,k){
+  for(const distal of [false,true]){
+   const j=distal?'EarTip'+side:'Ear'+side,d=.025,y0=distal?.133:.185,e=distal?[.13,.19,.09]:[.139,.218,.102];
+   field('layered ear',j,[0,y0,0],e,d,(x,y,z)=>{
+    const yy=y+y0,u=distal?(yy+.04)/.36:(yy+.025)/.42;
+    if(u<0||u>1)return false;
+    const w=distal?(.119-.077*u)*Math.sin(Math.PI*(.37+.57*u))**.35:.082+.045*Math.sin(u*Math.PI*.80);
+    const bend=k*(distal?.014*u:.011*u);
+    return ((x-bend)/w)**2+((z+.025*u)/(.073-.027*u))**2<1;
+   },(x,y,z,i,h,l)=>{
+    const u=(y+y0)/(distal?.32:.40),inside=z>.025&&Math.abs(x)<(distal?.066:.079);
+    return paletteAt(inside?rose:(z<-.008||u>.79?plum:fur),i,h,l,inside?.12:u*.11);
+   });
+  }
+ }
+ function plateField(label,j,c,e,sgn,ranks,mark=false){
+  const d=.027;
+  field(label,j,c,[e[0]*1.3,e[1]*1.9,e[2]*1.1],d,(x,y,z)=>{
+   const u=(z+e[2])/(2*e[2]);if(u<=0||u>=1)return false;
+   const shift=sgn*(.35-.41*u)*e[0],local=(x-shift)/((.28+.77*Math.sin(Math.PI*u)**.65)*e[0]);
+   const crest=(.68*Math.sin(Math.PI*u)-.48*local*local-.63*u)*e[1];
+   return Math.abs(y-crest)<e[1]*(.34+.31*Math.sin(Math.PI*u))&&Math.abs(local)<1;
+  },(x,y,z,i,h,k)=>{
+   const line=Math.abs(x-sgn*(.25*e[0]+.13*z+.03*Math.sin(z*30)))<.019;
+   return mark&&line&&y>.005&&Math.abs(z)<e[2]*.74?paletteAt(vein,i,h,k,.15):paletteAt(plum,i,h,k,.06+y*2.9-z*.45);
+  },ranks);
+ }
+ for(const [side,k] of sides){
+  ear(side,k);
+  ell('ear fold bridge','EarTip'+side,[0,.000,-.020],[.089,.079,.053],.023,plum,.10,-.28);
+  ell('dark inset orbit','Eye'+side,[0,.003,.018],[.081,.056,.031],.015,['#3d2837','#513844','#624352'],.06);
+  ell('amber iris','Eye'+side,[0,-.002,.048],[.050,.044,.014],.014,['#986233','#c38238','#e4a851','#f5c377'],.19);
+  ell('narrow pupil','Eye'+side,[-k*.007,-.001,.061],[.022,.031,.010],.010,['#241723','#2e1d29','#3c2631'],.08);
+  ell('soft iris catchlight','Eye'+side,[-k*.019,.017,.068],[.010,.009,.005],.007,['#fff0ce','#fff6df'],.25);
+  ell('folded upper eyelid','Eye'+side,[0,.046,.026],[.086,.026,.037],.016,plum,.23,-.33);
+  ell('white cheek','Head',[k*.176,-.081,.145],[.095,.099,.156],.025,cream,.00,-.32);
+  ell('layered cheek','Head',[k*.198,-.029,.056],[.075,.115,.152],.024,fur,.05,-.4);
+  ell('slanted brow','Head',[k*.152,.109,.177],[.095,.038,.080],.021,fur,.18,-.21);
+  ell('shoulder muscle',side+'UpperArm',[0,-.083,0],[.135,.195,.145],.029,fur,.06,.15);
+  ell('front elbow',side+'UpperArm',[0,-.263,0],[.082,.103,.086],.027,fur);
+  ell('front shin',side+'LowerArm',[0,-.149,.004],[.083,.183,.086],.027,fur,.05);
+  ell('front toes',side+'Hand',[0,-.036,.077],[.104,.064,.149],.025,cream,.03);
+  ell('large spring haunch',side+'UpperLeg',[k*.029,-.093,-.012],[.173,.243,.210],.031,fur,.07,.45);
+  ell('hind knee',side+'UpperLeg',[0,-.291,.013],[.111,.117,.120],.028,fur);
+  ell('hock',side+'LowerLeg',[0,-.164,.004],[.077,.206,.084],.027,fur,.08,.2);
+  ell('long rear toes',side+'Foot',[0,-.034,.122],[.112,.064,.190],.026,cream,-.04);
+  for(const toe of [-1,0,1]){
+   ell('paw tip',side+'Hand',[toe*.057,-.039,.213- Math.abs(toe)*.014],[.027,.029,.035],.017,cream,.10);
+   ell('hock tip',side+'Foot',[toe*.062,-.035,.297-Math.abs(toe)*.017],[.026,.028,.034],.017,cream,.09);
+  }
+  plateField('small plum shoulder','ShoulderPlate'+side,[k*.017,.011,.016],[.149,.061,.205],k,[1,3],false);
+  plateField('overlap shoulder','Mantle'+side,[k*.035,.040,.066],[.143,.074,.206],k,[1,3]);
+  plateField('tier two saddle','Mantle'+side,[k*.033,.057,-.133],[.154,.076,.184],k,[2,3],true);
+  plateField('tier two fin','Fin'+side,[k*.055,.037,-.103],[.131,.063,.179],k,[2,3],true);
+  plateField('tier three hip shell','HipPlate'+side,[k*.075,.019,-.017],[.170,.084,.257],k,[3,3],true);
+  plateField('tier three back vane','Fin'+side,[k*.055,.086,-.224],[.172,.076,.229],k,[3,3],true);
+  plateField('tier two brow crown','Crown',[k*.084,.019,.064],[.084,.057,.146],k,[2,3],true);
+  plateField('tier three split crown','Crown',[k*.082,.075,-.036],[.104,.092,.166],k,[3,3],true);
+  ell('small jade throat stud','Emitter'+side,[0,-.049,-.003],[.034,.047,.029],.016,vein,.19);
+ }
+ for(let i=0;i<3;i++)plateField('spine shell '+i,'Body',[0,.235,.21-i*.22],[.124,.049,.153],0,i===2?[2,3]:[1,3],i===2);
+}
+
 m.joints=joints;m.parts=parts;m.baseEuler=baseEuler;m.meta={...(m.meta||{}),version:V,rig:'HareQuadrupedChitin',weapons:0,voxel:true};m.version=V;
 
 const priorDistance=trainingDistance,dist=()=>training.enabled?trainingDistance():4.5;
@@ -10849,30 +10955,73 @@ trainingDistance=function(){
  return Math.max(0,Number(training.distance)||0);
 };
 const oldTimeline=syncTimeline;
+const rewind=true;
+const rewindTime=Object.freeze({entryOpen:.04,step:.225,enter:.425,arrive:.50,exitClose:.80,end:1.10,seconds:5});
+const entryZ=2.23;
+function rewindHistory(rank){
+ const p=info[H].hp[rank-1];
+ const previous=Math.round(p*.86),current=Math.round(p*.47);
+ return [
+  {at:-5.40,z:.14,hp:previous},
+  {at:-4.90,z:.14,hp:previous},
+  {at:-4.22,z:.14,hp:previous},
+  {at:-2.30,z:.60,hp:previous},
+  {at:-.95,z:1.00,hp:previous},
+  {at:-.18,z:1.02,hp:current},
+  {at:0,z:1.02,hp:current}
+ ];
+}
+function rewindSnapshot(history,at){
+ let i=-1;
+ for(let j=0;j<history.length;j++){if(history[j].at>at)break;i=j;}
+ if(i<0||!history[i]||history[i].hp<=0)return null;
+ const a=history[i],b=history[i+1];
+ return {at,z:b?a.z+(b.z-a.z)*clamp((at-a.at)/(b.at-a.at)):a.z,hp:a.hp};
+}
+function rewindState(t,rank=star){
+ const R=rewindTime,history=rewindHistory(rank),last=history.at(-1),snapshot=rewindSnapshot(history,R.enter-R.seconds);
+ const bodyVisible=!(t>=R.enter&&t<R.arrive),arrived=t>=R.arrive;
+ const z=arrived?snapshot.z:
+  last.z+(entryZ-.39-last.z)*smooth((t-R.step)/(R.enter-R.step));
+ const hp=arrived?snapshot.hp:last.hp;
+ return {t,z,hp,bodyVisible,arrived,snapshot,before:last.hp,max:info[H].hp[rank-1],
+  entry:[0,.76,entryZ],exit:[0,.76,snapshot.z],arrivalDelta:arrived?hp-last.hp:0};
+}
+window.hareRewindPreview={enabled:rewind,active:()=>rewind&&id===H&&clip==='cast',timeline:rewindTime,state:rewindState,snapshot:rewindSnapshot};
+
 const attackPattern=[
  {sides:['R','L'],release:.31,drive:.30,recovery:.64},
  {sides:['L','R'],release:.39,drive:.39,recovery:.72},
  {sides:['L','R'],release:.285,drive:.28,recovery:.66}
 ];
+const wovenPattern=[
+ {title:'Швидкий стібок',sides:['R','L'],draw:.045,release:.225,speed:.76,impactHold:.116},
+ {title:'Кручена коса',sides:['L','R'],draw:.068,release:.355,speed:1.04,impactHold:.164},
+ {title:'Розрив полотна',sides:['L','R'],draw:.088,release:.490,speed:.88,impactHold:.202}
+];
 const variant=()=>((Number(attackIndex)||0)%3+3)%3;
-const pattern=()=>attackPattern[variant()];
+const pattern=()=>(woven?wovenPattern:attackPattern)[variant()];
 const durations={idle:3.2,walk:.72,attack:1.04,cast:1.72,hit:.56,stun:1.52,knock:1.22,jump:1.04,victory:2.48,death:2.25};
-function hareDuration(){return durations[clip]||1.2;}
+function hareDuration(){return rewind&&clip==='cast'?rewindTime.end:durations[clip]||1.2;}
 function hareLanding(z){return [0,0,z+1.35];}
 function harePath(t,z){
  const u=clamp((t-.23)/.55),v=smooth(u),end=hareLanding(z)[2];
  return [.11*Math.sin(2*PI*u)*Math.sin(PI*u),.10*Math.sin(PI*u),end*v];
 }
-function phaseVisibility(t,z){return z>9?1:1-smooth((t-.23)/.075)*(1-smooth((t-.68)/.10));}
+function phaseVisibility(t,z){if(rewind&&clip==='cast')return t<rewindTime.enter||t>=rewindTime.arrive?1:0;return z>9?1:1-smooth((t-.23)/.075)*(1-smooth((t-.68)/.10));}
 function crossingTime(z){let a=.23,b=.78;for(let i=0;i<24;i++){let q=(a+b)*.5;if(harePath(q,z)[2]<z)a=q;else b=q;}return (a+b)*.5;}
 function followupSpec(z){if(star!==3||z>9||!training.enabled)return null;return {sides:['L','R'],release:1.13,flight:.16,seed:3,mode:'mana_preview'};}
+const groundParts=new Map();
 function hareGround(t){
  let low=Infinity,W=viewer.W;
- for(const p of viewer.model.parts){
-  if(p.st&&(star<p.st[0]||star>p.st[1]))continue;
-  if(clip!=='death'&&!/(Hand|Foot)$/.test(p.j))continue;
+ const key=star+':'+(clip==='death'?1:0);
+ if(!groundParts.has(key))groundParts.set(key,viewer.model.parts.filter(p=>
+  (!p.st||(star>=p.st[0]&&star<=p.st[1]))&&(clip==='death'||/(Hand|Foot)$/.test(p.j))));
+ for(const p of groundParts.get(key)){
   const M=W[viewer.jidx[p.j]];if(!M)continue;
-  const cy=vfxPoint(M,...p.c)[1],extent=(Math.abs(M[1])*p.s[0]+Math.abs(M[5])*p.s[1]+Math.abs(M[9])*p.s[2])*.5;
+  const [x,y,z]=p.c,[sx,sy,sz]=p.s,pitch=M[1],lift=M[5],bank=M[9];
+  const cy=pitch*x+lift*y+bank*z+M[13];
+  const extent=(Math.abs(pitch)*sx+Math.abs(lift)*sy+Math.abs(bank)*sz)*.5;
   low=Math.min(low,cy-extent);
  }
  if(Number.isFinite(low)){const dy=Math.max(0,.015-low);for(const M of W)M[13]+=dy;}
@@ -10883,6 +11032,21 @@ function poseSample(t,read){
  finally{viewer.pose=P;viewer.W=W;viewer.amb=A;}
 }
 function emitter(side,time){return poseSample(time,()=>{const M=viewer.W[viewer.jidx['Emitter'+side]];return M?vfxPoint(M,0,0,.045):[0,1.05,.5];});}
+const tipLocal=[0,.280,-.012];
+function tipAt(side,time){return poseSample(time,()=>vfxPoint(viewer.W[viewer.jidx['EarTip'+side]],...tipLocal));}
+function spaceShot(t){
+ const s=threadShots()[0];if(!woven||clip!=='attack'||!s)return null;
+ const l=viewer.W[viewer.jidx.EarTipL],r=viewer.W[viewer.jidx.EarTipR];
+ const tips=l&&r?[vfxPoint(l,...tipLocal),vfxPoint(r,...tipLocal)]:s.starts;
+ const start=mix(s.starts[0],s.starts[1],.5),end=s.end,u=clamp((t-s.release)/(s.impact-s.release));
+ const pos=mix(start,end,u);
+ // The weave itself moves. No copies of past frames; every section converges on one hit.
+ const arc=[.025,.34,.12][s.seed],sway=[.018,.20,-.085][s.seed],w=Math.sin(PI*u);
+ pos[0]+=sway*w;pos[1]+=arc*w;
+ const direction=end.map((x,i)=>x-start[i]);
+ direction[0]+=sway*PI*Math.cos(PI*u);direction[1]+=arc*PI*Math.cos(PI*u);
+ return {start,end,tips,pos,direction,release:s.release,impact:s.impact,hit:s.hit,seed:s.seed,u,style:pattern()};
+}
 function targetPoint(z){return [0,1.26,Math.max(0,z)];}
 function shotPath(shot,u,sideIndex=0){
  const p=mix(shot.starts[sideIndex],shot.end,u),sign=sideIndex===0?1:-1,w=Math.sin(PI*u);
@@ -10892,27 +11056,36 @@ function shotPath(shot,u,sideIndex=0){
  return p;
 }
 function threadShots(){
- if(!['attack','cast'].includes(clip))return [];
+ if(!['attack','cast'].includes(clip)||rewind&&clip==='cast')return [];
  const z=training.enabled?trainingDistance():(clip==='cast'?4.5:2.55),isCast=clip==='cast';
  const sig=[V,star,clip,z,variant(),training.enabled].join('/');if(viewer.hareR4Shots?.sig===sig)return viewer.hareR4Shots.shots;
  const base=pattern(),extra=isCast?followupSpec(z):null;
- const specs=isCast?(extra?[extra]:[]):[{sides:base.sides,release:base.release,flight:.105+Math.min(z,3)*.035,seed:variant(),mode:'attack'}];
+ const specs=isCast?(extra?[extra]:[]):[{sides:base.sides,release:base.release,flight:(.105+Math.min(z,3)*.035)*(base.speed||1),seed:variant(),mode:'attack'}];
  const shots=specs.map((s,i)=>{
   const endZ=isCast?z+.29:Math.max(.15,Math.min(z-.29,2.71)),end=targetPoint(endZ);
-  return {...s,side:s.sides[0],end,starts:s.sides.map(side=>emitter(side,s.release)),
+  return {...s,side:s.sides[0],end,starts:s.sides.map(side=>woven&&!isCast?tipAt(side,s.release):emitter(side,s.release)),
    impact:s.release+s.flight,hit:training.enabled&&!isCast&&z<=3,idx:i};
  });viewer.hareR4Shots={sig,shots};return shots;
 }
 function hareV3Contacts(){
- if(!training.enabled||!['attack','cast'].includes(clip))return [];
+ if(!training.enabled||!['attack','cast'].includes(clip)||rewind&&clip==='cast')return [];
  const z=trainingDistance(),key=[V,star,clip,z,variant()].join('/');
  if(viewer.hareContactCache?.key===key)return viewer.hareContactCache.hits;
  const hits=clip==='cast'?(z<=9?[{time:crossingTime(z),point:[0,.90,z],source:H,type:'hit',method:'shukuchi',shot:'cast'}]:[]):
- threadShots().filter(s=>s.hit).map(s=>({time:s.impact,point:s.end.slice(),source:'Chest',sides:s.sides.slice(),type:'hit',method:'thread',shot:s.mode}));
+ threadShots().filter(s=>s.hit).map(s=>({time:s.impact,point:s.end.slice(),source:woven?'EarTips':'Chest',sides:s.sides.slice(),type:'hit',method:'thread',shot:s.mode}));
  viewer.hareContactCache={key,hits};return hits;
 }
 function hareContact(){return hareV3Contacts()[0]||null;}
 function hareEvents(t){
+ if(rewind&&clip==='cast'){
+  const f=rewindState(t),R=rewindTime,events=[];
+  if(t>=R.entryOpen)events.push({type:'portal_open',time:R.entryOpen,point:f.entry});
+  if(t>=R.enter)events.push({type:'portal_enter',time:R.enter,point:f.entry});
+  if(f.arrived)events.push({type:'portal_return',time:R.arrive,point:f.exit,snapshotAt:f.snapshot.at,snapshotSeconds:R.seconds,
+   hpBefore:f.before,hpAfter:f.hp,hpChange:f.arrivalDelta,manaRestored:0,damage:0});
+  return events;
+ }
+
  const z=training.enabled?trainingDistance():4.5,events=[];
  if(clip==='attack')return hareV3Contacts().filter(e=>t>=e.time);
  if(clip!=='cast'||z>9)return events;
@@ -10937,6 +11110,7 @@ function harePose(t){
  for(const [s,k] of sides){R('Ear'+s,0,3*Math.sin(a+k*.2));R('EarTip'+s,0,4*Math.sin(a-.5+k*.2));R('Mantle'+s,0,2*Math.sin(a+k*.5));R('Fin'+s,0,4*Math.sin(a-.5+k*.5));}
  if(clip==='idle'){
   T('Root',1,.012*Math.sin(a));R('Head',1,3*Math.sin(a));R('EarL',2,5*Math.sin(a*2));R('EarR',2,-4*Math.sin(a*2+.5));
+  if(woven){T('Root',1,-.052);R('Body',0,4);R('Neck',0,-2);R('EarL',0,-8);R('EarR',0,-6);}
  }
  if(clip==='walk'){
   /* Paired rabbit gallop: fore landing, folded hocks swing through, rear push, suspension. */
@@ -10948,7 +11122,37 @@ function harePose(t){
    R('Ear'+s,0,-15-11*Math.sin(a-.6));R('EarTip'+s,0,-8-9*Math.sin(a-.9));R('Mantle'+s,0,-12*Math.sin(a-.5));R('Fin'+s,0,-10*Math.sin(a-.85));
   }
  }
- if(clip==='attack'){
+ if(clip==='attack'&&woven){
+  const q=pattern(),t0=q.release,v=variant();
+  const ramp=(a,b)=>smooth((t-a)/(b-a)),pulse=(a,b,c)=>ramp(a,b)*(1-ramp(b,c));
+  const wind=ramp(q.draw,t0-[.050,.072,.126][v])*(1-ramp(t0-.045,t0+.13));
+  const reel=pulse(q.draw,t0-.09,t0+.06);
+  const aim=ramp(t0-[.078,.104,.115][v],t0)*(1-ramp(t0+.028,t0+[.156,.22,.21][v]));
+  const snap=pulse(t0-.022,t0,t0+[.089,.154,.118][v]);
+  const recoil=pulse(t0,t0+[.068,.104,.096][v],t0+[.222,.267,.288][v]);
+  const gather=v===2?pulse(t0-.108,t0-.046,t0+.012):0;
+  const rootZ=-[.055,.084,.162][v]*wind+[.087,.078,.147][v]*snap-[.023,.046,.09][v]*recoil;
+  T('Root',1,-[.072,.097,.171][v]*wind+[.019,.088,.05][v]*snap-.036*recoil);T('Root',2,rootZ);
+  R('Body',0,[5,9,13][v]*wind-[5,12,16][v]*snap+3*recoil);
+  R('Body',2,v===1?8*reel-5*snap:0);
+  R('Chest',0,[7,12,16][v]*wind-[6,9,16][v]*snap);
+  R('Chest',1,v===1?-12*reel+8*aim:0);
+  R('Neck',0,-[6,14,9][v]*wind+[7,5,12][v]*aim);
+  R('Head',0,-[4,10,6][v]*wind+[7,12,8][v]*snap);
+  R('Head',1,(v===1?13*reel-11*aim:v===0?-5*reel:0));
+  for(const [side,k] of sides){
+   const lead=side===q.sides[0],roll=v===1?(lead?1:-1):0;
+   const shift=v===1&&lead?.12*pulse(t0-.125,t0-.04,t0+.23):0;
+   const lift=v===1&&lead?.04*pulse(t0-.13,t0-.068,t0+.03):0;
+   set(side,'front',.48-rootZ+shift,.11+lift);set(side,'hind',-.47-rootZ,.11);
+   R('Ear'+side,0,6*wind+([47,56,60][v]+roll*14)*aim+8*snap-10*recoil);
+   R('EarTip'+side,0,8*wind+([30,34,41][v]-roll*10)*aim+6*snap-14*recoil);
+   R('Ear'+side,2,k*(7*wind-[7,10,15][v]*aim+22*gather)+15*roll*reel);
+   R('EarTip'+side,2,k*(7*wind-[10,12,22][v]*aim+13*gather)+13*roll*reel);
+   R('Mantle'+side,0,-6*wind+[7,10,14][v]*recoil);R('Fin'+side,0,-7*wind+[11,16,19][v]*recoil);
+  }
+  R('Tail',1,v===1?-19*reel+12*recoil:0);
+ }else if(clip==='attack'){
   const q=pattern(),v=variant(),sign=v===1?1:-1;
   const w=K([0,0],[q.release-.11,1],[q.release,0],[d,0]);
   const drive=K([0,0],[q.release-.07,0],[q.release,1],[q.release+.10,.60],[q.release+.33,0],[d,0]);
@@ -10968,7 +11172,25 @@ function harePose(t){
   }
   R('Tail',1,sign*(-16*w+18*follow));
  }
- if(clip==='cast'){
+ if(clip==='cast'&&rewind){
+  const marks=rewindTime,f=rewindState(t);
+  // Hold position while the aperture opens, then one low, paired step, never a run cycle.
+  const u=clamp((t-marks.step)/(marks.enter-marks.step)),move=smooth(u);
+  const lean=smooth((t-marks.entryOpen)/.12)*(1-smooth((t-marks.enter)/.08));
+  const front=smooth(u/.65),hind=smooth((u-.28)/.72);
+  const shift=entryZ-.39-1.02,emerge=f.arrived?Math.sin(PI*clamp((t-marks.arrive)/.22)):0;
+  T('Root',2,f.z);T('Root',1,-.037*lean+.035*bell(u)-.054*emerge);
+  R('Body',0,9*lean-(f.arrived?0:5*move)+7*emerge);
+  R('Neck',0,-8*lean-4*emerge);R('Head',0,-7*lean+6*emerge);
+  for(const [side] of sides){
+   if(!f.arrived){
+    set(side,'front',.48+shift*(front-move),.11+.10*bell(clamp(u/.65)));
+    set(side,'hind',-.47+shift*(hind-move),.11+.09*bell(clamp((u-.28)/.72)));
+   }
+   R('Ear'+side,0,13*lean-12*emerge);R('EarTip'+side,0,10*lean-9*emerge);
+   R('Mantle'+side,0,-9*lean+6*emerge);
+  }
+ }else if(clip==='cast'){
   const z=training.enabled?trainingDistance():4.5,crouch=bell(t/.23),air=bell((t-.23)/.55),land=bell((t-.78)/.22);
   if(z<=9){
    const p=harePath(t,z),run=clamp((t-.23)/.55),gait=run*PI*8;
@@ -11064,8 +11286,12 @@ function paint(f){
   if(mana)for(let n=0;n<3;n++)R(path(k=>{let an=k*PI*1.35+n*2.094;return add3(p,Math.cos(an)*(.35+.25*u),.1+.65*k+.22*u,Math.sin(an)*.25);},13),.04,'#ad83fa',.85*a);
  }
  if(kind==='hit'){window.forgePassiveLogicV7?.paint(f);return;}
+ if(kind==='attack'&&woven&&window.forgeHareSpaceDraw&&window.forgeAnimeEnabled!==false)return;
  if(kind==='attack'){for(const h of hareV3Contacts())contact(h.point,t-h.time);for(const shot of threadShots())drawThread(shot);return;}
- if(kind!=='cast'||z>9)return;
+ if(kind!=='cast'||z>9||rewind)return;
+ // The studio's spatial pass is authoritative for the woven preview.
+ // Keep the baseline painter available on the comparison route.
+ if(woven&&window.forgeHareFastCast?.())return;
  const charge=bell(t/.23),move=bell((t-.23)/.55),land=bell((t-.78)/.22);
  for(const h of hareV3Contacts())contact(h.point,t-h.time,true);
  for(const e of hareEvents(t))if(e.type==='mana_break_preview')contact(e.point,t-e.time,false,true);
@@ -11096,42 +11322,60 @@ function paint(f){
 
 window.forgeVfxV2.replace(H,paint);
 
-/* Reused shader plane pool: a soft vertical time seam; the Canvas V2 painter is the fallback. */
-const phaseVertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-const phaseFragment='precision mediump float; varying vec2 vUv; uniform float tm; uniform float power; uniform float rank; uniform float seed; void main(){vec2 p=vUv*2.0-1.0;float taper=pow(max(0.0,1.0-p.y*p.y),0.7);float x=p.x+0.12*sin(p.y*6.0+tm*11.0+seed);float strands=0.0;for(int i=0;i<3;i++){float k=float(i)-1.0;float wave=x-k*0.19*taper-0.045*sin(p.y*17.0-tm*12.0+k);strands+=exp(-pow(wave*22.0,2.0));}float halo=exp(-abs(x)*5.0)*taper;float pulse=0.65+0.35*sin(p.y*17.0-tm*15.0+seed);float alpha=(strands*0.32+halo*0.12)*power*taper*pulse;vec3 col=mix(vec3(0.37,0.19,0.81),vec3(0.25,0.95,0.87),clamp(0.5+0.24*sin(p.y*8.0+tm*7.0)+0.12*(rank-1.0),0.0,1.0));gl_FragColor=vec4(col,clamp(alpha,0.0,0.65));}';
-let phasePool=null;
-function clearPhasePool(){if(!phasePool)return;for(const entry of phasePool.entries){entry.mesh.removeFromParent();entry.material.dispose();}phasePool.geometry.dispose();phasePool=null;}
-const native=window.magpieNativeDraw;
-window.magpieNativeDraw=function(T,scene,camera,renderer){
- native?.(T,scene,camera,renderer);
- if(id!==H){clearPhasePool();return;}if(clip!=='cast'||!viewer||dist()>9||clock<.22||clock>.98){if(phasePool)for(const e of phasePool.entries)e.mesh.visible=false;return;}
- if(!phasePool||phasePool.scene!==scene){
-  clearPhasePool();const geometry=new T.PlaneGeometry(1,2.2),entries=[];
-  for(let i=0;i<3;i++){
-   const material=new T.ShaderMaterial({vertexShader:phaseVertex,fragmentShader:phaseFragment,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,uniforms:{tm:{value:0},power:{value:0},rank:{value:1},seed:{value:i*2.1}}});
-   const mesh=new T.Mesh(geometry,material);mesh.renderOrder=3;scene.add(mesh);entries.push({mesh,material,index:i});
-  }
-  phasePool={scene,geometry,entries};
+const priorRewindTraining=syncTraining;
+syncTraining=function(){
+ const r=priorRewindTraining.apply(this,arguments);let el=document.getElementById('hareRewindStatus');
+ if(!rewind||id!==H||clip!=='cast'){if(el)el.hidden=true;return r;}
+ if(!el){
+  const marker=document.getElementById('trainingStatus');if(!marker)return r;
+  el=document.createElement('p');el.id='hareRewindStatus';el.className='info';
+  el.style.color='#b7ead1';marker.insertAdjacentElement('afterend',el);
  }
- const z=dist(),p=harePath(clock,z);
- for(const e of phasePool.entries){
-  const back=e.index*.105,at=harePath(Math.max(.23,clock-back),z),age=clock-.23-back,fade=(1-e.index*.24)*bell((clock-.20)/.78);
-  e.mesh.visible=fade>.01;e.mesh.position.set(at[0]+.02*(e.index-1),.98+at[1],at[2]-.16);e.mesh.scale.set(.95-e.index*.13,.60-e.index*.06,1);e.mesh.quaternion.copy(camera.quaternion);
-  e.material.uniforms.tm.value=clock;e.material.uniforms.power.value=fade*.72;e.material.uniforms.rank.value=star;e.material.uniforms.seed.value=e.index*2.1+age*2;
- }
+ const f=rewindState(clock),note=f.arrived?'повернувся на 5 с':'точка 5 с тому: '+f.snapshot.hp+' HP';
+ const line='ЗАЙЧИК · '+f.hp+' / '+f.max+' HP · '+note;
+ if(el.textContent!==line)el.textContent=line;
+ el.hidden=false;return r;
 };
-syncTimeline=function(){const r=oldTimeline.apply(this,arguments);if(id===H&&clip==='cast'){const e=document.getElementById('phase');if(e)e.textContent='КАДР '+Math.round(clock*60)+' / '+Math.round(hareDuration()*60)+' · '+(clock<.23?'СТИСНЕННЯ ХІТИНУ':clock<.78?'SHUKUCHI / ФАЗА':star===3&&clock<1.45?'MANA BREAK / ПРЕВ’Ю':'ВІДНОВЛЕННЯ');}return r;};
+syncTimeline=function(){const r=oldTimeline.apply(this,arguments);
+ if(woven&&id===H&&clip==='attack'){
+  const e=document.getElementById('phase'),q=pattern();
+  const line=q.title+' · '+(clock<q.draw?'СТІЙКА':clock<q.release?'ЗАРЯД':clock<q.release+.10?'ВИПУСК':'ВІДНОВЛЕННЯ');
+  if(e&&e.textContent!==line)e.textContent=line;
+  return r;
+ }if(id===H&&clip==='cast'&&rewind){
+ const e=document.getElementById('phase'),f=rewindState(clock);
+ if(e){const line='Q · ЗВОРОТНИЙ СТІБОК · '+(f.arrived?'ПОВЕРНЕННЯ':clock>=rewindTime.enter?'ПЕРЕХІД':'ВХІД У ПОРТАЛ');if(e.textContent!==line)e.textContent=line;}
+ return r;
+}if(id===H&&clip==='cast'){const e=document.getElementById('phase');if(e)e.textContent='КАДР '+Math.round(clock*60)+' / '+Math.round(hareDuration()*60)+' · '+(clock<.23?'СТИСНЕННЯ ХІТИНУ':clock<.78?'SHUKUCHI / ФАЗА':star===3&&clock<1.45?'MANA BREAK / ПРЕВ’Ю':'ВІДНОВЛЕННЯ');}return r;};
 info[H].range=3;info[H].q='Фазовий ривок';info[H].qt='Shukuchi: стає недоступним для вибору ціллю, прослизає крізь ворога й завдає шкоди під час проходження. ★3: наступні атаки протягом 4 с спалюють до 20 мани; 2 шкоди за одиницю. У кузні — прев’ю, без симуляції мани.';
-info[H].notes='Weaver R5: незмінна воксельна модель R4, нитки з хітинового корпусу, три варіанти атаки, Shukuchi з контактом у проході, ★3 Mana Break (прев’ю). Дальність 3; візуальний QA ще не завершено.';info[H].colors=['#aaa1af','#ded1d3','#30234f','#7854c2','#a77cf1','#43cebf','#72fff0','#9e607e'];
+if(rewind){info[H].q='Зворотний стібок';info[H].qt='Зайчик входить у портал і повертається на позицію та до HP, які мав п’ять секунд тому. Ману не відновлює.';}
+info[H].notes='Три воксельні форми. Швидкий стібок, Кручена коса й Розрив полотна: Зайчик сплітає нитки простору між вухами до пострілу.';
+info[H].colors=['#81718a','#cdb9c2','#4e2c47','#915469','#c98b9c','#54a987','#a0e9ba','#e4a851'];
 window.harePhaseVisibility=()=>id===H&&clip==='cast'?phaseVisibility(clock,dist()):1;
 // Native and fallback hide only the current hero during the central Shukuchi window.
 if(typeof forgePiePartVisible==='function'){const oldVisible=forgePiePartVisible;forgePiePartVisible=function(v,p){return oldVisible(v,p)&&!(id===H&&v===viewer&&window.harePhaseVisibility()<.16);};}
 window.harePose=harePose;window.hareDuration=hareDuration;window.hareLanding=hareLanding;window.harePath=harePath;window.hareV3Contacts=hareV3Contacts;window.hareContact=hareContact;window.hareEvents=hareEvents;window.hareColor=hareColor;window.hareVFX=hareVFX;
 window.hareWeaverQA={
- version:V,model:()=>m,pose:harePose,variant,phaseVisibility,crossingTime,path:harePath,landing:hareLanding,shots:threadShots,contacts:hareV3Contacts,contact:hareContact,events:hareEvents,paint,
+ version:V,model:()=>m,pose:harePose,variant,phaseVisibility,crossingTime,path:harePath,landing:hareLanding,shots:threadShots,contacts:hareV3Contacts,contact:hareContact,events:hareEvents,paint,spaceShot,tipLocal,woven,
  forms:()=>[1,2,3].map(r=>parts.filter(p=>r>=p.st[0]&&r<=p.st[1]).length),
  reset:()=>{if(viewer){viewer.hareContactCache=null;viewer.hareR4Shots=null;}},
  range:()=>info[H].range
+};
+// The painted materials and rigid skin are requested only for the selected Hare.
+const previousHareLoad=load;
+let hareAssets=null;
+load=function(hero){
+ const value=previousHareLoad.apply(this,arguments);
+ if(hero===H&&typeof document!=='undefined'&&!hareAssets){
+  hareAssets=Promise.all([
+   import('./hare-v12/painted.js?v=12'),
+   import('./hare-v12/rigid-skin.js?v=12')
+  ]).then(()=>{
+   if(id!==H||!viewer)return;
+   if(threeView)threeView.rebuild();else if(window.THREE)enableThree();
+  }).catch(e=>{hareAssets=null;console.warn('Hare V12:',e.message);});
+ }
+ return value;
 };
 if(id===H)load(H);
 })();
@@ -12333,4 +12577,15 @@ window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
   return oldCamera(dt);
  };
  window.koloLandingQA={sole,stop:()=>star===1?1.58:2.53};
+})();
+
+/* HARE_SPACE_CAMERA — fit the actual two Rewind locations, not the dummy beyond them. */
+;(()=>{
+ const prior=forgeCamera;
+ forgeCamera=function(dt){
+  if(!window.hareRewindPreview?.active())return prior(dt);
+  const a=window.hareRewindPreview.state(clock),r=$('#viewport').getBoundingClientRect();
+  viewer.target=[0,.82,(a.entry[2]+a.exit[2])*.5];
+  viewer.dist=6.9*Math.max(1,1.15/(r.width/Math.max(1,r.height)));
+ };
 })();
