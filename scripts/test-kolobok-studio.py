@@ -43,6 +43,17 @@ with sync_playwright() as pw:
  }""")
  assert all(a==0 and b>500 and c==0 for a,b,c in shell),shell
  print('visible shield cells before/during/after:',shell,flush=True)
+ solo=p.evaluate("""()=>{const results=[];
+  training.enabled=false;
+  for(const name of ['attack','cast']){
+   setClip(name); const stamps=new Set();
+   for(const t of name==='attack'?[.23,.33,.41]:[.30,.48,.84,1.66]){
+    clock=t;koloPose(t);for(const q of forgeVfxV2.sample([]))stamps.add(q.koloCue);
+   }
+   results.push([name,[...stamps]]);
+  }return results;}""")
+ assert 'blade' in solo[0][1] and 'enamel' in solo[1][1] and all('contact' not in x[1] for x in solo),solo
+ print('Effects in solo preview:',solo,flush=True)
  effects_report=p.evaluate("""()=>{const rows=[];
   for(const rank of [1,2,3]){star=viewer.star=rank;
    for(const name of ['attack','cast']){setClip(name);training.enabled=true;training.preset='custom';

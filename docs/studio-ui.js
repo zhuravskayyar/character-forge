@@ -1135,6 +1135,24 @@ void main(){
  float wave=.5+.5*sin(phase-t*12.0+n*4.0);
  float outer=smoothstep(0.0,.38,edge),inner=pow(edge,3.0);
  float pattern=1.0,hot=.3,emission=1.0;
+ if(radial&&style>94.5&&style<96.5){
+   float r=length(uv), th=atan(uv.y,uv.x);
+   float axes=pow(abs(cos(th*2.+.33)),15.);
+   float facets=pow(abs(cos(th*3.-.5)),11.);
+   float line=(1.-smoothstep(.15,.96,r))*(.64*axes+.26*facets);
+   float heart=pow(max(0.,1.-r),5.);
+   float spill=(1.-smoothstep(.11,.64,r))*.23;
+   if(style>95.5){
+    float angle=th+.23*cos(t*7.);
+    float tongues=pow(.5+.5*cos(angle*5.+r*5.2),3.);
+    float wick=pow(max(0.,1.-r),1.9);
+    gl_FragColor=vec4(mix(vColor.rgb,vec3(1.,.89,.59),heart*.70),
+      vColor.a*(.65*wick+.64*tongues*(1.-smoothstep(.13,.96,r))));
+    return;
+   }
+   gl_FragColor=vec4(mix(vColor.rgb,vec3(1.,.98,.86),heart*.83),
+     vColor.a*clamp(heart+.76*line+spill,0.,1.));return;
+ }
  if(radial&&style>92.5&&style<94.5){
    float r=length(uv), theta=atan(uv.y,uv.x);
    if(style<93.5){
@@ -1684,7 +1702,7 @@ function composeSmooth(physicalScene){
  const base=isWolf?wolfFX:joined;
  const source=id==='magpie'&&prevNative?.sample?prevNative.sample(clock):base;
  const detail=window.forgeVfxV2?.sample(source);
- const primary=id==='sivka'&&clip!=='death'?[]:window.forgeRosterRework?.base(id,clip,base)??base;
+ const primary=(id==='sivka'&&clip!=='death'||id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip))?[]:window.forgeRosterRework?.base(id,clip,base)??base;
  commonFX=detail?.length?primary.concat(detail):primary;
  window.forgeSmoothFXAudit={hero:id,source:all.length,physical:solid.length,commands:commonFX.length,boxEffects:0,kindCounts:commonFX.reduce((o,p)=>(o[p.kind]=(o[p.kind]||0)+1,o),{})};
  return solid;
@@ -3990,9 +4008,9 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   if(id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)){
    // Contact-local brass flakes, flour dust and one brief blade catch. No
    // position history, speed strokes, global aura or impact on a miss.
-   const stamp=(p,r,col,a,mist,cue)=>{
+   const stamp=(p,r,col,a,mist,cue,style)=>{
     const at=commands.length;glow(p,r,col,a,mist);
-    if(commands.length>at)Object.assign(commands.at(-1),{heroRework:id,artStyle:mist?94:93,koloCue:cue});
+    if(commands.length>at)Object.assign(commands.at(-1),{heroRework:id,artStyle:style??(mist?94:93),koloCue:cue});
    };
    const dust=(p,age,n,cue)=>{
     const u=age/.27;if(u<0||u>=1)return;
@@ -4003,27 +4021,79 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
       (.12+.15*u)*vigor,i%2?'#b29371':'#dbbb8d',.54*(1-u)**1.5,true,cue);
     }
    };
+   const flare=(p,r,u,cue)=>{if(!p||u<=0)return;stamp(p,r,'#ffd27d',u,false,cue,95);};
+   const volume=(p,r,u,cue)=>{if(!p||u<=0)return;stamp(p,r,'#e9983b',u,false,cue,96);};
+   const pulse=(from,peak,to)=>t<=peak?forgeEase((t-from)/(peak-from)):1-forgeEase((t-peak)/(to-peak));
    if(clip==='cast'){
-    const stop=window.koloLandingQA.stop();
-    dust([0,.05,.05],t-.40,small?3:5,'launch');
-    if(star>1)dust([0,.05,7.1],t-1.58,small?4:7,'turn');
-    if(t>=stop+.078&&t<stop+.35)dust(window.koloLandingQA.sole('L'),t-stop-.078,small?4:7,'landing');
+    const stop=window.koloLandingQA.stop(), shell=joint('Body'), turn=star>1?t-1.58:-1;
+    const wind=pulse(.12,.37,.53);
+    const lift=pulse(.31,.44,.69);
+    const landing=pulse(stop-.005,stop+.087,stop+.35);
+    const p0=[0,.17,.08];
+    if(wind>.01&&shell){
+     for(const side of [-1,1]){
+      const esc=joint('Body',side*.83,.28,.59);
+      flare(esc,.38+.39*wind,wind*.84,'forge');
+     }
+    }
+    if(lift>.01){
+     volume(p0,.62+lift*.43,lift*.76,'launch');
+     dust([0,.05,.05],t-.40,small?5:8,'launch');
+    }
+    if(t>=.40&&t<stop&&shell){
+     const roll=Math.min(pulse(.37,.54,stop+.06),1), f=.65+.35*Math.sin(t*23)**2;
+     // Both sides of the metal are visible from normal orbit cameras.
+     for(const side of [-1,1]){
+      const pin=joint('Body',side*1.22,-.13,.205);
+      flare(pin,.45+.22*f,roll*(.62+.23*f),'enamel');
+     }
+     const a=state.yaw*Math.PI/180, sx=Math.sin(a),sz=Math.cos(a);
+     // Rake light over the near lip, so even the back of the ball is legible.
+     flare([shell[0]+1.08*sx-.47*sz,shell[1]+.31,shell[2]+1.08*sz+.47*sx],
+      .68+.21*f,roll*(.66+.23*f),'enamel');
+     volume([shell[0]+sx*.76,.20,shell[2]+sz*.76],.63,roll*.64,'enamel');
+    }
+    if(turn>=0&&turn<.26){
+     const k=1-turn/.26;
+     flare([0,.28,7.1],.86+.25*(1-k),.94*k,'turn');
+     dust([0,.05,7.1],turn,small?4:7,'turn');
+    }
+    if(landing>.01){
+     const foot=joint('LFoot',0,-.08,.12);
+     if(foot){
+      flare(foot,.53+.26*landing,landing*.94,'landing');
+      volume(foot,.72,landing*.51,'landing');
+      dust([foot[0],.05,foot[2]],t-stop-.078,small?5:8,'landing');
+     }
+    }
    }else{
-    const wind=Math.max(0,1-Math.abs(t-.252)/.055);
-    const blade=wind&&joint('Sword',0,0,.32);
-    if(blade)stamp(blade,.075+wind*.060,'#ffe6af',wind*.74,false,'blade');
+    const variant=((attackIndex%3)+3)%3;
+    const k=pulse(.13,.31+variant*.017,.57+variant*.028);
+    if(k>.01){
+     const reach=star===1?1.72:star===2?1.90:2.03;
+     // Light the sword in its CURRENT pose; not an arc left behind it.
+     const tip=joint('Sword',0,0,reach-.14);
+     flare(tip,.40+.49*k,k*.94,'blade');
+     volume(joint('Sword',0,0,reach*.58),.38+.19*k,k*.73,'blade');
+     flare(joint('Sword',0,0,.32),.25+.21*k,.64*k,'blade');
+     for(let i=0;i<(small?3:5);i++){
+      const v=i/(small?3:5), side=(i%2?1:-1)*.025;
+      const at=joint('Sword',side,.025*Math.sin(t*19+i),.44+(reach-.39)*v);
+      if(at)stamp(at,.10+.035*k,'#ffe8b5',k*(.74+.23*Math.sin(t*18+i)**2),false,'blade');
+     }
+    }
    }
    const h=training.enabled?koloContact():null;
    if(h&&t>=h.time&&t<h.time+.29){
     const u=(t-h.time)/.29,k=1-u,p=h.point,n=small?7:13;
     if(u<.28){
-     stamp(p,.18+.13*u,'#fff2c9',.96*(1-u/.28),false,'contact');
-     stamp(p,.33+.17*u,'#d57f32',.61*(1-u/.28),false,'contact');
+     flare(p,.68+.69*u,.98*(1-u/.28),'contact');
+     volume(p,.58+.35*u,.81*(1-u/.28),'contact');
     }
     for(let i=0;i<n;i++){
      const a=i*2.399963+.2,range=(.24+(i%5)*.11)*(1-(1-u)**2),lift=.26+(.42+(i%4)*.11)*u-.64*u*u;
      stamp([p[0]+Math.cos(a)*range,p[1]+Math.sin(a)*range*.55+lift-.23,p[2]+Math.sin(a)*range*.46-.12*u],
-      (.065+(i%4)*.018)*Math.sqrt(k),i%4===0?'#fff5ce':i%3===0?'#c76b2a':'#ffc374',.91*k**1.25,false,'contact');
+      (.098+(i%4)*.023)*Math.sqrt(k),i%4===0?'#fff5ce':i%3===0?'#c76b2a':'#ffc374',.91*k**1.25,false,'contact');
     }
    }
    audit.count=commands.length;
@@ -11020,7 +11090,7 @@ window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
  if(ids.includes(id))load(id);
 })();
 
-/* KOLOBOK_ENAMEL_RELEASE_V1 — character-scoped studio presentation. */
+/* KOLOBOK_ENAMEL_RELEASE_V2 — character-scoped studio presentation. */
 ;(function(){
  if(new URLSearchParams(location.search).has('koloBaseline'))return;
  const prev=koloPose, castFloor=.035;
@@ -11200,6 +11270,23 @@ window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
    W[I[side+'Foot']]=mvTRS(end,mvQeuler(0,path.yaw,0));
   }
   armorPose();
+ };
+ const oldCamera=forgeCamera;
+ forgeCamera=function(dt){
+  if(id==='kolobok'&&clip==='cast'){
+   const rect=$('#viewport').getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);
+   const p=koloPath(Math.min(clipDuration(),clock+.065));
+   // Follow the rollout without rotating the camera or changing movement.
+   // Keep the hero in view at the end even when the dummy is off.
+   const z=training.enabled?trainingDistance():p.z;
+   const near=training.enabled?Math.max(0,1-Math.abs(z-p.z)/3):0;
+   viewer.target=[p.x*(1-.18*near),1.31,p.z+.22*near*(z-p.z)];
+   viewer.dist=(7.1+.65*near)*Math.max(1,1.08/aspect);
+   // Timeline scrubbing must set a deterministic frame rather than lagging
+   // behind an old position. Camera orbit and user zoom remain untouched.
+   if(paused)viewer._forgeCamera=null;
+  }
+  return oldCamera(dt);
  };
  window.koloLandingQA={sole,stop:()=>star===1?1.58:2.53};
 })();
