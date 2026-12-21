@@ -1,5 +1,4 @@
-import './mouse-ink.mjs?forgeRev=ae0b8f6edf00307c8e5f&v=cel9';
-import './mouse-ink.mjs?forgeRev=ae0b8f6edf00307c8e5f&v=cel9';
+import './mouse-ink.mjs?forgeRev=461d71d4d5dd830964f7&v=cel9';
 /* Hand-authored replacement effects. Coordinates are sampled from Forge poses,
    flight or confirmed contacts. No movement, timing, damage or collision changes. */
 const pi=Math.PI, tau=2*pi;

@@ -1,3 +1,10 @@
+import motion from '../mouse-bh-v2/motion.mjs?forgeRev=f121b7edebed8758caca';
+import vfx from '../mouse-bh-v2/vfx.mjs?forgeRev=5f8480825ad8fe7b52aa';
+import bountyTrigger from '../mouse-bh-v2/bounty-trigger.mjs?forgeRev=b2479132e35223873bec';
+import bountyGold from '../mouse-bh-v2/bounty-gold.mjs?forgeRev=edfa08207e19820fb349';
+import materialProfile from '../mouse-bh-v2/material-profile.mjs?forgeRev=22acba27a7d950c44324';
+import materialShader from '../mouse-bh-v2/material-shader.mjs?forgeRev=4fae8197c487cd5abf66';
+import demo from '../mouse-bh-v2/demo.mjs?forgeRev=6f172eb98476bfccd79c';
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
 /* MOUSE_BOUNTY_ART_V7 — character-only sculpt, existing rig and contacts. */
 ;(function mouseBountyArt(){
@@ -516,7 +523,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
    return r;
   };
  }
- window.mouseBountyQA={parts:P.length,power,marker:'MOUSE_BOUNTY_ART_V7',reference:'libfile_d434029d11208191b6a80f8802511d30'};
+ window.mouseBountyQA={parts:P.length,power,marker:'MOUSE_BOUNTY_ART_V7'};
  if(id===hero)load(hero);
 })();
 
@@ -524,19 +531,61 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
 ;(function mouseUnderlordsPreview(){
  'use strict';
  if(!window.mouseBountyQA)return;
- const hero='mouse',release=.73, stunTime=.30, maxDistance=9, castDamage=[300,500,700];
+ const hero='mouse',source=Object.freeze({
+  patch:'2020-11-19',tier:1,alliances:Object.freeze(['rogue','assassin']),
+  hp:Object.freeze([825,1650,3300]),attackMin:Object.freeze([50,100,200]),attackMax:Object.freeze([70,140,280]),
+  attackInterval:1,attackPoint:.59,range:1,armor:5,magicResistance:0,moveSpeedRaw:315,maxMana:100,
+  cast:Object.freeze({time:.30,animation:.83,damage:Object.freeze([300,500,700]),damageType:'magical',
+  stun:.10,cooldown:5,mana:100,projectileSpeedRaw:1000}),rewardHeroKill:1
+ });
+ // The fixed stand lane is authored in render units, not Valve world units.
+ const release=source.cast.time,stunTime=source.cast.stun,maxDistance=9,castDamage=source.cast.damage;
+ window.mouseStrictUnderlords=()=>typeof id!=='undefined'&&id===hero;
  const active=()=>id===hero&&!!viewer;
  const sat=x=>Math.max(0,Math.min(1,x)), mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
  const phase=(z,origin)=>release+Math.min(.45,Math.max(.13,Math.hypot(origin[0],z-.425-origin[2])/18));
- let targetHP=900,launchCache=null,richFX=true,impactFrames=true;
- Object.assign(info.mouse,{q:'Кидок сюрикена',qt:'Один сюрикен завдає магічної шкоди й коротко оглушує одну ціль.',
+ const baseRange=trainingDistance;
+ trainingDistance=function(){return active()&&clip==='cast'&&training.preset==='auto'?4.30:baseRange.apply(this,arguments);};
+ const baseCamera=forgeCamera;
+ forgeCamera=function(dt){
+  if(active()&&clip==='cast'&&training.enabled){
+   const rect=$('#viewport').getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height),z=trainingDistance();
+   viewer.target=[0,1.24,Math.min(z,7.50)*.5];
+   viewer.dist=(7.10+Math.min(z,8.5)*.49)*Math.max(1,1.10/aspect);
+   if(paused)viewer._forgeCamera=null;
+  }
+  return baseCamera(dt);
+ };
+ let targetHP=900,targetType='hero',launchCache=null,richFX=true,impactFrames=true;
+ Object.assign(info.mouse,{price:source.tier,class:'Пройдисвіт / Убивця',hp:[...source.hp],atk:source.attackMin.map((x,i)=>(x+source.attackMax[i])/2),
+  range:source.range,as:1/source.attackInterval,mana:source.maxMana,q:'Кидок сюрикена',
+  qt:'Один сюрикен: 300 / 500 / 700 магічної шкоди, коротке оглушення 0,10 с, 100 мани. Повторний кидок за 5 с.',
   p:'Мисливська винагорода',pt:'На ★1 і ★2 окремої пасивки немає.',
   e2:'Зростає шкода сюрикена. Без спалення мани.',e3:'+1 золота за кожного ворожого героя, якого Мишка добила сама.',
-  notes:'Тестова картка за Dota Underlords. Золото й HP у тесті демонстраційні; економіка гри не змінена.'});
+  notes:'Слот №2 · Bounty Hunter · Underlords 19.11.2020. Дистанції манекена й повтор кліпу демонстраційні; економіка гри не змінена.'});
+ const showInfo=renderInfo;
+ renderInfo=function(){
+  const output=showInfo.apply(this,arguments);if(!active())return output;
+  for(const n of document.querySelectorAll('#stats div')){
+   const b=n.querySelector('strong'),label=n.firstChild?.textContent?.trim();if(!b)continue;
+   if(label==='ШКОДА')b.textContent=source.attackMin[star-1]+'–'+source.attackMax[star-1];
+   if(label==='РУХ')b.textContent=String(source.moveSpeedRaw);
+   if(label==='ШВ. АТАКИ')b.textContent='1/с';
+  }
+  const lab=document.querySelector('#abilities');
+  if(lab&&!lab.querySelector('[data-mouse-canonical]')){
+   const note=document.createElement('p');note.dataset.mouseCanonical='1';note.className='hint';
+   note.textContent='5 броні · 0% магрезисту · дистанція 1 клітинка. ';
+   const ref=document.createElement('a');ref.href='https://steamcommunity.com/app/1046930/announcements/';ref.target='_blank';ref.rel='noopener noreferrer';
+   ref.textContent='Dota Underlords · джерело';note.append(ref);
+   lab.append(note);
+  }
+  return output;
+ };
  const oldLocal=mouseCastLocal;
  mouseCastLocal=t=>active()?t:oldLocal(t);
  const oldDuration=mouseDuration;
- mouseDuration=()=>active()&&clip==='cast'?1.65:oldDuration();
+ mouseDuration=()=>active()&&clip==='cast'?source.cast.animation:oldDuration();
  const oldVfx=mouseVFX;
  mouseVFX=function(){if(active()&&clip==='cast')return;return oldVfx();};
  // Cast: brace on the right, place the left foot, release across the
@@ -611,13 +660,13 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
   const z=trainingDistance();
   return z<=maxDistance?{type:'hit',time:phase(z,origin()),point:[0,1.34,z-.425],target:'dummy'}:null;
  }
- mouseContact=function(){return active()&&clip==='cast'?contact():oldContact();};
+ mouseContact=function(){if(!active()||clip!=='cast')return oldContact();const h=contact();training.contact=h;training.contacts=h?[h]:[];return h;};
  function outcome(t){
   const h=contact();if(!h||t<h.time)return [];
   const cast=clip==='cast', amount=(cast?castDamage:info.mouse.atk)[star-1], kill=amount>=targetHP;
   const out=[{...h,type:cast?'shurikenHit':'hit',amount,damageType:cast?'magical':'physical',remaining:Math.max(0,targetHP-amount)}];
   if(cast&&!kill)out.push({...h,type:'stun',duration:stunTime});
-  if(kill){out.push({...h,type:'kill',credit:hero});if(star===3)out.push({...h,type:'gold',amount:1,recipient:'owner',credit:hero});}
+  if(kill){out.push({...h,type:'kill',credit:hero});if(star===3&&targetType==='hero')out.push({...h,type:'gold',amount:source.rewardHeroKill,recipient:'owner',credit:hero});}
   return out;
  }
  const oldEvents=mouseCombatEvents;
@@ -629,7 +678,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
   $('#mouseLab').hidden=true;
   if(!panel){
    panel=document.createElement('section');panel.id='mouseUnderlordsLab';panel.className=$('#mouseLab').className;
-   panel.innerHTML='<div class="eyebrow">ТЕСТ · UNDERLORDS</div><label>Манекен <select id="mouseBountyHp"><option value="900">900 HP · переживе сюрикен</option><option value="250">250 HP · добивання сюрикеном</option><option value="1">1 HP · добивання атакою</option></select></label><p class="info" id="mouseBountyBattle"></p>';
+   panel.innerHTML='<div class="eyebrow">ТЕСТ · UNDERLORDS</div><label>Манекен <select id="mouseBountyHp"><option value="900">900 HP · переживе сюрикен</option><option value="250">250 HP · ворожий герой</option><option value="250:summon">250 HP · покликана істота</option><option value="1">1 HP · добивання атакою</option></select></label><p class="info" id="mouseBountyBattle"></p>';
    $('#mouseLab').after(panel);
    const label=document.createElement('label');
    label.innerHTML='Візуальні ефекти <select id="mouseFxMode"><option value="rich">Виразні</option><option value="base">Стримані</option></select>';
@@ -639,7 +688,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
    panel.insertBefore(accent,$('#mouseBountyBattle'));
    $('#mouseImpactToggle').onchange=e=>{impactFrames=e.target.checked;if(paused)seekTo(clock);};
    $('#mouseFxMode').onchange=e=>{richFX=e.target.value==='rich';if(paused)seekTo(clock);};
-   $('#mouseBountyHp').onchange=e=>{targetHP=+e.target.value;training.enabled=true;setClip(targetHP===1?'attack':'cast');};
+   $('#mouseBountyHp').onchange=e=>{const [hp,kind]=e.target.value.split(':');targetHP=+hp;targetType=kind==='summon'?'summon':'hero';training.enabled=true;setClip(targetHP===1?'attack':'cast');};
   }
   panel.hidden=false;
   const events=outcome(clock),status=events[0],h=contact();
@@ -693,13 +742,13 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
    return out;
   }
   if(isQ){
-   const f=projectile(t),warm=t>=.33&&t<release;
+   const f=projectile(t),warm=t>=.14&&t<release;
    if(warm||f){
     const p=f?.point??handNow(),shine=.28+.64*Math.pow(Math.sin(Math.PI*(t*7+.13))**2,4);
     G(p,f?.valid===false?.16:.23,'#ffffe5',shine,100,-t*16,.48,false,'steel');
     G(p,.15,metal,.49,100,t*17+.20,.69,false,'steel');
     if(richFX){
-     const u=f?.point?sat((t-release)/(f.time-release)):sat((t-.33)/(release-.33));
+     const u=f?.point?sat((t-release)/(f.time-release)):sat((t-.14)/(release-.14));
      const k=f?.point?(.62+.26*Math.sin(Math.PI*u)):Math.sin(Math.PI*u)**.7;
      const c=f?.point?'#73dbdf':'#8fc5c3';
      for(let i=0;i<(low?3:5);i++){const b=t*18+i*(low?2.094:1.2566);
@@ -779,7 +828,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
     }
    }
   }
-  if(a>=0&&a<.69&&ev.some(e=>e.type==='gold')){
+  if(a>=0&&a<.69&&ev.some(e=>e.type==='gold')&&!window.mouseBountyGoldFX){
    const u=a/.69,k=Math.sin(Math.PI*u)**.7,p=coinAt(a,h);
    G(p,.28,'#ffc252',.82*k,100,.32+u*.62,.84,false,'reward');
    G(p,.16,'#fff3c2',.90*k,97,-.58,.65,false,'reward');
@@ -921,6 +970,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
  }
  const wrap=(v,l,h)=>Math.max(l,Math.min(h,v));
  function impactFrame(t){
+  if(window.mouseBountyCanonVFX?.replace())return null;
   if(window.forgeSpatialAnimeActive||!active()||!richFX||!impactFrames||!['cast','attack'].includes(clip))return null;
   const h=contact(),a=h?t-h.time:-1;
   if(a<0||a>=.157)return null;
@@ -986,7 +1036,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
  const earlierFallback=DomViewer.prototype.render;
  DomViewer.prototype.render=function(){const r=earlierFallback.apply(this,arguments);if(backend!=='three')drawImpact();return r;};
  window.mouseImpactFrameQA={frame:impactFrame,draw:drawImpact,textureCount:()=>cinematics.ink.size,active:()=>!cinematics.canvas?.hidden&&!!cinematics.last};
- window.mouseUnderlordsQA={outcome,projectile,contact,origin,castDamage,release,stunTime};
+ window.mouseUnderlordsQA={outcome,projectile,contact,origin,castDamage,release,stunTime,canonical:source};
  if(active()){renderInfo();syncTraining();}
 })();
 
@@ -1016,7 +1066,6 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
   crane:[13,'#192e50','#75c4de','#f0ffff'],
   tiger:[14,'#613626','#eea54b','#fff5ba'],
   needle:[15,'#284668','#7cdae1','#f0ffff'],
-  jinada:[16,'#4e2023','#f5a229','#fff6bd'],
   whirl:[17,'#17436d','#64d8f6','#efffff'],
   peel:[18,'#113053','#5ac8ed','#f0ffff']
  };
@@ -1038,17 +1087,10 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
  const cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
  const sat=x=>Math.max(0,Math.min(1,x)),valid=p=>p?.length===3&&p.every(Number.isFinite);
  let state=null,frame=null,nativeStats={shown:0,depthTest:true,history:0};
- let jinadaPreview=new URLSearchParams(location.search).get('jinada')==='1';
  let crowdReadability=new URLSearchParams(location.search).get('crowd')!=='0';
- function jinadaSelected(){return id==='mouse'&&jinadaPreview&&window.forgeAnimeEnabled!==false;}
- function syncJinadaControl(){
+ function syncMouseBountyControls(){
   const lab=document.querySelector('#mouseUnderlordsLab');
-  if(!lab||lab.querySelector('#mouseJinadaPreview'))return;
-  const label=document.createElement('label');
-  label.id='mouseJinadaLabel';label.textContent=' Джинада · тільки візуальний тест';
-  const input=document.createElement('input');input.type='checkbox';input.id='mouseJinadaPreview';input.checked=jinadaPreview;
-  input.onchange=()=>{jinadaPreview=input.checked;if(paused)seekTo(clock);};
-  label.prepend(input);lab.append(label);
+  if(!lab||lab.querySelector('#mouseCrowdReadability'))return;
   const crowd=document.createElement('label');
   crowd.innerHTML='<input id="mouseCrowdReadability" type="checkbox"> Компактні ефекти';
   const compact=crowd.querySelector('input');compact.checked=crowdReadability;
@@ -1056,8 +1098,8 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
   lab.append(crowd);
  }
  const prevMouseLab=syncMouseLab;
- syncMouseLab=function(){const r=prevMouseLab();if(id==='mouse')syncJinadaControl();return r;};
- if(id==='mouse')syncJinadaControl();
+ syncMouseLab=function(){const r=prevMouseLab();if(id==='mouse')syncMouseBountyControls();return r;};
+ if(id==='mouse')syncMouseBountyControls();
  function point(names,offset=[0,0,0]){
   for(const n of names){const mat=viewer?.W?.[viewer.jidx[n]];if(mat)return vfxPoint(mat,...offset);}
   return null;
@@ -1072,30 +1114,30 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
  function opticalSize(){return 1+.35*sat(((viewer.dist/Math.max(.15,viewer.zoom||1))-8.5)/8.5);}
  function sample(t=clock){
   const r=profiles[id],q=clip==='cast';
-  if(!viewer||!r||!['attack','cast'].includes(clip))return null;
+  if(!viewer||!r||!['attack','cast'].includes(clip)||q&&window.mouseBountyCanonVFX?.replace())return null;
   if(window.forgeAnimeEnabled===false||(q&&preserveQ.has(id)))return null;
   const h=contact(),rank=Math.max(1,Math.min(3,star)),isMouse=id==='mouse';
   const cel=inkCel&&isMouse, optical=cel?opticalSize():1;
   const variant=isMouse&&!q?mouseAttackVariant():0,form=isMouse&&!q?mouseForms[variant]:null;
-  const jinada=!q&&jinadaSelected(),material=jinada?'jinada':form?.tag??(isMouse&&q?'peel':q?r.Q:r.A);
+  const material=form?.tag??(isMouse&&q?'peel':q?r.Q:r.A);
   if(!style[material])return null;
   const source=point(r.axis)||point(['Body','Chest','Head','Root']);
   if(!valid(source))return null;
   const age=h?t-h.time:-1;
-  const span=isMouse&&crowdReadability?(jinada?.31:q?.235:.16):(jinada?.355:q?.43:r.rate);
+  const span=isMouse&&crowdReadability?(q?.235:.16):(q?.43:r.rate);
   const exact=h&&age>=0&&age<span;
   // No target-side hit, damage, stagger or burst unless the native resolver confirms it.
   if(!exact){
    if(q&&id==='mouse'){
     const f=window.mouseUnderlordsQA?.projectile(t),start=window.mouseUnderlordsQA?.origin();
-    if(cel&&t>=.33&&t<.73){
-     const u=sat((t-.33)/.40),hand=point(['LHand'],[0,-.02,.04])||start;
+    if(cel&&t>=.14&&t<window.mouseUnderlordsQA.release){
+     const u=sat((t-.14)/(window.mouseUnderlordsQA.release-.14)),hand=point(['LHand'],[0,-.02,.04])||start;
      if(valid(hand))return {type:'windup',p:hand,dir:norm(v(hand,point(['Chest','Body'])||source)),u,
       fade:.84*Math.sin(Math.PI*u)**.73,rank,style:style.needle,tag:'needle',shape:'shurikenFlick',
       scale:.64*optical,variant:0,hits:false,cel};
     }
     if(f&&valid(start)){
-     const age=t-.73,dir=valid(f.tangent)?f.tangent:norm(v(f.point,start));
+     const age=t-window.mouseUnderlordsQA.release,dir=valid(f.tangent)?f.tangent:norm(v(f.point,start));
      const wake=age>=.025&&age<.49&&f.travel>.06;
      return {type:wake?'flight':'release',p:f.point,dir,u:sat(age/.42),fade:wake?.92:.94,
       wakeLength:wake?Math.min(crowdReadability?.65:.83,Math.max(0,f.travel-.023)):0,
@@ -1108,8 +1150,8 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
     const tip=point(blade,[form?(variant===1?.26:-.26):0,-.38,.05])||source;
     const pivot=point(blade)||point(['Body','Chest','Root'])||[0,1,0];
     const axis=norm(v(tip,pivot)),s=sat((t-.17)/.22);
-    return {type:'windup',p:tip,dir:axis,u:s,fade:(cel?(jinada?.89:.75):jinada?.81:form?.54:.35)*Math.sin(Math.PI*s)**1.55,
-      rank,style:style[material],tag:material,shape:jinada?'jinadaReady':form?'mouseGuard':'edge',scale:r.rank*(jinada?.76:form?.69:.52)*optical,variant,hits:false,cel};
+    return {type:'windup',p:tip,dir:axis,u:s,fade:(cel?.75:form?.54:.35)*Math.sin(Math.PI*s)**1.55,
+      rank,style:style[material],tag:material,shape:form?'mouseGuard':'edge',scale:r.rank*(form?.69:.52)*optical,variant,hits:false,cel};
    }
    return null;
   }
@@ -1121,8 +1163,8 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
   // cross the exact reported contact. Leave other characters unchanged.
   const c=isMouse?h.point.slice():[h.point[0],Math.max(.15,h.point[1]),h.point[2]-.07];
   return {type:'contact',p:c,hitPoint:h.point.slice(),dir,u,fade:cel?(1-u)**.69:Math.min(1,.70+u*5)*(1-u)**1.5,rank,tag:material,style:style[material],
-    shape:jinada?'jinadaStrike':form?form.shape:isMouse&&q?'shurikenPeel':q?(material==='flame'?'plume':material==='water'?'crest':material==='sound'?'pulse':material==='wind'?'crest':r.shape):r.shape,
-    scale:r.rank*(jinada?1.22:form?form.length:q?1.18:1)*(1+(rank-1)*.067)*optical,variant,hits:true,cel};
+    shape:form?form.shape:isMouse&&q?'shurikenPeel':q?(material==='flame'?'plume':material==='water'?'crest':material==='sound'?'pulse':material==='wind'?'crest':r.shape):r.shape,
+    scale:r.rank*(form?form.length:q?1.18:1)*(1+(rank-1)*.067)*optical,variant,hits:true,cel};
  }
  const VERT=`varying vec2 uv0;varying vec3 worldPos;
  void main(){uv0=uv;worldPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -1360,24 +1402,15 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
    const c=-x0*x0*w*(.55+1.5*u)-(l===1?.08*u*Math.sin(Math.PI*x):0)+edge*(.47+.16*Math.sin(curl));
    return add(f.p,add(m(right,a),add(m(roof,b),m(axis,c))));
   }
-  if(shape.startsWith('mouse')||shape.startsWith('shuriken')||shape.startsWith('jinada')){
-   const isQ=shape.startsWith('shuriken'),isJ=shape.startsWith('jinada'),form=mouseForms[f.variant]??mouseForms[0];
+  if(shape.startsWith('mouse')||shape.startsWith('shuriken')){
+   const isQ=shape.startsWith('shuriken'),form=mouseForms[f.variant]??mouseForms[0];
    const contact=f.type==='contact';
    const raw=norm(f.dir),turn=isQ?(l===2?1.39:l?.67:-.12):form.yaw+(l===2?1.26:l?.82:0);
    const axis=norm([raw[0]*Math.cos(turn)+raw[2]*Math.sin(turn),raw[1]*.38,raw[2]*Math.cos(turn)-raw[0]*Math.sin(turn)]);
    const side=norm(cross([0,1,0],axis)),up=norm(cross(axis,side)),wave=Math.sin(Math.PI*x);
    const edge=(y-.5)*( .19+.68*wave )*f.scale*(f.cel?1.16:1);
    let a,b,c;
-   if(isJ){
-    const ready=shape==='jinadaReady',reach=f.scale*(ready?.52:.87+u*.36);
-    // Draw ink sideways and peel the two brushes apart in depth. All
-    // offset terms vanish at the native point of impact in every layer.
-    a=reach*Math.sin(phase*(l===1?1.08:1.55))+edge*.54;
-    b=phase*f.scale*(l===1?.59:-.32)+edge*(l===1?1.46:1.08)+(wave-1)*.15;
-    c=reach*(Math.cos(phase*1.29)-1.)+edge*(l===2?.22:.61);
-    if(l===2){a*=.59;b*=.78;c*=.47;}
-    const p=add(f.p,add(m(side,a),add(m(up,b),m(axis,c))));p[1]=Math.max(.052,p[1]);return p;
-   }
+
    if(isQ){
     const flight=shape==='shurikenWind',flick=shape==='shurikenFlick';
     a=(flight?.22:flick?.40:.71)*phase*f.scale+edge*.28;
@@ -1442,9 +1475,9 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
    const [key,dark,tint,hot]=f.style,un=mesh.material.uniforms;
    un.ink.value.set(dark);un.body.value.set(tint);un.light.value.set(hot);
    const compact=id==='mouse'&&crowdReadability;
-   if(l===2&&f.tag==='peel'||compact&&l===2&&f.tag!=='jinada'){mesh.visible=false;continue;}
+   if(l===2&&f.tag==='peel'||compact&&l===2){mesh.visible=false;continue;}
    un.motif.value=key;un.phase.value=f.u;
-   const boost=compact?(f.tag==='jinada'?(l===2?1.25:l===1?.96:1.13):(f.tag==='needle'||f.tag==='peel')?(l===1?.55:1.08):(l===1?.52:.83)):
+   const boost=compact?((f.tag==='needle'||f.tag==='peel')?(l===1?.55:1.08):(l===1?.52:.83)):
     (id==='mouse'?(l===2?1.17:l===1?.89:1.12):(l===1?.88:1.04));
    un.op.value=f.cel?f.fade*(l===0?1.19:l===1?.83:.79):f.fade*boost;
    un.cel.value=f.cel?1:0;
@@ -1523,20 +1556,12 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
     (id!=='mouse'||!inkCel||!['edge','release','reward','bountyBurst','fleck','steel'].includes(x.beat))&&
     (id!=='mouse'||!['bladeAir','wind','compression','groundEcho','heat'].includes(x.beat))&&
     (id!=='mouse'||!crowdReadability||!['dust','footwork','grit','stunCrown'].includes(x.beat)));
-  const f=jinadaSelected()&&clip==='attack'?sample():null;
-  if(f?.hits&&!f.cel){
-   const u=f.u, right=norm(cross([0,1,0],f.dir)),lite=matchMedia('(max-width:760px)').matches,cap=lite?26:42;
-   for(let i=0;i<(crowdReadability?4:lite?5:9)&&result.length<cap;i++){
-    const a=2.399963*i,r=(.12+u*.48)*(1+(i%3)*.22),rise=(.19+.23*u)*Math.sin(a)-.26*u*u,
-     p=add(f.p,add(m(right,r*Math.cos(a)),[-.018*u,rise,(-.08-(i%3)*.042)*u]));
-    result.push({kind:'glow',p,r:.082+(i%3)*.022,col:i%2?'#ffcd59':'#fff4c0',a:(1-u)**1.55*.86,
-     artStyle:98,turn:a+.16,aspect:.59+.10*(i%3),beat:'jinada-fleck'});
-   }
-  }
   return result;
  };
- window.forgeAnimeQA={profiles,styles:style,mouseForms,sample,surface,jinadaSelected,crowdReadability:()=>crowdReadability,stats:()=>nativeStats,
+ window.forgeAnimeQA={profiles,styles:style,mouseForms,sample,surface,crowdReadability:()=>crowdReadability,stats:()=>nativeStats,
   frame:()=>frame,depth:()=>state?.meshes.every(x=>x.material.depthTest)??true};
 })();
+
+motion();bountyTrigger();bountyGold();vfx();materialProfile();materialShader();demo();
 
 }
