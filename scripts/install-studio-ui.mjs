@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';
 import { stampStudioRevision } from './stamp-studio-revision.mjs';
+import { installKolobokR4 } from './install-kolobok-r4.mjs';
 execFileSync(process.execPath,['scripts/fix-masha-pie.mjs'],{stdio:'inherit'});
 const p='docs/index.html';let h=await fs.readFile(p,'utf8');
 if(!h.includes('MASHA_POISON_VISIBLE_V10')||!h.includes('MASHA_PIE_VISIBILITY_V11'))throw Error('wrong studio base');
@@ -75,7 +76,10 @@ if(!h.includes('ROBIN_HOOD_NATIVE_V1')){
     .replace(draw,'window.magpieCleanNativeDraw?.(T,scene,camera,renderer);/* ROBIN_HOOD_NATIVE_V1 */ window.robinHoodNativeDraw?.(T,scene,camera,renderer);renderer.render(scene,camera);');
 }
 h=h.replace('</body>','<script type="module" src="./robin-hood.js?v=12.0.0" data-robin-hood></script></body>');
-await fs.writeFile(p,h);console.log('FORGE_STUDIO_UI_V2 installed');
+const studioPath='docs/studio-ui.js';
+const kolo=installKolobokR4(h,await fs.readFile(studioPath,'utf8'));
+await fs.writeFile(studioPath,kolo.ui);
+await fs.writeFile(p,kolo.html);console.log('FORGE_STUDIO_UI_V2 installed');
 
 const {revision}=await stampStudioRevision();
 console.log('FORGE_RUNTIME_REVISION',revision);

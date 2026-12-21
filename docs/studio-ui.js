@@ -3855,6 +3855,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
   if(window.forgeCrayV13?.()){if(backend!=='three')window.paintCrayV13Fallback?.(context);audit.count=commands.length;return commands;}
+  if((window.koloPangoActive?.()&&clip==='cast')){if(backend!=='three')window.paintKoloPangoFallback?.(context);audit.count=commands.length;return commands;}
   if(id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)){
    // Contact-local brass flakes, flour dust and one brief blade catch. No
    // position history, speed strokes, global aura or impact on a miss.
@@ -7612,7 +7613,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
  }
  function update(){
   const mount=document.querySelector('#abilities');if(mount&&panel.parentElement!==mount)mount.append(panel);
-  const rule=core.rules[id];panel.hidden=!rule;if(!rule)return;
+  const rule=window.koloPangoActive?.()?null:core.rules[id];panel.hidden=!rule;if(!rule)return;
   label.textContent='P · '+rule.label+(rule.preview?' · тестові параметри, не баланс гри':' · контрольний сценарій');
   const r=result(clock,clipDuration());
   if(!r){output.textContent='Вибери сценарій: спрацювання, невиконана умова або Break.';return;}
@@ -7621,7 +7622,7 @@ renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
   output.textContent=r.events.map(e=>{let amount=e.amount===undefined?'':e.type==='frost_slow'||e.type==='aura_enter'?' '+Math.round(e.amount*100)+'%':' '+Math.round(e.amount*10)/10;return (names[e.type]||e.type)+amount+(e.count?' ×'+e.count:'')+(e.stacks?' · '+e.stacks+' стак':'');}).join(' · ');
  }
  function start(mode){
-  const rule=core.rules[id];if(!rule)return;
+  const rule=window.koloPangoActive?.()?null:core.rules[id];if(!rule)return;
   training.enabled=true;training.cache='';if(id==='silverhoof'){window.silverhoofQA?.setMode('e');training.preset='auto';}setClip(rule.clip);
   session={hero:id,rank:star,clip:clip,mode};clock=0;paused=false;
   const pause=document.querySelector('#pause');if(pause)pause.textContent='Пауза';syncTraining();update();
@@ -12383,6 +12384,12 @@ window.forgePerfQA={cap:()=>cap,visible:()=>visible,ema:()=>ema};
  forgeCamera=function(dt){
   if(id==='kolobok'&&clip==='cast'){
    const rect=$('#viewport').getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);
+   if(window.koloPangoActive?.()){
+    viewer.target=[-.09,1.78,training.enabled?.32:0];
+    viewer.dist=8.52*Math.max(1,1.08/aspect);
+    if(paused)viewer._forgeCamera=null;
+    return oldCamera(dt);
+   }
    const p=koloPath(Math.min(clipDuration(),clock+.065));
    // Follow the rollout without rotating the camera or changing movement.
    // Keep the hero in view at the end even when the dummy is off.
