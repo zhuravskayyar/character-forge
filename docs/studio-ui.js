@@ -7366,7 +7366,7 @@ renderInfo=function(){
 };
 window.snigurFrostbiteR2={look:'snow-r14-counting-rime',spec:breathSpec,frame:frostState,forms:()=>snowArt.map(k=>[k.kind,k.h,k.faces.length]),native:()=>frost&&({visible:frost.group.visible,count:frost.group.visible?frost.meshes.filter(m=>m.visible).length:0,position:frost.meshes[0].position.toArray()})};
 window.snigurQA={qMotion:snowQTrack,model:MODELS[H],pose,scene,events,contact,duration:D,dist,releasePoint,attackEnd,reference,targets,frozen,attackFlight,release:()=>snowAA.release,impact:()=>attackFlight(0).end,aaTiming:snowAA,aaFrame:renderedSnowAA,castFollowups:()=>snowFollowups().map(s=>({...s,point:s.point.slice()})),snowBallAnchors};
-renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)load(H);
+renderCatalog();if(new URLSearchParams(location.search).get('hero')===H)forgeSelectHero(H);
 })();
 
 /* Native voxel geometry draft for Character Forge — no external assets. */
