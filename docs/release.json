@@ -1,8 +1,9 @@
 {
-  "studio": "V10",
-  "source": "V9 production snapshot",
-  "heroes": 15,
-  "verifiedExportFiles": 135,
-  "exportBytes": 19704206,
-  "exportVersion": "Original V9 exports; V10 is studio-only pending runtime export regeneration"
+  "studio": "Studio 3.0",
+  "source": "Modern Forge export selection, separate from the preview roster",
+  "heroes": 6,
+  "verifiedExportFiles": 30,
+  "exportBytes": 201340890,
+  "exportVersion": "forge-model-package-v1",
+  "godot": "Geometry/scene import checked; native VFX parity not claimed"
 }

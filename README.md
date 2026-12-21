@@ -1,16 +1,31 @@
 # Character Forge
 
-Chees — 3D voxel character studio. This repository imports the complete public V9 studio and 15 versioned character exports, then applies the verified Masha V10 poison-visibility patch. The committed `docs/` snapshot is self-contained; future releases should edit it directly rather than fetching Vercel again.
+Chees — 3D voxel character studio.
+
+## Експорт оновлених персонажів
+
+[Імпорт моделей](https://zhuravskayyar.github.io/character-forge/characters/) містить
+тільки оновлені №1–6. Старі пакети збережені в репозиторії для історії,
+але не входять до чинного каталогу. Перегляд ростера Кузні не обмежено.
+
+Кожен пакет містить GLB для ★1, ★2, ★3, контрольні суми й вихідні дані рига.
+GLB зберігає модель і зазначені кліпи, а не веб-шейдери, VFX чи бойову симуляцію.
+Відкриття у Godot 4.8 перевірено без запуску CHEES.
+
+```sh
+node docs/characters/import-pages.mjs goats assets/characters
+# Із локальної копії репозиторію, без GitHub Pages:
+node docs/characters/import-pages.mjs goats assets/characters --local
+```
+
+Команда перевіряє версію та контрольні суми і розпаковує GLB.
+Браузерна сторінка так само видає готовий .glb, а не .gz.
 
 ## Publishing
 
-In Settings → Pages, select GitHub Actions as Source. The workflow imports once, validates JavaScript and every export checksum, commits the snapshot to main, and publishes docs/.
-
-Expected site: https://zhuravskayyar.github.io/character-forge/
-
-MCP remains on the existing Vercel server: https://character-forge-rho-amber.vercel.app/api/mcp . Static Pages cannot host a server endpoint.
-
-Original export runtime artifacts are preserved at their existing V9 version; the V10 change is applied to the studio. Regenerate the Masha runtime export before integrating V10 into the game engine.
+GitHub Pages serves `docs/`. Run `node scripts/install-studio-ui.mjs`,
+`node --check docs/studio-ui.js` and `node scripts/verify.mjs` before publication.
+The checks reconstruct local GLBs from the compressed packages and verify their hashes.
 
 ## Character quality gate / Обов’язковий стандарт Chees
 

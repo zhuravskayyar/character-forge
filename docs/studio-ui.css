@@ -177,3 +177,5 @@ body.forge-expanded .mobile-nav{display:none!important}
 }
 @media(max-width:380px){header{padding:0 9px}.main,aside{padding-left:9px;padding-right:9px}.stars button{min-width:34px}.left #catalog{grid-template-columns:1fr}.right .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline{grid-template-columns:36px minmax(0,1fr) 36px 66px}}
 @media(prefers-reduced-motion:reduce){button,select{transition:none}}
+
+.forge-head-tools .forge-export-link{color:#f2d89e;text-decoration:none;padding:.35rem .45rem;border-radius:.35rem;white-space:nowrap;font-size:.875rem;line-height:1.2}.forge-head-tools .forge-export-link:hover,.forge-head-tools .forge-export-link:focus-visible{color:#fff3ce;background:#ffffff16}@media(max-width:450px){.forge-head-tools .forge-export-link{font-size:.77rem;padding:.3rem}.forge-head-tools .forge-release{display:none}}

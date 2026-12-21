@@ -1,0 +1,122 @@
+{
+  "id": "mouse",
+  "no": 2,
+  "name": "Мишка-шкряботушка",
+  "version": "rebuild-ink-v1",
+  "format": "forge-model-package-v1",
+  "sourceRevision": "97413769469bd3792903baf4577437f53b4eb810",
+  "modelSha256": "06a1e78b66e5df490742c6e5a98d9b4e67e11e9423ae960e15d0c361302c965e",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 32,
+  "parts": 17373,
+  "files": [
+    {
+      "path": "events.json",
+      "sha256": "88e0aa20f091600a43c2ecf13a6f4cda956955cce2938e0fd5c4cade8e05e2e9",
+      "bytes": 12363
+    },
+    {
+      "path": "model.json.gz",
+      "sha256": "3ae65bb968305cb60cb730bbc37e987fa146f0f1321d30a1d9c0989e73053a30",
+      "bytes": 116200
+    },
+    {
+      "path": "star1.glb",
+      "sha256": "eefbff03350e58e736fb64410ad35100cb265631f705535581846113714cb86f",
+      "bytes": 9439848,
+      "transport": {
+        "path": "star1.glb.gz",
+        "encoding": "gzip",
+        "sha256": "c2e72425ebdd9f5c15243723812f66ac003b9b9cd4e4eef10fdb3b6501d75070",
+        "bytes": 1164454
+      }
+    },
+    {
+      "path": "star2.glb",
+      "sha256": "9e1ccf9defe3c1f03805cce4c2db470d2954226959f233f8f065bf60cb630282",
+      "bytes": 9590196,
+      "transport": {
+        "path": "star2.glb.gz",
+        "encoding": "gzip",
+        "sha256": "dd8699bb5e300833fc25646e9970ec36d88322d89982b9fd8591e10b43dc37fe",
+        "bytes": 1172250
+      }
+    },
+    {
+      "path": "star3.glb",
+      "sha256": "78855657dc01f54e89b61bdb94f49c32167d3810c60a49b5ad7602e583168f04",
+      "bytes": 9960132,
+      "transport": {
+        "path": "star3.glb.gz",
+        "encoding": "gzip",
+        "sha256": "e54cbe04c5366a105acf9cb781aabf0da6aee6c79df39d0c30eb469668eb71cb",
+        "bytes": 1210767
+      }
+    }
+  ],
+  "godot": {
+    "status": "geometry-verified",
+    "engine": "4.8",
+    "ranks": [
+      {
+        "rank": 1,
+        "meshes": 28,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 2,
+        "meshes": 27,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 3,
+        "meshes": 27,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      }
+    ]
+  },
+  "limitations": "GLB carries the visible character and the listed clips, not web shaders, VFX, combat simulation or balance. In-engine VFX parity is unverified."
+}

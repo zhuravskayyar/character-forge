@@ -2310,7 +2310,11 @@ catalog.addEventListener('click',e=>{if(e.target.closest('.unit')&&matchMedia('(
 const camera=q('.camera'),full=document.createElement('button');full.className='forge-full';full.type='button';full.textContent='⛶';full.setAttribute('aria-label','Розгорнути 3D-модель');full.title='Повноекранний перегляд';camera.append(full);
 function expand(on){document.body.classList.toggle('forge-expanded',on);if(on)q('#viewport').append(camera);else q('#viewport').after(camera);full.textContent=on?'✕':'⛶';full.setAttribute('aria-label',on?'Закрити повноекранний режим':'Розгорнути 3D-модель');full.setAttribute('aria-pressed',String(on));requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));}
 full.onclick=()=>expand(!document.body.classList.contains('forge-expanded'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('forge-expanded'))expand(false)});
-q('#download').textContent='Експорт JSON ↓';q('#search').placeholder='Пошук за назвою…';
+const downloads=new URL('./characters/',location.href);
+const importLink=document.createElement('a');importLink.href=downloads.href;importLink.className='forge-export-link';importLink.textContent='Імпорт моделей';tools.prepend(importLink);
+const download=q('#download');download.textContent='Готові моделі ↓';download.title='Каталог оновлених пакетів для імпорту';
+download.onclick=()=>{const u=new URL(downloads);const hero=typeof id==='string'?id:'';if(hero&&['kolobok','mouse','hare','frog','crayfish','goats'].includes(hero))u.hash='hero-'+hero;location.href=u.href;};
+q('#search').placeholder='Пошук за назвою…';
 for(const b of qa('.stars button'))b.setAttribute('aria-label','Рівень '+b.dataset.star+' зірки');
 const section=document.createElement('div');section.className='forge-section-title';section.innerHTML='<span>Бойове тестування</span><small>Манекен / VFX</small>';q('.training').before(section);
 const play=document.createElement('div');play.className='forge-section-title';play.innerHTML='<span>Таймлайн і відтворення</span><small id="forgeFps">— FPS</small>';q('.timeline-meta').before(play);

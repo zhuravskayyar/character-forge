@@ -1,0 +1,114 @@
+{
+  "id": "crayfish",
+  "no": 5,
+  "name": "Рак-неборак",
+  "version": "rebuild-v22",
+  "format": "forge-model-package-v1",
+  "sourceRevision": "private-forge:7f74e57e90bea4bb7bc35ae2915d66833e95761d",
+  "modelSha256": "658fda6e9e60a84fc7b09bc0cffdd96dd72e6b01a0ba64986a359f23c625d532",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 49,
+  "parts": 3540,
+  "files": [
+    {
+      "path": "events.json",
+      "sha256": "bd86ff3ae95acef697d530eae0289cf6560f978b32f53f17455bf14db2358369",
+      "bytes": 44022
+    },
+    {
+      "path": "model.json.gz",
+      "sha256": "48705d45cd16afead94703beb4d4efe644f18df2ebea7ca0b0073faa72565e3c",
+      "bytes": 38323
+    },
+    {
+      "path": "star1.glb",
+      "sha256": "dea3eeebc68c4c449f071928fa2886198bb987669fb4a9aa712f0b3d5690ff9e",
+      "bytes": 11693444,
+      "transport": {
+        "path": "star1.glb.gz",
+        "encoding": "gzip",
+        "sha256": "c07b52e466fa6cd7e93546cd8258d356c50116fe8962de5af5a3005f664057e5",
+        "bytes": 1979332
+      }
+    },
+    {
+      "path": "star2.glb",
+      "sha256": "0de357df57db624985611e1c453e242aac0fa66db9d4507d0b4b8d2e67ed7c84",
+      "bytes": 12774804,
+      "transport": {
+        "path": "star2.glb.gz",
+        "encoding": "gzip",
+        "sha256": "340c76c839cff5474f6c51f854a6ed401801c82651bb1be1d011c27b76cbd94f",
+        "bytes": 2084523
+      }
+    },
+    {
+      "path": "star3.glb",
+      "sha256": "a88d401f6cc60e305bd23745305a53eb970794fc3c0251099bba36cec4a0f12e",
+      "bytes": 13852688,
+      "transport": {
+        "path": "star3.glb.gz",
+        "encoding": "gzip",
+        "sha256": "e2d373b6859b4e174df32b93ddfa1ac6e7b06a3385b81403de7a3dfb24024f33",
+        "bytes": 2197063
+      }
+    }
+  ],
+  "godot": {
+    "status": "geometry-verified",
+    "engine": "4.8",
+    "ranks": [
+      {
+        "rank": 1,
+        "meshes": 53,
+        "clips": [
+          "Attack_Fan",
+          "Attack_Pinch",
+          "Attack_Slam",
+          "Burrow_Bite",
+          "Death",
+          "Hit",
+          "Idle",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 2,
+        "meshes": 53,
+        "clips": [
+          "Attack_Fan",
+          "Attack_Pinch",
+          "Attack_Slam",
+          "Burrow_Bite",
+          "Death",
+          "Hit",
+          "Idle",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 3,
+        "meshes": 53,
+        "clips": [
+          "Attack_Fan",
+          "Attack_Pinch",
+          "Attack_Slam",
+          "Burrow_Bite",
+          "Death",
+          "Hit",
+          "Idle",
+          "Victory",
+          "Walk"
+        ]
+      }
+    ]
+  },
+  "limitations": "GLB carries the visible character and the listed clips, not web shaders, VFX, combat simulation or balance. In-engine VFX parity is unverified.",
+  "notes": "Контакти та Q є у даних, але шейдер розкладання й знак ♋ не перенесені в Godot як ефекти."
+}

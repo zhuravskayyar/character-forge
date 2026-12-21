@@ -1,0 +1,1272 @@
+{
+  "contacts": {
+    "1": {
+      "Attack_Thrust": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.1632752805480057,
+              1.187622757073803,
+              1.7918303458025804
+            ],
+            "source": "spear",
+            "variant": 0,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Sweep": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.13,
+              0.89,
+              1.83
+            ],
+            "source": "spear",
+            "variant": 1,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Overhead": {
+        "events": [
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": -0.515,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 3.2849999999999997
+          },
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.31587624309847995,
+              0.7888116632272926,
+              1.7935250518761034
+            ],
+            "source": "spear",
+            "variant": 2,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Spirit_Lance": {
+        "events": [
+          {
+            "type": "projectile_release",
+            "source": "spirit_lance",
+            "time": 0.52,
+            "point": [
+              -0.23728572893513908,
+              1.2529610229798482,
+              0.7046751914987356
+            ],
+            "index": 0
+          },
+          {
+            "type": "hit",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "magic": true,
+            "damageScale": 0.84
+          },
+          {
+            "type": "slow",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "duration": 1.55,
+            "amount": 0.18
+          },
+          {
+            "type": "summon",
+            "source": "spirit_lance",
+            "time": 0.8269888458573321,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.926988845857331
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 1.461988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 2.341988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 2.408988845857332,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.078988845857332,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.2219888458573323,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.958988845857332,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 4.926988845857331,
+            "index": 1,
+            "point": [
+              -1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 2,
+            "point": [
+              1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          }
+        ],
+        "range": 6.2,
+        "previewTargetDistance": 3.25,
+        "projectilePlan": {
+          "origin": [
+            -0.23728572893513908,
+            1.2529610229798482,
+            0.7046751914987356
+          ],
+          "dest": [
+            0,
+            1.31,
+            2.96
+          ],
+          "release": 0.52,
+          "time": 0.7919888458573321,
+          "hit": true,
+          "range": 6.2,
+          "dist": 3.25
+        }
+      }
+    },
+    "2": {
+      "Attack_Thrust": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.1632752805480057,
+              1.187622757073803,
+              1.7918303458025804
+            ],
+            "source": "spear",
+            "variant": 0,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Sweep": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.13,
+              0.89,
+              1.83
+            ],
+            "source": "spear",
+            "variant": 1,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Overhead": {
+        "events": [
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": -0.515,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 3.2849999999999997
+          },
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.31587624309847995,
+              0.7888116632272926,
+              1.7935250518761034
+            ],
+            "source": "spear",
+            "variant": 2,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Spirit_Lance": {
+        "events": [
+          {
+            "type": "projectile_release",
+            "source": "spirit_lance",
+            "time": 0.52,
+            "point": [
+              -0.23728572893513908,
+              1.2529610229798482,
+              0.7046751914987356
+            ],
+            "index": 0
+          },
+          {
+            "type": "hit",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "magic": true,
+            "damageScale": 0.84
+          },
+          {
+            "type": "slow",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "duration": 1.55,
+            "amount": 0.24
+          },
+          {
+            "type": "summon",
+            "source": "spirit_lance",
+            "time": 0.8269888458573321,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.926988845857331
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 1.461988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 2.341988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 2.408988845857332,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.078988845857332,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 3.145988845857332,
+            "index": 3,
+            "point": [
+              -1.4542488724687717,
+              0,
+              3.1565542277723697
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.2219888458573323,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.7459888458573323,
+            "index": 3,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.958988845857332,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 4.625988845857332,
+            "index": 3,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 4.692988845857332,
+            "index": 4,
+            "point": [
+              1.4542488724687717,
+              0,
+              3.1565542277723697
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 4.926988845857331,
+            "index": 1,
+            "point": [
+              -1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 2,
+            "point": [
+              1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 3,
+            "point": [
+              -1.9652011790118538,
+              0,
+              3.112579746724073
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 4,
+            "point": [
+              1.9652011790118538,
+              0,
+              3.112579746724073
+            ]
+          }
+        ],
+        "range": 6.2,
+        "previewTargetDistance": 3.25,
+        "projectilePlan": {
+          "origin": [
+            -0.23728572893513908,
+            1.2529610229798482,
+            0.7046751914987356
+          ],
+          "dest": [
+            0,
+            1.31,
+            2.96
+          ],
+          "release": 0.52,
+          "time": 0.7919888458573321,
+          "hit": true,
+          "range": 6.2,
+          "dist": 3.25
+        }
+      }
+    },
+    "3": {
+      "Attack_Thrust": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.1632752805480057,
+              1.187622757073803,
+              1.7918303458025804
+            ],
+            "source": "spear",
+            "variant": 0,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Sweep": {
+        "events": [
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.13,
+              0.89,
+              1.83
+            ],
+            "source": "spear",
+            "variant": 1,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Attack_Overhead": {
+        "events": [
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": -0.515,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 3.2849999999999997
+          },
+          {
+            "type": "hit",
+            "time": 0.48,
+            "point": [
+              -0.31587624309847995,
+              0.7888116632272926,
+              1.7935250518761034
+            ],
+            "source": "spear",
+            "variant": 2,
+            "preview": true,
+            "index": 0,
+            "damageScale": 1
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 0.525,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              1.1449302485340938
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.325
+          }
+        ],
+        "range": 2.7,
+        "previewTargetDistance": 2.06
+      },
+      "Spirit_Lance": {
+        "events": [
+          {
+            "type": "projectile_release",
+            "source": "spirit_lance",
+            "time": 0.52,
+            "point": [
+              -0.23728572893513908,
+              1.2529610229798482,
+              0.7046751914987356
+            ],
+            "index": 0
+          },
+          {
+            "type": "hit",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "magic": true,
+            "damageScale": 0.84
+          },
+          {
+            "type": "slow",
+            "source": "spirit_lance",
+            "time": 0.7919888458573321,
+            "point": [
+              0,
+              1.31,
+              2.96
+            ],
+            "index": 0,
+            "duration": 1.55,
+            "amount": 0.3
+          },
+          {
+            "type": "summon",
+            "source": "spirit_lance",
+            "time": 0.8269888458573321,
+            "index": 1,
+            "point": [
+              -0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 4.926988845857331
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 1.461988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 1.528988845857332,
+            "index": 2,
+            "point": [
+              0.928608967061098,
+              0,
+              2.3349302485340937
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 2.1989888458573317,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 2.265988845857332,
+            "index": 3,
+            "point": [
+              -1.4542488724687717,
+              0,
+              3.1565542277723697
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 2.341988845857332,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 2.408988845857332,
+            "index": 4,
+            "point": [
+              1.4542488724687717,
+              0,
+              3.1565542277723697
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 2.865988845857332,
+            "index": 3,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.0439888458573323,
+            "index": 4,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.0789888458573316,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 3.1109888458573325,
+            "index": 5,
+            "point": [
+              -1.207684824104133,
+              0,
+              4.148669518419168
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.2219888458573323,
+            "index": 1,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon",
+            "source": "juxtapose",
+            "time": 3.2889888458573324,
+            "index": 6,
+            "point": [
+              1.207684824104133,
+              0,
+              4.148669518419168
+            ],
+            "healthScale": 0.5,
+            "damageScale": 0.5,
+            "expires": 5.43
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.745988845857332,
+            "index": 3,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.7809888458573324,
+            "index": 5,
+            "point": [
+              -0.31,
+              1.2,
+              3.52
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.8889888458573325,
+            "index": 6,
+            "point": [
+              0.31,
+              1.2,
+              3.52
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.923988845857332,
+            "index": 4,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 3.9589888458573315,
+            "index": 2,
+            "point": [
+              0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 4.625988845857332,
+            "index": 3,
+            "point": [
+              -0.31,
+              1.2,
+              2.98
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "illusion_hit",
+            "source": "illusion",
+            "time": 4.660988845857332,
+            "index": 5,
+            "point": [
+              -0.31,
+              1.2,
+              3.52
+            ],
+            "damageScale": 0.5
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 4.926988845857331,
+            "index": 1,
+            "point": [
+              -1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 2,
+            "point": [
+              1.2548769825149972,
+              0,
+              1.904309189020726
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 3,
+            "point": [
+              -1.9652011790118538,
+              0,
+              3.112579746724073
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 4,
+            "point": [
+              1.9652011790118538,
+              0,
+              3.112579746724073
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 5,
+            "point": [
+              -1.6320065190596391,
+              0,
+              4.571572821204658
+            ]
+          },
+          {
+            "type": "summon_death",
+            "source": "illusion",
+            "time": 5.43,
+            "index": 6,
+            "point": [
+              1.6320065190596391,
+              0,
+              4.571572821204658
+            ]
+          }
+        ],
+        "range": 6.2,
+        "previewTargetDistance": 3.25,
+        "projectilePlan": {
+          "origin": [
+            -0.23728572893513908,
+            1.2529610229798482,
+            0.7046751914987356
+          ],
+          "dest": [
+            0,
+            1.31,
+            2.96
+          ],
+          "release": 0.52,
+          "time": 0.7919888458573321,
+          "hit": true,
+          "range": 6.2,
+          "dist": 3.25
+        }
+      }
+    }
+  },
+  "meta": {
+    "sourceSHA256": {
+      "model": "9949ff604c102d89d0e147a2c2b362e5b338ab34bb1a22f4f2608504a886d5d2",
+      "motion": "d614b2942482dafd262bdbaed20efa86e017fbe456e6b06aae293d6f42b246ef",
+      "game": "37aee4f46100bd86d1182fa57fedc91868f0439a619a4c3a4a54d75b291218aa"
+    },
+    "animationSamplingHz": 60,
+    "axes": "+Y up, +Z forward",
+    "origin": "Exact Character Forge V3b G0 leader runtime matrices; deterministic preview target.",
+    "nativeVFX": false,
+    "combatNotes": "Three GLBs contain only the leader. The complete original JSON preserves six illusion rigs. Preview events are metadata, no Godot target/damage/slow/AI/VFX implementation."
+  },
+  "counts": {
+    "1": {
+      "Idle": {
+        "frames": 187,
+        "maxClones": 0
+      },
+      "Walk": {
+        "frames": 58,
+        "maxClones": 0
+      },
+      "Attack_Thrust": {
+        "frames": 65,
+        "maxClones": 0
+      },
+      "Attack_Sweep": {
+        "frames": 66,
+        "maxClones": 1
+      },
+      "Attack_Overhead": {
+        "frames": 66,
+        "maxClones": 2
+      },
+      "Spirit_Lance": {
+        "frames": 356,
+        "maxClones": 2
+      },
+      "Hit": {
+        "frames": 35,
+        "maxClones": 0
+      },
+      "Death": {
+        "frames": 112,
+        "maxClones": 0
+      },
+      "Victory": {
+        "frames": 169,
+        "maxClones": 0
+      },
+      "Stun": {
+        "frames": 97,
+        "maxClones": 0
+      },
+      "Knock": {
+        "frames": 64,
+        "maxClones": 0
+      },
+      "Jump": {
+        "frames": 69,
+        "maxClones": 0
+      }
+    },
+    "2": {
+      "Idle": {
+        "frames": 187,
+        "maxClones": 0
+      },
+      "Walk": {
+        "frames": 58,
+        "maxClones": 0
+      },
+      "Attack_Thrust": {
+        "frames": 65,
+        "maxClones": 0
+      },
+      "Attack_Sweep": {
+        "frames": 66,
+        "maxClones": 1
+      },
+      "Attack_Overhead": {
+        "frames": 66,
+        "maxClones": 2
+      },
+      "Spirit_Lance": {
+        "frames": 360,
+        "maxClones": 4
+      },
+      "Hit": {
+        "frames": 35,
+        "maxClones": 0
+      },
+      "Death": {
+        "frames": 112,
+        "maxClones": 0
+      },
+      "Victory": {
+        "frames": 169,
+        "maxClones": 0
+      },
+      "Stun": {
+        "frames": 97,
+        "maxClones": 0
+      },
+      "Knock": {
+        "frames": 64,
+        "maxClones": 0
+      },
+      "Jump": {
+        "frames": 69,
+        "maxClones": 0
+      }
+    },
+    "3": {
+      "Idle": {
+        "frames": 187,
+        "maxClones": 0
+      },
+      "Walk": {
+        "frames": 58,
+        "maxClones": 0
+      },
+      "Attack_Thrust": {
+        "frames": 65,
+        "maxClones": 0
+      },
+      "Attack_Sweep": {
+        "frames": 66,
+        "maxClones": 1
+      },
+      "Attack_Overhead": {
+        "frames": 66,
+        "maxClones": 2
+      },
+      "Spirit_Lance": {
+        "frames": 369,
+        "maxClones": 6
+      },
+      "Hit": {
+        "frames": 35,
+        "maxClones": 0
+      },
+      "Death": {
+        "frames": 112,
+        "maxClones": 0
+      },
+      "Victory": {
+        "frames": 169,
+        "maxClones": 0
+      },
+      "Stun": {
+        "frames": 97,
+        "maxClones": 0
+      },
+      "Knock": {
+        "frames": 64,
+        "maxClones": 0
+      },
+      "Jump": {
+        "frames": 69,
+        "maxClones": 0
+      }
+    }
+  }
+}

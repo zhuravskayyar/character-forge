@@ -1,0 +1,123 @@
+{
+  "id": "goats",
+  "no": 6,
+  "name": "Семеро козенят",
+  "version": "rebuild-v3b",
+  "format": "forge-model-package-v1",
+  "sourceRevision": "model:9949ff604c102d89d0e147a2c2b362e5b338ab34bb1a22f4f2608504a886d5d2",
+  "modelSha256": "9949ff604c102d89d0e147a2c2b362e5b338ab34bb1a22f4f2608504a886d5d2",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 148,
+  "parts": 28353,
+  "files": [
+    {
+      "path": "events.json",
+      "sha256": "455f5ebd22094d304fb34dcc57bb03007502e866532dc6c00b1163b32b5b9c98",
+      "bytes": 30292
+    },
+    {
+      "path": "model.json.gz",
+      "sha256": "3519867e8696fa5471e60cfa8624cb8bd1b4cf4393a03dec2468e3dede097125",
+      "bytes": 182653
+    },
+    {
+      "path": "star1.glb",
+      "sha256": "10c2a333a92b479267128ff5733b9e92b7ef011dde88247495b0017f8f5a5e84",
+      "bytes": 7607596,
+      "transport": {
+        "path": "star1.glb.gz",
+        "encoding": "gzip",
+        "sha256": "fb9c5492163fe7b5bca61c50c662a3ecb9442ec3f8b87cbe90e70eb3b6ac097b",
+        "bytes": 1028167
+      }
+    },
+    {
+      "path": "star2.glb",
+      "sha256": "1d020ba0525aabe6c32457b65b6adfdd6c53bffa3304be3aee0d7083725a5a42",
+      "bytes": 8149176,
+      "transport": {
+        "path": "star2.glb.gz",
+        "encoding": "gzip",
+        "sha256": "c07ac430783d8fe0da00224e0f32fe04ebf59a28ffd12994e610fa0b0e27e5b6",
+        "bytes": 1084595
+      }
+    },
+    {
+      "path": "star3.glb",
+      "sha256": "a37cb667f347a1c9e551a1f4edbc152f2e1509c1931f8fc744bfb565848350e7",
+      "bytes": 8729744,
+      "transport": {
+        "path": "star3.glb.gz",
+        "encoding": "gzip",
+        "sha256": "99c038465d68e19b4d1c261ffd486c72ad93b91a4a8f5eda482b6379115ab786",
+        "bytes": 1146771
+      }
+    }
+  ],
+  "godot": {
+    "status": "geometry-verified",
+    "engine": "4.8",
+    "ranks": [
+      {
+        "rank": 1,
+        "meshes": 20,
+        "clips": [
+          "Attack_Overhead",
+          "Attack_Sweep",
+          "Attack_Thrust",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Spirit_Lance",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 2,
+        "meshes": 20,
+        "clips": [
+          "Attack_Overhead",
+          "Attack_Sweep",
+          "Attack_Thrust",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Spirit_Lance",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 3,
+        "meshes": 20,
+        "clips": [
+          "Attack_Overhead",
+          "Attack_Sweep",
+          "Attack_Thrust",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Spirit_Lance",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      }
+    ]
+  },
+  "limitations": "GLB carries the visible character and the listed clips, not web shaders, VFX, combat simulation or balance. In-engine VFX parity is unverified.",
+  "notes": "У трьох GLB головний герой; джерело містить також риги шести двійників. Поява двійників описана в подіях, не симулюється в Godot."
+}

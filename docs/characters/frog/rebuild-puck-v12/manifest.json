@@ -1,0 +1,122 @@
+{
+  "id": "frog",
+  "no": 4,
+  "name": "Жабка-скрекотушка",
+  "version": "rebuild-puck-v12",
+  "format": "forge-model-package-v1",
+  "sourceRevision": "97413769469bd3792903baf4577437f53b4eb810",
+  "modelSha256": "c5591e0ebc448f17ddc1288a89c477e257c4a201c46f7cfe7e15655aa7ee82d7",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 23,
+  "parts": 24300,
+  "files": [
+    {
+      "path": "events.json",
+      "sha256": "e7dc2cba24a4882eaae7e7d3583f82a5890c96bee69d5d2af6033b6a7123ac72",
+      "bytes": 4574
+    },
+    {
+      "path": "model.json.gz",
+      "sha256": "5a19c11ca3279e43e900443d4c03d0d24e83f8892d75d3af71d0e83af630021a",
+      "bytes": 168136
+    },
+    {
+      "path": "star1.glb",
+      "sha256": "a7ee041b4212cd046b7dfc9ee47b74472ab694f07b7a06b477cfb2359da6abb3",
+      "bytes": 12268664,
+      "transport": {
+        "path": "star1.glb.gz",
+        "encoding": "gzip",
+        "sha256": "0f6dc9716c0b3d278019c4f25cc7091ba04e2a5d9c36d6120387a3ed067342bd",
+        "bytes": 1574753
+      }
+    },
+    {
+      "path": "star2.glb",
+      "sha256": "356f9d1b3f3cf2e372de27d6aea976da54f484739cde7381e4f9514c16651daa",
+      "bytes": 11786828,
+      "transport": {
+        "path": "star2.glb.gz",
+        "encoding": "gzip",
+        "sha256": "6bd77f0c488b6a3a3ef25afdc241164698483d26ee77a7f57d39994e0dd480e4",
+        "bytes": 1525108
+      }
+    },
+    {
+      "path": "star3.glb",
+      "sha256": "b8a785839d9d8e401c9f3c823b163d020151ee29479657535e3527c6b79c9153",
+      "bytes": 12474972,
+      "transport": {
+        "path": "star3.glb.gz",
+        "encoding": "gzip",
+        "sha256": "6d6d350b716c589567c61168b6e831bcfd34b3585fa5bffe839eaef933746036",
+        "bytes": 1593945
+      }
+    }
+  ],
+  "godot": {
+    "status": "geometry-verified",
+    "engine": "4.8",
+    "ranks": [
+      {
+        "rank": 1,
+        "meshes": 20,
+        "clips": [
+          "Attack_1",
+          "Attack_2",
+          "Attack_3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 2,
+        "meshes": 20,
+        "clips": [
+          "Attack_1",
+          "Attack_2",
+          "Attack_3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 3,
+        "meshes": 20,
+        "clips": [
+          "Attack_1",
+          "Attack_2",
+          "Attack_3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      }
+    ]
+  },
+  "limitations": "GLB carries the visible character and the listed clips, not web shaders, VFX, combat simulation or balance. In-engine VFX parity is unverified."
+}

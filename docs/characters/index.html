@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181b21">
+  <meta name="description" content="Версійні пакети оновлених моделей Character Forge: три форми GLB та супровідні дані.">
+  <title>Імпорт персонажів · Character Forge</title>
+  <link rel="stylesheet" href="./import-catalog.css?v=1">
+  <script type="module" src="./import-catalog.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#models">Перейти до моделей</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <span class="brand">Character Forge</span>
+      <a class="back" href="../">← До Кузні</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <p class="overline">ВЕРСІЙНІ МОДЕЛІ</p>
+      <h1>Імпорт персонажів</h1>
+      <p class="lead">Оновлені герої від Колобка до Козенят. Обери потрібну форму GLB або весь ZIP, якщо він є в релізі.</p>
+    </div>
+    <div id="models" class="section-head" tabindex="-1">
+      <h2>Пакети</h2>
+      <p id="catalog-status" class="status" role="status">Завантажую каталог…</p>
+    </div>
+    <button id="catalog-retry" type="button" class="button" hidden>Спробувати знову</button>
+    <section id="catalog" class="catalog" aria-label="Моделі для завантаження" aria-busy="true"></section>
+    <p class="note">GLB — це 3D-модель. Статус перевірки геометрії в Godot вказано окремо, якщо вона виконана. Сам імпорт моделі не переносить ігрову логіку чи ефекти. Старі моделі збережені в історії, але не пропонуються для імпорту.</p>
+    <noscript><p class="note">Для цього списку потрібен JavaScript. <a href="./catalog.json">Відкрити каталог у JSON</a>.</p></noscript>
+  </main>
+  <footer class="shell footer"><a href="./catalog.json">Каталог JSON</a><a href="https://github.com/zhuravskayyar/character-forge">Репозиторій</a></footer>
+</body>
+</html>

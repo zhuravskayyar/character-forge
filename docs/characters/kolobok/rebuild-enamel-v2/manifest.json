@@ -1,0 +1,122 @@
+{
+  "id": "kolobok",
+  "no": 1,
+  "name": "Колобок",
+  "version": "rebuild-enamel-v2",
+  "format": "forge-model-package-v1",
+  "sourceRevision": "97413769469bd3792903baf4577437f53b4eb810",
+  "modelSha256": "ef70a1ac26e2471a56304be36762b793ddaa8ded49cf997e71814dd240caa46c",
+  "stars": [
+    1,
+    2,
+    3
+  ],
+  "joints": 44,
+  "parts": 8156,
+  "files": [
+    {
+      "path": "events.json",
+      "sha256": "4284161afbc243bfb36353058075ea40c7bdc9a7808b349e868cb5ed29aec2da",
+      "bytes": 12177
+    },
+    {
+      "path": "model.json.gz",
+      "sha256": "93f83061af6c324745e8bab43057fb132f2b44bf5122419e2db6aa982b967631",
+      "bytes": 59359
+    },
+    {
+      "path": "star1.glb",
+      "sha256": "498601025e21f8b99346572211a80907bd791bb80a2aa842be98dcd08ba7a9d5",
+      "bytes": 7413336,
+      "transport": {
+        "path": "star1.glb.gz",
+        "encoding": "gzip",
+        "sha256": "06d0e4fa726acb9438620ab423edd115922d9ac54c4d4bab749d88420071d030",
+        "bytes": 948461
+      }
+    },
+    {
+      "path": "star2.glb",
+      "sha256": "a3b331b704b5a8a6055f86f1d2c78d71cd38bf8bb48bffb1fac1bcf73b2e38ed",
+      "bytes": 7528800,
+      "transport": {
+        "path": "star2.glb.gz",
+        "encoding": "gzip",
+        "sha256": "4ef1b3154bcc5c6cfa0d8778032488e30a563cf40daf78881825afc6d9424f93",
+        "bytes": 972628
+      }
+    },
+    {
+      "path": "star3.glb",
+      "sha256": "25356699e2b1f3a4154aead43f866f75c3f8a7c6e246c263192a155e4b1dc7fa",
+      "bytes": 7587312,
+      "transport": {
+        "path": "star3.glb.gz",
+        "encoding": "gzip",
+        "sha256": "f5d1db2744046433b3886eb39df00cf50f00a85e172914a9198b8c316d9e6651",
+        "bytes": 978440
+      }
+    }
+  ],
+  "godot": {
+    "status": "geometry-verified",
+    "engine": "4.8",
+    "ranks": [
+      {
+        "rank": 1,
+        "meshes": 51,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 2,
+        "meshes": 52,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      },
+      {
+        "rank": 3,
+        "meshes": 52,
+        "clips": [
+          "Attack",
+          "Attack2",
+          "Attack3",
+          "Cast",
+          "Death",
+          "Hit",
+          "Idle",
+          "Jump",
+          "Knock",
+          "Stun",
+          "Victory",
+          "Walk"
+        ]
+      }
+    ]
+  },
+  "limitations": "GLB carries the visible character and the listed clips, not web shaders, VFX, combat simulation or balance. In-engine VFX parity is unverified."
+}
