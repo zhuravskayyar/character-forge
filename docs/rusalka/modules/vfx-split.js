@@ -1,4 +1,4 @@
-import {sampleBoltPoint,createWaterArrow} from './vfx-bolt.js?v=water-arrow';
+import {sampleBoltPoint,createWaterArrow} from './vfx-bolt.js?forgeRev=e382798561d5d4e96558&v=water-arrow';
 // Split Shot • three optional tributaries of the same cast, never separate attacks.
 // All positions are actor-local. The first 24% follows the main filament; a new
 // filament peels from it with continuous tangent, not from a fixed rail in space.

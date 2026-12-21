@@ -1,8 +1,8 @@
 /* R10 draw-hand retrieval. Reuse the approved R8 occupied-cell arm and
  * joint skinning; swap only the hand and pronation while the arrow is fetched. */
-import {limbParts as approvedLimbs} from '../robin-r8/limbs.mjs';
-import {anatomicalArm} from '../robin-r8/anatomy.mjs';
-import {voxelPart} from '../robin-r6/voxel.mjs';
+import {limbParts as approvedLimbs} from '../robin-r8/limbs.mjs?forgeRev=eec3485b8b41e207911f';
+import {anatomicalArm} from '../robin-r8/anatomy.mjs?forgeRev=382839f3f373a3582dfc';
+import {voxelPart} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a);
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),smooth=(t)=>clamp(t)**2*(3-2*clamp(t)),unit=(a,d=X)=>{let l=length(a);return l<1e-8?d:mul(a,1/l);},mix=(a,b,t)=>add(a,mul(sub(b,a),t));

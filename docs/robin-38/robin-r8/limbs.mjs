@@ -1,5 +1,5 @@
-import {anatomicalArm} from './anatomy.mjs';
-import {voxelPart} from '../robin-r6/voxel.mjs';
+import {anatomicalArm} from './anatomy.mjs?forgeRev=382839f3f373a3582dfc';
+import {voxelPart} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
 
 /*
   R6 occupied-cell limb kit. Every surface below derives from the union of

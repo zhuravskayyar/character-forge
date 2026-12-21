@@ -1,12 +1,12 @@
-import {applyHipTransportR19} from './hip-transport-r19.js';
-import {applyNeckFollowR18} from './neck-follow-r18.js';
-import {applyGuardR14,GUARD_PERIOD_R14} from './guard-r14.js';
-import {applyGaitR14,WALK_R14} from './gait-r14.js?v=r21-gait';
-import {applyAttackR15,ATTACK_CUES_R15} from './attack-r15.js';
-import {applyCastR22,CAST_CUES_R22,CAST_TIMING_R22} from './cast-r22.js?v=r22-hunt';
-import {CLAW_TIPS,CLAW_CENTER} from './claw-rig.js';
-import {deformedClawTips} from './claw-contact-r9.js';
-import {handState} from './hand-motion-r9.js';
+import {applyHipTransportR19} from './hip-transport-r19.js?forgeRev=84630172d186207a6eb9';
+import {applyNeckFollowR18} from './neck-follow-r18.js?forgeRev=b78c2781e7009d26e918';
+import {applyGuardR14,GUARD_PERIOD_R14} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
+import {applyGaitR14,WALK_R14} from './gait-r14.js?forgeRev=d81e4e10b33778a815ea&v=r21-gait';
+import {applyAttackR15,ATTACK_CUES_R15} from './attack-r15.js?forgeRev=59fa7ee4eabab20dbe23';
+import {applyCastR22,CAST_CUES_R22,CAST_TIMING_R22} from './cast-r22.js?forgeRev=56bde22c3584db5c0ef0&v=r22-hunt';
+import {CLAW_TIPS,CLAW_CENTER} from './claw-rig.js?forgeRev=56ffccb622b47529e5cf';
+import {deformedClawTips} from './claw-contact-r9.js?forgeRev=e7ec9d847c463fd99c8b';
+import {handState} from './hand-motion-r9.js?forgeRev=f41c3e27971641b308ef';
 // Special-purpose private preview extraction, not a balance change.
 // Exact public Forge main at 30ea9685067bf5ab902a7250e6e9c2a9e893e3b8.
 // Frozen catalog export is intentionally not used; it contained earlier wolf-leap timings.

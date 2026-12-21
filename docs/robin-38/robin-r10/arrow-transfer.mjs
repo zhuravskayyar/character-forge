@@ -2,8 +2,8 @@
  * the draw fingers, on the string, and in the released projectile lane.
  * Pure replay/scrub state: this module never caches the prior animation frame.
  */
-import {voxelArrow} from './equipment.mjs';
-import {quiverSockets} from './rig-sockets.mjs';
+import {voxelArrow} from './equipment.mjs?forgeRev=16b4c4de7f84d5b3d6eb';
+import {quiverSockets} from './rig-sockets.mjs?forgeRev=c73fe541106880be6568';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],EPS=1e-8;
 export const ARROW_LENGTH=.99;
 const fin=a=>a?.length===3&&a.every(Number.isFinite),plus=(a,b,f=1)=>a.map((v,i)=>v+b[i]*f),minus=(a,b)=>a.map((v,i)=>v-b[i]),mag=a=>Math.hypot(...a);

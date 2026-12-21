@@ -1,4 +1,4 @@
-import {WALK_CYCLE} from './footwork.mjs?v=walk1';
+import {WALK_CYCLE} from './footwork.mjs?forgeRev=5db81197dc979ff9f0b4&v=walk1';
 /* Private studio: deterministic secondary motion, in native model/world units.
    No forces feed back into the authored body or change the tail's eight bone lengths. */
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,n)=>a.map(x=>x*n);

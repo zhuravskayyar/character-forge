@@ -1,17 +1,17 @@
 /* Robin Hood R9 purposeful walk: independent local voxel groups, existing skeletal motion,
  * verified Underlords rules, original wind effects. No smooth R5 body mesh. */
-import {sampleMotion as deployedMotion,assembly as deployedAssembly,frame as deployedFrame,breakdown as deployedBreakdown} from '../robin-r8/geometry.mjs';
-import {sampleMotion as legacyRig} from '../robin-r5/motion.mjs';
-import {walkMotion} from './walk.mjs';
-import {applyWalkCarry} from '../robin-r7/walk-carry.mjs';
-import {createWindVFX} from '../robin-r5/wind-vfx.mjs?v=r7-shot';
-import {bodyParts} from '../robin-r7/body.mjs';
-import {headParts} from '../robin-r8/head.mjs';
-import {limbParts} from '../robin-r8/limbs.mjs';
-import {equipmentParts,voxelArrow} from '../robin-r7/equipment.mjs';
-import {partInfo} from '../robin-r6/voxel.mjs';
-export {stats,damage,windrun} from '../robin-r5/rules.mjs';
-export {targetFrame} from '../robin-r4/geometry.mjs';
+import {sampleMotion as deployedMotion,assembly as deployedAssembly,frame as deployedFrame,breakdown as deployedBreakdown} from '../robin-r8/geometry.mjs?forgeRev=3c40975625b21456dd6a';
+import {sampleMotion as legacyRig} from '../robin-r5/motion.mjs?forgeRev=10cef19778a6c678064c';
+import {walkMotion} from './walk.mjs?forgeRev=373370ca8dc7dff70168';
+import {applyWalkCarry} from '../robin-r7/walk-carry.mjs?forgeRev=64b7ff12e1ca0383716a';
+import {createWindVFX} from '../robin-r5/wind-vfx.mjs?forgeRev=fdf5340def3b15835b12&v=r7-shot';
+import {bodyParts} from '../robin-r7/body.mjs?forgeRev=7b78c295d85148c1a10d';
+import {headParts} from '../robin-r8/head.mjs?forgeRev=15e12c6d9c96127126da';
+import {limbParts} from '../robin-r8/limbs.mjs?forgeRev=eec3485b8b41e207911f';
+import {equipmentParts,voxelArrow} from '../robin-r7/equipment.mjs?forgeRev=ce30d5e8799c8629f612';
+import {partInfo} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
+export {stats,damage,windrun} from '../robin-r5/rules.mjs?forgeRev=138adc14272af0064def';
+export {targetFrame} from '../robin-r4/geometry.mjs?forgeRev=9cda23a2b57a7d3ab56a';
 export const artRevision='R9-purposeful-walk';
 const effects=createWindVFX({boltMesh:voxelArrow});
 const identity=[[1,0,0],[0,1,0],[0,0,1]],zero=[0,0,0];

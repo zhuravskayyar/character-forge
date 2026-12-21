@@ -1734,172 +1734,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
 })();
 
 
-/* CRAYFISH_SANDKING_V5 — low broad crayfish abdomen, articulated tail attacks + Burrowstrike */
-(function sandKingCrayfish(){
-'use strict';
-const H='crayfish',model=MODELS[H],data=info[H],legacyPose=crayPose,legacyIK=crayFootIK;
-const E=x=>forgeEase(clamp(x,0,1)),C=x=>clamp(x,0,1),mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),len=a=>Math.hypot(...a),norm=a=>mul(a,1/(len(a)||1)),wave=x=>Math.sin(Math.PI*C(x))**2;
-const N=10,L=.235,tailNames=Array.from({length:N},(_,i)=>'Tail'+i);
-model.parts=model.parts.filter(p=>!/^Tail\d+$|^Fan$/.test(p.j));
-model.joints=model.joints.filter(j=>!/^Tail\d+$|^Fan$/.test(j.n));
-for(let i=0;i<N;i++){const j=tailNames[i];model.joints.push({n:j,p:i?tailNames[i-1]:'Body',t:i?[0,0,-L]:[0,-.015,-.58],q:[0,0,0,1],br:[0,0,0]});}
-model.joints.push({n:'Fan',p:tailNames[N-1],t:[0,0,-L],q:[0,0,0,1],br:[0,0,0]});
-function B(j,c,s,col,st=[1,3],em=0){model.parts.push({n:'sandking_'+j+'_'+model.parts.length,j,c,s,col,st,em});}
-const shades=['#783829','#98472e','#b65d36','#d28244','#e8ae63'];
-// Overlapping tapered carapace plates, articulated pale ventral ridges, recognizable crayfish tail fan.
-for(let i=0;i<N;i++){let j=tailNames[i],f=i/(N-1),w=.53-.29*f,h=.19-.095*f;
- for(let a=0;a<8;a++)for(let z=0;z<3;z++){let an=a*Math.PI/4,xx=Math.cos(an)*w*.67,yy=Math.sin(an)*h*.66,sw=.13-.064*f,sh=.115-.045*f;
-  B(j,[xx,yy,-.035-z*.071],[sw*1.35,sh,.080],Math.sin(an)>.1?shades[2+(a+z)%2]:Math.sin(an)<-.4?shades[0]:shades[1]);}
- B(j,[0,0,-.117],[w*1.17,h*1.25,L+.035],shades[0]);B(j,[0,h*.68,-.085],[w*1.35,.055,.14],shades[3]);
- for(let side of [-1,1]){B(j,[side*w*.83,-.025,-.105],[.095,.115,.13],shades[1]);B(j,[side*w*.68,h*.55,-.14],[.074,.045,.09],shades[4],[2,3]);if(i>2)B(j,[side*w*.76,h*.46,-.12],[.033,.026,.08],'#a5e665',[3,3],.38);}
-}
-// Five broad, flat overlapping uropod/telson lobes; no pointed stinger.
-for(let l=-2;l<=2;l++)for(let k=0;k<5;k++){let u=k/4,x=l*(.085+.059*u),z=-.035-.066*k+Math.abs(l)*.025;B('Fan',[x,.012,z],[.14+.025*u,.065,.09],k===4?'#dca460':l%2?'#a95334':'#c87943');B('Fan',[x,.051,z],[.085,.024,.075],'#e0a254');}
-Object.assign(data,{q:'Підземний прорив (Burrowstrike)',qt:'Заривається, проривається крізь ворогів на лінії та підкидає їх. Магічна шкода 1.8 ATK × сила заклять, оглушення 1.1/1.3/1.5 с; накладає їдку отруту. Прототип дальності 5.2 сценічних одиниць.',p:'Їдка отрута (Caustic Finale)',pt:'Успішна автоатака або Q позначає ціль на 3.5 с; повторне влучання оновлює тривалість. Позначена ціль має −15/20/25% швидкості атаки. При смерті — магічний вибух 1.2 ATK у радіусі 1 клітини, без рекурсивних вибухів.',e2:'Посилює сповільнення й оглушення прориву.',e3:'Епіцентр: три сейсмічні імпульси після виходу з землі; кожен 0.45 ATK магічної шкоди, радіус 2 клітини. Не накладають повторно отруту.',notes:'Sand King V5 · Рак із коротким широким 10-сегментним черевцем і плоским віялом, ліва клешня → права клешня → хвіст, 8 опорних лап, підземний рух, Caustic Finale та Епіцентр. Числа прототипні; існуючі базові характеристики, клас, ціна та ID збережені. Стенд демонструє події, не є повним рушієм автобою.'});
-model.meta={...(model.meta||{}),id:H,archetype:'Sand King (Underlords) + Epicenter (Chees ★3)',version:'sandking-v5',tailSegments:N,tailLinkLength:L,attackCycle:['ClawL','ClawR','Fan'],skills:{q:{id:'burrowstrike',damageATK:1.8,stun:[1.1,1.3,1.5],rangePreview:5.2,poison:true},p:{id:'caustic_finale',duration:3.5,attackSpeedReduction:[.15,.20,.25],deathDamageATK:1.2,radiusCells:1,recursive:false},star3:{id:'epicenter',pulses:3,damageATK:.45,radiusCells:2,poison:false}}};
-let cache=null,deathDemo=false,deathRequest=false,poisonMark=null;
-const V=()=>((attackIndex||0)%3+3)%3;
-const tailAttack=()=>V()===2,clawSide=()=>V()===0?'L':'R';
-craySide=clawSide;
-crayDuration=function(){return ({idle:3.2,walk:.88,attack:deathDemo?2.45:1.20,cast:training.enabled?4.65:star===3?3.9:2.55,hit:.56,death:2.35,victory:2.75,stun:1.65,knock:1.05,jump:1.05})[clip]||1.2;};
-crayDistance=function(){return training.preset==='auto'?(clip==='cast'?2.85:2.25):training.preset==='near'?1.85:training.preset==='far'?9.5:training.distance;};
-function crossing(z,goal){let lo=0,hi=1;for(let i=0;i<20;i++){let mid=(lo+hi)/2;if(E(mid)<z/goal)lo=mid;else hi=mid;}return .35+.66*(lo+hi)/2;}function timing(){let z=trainingDistance(),big=clip==='cast',reach=z<=(big?5.2:3.05),goal=big&&reach?z+1.45:0;return {z,big,reach,goal,impact:big&&reach?crossing(z,goal):tailAttack()?.58:.46,range:big?5.2:3.05};}function targets(){let a=timing();return a.big&&a.reach?(a.z>=2.6?[a.z*.39,a.z*.70,a.z]:[a.z]):[];}
-crayTiming=timing;
-function burrow(t){let a=timing(),u=E((t-.35)/.66),sink=E((t-.19)/.23)*(1-E((t-.94)/.27));return {z:a.goal*u,y:-3.35*sink,active:a.reach&&t>.35&&t<1.10,sink};}
-function cubic(a,b,c,d,u){let v=1-u;return a.map((x,i)=>v*v*v*x+3*v*v*u*b[i]+3*v*u*u*c[i]+u*u*u*d[i]);}
-function chain(base,end,side){
- // Find an arch of the fixed tail length, then sample it by arclength. FABRIK enforces rigid links.
- const total=N*L,dist=len(sub(end,base));if(dist>total-.04)end=add(base,mul(norm(sub(end,base)),total-.04));
- function curve(h){let d=norm(sub(end,base)),c1=add(base,[d[0]*.62+side*.26,h,d[2]*.62]),c2=add(end,[-d[0]*.52+side*.15,h*.50,-d[2]*.52]),arr=[],sum=0;for(let i=0;i<=64;i++){let p=cubic(base,c1,c2,end,i/64);if(i)sum+=len(sub(p,arr[i-1].p));arr.push({p,s:sum});}return {arr,sum};}
- let lo=0,hi=2;for(let i=0;i<13;i++){let mid=(lo+hi)/2;if(curve(mid).sum<total)lo=mid;else hi=mid;}let {arr,sum}=curve((lo+hi)/2),pts=[base],at=1;
- for(let k=1;k<N;k++){let d=sum*k/N;while(at<arr.length-1&&arr[at].s<d)at++;let a=arr[at-1],b=arr[at];pts.push(mix(a.p,b.p,(d-a.s)/Math.max(.0001,b.s-a.s)));}pts.push(end);
- for(let k=0;k<16;k++){pts[N]=end;for(let i=N-1;i>=0;i--)pts[i]=add(pts[i+1],mul(norm(sub(pts[i],pts[i+1])),L));pts[0]=base;for(let i=1;i<=N;i++)pts[i]=add(pts[i-1],mul(norm(sub(pts[i],pts[i-1])),L));}
- return pts;
-}
-function tailTip(){let W=viewer.W[viewer.jidx.Fan];return vfxPoint(W,0,.012,-.34);}
-function pose(t){
- let A=clip,a=timing(),D=crayDuration(),v=V(),side=v===1?-1:v===2?1:0,s=Math.sin(t*3.1),rootShift=0,sink=0,prep=0,hit=0,rec=0;
- // Reuse vetted leg gait, face and death from legacy rig, not its combat pincer motion.
- const baseClip=A==='cast'||(A==='attack'&&tailAttack())?'idle':A;
- try{clip=baseClip;legacyPose(t);}finally{clip=A;}
- if(A==='attack'&&tailAttack()){
-  prep=E(t/.27)*(1-E((t-.29)/.22));
-  hit=E((t-.31)/.27)*(1-E((t-.66)/.49));rec=wave((t-.57)/.50);rootShift=(a.reach?Math.max(.15,Math.min(1.05,a.z-1.1)):.12)*hit;
-  const P=viewer.pose,I=viewer.jidx;
-  const turnSign=side<0?-1:1,turn=E(t/.40)*(1-E((t-.68)/.52));P[I.Root].r[1]+=turnSign*(180*turn-16*prep);P[I.Root].t[2]+=rootShift-.10*prep;P[I.Root].t[1]-=.09*prep+.04*rec;
-  P[I.Body].r[0]+=5*prep-9*hit+4*rec;P[I.Body].r[2]+=turnSign*(-9*prep+8*hit-3*rec);P[I.Head].r[0]+=7*prep-5*hit;P[I.Head].r[1]+=-turnSign*12*prep;
-  for(let n of ['L','R']){let sign=n==='L'?1:-1;P[I['Arm'+n]].r[1]+=sign*(22*prep+12*hit)+turnSign*9*rec;P[I['Arm'+n]].r[0]+=10*prep-8*hit+sign*turnSign*7*rec;P[I['Fore'+n]].r[0]-=12*prep+4*hit;}
-  viewer._fk(0);legacyIK(t);
- }
- if(A==='cast'){
-  let b=burrow(t);if(!a.reach)b={z:0,y:0,sink:0};rootShift=b.z;sink=b.y;
-  let p=viewer.pose,I=viewer.jidx,wind=wave((t-.02)/.40),rise=wave((t-.93)/.45);
-  let pulse=0,anticipation=0;if(star===3&&a.reach)for(let i=0;i<3;i++){let age=t-(1.48+i*.48);anticipation+=wave((age+.19)/.19)*(.65+.17*i);pulse+=E(age/.065)*(1-E((age-.065)/.29))*(.75+.125*i);}
-  p[I.Root].t[1]-=.13*wind+.10*anticipation+.08*pulse;p[I.Body].r[0]+=19*wind-14*rise-7*anticipation+10*pulse;p[I.Head].r[0]+=12*wind-7*rise+5*pulse;
-  for(let n of ['L','R']){let sign=n==='L'?1:-1;p[I['Arm'+n]].r[0]+=28*wind-17*rise-14*anticipation+19*pulse;p[I['Arm'+n]].r[1]+=sign*10*wind;}
-  viewer._fk(0);legacyIK(t);for(let m of viewer.W){m[14]+=rootShift;m[13]+=sink;}
- }
- let base=vfxPoint(viewer.W[viewer.jidx.Body],0,-.015,-.58),rest=vfxPoint(viewer.W[viewer.jidx.Body],.08*Math.sin(t*2.7),-.30,-2.83),tip=rest,curveSide=.13*s;
- if(A==='attack'&&tailAttack()){
-  let aimZ=Math.min(a.z-.23,2.77),aim=[side*.025,1.24,aimZ],wind=add(base,[side*.93,.10+(.18*(v===0)),1.44]),strike=[aim[0],aim[1]+.045,aim[2]-.26];
-  const K=(keys)=>{if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(t<=keys[i][0])return mix(keys[i-1][1],keys[i][1],E((t-keys[i-1][0])/(keys[i][0]-keys[i-1][0])));return keys.at(-1)[1];};
-  tip=K([[0,rest],[.30,wind],[.46,add(mix(wind,strike,.63),[side*.32,v===0?.12:-.06,0])],[.58,strike],[.67,add(strike,[-side*.42,-.07,.08])],[.92,add(rest,[-side*.32,.09,0])],[1.20,rest]]);
-  curveSide=side*(.78*prep-.32*hit)+.11*s*(1-hit);
- }
- if(A==='cast'){let b=burrow(t),curl=E((t-.08)/.25)*(1-E((t-1.08)/.34));tip=mix(rest,add(base,[0,-.40,-1.80]),curl*.70);curveSide=.09*Math.sin(t*8)*(1-b.sink);}if(A==='walk'){tip=add(rest,[.14*Math.sin(t*2*Math.PI/.88-.8),.065*Math.sin(t*4*Math.PI/.88),0]);curveSide=.15*Math.sin(t*2*Math.PI/.88-.4);}
- if(A==='death'){tip=add(base,[.88,.18,-.9]);curveSide=.8;}
- if(A==='victory')tip=add(rest,[.35*Math.sin(t*3),.30*Math.sin(t*2)**2,.18]);
- const pts=chain(base,tip,curveSide);
- for(let i=0;i<N;i++)viewer.W[viewer.jidx[tailNames[i]]]=mvTRS(pts[i],mvSwing([0,0,-1],norm(sub(pts[i+1],pts[i]))));
- // Terminal fan points along the actual strike vector; contact is measured on its visible tip.
- let dir=norm(sub(pts[N],pts[N-1]));if(A==='attack'&&tailAttack()&&hit>.6)dir=norm(mix(dir,[0,-.06,1],E((hit-.6)/.4)));
- viewer.W[viewer.jidx.Fan]=mvTRS(pts[N],mvSwing([0,0,-1],dir));
-}
-crayPose=pose;
-// The outer transition code may call foot IK again: never snap buried feet back above the surface.
-crayFootIK=function(t,keepPose=false){if(id===H&&clip==='cast')return;return legacyIK(t,keepPose);};
-function sample(){
- let a=timing(),key=[star,clip,V(),a.z].join('/');if(cache?.key===key)return cache;
- let list=[],hit=null,W=viewer.W,P=viewer.pose,amb0=viewer.amb;viewer.W=[];viewer.pose=viewer._emptyPose();
- try{if(clip==='attack'){for(let i=0;i<=64;i++){let t=.26+i*.010;pose(t);let p=tailAttack()?tailTip():vfxPoint(viewer.W[viewer.jidx['Claw'+clawSide()]],0,.06,.47);list.push({t,p});if(!hit&&a.reach&&t>=.34&&t<=.75){if(tailAttack()){if(overlapDummy(p,[.10,.10,.12],dummyBoxes(a.z)))hit={type:'hit',time:t,point:p,source:'Fan',preview:true};}else{for(let part of viewer.model.parts){if(!part.j.startsWith('Jaw'+clawSide())||!/pincer tooth/.test(part.n)||(part.st&&(star<part.st[0]||star>part.st[1])))continue;let m=viewer.W[viewer.jidx[part.j]],pt=vfxPoint(m,...part.c),sz=[0,1,2].map(k=>Math.abs(m[k])*part.s[0]+Math.abs(m[4+k])*part.s[1]+Math.abs(m[8+k])*part.s[2]);if(overlapDummy(pt,sz,dummyBoxes(a.z))){hit={type:'hit',time:t,point:pt,source:'Claw'+clawSide(),preview:true};break;}}}}}}
- else if(clip==='cast'&&a.reach)hit={type:'hit',time:a.impact,point:[0,1.17,a.z],source:'burrowstrike',preview:true};
- }finally{viewer.W=W;viewer.pose=P;viewer.amb=amb0;}
- return cache={key,list,hit};
-}
-crayContact=function(){let h=training.enabled&&['attack','cast'].includes(clip)?sample().hit:null;training.contact=h;return h;};
-crayEvents=function(t){
- let h=crayContact();if(!h)return [];let out=[],a=timing(),hits=clip==='cast'?targets().map((z,i)=>({type:'hit',time:crossing(z,a.goal),point:[0,1.17,z],target:i,source:'burrowstrike',damageATK:1.8,preview:true})):[h];
- for(let e of hits){if(t<e.time)continue;out.push(e,{type:'poison',time:e.time,point:e.point,target:e.target,duration:3.5,attackSpeedReduction:[.15,.20,.25][star-1],preview:true});if(clip==='cast')out.push({type:'stun',time:e.time,point:e.point,target:e.target,duration:[1.1,1.3,1.5][star-1],preview:true});}
- if(clip==='cast'&&star===3)for(let i=0;i<3;i++){let time=1.48+i*.48;if(t>=time)out.push({type:'epicenter',time,point:[0,.12,a.goal],radius:1.7,damageATK:.45,preview:true});}
- if(deathDemo&&t>=h.time+.70)out.push({type:'poison_death_burst',time:h.time+.70,point:h.point,damageATK:1.2,recursive:false,preview:true});return out;
-};
-function trail(pts,w,c,em=.8){for(let i=1;i<pts.length;i++){let u=i/(pts.length-1),taper=.20+.80*Math.sin(Math.PI*u*.83);fxLine(pts[i-1],pts[i],w*taper,c,em*taper);}}
-function dust(p,r,a,seed){if(a<=.01)return;for(let i=0;i<6;i++){let th=i*2.399+seed,rr=r*(.45+.50*vfxRand(i+seed)),q=[p[0]+Math.cos(th)*rr,p[1]+.08+.22*vfxRand(i+4),p[2]+Math.sin(th)*rr];vfxP(q,.24*a,'#8e6d4e',.05,[.60*a,.26*a,.49*a]);}}
-// Three equal gameplay radii, progressively stronger visual impacts. Time is in seconds.
-function epicenterFX(t,z){
- const center=[0,.07,z],radius=1.7;
- const charge=E((t-1.10)/.30)*(1-E((t-1.46)/.10));
- if(charge>.01){fxRing(0,z,.045,.58+.22*charge,.11*charge,'#c18343',.65*charge);vfxP(center,.36*charge,'#f3bb66',.68*charge,[.80*charge,.12,.80*charge]);for(let k=0;k<8;k++){let an=k*Math.PI/4+t*.6,rr=.80-.50*charge;fxLine([Math.cos(an)*rr,.06,z+Math.sin(an)*rr],[Math.cos(an)*(rr-.16),.09,z+Math.sin(an)*(rr-.16)],.035*charge,'#ffe2ac',.75*charge);}}
- for(let i=0;i<3;i++){
-  const age=t-(1.48+i*.48);if(age<0||age>.76)continue;
-  const u=C(age/.76),f=(1-u)**1.4,power=.75+i*.125,r=.16+(radius-.16)*(1-(1-u)**2.5),flash=1-E(age/.17);
-  if(flash>.01){vfxP(center,(.34+.20*i)*flash,'#ffe9b1',.93*flash);vfxP([0,.27,z],.21*flash,'#fff5d5',.95*flash);}
-  fxRing(0,z,.045,r,.20*f*power,'#9b6036',.48*f);
-  fxRing(0,z,.070,r,.095*f*power,'#e3a65b',.86*f);
-  fxRing(0,z,.082,r*.96,.026*f,'#fff1c8',.96*f);
-  fxRing(0,z,.036,Math.max(.06,r-.19),.20*f,'#b28254',.24*f);
-  // Jagged radial fissures stay on the ground; dust expands in an organic rolling front.
-  for(let k=0;k<10;k++){
-   const an=k*Math.PI/5+i*.19,rr=r*(.84+.13*vfxRand(k+73*i)),side=k%2?1:-1;
-   let pts=Array.from({length:5},(_,j)=>{let q=j/4,theta=an+side*.12*Math.sin(q*7+k),d=rr*(.23+.77*q);return [Math.cos(theta)*d,.045,z+Math.sin(theta)*d]});
-   trail(pts,.055*f,'#583b28',.35*f);trail(pts,.019*f,'#eac084',.68*f);
-   if(k%2===0){let p=pts[3],q=[p[0]+Math.cos(an+side*.8)*.21,.047,p[2]+Math.sin(an+side*.8)*.21];fxLine(p,q,.022*f,'#c69558',.58*f);}
-   const p=[Math.cos(an)*rr,.09+.13*Math.sin(Math.PI*u),z+Math.sin(an)*rr];
-   vfxP(p,.22*f*power,'#a1825c',.06*f,[.52*f,.25*f,.48*f]);
-   const h=Math.sin(Math.PI*u)*(.20+.20*i+.34*vfxRand(k+33)),d=rr+.12*u;
-   const q=[Math.cos(an)*d,.07+h,z+Math.sin(an)*d];
-   fxLine(q,add(q,[-Math.cos(an)*.13*f,-.12*f,-Math.sin(an)*.13*f]),.035*f,'#e0ad71',.65*f);
-  }
-  if(i===2&&age<.32){let q=1-age/.32;fxRing(0,z,.12,Math.max(.1,r*.72),.06*q,'#ffe7b0',.85*q);dust(center,.30+r*.45,q*.8,97);}
- }
-}
-function rupture(z,u){let f=1-C(u);if(f<=0)return;fxRing(0,z,.045,.15+u*1.17,.085*f,'#e1ac68',.72);fxRing(0,z,.055,.10+u*.88,.025*f,'#fff0bf',.85);dust([0,.05,z],.35+u*.65,f,19);for(let i=0;i<8;i++){let a=i*2.399,r=.19+u*.70,p=[Math.cos(a)*r,.07,z+Math.sin(a)*r],q=add(p,[.09*Math.cos(a),.70*Math.sin(Math.PI*C(u))*(.4+.6*vfxRand(i)),.09*Math.sin(a)]);fxLine(p,q,.055*f,'#ddb071',.65);}}
-crayVFX=function(){
- const t=clock,a=timing(),poison='#9edf54',pale='#e8ffb7',earth='#ce9552',dark='#65462d';
- if(clip==='walk'){let u=(t%.44)/.44;for(let side of [-1,1])dust([side*.85,.04,-.35],.24,u*(1-u)*2,side+20);return;}
- if(clip==='idle'&&star>=2){let p=tailTip();vfxP(p,.075,poison,.32);return;}
- if(!['attack','cast'].includes(clip))return;
- let h=training.enabled?sample().hit:null;
- if(clip==='attack'){
-  let samples=sample().list,pts=samples.filter(o=>o.t<=t&&t-o.t<.20&&o.t>.36&&o.t<.75).map(o=>o.p);
-  if(pts.length>1){trail(pts,.23,'#a86b32',.28);trail(pts,.12,'#f3bd72',.74);trail(pts,.038,'#fff0c8',.95);trail(pts.map((p,i)=>add(p,[0,-.055*Math.sin(i*.25),0])),.052,poison,.74);}
-  if(h&&t>=h.time&&t<h.time+.30){let u=(t-h.time)/.30;fxBurst(h.point,u,34,[pale,poison,earth],18);vfxP(h.point,.32*(1-u),pale,.85);fxRing(h.point[0],h.point[2],.06,.14+.72*u,.07*(1-u),earth,.62);dust([h.point[0],.04,h.point[2]],.2+.65*u,1-u,37);flash=.08*(1-u);}
- }else if(a.reach){
-  let b=burrow(t);
-  if(t>.12&&t<.42){let u=E((t-.12)/.30);dust([0,.035,0],.28+.3*u,u*.75,21);}
-  if(t>.35&&t<1.15){for(let j=0;j<3;j++){let z=Math.max(0,b.z-j*.40);dust([0,.04,z],.29,.50*(1-j/3),23+j);}}
-  if(h)for(let z of targets()){let age=t-crossing(z,a.goal);if(age>=0&&age<.57)rupture(z,age/.57);}
-  if(t>=1.04&&t<1.64)rupture(a.goal,(t-1.04)/.60);
-  if(star===3)epicenterFX(t,a.goal);
- }
- if(clip==='attack'&&training.enabled){let serial=attackIndex||0,now=serial*1.40+t;if(poisonMark&&(poisonMark.z!==a.z||now<poisonMark.start))poisonMark=null;if(h&&t>=h.time){let start=serial*1.40+h.time;if(!poisonMark||start>=poisonMark.start)poisonMark={start,z:a.z};}}const marks=clip==='cast'&&h?targets().map(z=>({z,age:t-crossing(z,a.goal)})):clip==='attack'&&poisonMark?[{z:poisonMark.z,age:(attackIndex||0)*1.40+t-poisonMark.start}]:[];for(let {z,age} of marks){if(age<0||age>=3.5||(deathDemo&&age>1.38))continue;
-  const fade=1-E((age-3.15)/.35),live=deathDemo&&age>=.70?0:fade,pulse=.78+.22*Math.sin(age*7);if(live>0){fxRing(0,z,.045,.53+.035*Math.sin(age*5),.115*live,'#64a82c',.68*live);fxRing(0,z,.06,.47,.035*live,'#d4ff83',.85*live);vfxP([0,.075,z],.42*live,'#426d22',.14,[.95*live,.055,.82*live]);for(let i=0;i<12;i++){let u=(age*.52+i/12)%1,an=i*2.399+age*1.4,p=[Math.cos(an)*(.35+.08*u),.22+u*1.38,z+Math.sin(an)*.34],q=add(p,[.10*Math.sin(an+.8),.22,.08*Math.cos(an)]);vfxP(p,(.16+.09*u)*live,'#567f25',.12,[.38*live,.46*live,.38*live]);fxLine(p,q,.055*live,'#8edb38',.72*live*pulse);vfxP(q,.055*live,'#c7ff70',.72*live);}for(let i=0;i<3;i++){let y=.35+i*.38;vfxP([0,y,z],.25*live,'#79bf31',.24*live*pulse);}}
-  if(deathDemo&&age>=.70&&age<1.38){let u=(age-.70)/.68;fxBurst([0,1.03,z],u,91,[pale,poison,'#557527'],35);fxRing(0,z,.08,.2+.80*u,.075*(1-u),poison,.88);dust([0,.06,z],u*.7,(1-u)*.7,44);}
- }
-};
-const origTraining=trainingVisuals;trainingVisuals=function(){if(id!==H||!training.enabled)return origTraining();if(clip!=='cast'){
- let out=origTraining();if(clip==='attack'&&poisonMark&&!deathDemo){let age=(attackIndex||0)*1.40+clock-poisonMark.start;if(age>=0&&age<3.5)for(let p of out)if(p.forgeSolid&&p.p[1]>.19){p.col='#77964a';p.em=.12;}}if(clip==='attack'&&deathDemo){let h=sample().hit;if(h&&clock>=h.time+.70){let u=E((clock-h.time-.70)/.36);for(let p of out)if(p.forgeSolid&&p.p[1]>.19){p.p=p.p.slice();p.p[0]+=p.p[1]*u*.4;p.p[1]=mix([p.p[1]],[.16],u)[0];}}}return out;
- }
- let a=timing(),out=[],zs=a.reach?targets():[a.z];for(let z of zs){let age=a.reach?clock-crossing(z,a.goal):-1,lift=age>=0&&age<.52?.58*Math.sin(Math.PI*age/.52):0;for(let b of dummyBoxesBase(z)){let p=b.c.slice();if(!b.base)p[1]+=lift;out.push({p,s:b.s[0],scale:b.s,col:age>=0&&age<.24&&b.hit?'#dca95e':b.col,em:0,forgeSolid:true});}}return out;
-};
-const oldCamera=forgeCamera;forgeCamera=function(dt){if(id===H){let a=timing(),r=$('#viewport').getBoundingClientRect();viewer.target=[0,1.18,training.enabled?(a.big?a.goal*.42:a.z*.35):0];viewer.dist=(training.enabled?7.3+a.z*.60:7.8)*Math.max(1,.95/(r.width/Math.max(1,r.height)));}return oldCamera(dt);};
-const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(id!==H)return;let el=document.createElement('div');el.innerHTML='<hr><button id="crayPoisonDeath">Тест: загибель отруєної цілі</button><p class="hint" id="craySandStatus"></p>';$('#abilities').append(el);el.querySelector('button').onclick=()=>{deathRequest=true;setClip('attack');};$('#refnote').textContent='Старий концепт панцира; хвіст перероблено в 3D.';};
-const oldSync=syncTraining;syncTraining=function(){oldSync();if(id!==H)return;let el=$('#craySandStatus');if(!el)return;let ev=crayEvents(clock);el.textContent=ev.map(e=>({hit:'КОНТАКТ',poison:'ОТРУТА 3.5 с',stun:'ПІДКИДАННЯ / ОГЛУШЕННЯ',epicenter:'ЕПІЦЕНТР',poison_death_burst:'ВИБУХ ОТРУТИ'}[e.type]||e.type)).join(' · ')||'Хвіст / підземний прорив';};
-const oldSet=setClip;setClip=function(c){if(id===H){deathDemo=c==='attack'&&deathRequest;deathRequest=false;cache=null;poisonMark=null;}return oldSet(c);};const oldLoad=load;load=function(n){if(n===H){cache=null;deathDemo=false;deathRequest=false;poisonMark=null;}return oldLoad(n);};
-window.craySandQA={model,pose,tailTip,chain,sample,events:crayEvents,burrow,timing,targets};
-if(id===H)load(H);
-})();
-
+/* CRAY V22 registered lazily in cray-v22/runtime.js. */
 
 /* MAVKA_NATIVE_V7 */
 (function installMavka(){
@@ -2610,7 +2445,7 @@ async function load(){
  try{
   const href=window.location?.href;
   if(!href||new URL(href).searchParams.get('core')==='js'||typeof fetch!=='function'||typeof WebAssembly==='undefined'){disable('disabled or unsupported');return;}
-  const url=new URL('rust-core.wasm?v=2',document.currentScript?.src||href);
+  const url=new URL('rust-core.wasm?forgeRev=ce482bf3c7f41394a7c5&v=2',document.currentScript?.src||href);
   const response=await fetch(url);if(!response.ok)throw Error('WASM HTTP '+response.status);
   const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
   const e=instance.exports;
@@ -4019,6 +3854,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    push({kind:'ribbon',pts,w,col,a,smoke});
   }
   const context={id,clip,star,t,duration,source,small,joint,rand:vfxRand,glow,ribbon,ground};
+  if(window.forgeCrayV13?.()){if(backend!=='three')window.paintCrayV13Fallback?.(context);audit.count=commands.length;return commands;}
   if(id==='kolobok'&&window.koloLandingQA&&['attack','cast'].includes(clip)){
    // Contact-local brass flakes, flour dust and one brief blade catch. No
    // position history, speed strokes, global aura or impact on a miss.
@@ -4122,6 +3958,7 @@ if(new URLSearchParams(location.search).get('hero')===H)load(H);
    return commands;
   }
   if(id==='zmey'&&clip==='cast'&&window.forgeDotaDragonBreath&&backend==='three')return commands;
+  if(window.forgeGoatPLFXActive?.()){if(backend!=='three')window.paintGoatPLFallback?.(context);audit.count=commands.length;return commands;}
   // Keep bespoke hit sequences in control of their full draw budget.
   if(clip==='hit'&&window.forgeImpactMotion?.needsTraces(id))window.forgeImpactMotion.traces(context);
   function paintRework(){
@@ -10356,16 +10193,14 @@ window.magpieNativeDraw=function(TH,scene,camera,renderer){
  }catch(e){if(kit){kit.pearl.visible=false;kit.q.group.visible=false;if(kit.water)kit.water.group.visible=false;}console.warn('Frog V11',e);}
 };
 window.frogAstralQA={version:'R3',model:M,pose:frogPose,flight:t=>clip==='attack'&&window.frogMouthAuto()?frogAutoFlight(t):flight(t),orbState,events:frogEvents,phaseAmount,footBottom,setPhase(v){if(!['proc','no','break'].includes(v))throw Error('Invalid phase mode');phaseMode=v;},phaseTimes,puck:{enabled:puckEnabled,track:orbTrack,jaunt,q:puppetQ,canJaunt:orbCanJaunt,startShift,shift:shiftAt,freeze:freezeFrogDuringShift,position:()=>puckOffset.slice()}};
-// Only the Frog selects or fetches its sculpt. Retain the embedded legacy
-// rig if fetching a new artifact fails, and never steal a newer hero selection.
-const frogPublicLoad=load;
-let frogSculptRequest=null;
-function loadPublishedFrogSculpt(){
- if(M.meta?.frogSculpt==='S2'||frogSculptRequest||typeof window.fetch!=='function')return;
- frogSculptRequest=Promise.all([
-  fetch('./frog-v12/sculpt.json?v=12').then(r=>{if(!r.ok)throw Error('Missing Frog sculpt');return r.json();}),
-  import('./frog-v12/rigid-skin.js?v=12')
- ]).then(([spec])=>{
+// The current Frog sculpt and skin must settle before its first draw.
+if(typeof window.forgeRegisterModernModel==='function')window.forgeRegisterModernModel(H,{load:async()=>{
+ if(M.meta?.frogSculpt==='S2')return;
+ const asset=p=>window.forgeFreshAsset(p);
+ const [spec]=await Promise.all([
+  fetch(asset('./frog-v12/sculpt.json?forgeRev=76cbdd8420597b1f9733'),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing Frog sculpt');return r.json();}),
+  import(asset('./frog-v12/rigid-skin.js?forgeRev=32414a558ce68dcab77e'))
+ ]);
   const byJoint=new Map(M.joints.map(j=>[j.n,j])),parts=[];
   for(const [joint,label,step,a,ranks] of spec.fields){
    if(!byJoint.has(joint)||a.length%4)throw Error('Invalid Frog sculpt field');
@@ -10380,16 +10215,9 @@ function loadPublishedFrogSculpt(){
   }
   M.parts.splice(0,M.parts.length,...parts);
   M.meta={...M.meta,version:spec.version,frogSculpt:'S2',surfaceVoxels:spec.rankCounts,combatChoreography:'frog-spring-bloom'};
-  info.frog.ref='./frog-v12/reference.webp';info.frog.notes+=' · ★1 Пелюстки · ★2 Квітень · ★3 Астральний цвіт.';
-  if(id===H){puckOffset=[0,0];puckFlight=null;shifted=null;frogPublicLoad(H);}
- }).catch(e=>{frogSculptRequest=null;console.warn('Frog V12 model:',e.message);});
-}
-load=function(hero){
- const value=frogPublicLoad.apply(this,arguments);
- if(hero===H&&typeof document!=='undefined')loadPublishedFrogSculpt();
- return value;
-};
-if(id===H)load(H);
+  info.frog.ref='./frog-v12/reference.webp?forgeRev=57cb76a7de3c39836260';info.frog.notes+=' · ★1 Пелюстки · ★2 Квітень · ★3 Астральний цвіт.';
+ puckOffset=[0,0];puckFlight=null;shifted=null;
+}});
 })();
 
 // IVASYK_R1_ISOLATED — new archer and animated living boat, scoped to existing hero ID.
@@ -11365,23 +11193,11 @@ window.hareWeaverQA={
  reset:()=>{if(viewer){viewer.hareContactCache=null;viewer.hareR4Shots=null;}},
  range:()=>info[H].range
 };
-// The painted materials and rigid skin are requested only for the selected Hare.
-const previousHareLoad=load;
-let hareAssets=null;
-load=function(hero){
- const value=previousHareLoad.apply(this,arguments);
- if(hero===H&&typeof document!=='undefined'&&!hareAssets){
-  hareAssets=Promise.all([
-   import('./hare-v12/painted.js?v=12'),
-   import('./hare-v12/rigid-skin.js?v=12')
-  ]).then(()=>{
-   if(id!==H||!viewer)return;
-   if(threeView)threeView.rebuild();else if(window.THREE)enableThree();
-  }).catch(e=>{hareAssets=null;console.warn('Hare V12:',e.message);});
- }
- return value;
-};
-if(id===H)load(H);
+// Request the approved Hare material and rig before activating the card.
+if(typeof window.forgeRegisterModernModel==='function')window.forgeRegisterModernModel(H,{load:()=>Promise.all([
+ import(window.forgeFreshAsset('./hare-v12/painted.js?forgeRev=f3f740df3f44515eeabf')),
+ import(window.forgeFreshAsset('./hare-v12/rigid-skin.js?forgeRev=62a95bff6a772050437c'))
+])});
 })();
 
 

@@ -6,3 +6,8 @@ try{let i=0;for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){const f=
 await import('./materialize-exports.mjs');
 await import('./verify-import-catalog.mjs');
 console.log('PASS HTML syntax and V10 marker');
+
+const {stampStudioRevision}=await import('./stamp-studio-revision.mjs');
+await stampStudioRevision({check:true});
+await import('./test-model-activation.mjs');
+await import('./test-studio-revision.mjs');

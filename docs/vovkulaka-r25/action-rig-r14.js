@@ -1,6 +1,6 @@
 /* Skeletal utilities for R14's newly authored claws. No motion is defined
    here. +Z forward; lower-arm length uses the actual curled nail centroid. */
-import {clawTipCenter} from './claw-contact-r9.js';
+import {clawTipCenter} from './claw-contact-r9.js?forgeRev=e7ec9d847c463fd99c8b';
 export const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],RAD=Math.PI/180;
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const add=(a,b)=>a.map((n,i)=>n+b[i]),sub=(a,b)=>a.map((n,i)=>n-b[i]);

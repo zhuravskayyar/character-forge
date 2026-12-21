@@ -3,8 +3,8 @@
  * committed spring and long right rake, then one short left clearing rake.
  * Preserve the existing skill clock, cue windows, rig and real claw sockets.
  */
-import {applyGuardR14,guardHandR14} from './guard-r14.js';
-import {rig,eul,rel,bs,add,lobe,track,seedAction,placePaws,reachNails} from './action-rig-r14.js';
+import {applyGuardR14,guardHandR14} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
+import {rig,eul,rel,bs,add,lobe,track,seedAction,placePaws,reachNails} from './action-rig-r14.js?forgeRev=18722b66da6ba0fe2666';
 
 const END=2.3;
 const CUE_RIGHT=Object.freeze({hand:'R',time:.937,from:.804,to:1.064,form:'planted-spring'});

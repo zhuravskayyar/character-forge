@@ -1,17 +1,17 @@
 /* Robin Hood R10 longbow and retrievable arrow: independent local voxel groups, existing skeletal motion,
  * verified Underlords rules, original wind effects. No smooth R5 body mesh. */
-import {sampleMotion as deployedMotion} from '../robin-r9/geometry.mjs';
-import {sampleRetrieval,RELOAD} from './retrieve.mjs';
-import {arrowParts,arrowTransferState,vfxArrowMotion} from './arrow-transfer.mjs';
-import {quiverSockets,bowSockets} from './rig-sockets.mjs';
-import {createWindVFX} from './wind-vfx.mjs';
-import {bodyParts,bodyBases} from '../robin-r7/body.mjs';
-import {headParts} from '../robin-r8/head.mjs';
-import {limbParts} from './limbs.mjs';
-import {equipmentParts,voxelArrow} from './equipment.mjs';
-import {partInfo} from '../robin-r6/voxel.mjs';
-export {stats,damage,windrun} from '../robin-r5/rules.mjs';
-export {targetFrame} from '../robin-r4/geometry.mjs';
+import {sampleMotion as deployedMotion} from '../robin-r9/geometry.mjs?forgeRev=aa74970baeff6dd9d45a';
+import {sampleRetrieval,RELOAD} from './retrieve.mjs?forgeRev=4f7bb985223c22c1c04b';
+import {arrowParts,arrowTransferState,vfxArrowMotion} from './arrow-transfer.mjs?forgeRev=a0767e0d2634b6588b25';
+import {quiverSockets,bowSockets} from './rig-sockets.mjs?forgeRev=c73fe541106880be6568';
+import {createWindVFX} from './wind-vfx.mjs?forgeRev=fbe066bb31d35569435a';
+import {bodyParts,bodyBases} from '../robin-r7/body.mjs?forgeRev=7b78c295d85148c1a10d';
+import {headParts} from '../robin-r8/head.mjs?forgeRev=15e12c6d9c96127126da';
+import {limbParts} from './limbs.mjs?forgeRev=6208ee09432108cc9cec';
+import {equipmentParts,voxelArrow} from './equipment.mjs?forgeRev=16b4c4de7f84d5b3d6eb';
+import {partInfo} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
+export {stats,damage,windrun} from '../robin-r5/rules.mjs?forgeRev=138adc14272af0064def';
+export {targetFrame} from '../robin-r4/geometry.mjs?forgeRev=9cda23a2b57a7d3ab56a';
 export const artRevision='R10-longbow-quiver-retrieval';
 const effects=createWindVFX({boltMesh:voxelArrow});
 const identity=[[1,0,0],[0,1,0],[0,0,1]],zero=[0,0,0];

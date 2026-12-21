@@ -1,7 +1,7 @@
 /* Single physical socket contract for R10 mesh, ammunition and rig.
  * Coordinates are local to the same body/chest frame as the costume. No timers,
  * rack state, clip look-ahead or collision defaults live in these helpers. */
-import {bodyBases} from '../robin-r7/body.mjs';
+import {bodyBases} from '../robin-r7/body.mjs?forgeRev=7b78c295d85148c1a10d';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n);
 const sum=(a,b,n)=>add(a,mul(b,n)),

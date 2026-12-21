@@ -5,9 +5,9 @@
  * then merges contiguous equal-pigment cells without altering their outer shape.
  * The outer shell AND interior joint-contact surfaces are preserved for articulation.
  */
-import {OKH_PIVOTS} from './rig.js';
-import {forgeMeta} from './data.js';
-import {pigments,packets,voxelCounts,shellCounts} from './export-packets.js';
+import {OKH_PIVOTS} from './rig.js?forgeRev=64ccdcdc7bb57466102c';
+import {forgeMeta} from './data.js?forgeRev=ee2f935a4a8389143c36';
+import {pigments,packets,voxelCounts,shellCounts} from './export-packets.js?forgeRev=f409740f9b1bd41499d2';
 
 const UNIT=.0365, origin=[55,2,31];
 // This is the approved rig's bone order. Bounds and cell centers share its origin.

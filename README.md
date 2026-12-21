@@ -27,6 +27,20 @@ GitHub Pages serves `docs/`. Run `node scripts/install-studio-ui.mjs`,
 `node --check docs/studio-ui.js` and `node scripts/verify.mjs` before publication.
 The checks reconstruct local GLBs from the compressed packages and verify their hashes.
 
+### Оновлення моделей у студії
+
+Реєструй асинхронно завантажувану модель через
+`window.forgeRegisterModernModel(id, {load, activate})`; `load` спершу
+завантажує і перевіряє всі потрібні файли, а потім призначає актуальну
+`MODELS[id]`. Не викликай `load(id)` раніше і не повертай стару модель на
+помилці. Використовуй `window.forgeFreshAsset(path)` для змінних активів.
+Якщо стара геометрія не потрібна для адаптера, прибери її з початкового HTML.
+Після кожної зміни запускай перевірку ревізій, щоб закомітити актуальні
+URL і `docs/forge-revision.json`. GitHub Pages зберігає власний кеш HTTP,
+але завантажувач запитує актуальну версію та не малює попередню модель
+в очікуванні нової.
+
+
 ## Character quality gate / Обов’язковий стандарт Chees
 
 - VFX target: no lower than Dota 2 in combat readability, timing, silhouette, impact, primary/secondary layers, and team/ability color coding. This is a mandatory artistic acceptance criterion, not a claim of parity without visual testing.

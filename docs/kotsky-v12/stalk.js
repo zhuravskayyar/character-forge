@@ -1,5 +1,5 @@
-import * as T from '../puss-v11/assets/three.module.js';
-import {STALK_DURATION} from './rules.js?v=7-grace';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {STALK_DURATION} from './rules.js?forgeRev=6811564c1045e3ac2532&v=7-grace';
 
 // Four-beat low prowl. The preview has no locomotion grid displacement:
 // each planted pad owns a fixed contact, and its small return happens in air.

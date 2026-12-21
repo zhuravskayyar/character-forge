@@ -1,4 +1,4 @@
-import {graveAt,graveHits} from './combat-spell.js';
+import {graveAt,graveHits} from './combat-spell.js?forgeRev=39537db831d9a57e8e12';
 
 const PI=Math.PI,TAU=PI*2,sat=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=sat(x);return x*x*(3-2*x);};
 const pulse=(t,start,width)=>t>=start&&t<start+width?Math.sin(PI*(t-start)/width)**.74:0;

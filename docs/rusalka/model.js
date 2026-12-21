@@ -1,8 +1,8 @@
-import {sculptClothes} from './modules/clothing.js?v=shoreline-tail';
-import {sculptHands,fingerLandmarks} from './modules/hands.js?v=anatomical-hand';
-import {sculptFaceHair} from './modules/face-hair.js?v=siren-acting';
-import {sculptFormTwo} from './modules/form-two.js?v=water-arrow';
-import {sculptFormThree} from './modules/form-three.js?v=water-arrow';
+import {sculptClothes} from './modules/clothing.js?forgeRev=606a27b0faf39b6925a1&v=shoreline-tail';
+import {sculptHands,fingerLandmarks} from './modules/hands.js?forgeRev=394c571a51f8f7c903a8&v=anatomical-hand';
+import {sculptFaceHair} from './modules/face-hair.js?forgeRev=1759ba7160872faea37d&v=siren-acting';
+import {sculptFormTwo} from './modules/form-two.js?forgeRev=7dec9612c6d2ace6d1e0&v=water-arrow';
+import {sculptFormThree} from './modules/form-three.js?forgeRev=2e2d970932693b976ad0&v=water-arrow';
 // Русалка №40: original ★1 sculpt, dimensions in model-space units. Front is +Z.
 // Joint coordinates are world-space at bind; voxel coordinates are joint-local.
 const mix=(a,b,t)=>a+(b-a)*t, clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)), mod=(n,d)=>(n%d+d)%d;

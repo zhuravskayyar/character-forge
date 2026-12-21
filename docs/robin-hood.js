@@ -2,17 +2,17 @@
  * Approved Robin Hood R12 assets: same quiver, ammunition, poses, rules and shaders
  * as the private approval. No embedded document, stage controls or game export.
  */
-import * as T from './puss-v11/assets/three.module.js';
-import {ID as H,SOURCE,data,forgeMeta} from './robin-hood-data.mjs';
-import * as art from './robin-38/robin-r12/geometry.mjs';
-import {chargePhase} from './robin-38/robin-r12/charge-phase.mjs';
-import {createRobinRenderer,drawCharge,lightAt} from './robin-38/robin-r12/render.mjs';
-import {powershotMaterialGLSL,powerOpacity} from './robin-38/robin-r12/powershot-vfx.mjs';
-import {surfaceMaterialGLSL,robinSurfaceSoftware} from './robin-38/robin-r11/materials.mjs';
-import {autoMaterialGLSL,autoOpacity} from './robin-38/robin-r11/auto-vfx.mjs';
-import {DUMMY,hitAtFace,reactTarget} from './robin-38/robin-r7/target-preview.mjs';
-import {createRobinThree} from './robin-38/three-native.mjs';
-import {createRobinDeath} from './robin-38/death-fracture.mjs';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {ID as H,SOURCE,data,forgeMeta} from './robin-hood-data.mjs?forgeRev=d2ffe87ec5d2174c7a75';
+import * as art from './robin-38/robin-r12/geometry.mjs?forgeRev=815b9af8b812d8fc22d7';
+import {chargePhase} from './robin-38/robin-r12/charge-phase.mjs?forgeRev=8860b2fe735594affc53';
+import {createRobinRenderer,drawCharge,lightAt} from './robin-38/robin-r12/render.mjs?forgeRev=61e6cf8658738ca28ee2';
+import {powershotMaterialGLSL,powerOpacity} from './robin-38/robin-r12/powershot-vfx.mjs?forgeRev=6b4f539d956b2285f596';
+import {surfaceMaterialGLSL,robinSurfaceSoftware} from './robin-38/robin-r11/materials.mjs?forgeRev=abab219675d6990e59eb';
+import {autoMaterialGLSL,autoOpacity} from './robin-38/robin-r11/auto-vfx.mjs?forgeRev=9f34e0bce03e86ec4563';
+import {DUMMY,hitAtFace,reactTarget} from './robin-38/robin-r7/target-preview.mjs?forgeRev=c3a1ff31c3c2b08f912d';
+import {createRobinThree} from './robin-38/three-native.mjs?forgeRev=c34f2eaa70d5e5ef9939';
+import {createRobinDeath} from './robin-38/death-fracture.mjs?forgeRev=e5ca858b2bf8e1c38765';
 const S=art.stats,viewport=$('#viewport'),active=()=>id===H;
 const styles=['attack','attack2','attack3'],combat=c=>c==='attack'||c==='cast';
 const clamp=(t,l=0,h=1)=>Math.min(h,Math.max(l,t));

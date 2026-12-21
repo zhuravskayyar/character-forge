@@ -1,5 +1,5 @@
-import {BALANCE,ease} from './rules.js';
-import {throwGesture} from './throw-gesture.js?v=10-guardian';
+import {BALANCE,ease} from './rules.js?forgeRev=6811564c1045e3ac2532';
+import {throwGesture} from './throw-gesture.js?forgeRev=15f81792455a531473b9&v=10-guardian';
 
 const beat=BALANCE.interval,total=beat*3;
 const mix=(a,b,u)=>a+(b-a)*u;

@@ -3,9 +3,9 @@
    Hard voxels write depth. The wind pass reads that depth and does not write
    it, combining luminous filaments, half-opaque fringes and distinct wakes.
    Canvas fallback rasterizes the same triangles with equivalent ordering. */
-import {chargeBounceGLSL,chargeBounceCpu} from './charge-light.mjs';
-import {arrowChargeGLSL,arrowChargeCpu} from './weapon-response.mjs';
-export {drawCharge} from './charge-light.mjs';
+import {chargeBounceGLSL,chargeBounceCpu} from './charge-light.mjs?forgeRev=17d44104756cb1b0ad4e';
+import {arrowChargeGLSL,arrowChargeCpu} from './weapon-response.mjs?forgeRev=8fd23c21bed91d32296c';
+export {drawCharge} from './charge-light.mjs?forgeRev=17d44104756cb1b0ad4e';
 const NO_CHARGE=Object.freeze({gain:0,tail:[0,0,0],tip:[0,0,0],bowUpper:[0,0,0],bowLower:[0,0,0],grip:[0,0,0],axis:[1,0,0],up:[0,1,0]});
 const Y=[0,1,0],Z=[0,0,1],ZERO=[0,0,0],MINT=[.39,.66,.55],JADE=[.34,.69,.56],WARM=[.80,.65,.36],COOL_BG=[.235,.32,.282];
 const mix=(a,b,t)=>a+(b-a)*t, unit=a=>{const d=Math.hypot(...a)||1;return a.map(v=>v/d);};

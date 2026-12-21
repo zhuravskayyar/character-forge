@@ -6,7 +6,7 @@
 import {
  FULL_TURN,GUARD_FLOOR_R14, GUARD_ROOT_R14, act,add,sub,compose,relative,inv,clamp,ease,phase01,
  applyGuardR14,basisR14,eulerR14,guardArmR14,guardHandR14,pawAxesR14,pawMinR14,solveLegR14,
-} from './guard-r14.js';
+} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
 export const WALK_R14=Object.freeze({
  period:.96,stance:.655,displaySpeed:.80,modelSpeed:.80/.53,stride:.96*.80/.53,heelPush:23
 });

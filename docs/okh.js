@@ -1,18 +1,18 @@
 /* Approved Okh #42 R8. Native actor on the shared Forge canvas; the existing
    camera, roster, backend, timeline and export all remain owned by Forge. */
-import * as T from './puss-v11/assets/three.module.js';
-import {data} from './okh-r8/data.js';
-import {buildExportModel} from './okh-r8/export-model.js';
-import {makeOkh} from './okh-r8/model.js';
-import {createOkhRig} from './okh-r8/rig.js';
-import {applyMotion,durations} from './okh-r8/motion.js';
-import {createOkhPortals} from './okh-r8/portals.js';
-import {createOkhStrikeFx} from './okh-r8/attack-vfx.js';
-import {createOkhAtmosphere} from './okh-r8/atmosphere.js';
-import {createOkhAttackTarget} from './okh-r8/attack-target.js';
-import {createCastEnemies} from './okh-r8/cast-enemies.js';
-import {castImpact,CAST_EXIT_PHASE} from './okh-r8/cast-impact.js';
-import {makeSoftwarePainter} from './okh-r8/soft.js';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {data} from './okh-r8/data.js?forgeRev=ee2f935a4a8389143c36';
+import {buildExportModel} from './okh-r8/export-model.js?forgeRev=14798cc8e0a9b3e232f3';
+import {makeOkh} from './okh-r8/model.js?forgeRev=0c18b243c60016be8d2a';
+import {createOkhRig} from './okh-r8/rig.js?forgeRev=64ccdcdc7bb57466102c';
+import {applyMotion,durations} from './okh-r8/motion.js?forgeRev=68a7c6bc21561f8cc83b';
+import {createOkhPortals} from './okh-r8/portals.js?forgeRev=111ac4a4e368f2d2f277';
+import {createOkhStrikeFx} from './okh-r8/attack-vfx.js?forgeRev=162fdf72cbc5a8ff4e3d';
+import {createOkhAtmosphere} from './okh-r8/atmosphere.js?forgeRev=95fc75ca969c05f691a5';
+import {createOkhAttackTarget} from './okh-r8/attack-target.js?forgeRev=18e7369987278bbc6d90';
+import {createCastEnemies} from './okh-r8/cast-enemies.js?forgeRev=877b6ee4a4dc206bd4d7';
+import {castImpact,CAST_EXIT_PHASE} from './okh-r8/cast-impact.js?forgeRev=d8527ee92f50a505c997';
+import {makeSoftwarePainter} from './okh-r8/soft.js?forgeRev=a741fa962a63e1ad53a6';
 
 const H='okh', using=()=>id===H, art=()=>using()&&clip!=='death';
 const formNames=['','Лісовий дід','Лісовий знахар','Хранитель межі'];

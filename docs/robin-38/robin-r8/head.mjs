@@ -1,8 +1,8 @@
 /* Robin Hood R8 portrait. All shape comes from occupied lattice cells.
  * One facial voxel shared with the hood/feather structure; no primitives, loft meshes, or smooth normals.
  * Local joint is the base of the neck. +Y up, +Z front. */
-import {voxelPart} from '../robin-r6/voxel.mjs';
-import {bodyBases} from '../robin-r6/body.mjs?v=r6b';
+import {voxelPart} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
+import {bodyBases} from '../robin-r6/body.mjs?forgeRev=c462c91e385e8d7228e8&v=r6b';
 export const headCellSize=.026;
 const bounds=[[-.78,-.13,-.70],[.47,1.10,.40]],from=(x,a,b)=>Math.max(a,Math.min(x,b));
 const skin={light:'#e6af83',base:'#cf936d',cheek:'#da9d74',dark:'#a46e58',deep:'#7c5042',blade:'#bd8663',brow:'#745437',browTop:'#966b43',root:'#694a34',hair:'#ac824f',hair2:'#c69b5c',wheat:'#efc663',wheatTip:'#f8d980',wheatShade:'#b98642',whiskerRoot:'#634226',eyeWhite:'#d3cfb1',iris:'#667a4a',pupil:'#282d2c',glint:'#f8e9c6',lips:'#78443a',lowerLip:'#aa6954',lash:'#48392f',eyeBasin:'#a77861'};

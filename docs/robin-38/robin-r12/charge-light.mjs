@@ -2,7 +2,7 @@
  * A two-lobe reflection on the lower riser and bow glove, emitted from the
  * actual loaded arrowhead after the arrow is nocked. No global scene light.
  * The steel/thread lane is an independent per-material helper in render.mjs. */
-import {chargePhase,Q_PHASE} from './charge-phase.mjs';
+import {chargePhase,Q_PHASE} from './charge-phase.mjs?forgeRev=8860b2fe735594affc53';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],ZERO=[0,0,0];
 export const R12_CHARGE=Object.freeze({nock:Q_PHASE.nock,release:Q_PHASE.release});
 const off=Object.freeze({active:false,progress:0,gain:0,tail:ZERO,tip:ZERO,bowUpper:ZERO,bowLower:ZERO,grip:ZERO,axis:X,up:Y});

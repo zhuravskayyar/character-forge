@@ -1,5 +1,5 @@
-import {plantFencingFeet,plantWalkingFeet,WALK_CYCLE} from './footwork.mjs?v=walk1';
-import {ATTACK_RATE,DUEL_START,DUEL_DURATIONS,DUEL_VICTORY_ATK,RIVAL_FIRST,duelEnd,attackContacts} from './duel-rules.mjs';
+import {plantFencingFeet,plantWalkingFeet,WALK_CYCLE} from './footwork.mjs?forgeRev=5db81197dc979ff9f0b4&v=walk1';
+import {ATTACK_RATE,DUEL_START,DUEL_DURATIONS,DUEL_VICTORY_ATK,RIVAL_FIRST,duelEnd,attackContacts} from './duel-rules.mjs?forgeRev=c77d6d6cafff93c833c3';
 const HERO_BEATS=[1,2,3].map(r=>attackContacts(r)),RIVAL_BEATS=[1,2,3].map(r=>attackContacts(r,'rival'));
 // Derived from native Character Forge a655d53. Isolated renderer inputs; no studio UI.
 const MODELS={},info={},training={enabled:true,preset:'near',distance:1.47};

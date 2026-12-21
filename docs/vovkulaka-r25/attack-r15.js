@@ -5,9 +5,9 @@
  * This module is original procedural acting, not tracked film coordinates
  * or copied film assets. Forge's existing rig, guard and clock are unchanged.
  */
-import {applyGuardR14} from './guard-r14.js';
-import {applyAttackR14,ATTACK_CUES_R14} from './attack-r14.js';
-import {add,track,lobe,rig,eul,bs,rel,seedAction,placePaws,reachNails} from './action-rig-r14.js';
+import {applyGuardR14} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
+import {applyAttackR14,ATTACK_CUES_R14} from './attack-r14.js?forgeRev=d32a2159619df71c204d';
+import {add,track,lobe,rig,eul,bs,rel,seedAction,placePaws,reachNails} from './action-rig-r14.js?forgeRev=18722b66da6ba0fe2666';
 export const ATTACK_END_R15=.96;
 export const ATTACK_CUES_R15=Object.freeze([
  Object.freeze([Object.freeze({hand:'R',time:.408,from:.356,to:.528})]),

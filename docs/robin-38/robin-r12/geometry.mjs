@@ -1,13 +1,13 @@
 /* R12 progressive Q charge only. Exact deployed R11 poses, meshes, shaft and rules.
  * New render streams overlay them; no changes to arms, arrow ownership, quiver,
  * 1.5s/Q or .4/.9s AA clocks, aim or gameplay. */
-import {assembly,breakdown,sampleMotion,equipmentTrace,stats,damage,windrun,targetFrame} from '../robin-r10/geometry.mjs';
-import {voxelArrow} from '../robin-r10/equipment.mjs';
-import {vfxArrowMotion} from '../robin-r10/arrow-transfer.mjs';
-import {RELOAD} from '../robin-r10/retrieve.mjs';
-import {createAutoVfx,autoFletchTag} from '../robin-r11/auto-vfx.mjs';
-import {createPowershotVfx} from './powershot-vfx.mjs';
-import {chargePhase} from './charge-phase.mjs';
+import {assembly,breakdown,sampleMotion,equipmentTrace,stats,damage,windrun,targetFrame} from '../robin-r10/geometry.mjs?forgeRev=b50e2684d777776050d5';
+import {voxelArrow} from '../robin-r10/equipment.mjs?forgeRev=16b4c4de7f84d5b3d6eb';
+import {vfxArrowMotion} from '../robin-r10/arrow-transfer.mjs?forgeRev=a0767e0d2634b6588b25';
+import {RELOAD} from '../robin-r10/retrieve.mjs?forgeRev=4f7bb985223c22c1c04b';
+import {createAutoVfx,autoFletchTag} from '../robin-r11/auto-vfx.mjs?forgeRev=9f34e0bce03e86ec4563';
+import {createPowershotVfx} from './powershot-vfx.mjs?forgeRev=6b4f539d956b2285f596';
+import {chargePhase} from './charge-phase.mjs?forgeRev=8860b2fe735594affc53';
 export {assembly,breakdown,sampleMotion,equipmentTrace,stats,damage,windrun,targetFrame};
 export const artRevision='R12-progressive-powershot-charge';
 const autoFX=createAutoVfx(),powerFX=createPowershotVfx();

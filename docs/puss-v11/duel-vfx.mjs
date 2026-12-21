@@ -1,8 +1,8 @@
 /* Standalone duel choreography. All FX geometry/shaders are original & procedural.
    World space: actor +Z faces opponent, floor y=0. No gameplay or Forge mutation. */
-import {normalizeRank,normalizeOutcome,planDuel} from './duel-rules.mjs';
-import {createRapierBarrier} from './duel-barrier.mjs';
-import {createRiposteFlare} from './riposte-flare.mjs';
+import {normalizeRank,normalizeOutcome,planDuel} from './duel-rules.mjs?forgeRev=c77d6d6cafff93c833c3';
+import {createRapierBarrier} from './duel-barrier.mjs?forgeRev=86b6e53d69bbe0ca13d4';
+import {createRiposteFlare} from './riposte-flare.mjs?forgeRev=5252474f487d5cdad3a5';
 const TAU=Math.PI*2;
 const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v));
 const lerp=(a,b,k)=>a+(b-a)*k;

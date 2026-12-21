@@ -1,7 +1,7 @@
 /* ROBIN HOOD R7 · Sherwood patrol leathers. R6 geometry and rig preserved.
    Fill functions use world-neutral cell centres. Mesh faces are exclusively ±x/y/z
    on occupied-to-empty cell boundaries; the rig only transforms whole local grids. */
-import {voxelPart} from '../robin-r6/voxel.mjs';
+import {voxelPart} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(x,hi));
 const rot=(p,yaw=0,pitch=0,roll=0)=>{let [x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw),xx=x*c+z*s,zz=z*c-x*s;c=Math.cos(pitch);s=Math.sin(pitch);let yy=y*c-zz*s;zz=y*s+zz*c;c=Math.cos(roll);s=Math.sin(roll);return [xx*c-yy*s,xx*s+yy*c,zz]};
 const basis=(yaw,pitch,roll)=>[[1,0,0],[0,1,0],[0,0,1]].map(a=>rot(a,yaw,pitch,roll));

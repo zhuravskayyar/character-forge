@@ -7,7 +7,7 @@
  * https://wwwn.cdc.gov/nchs/data/nhanes3/manuals/phys.pdf#page=68
  * https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs
  */
-import {CLAW_TIPS} from './claw-rig.js';
+import {CLAW_TIPS} from './claw-rig.js?forgeRev=56ffccb622b47529e5cf';
 const freeze=v=>Object.freeze(v),point=(x,y,z)=>freeze([x,y,z]);
 export const HAND_AXIS=freeze({distal:point(0,-1,0),palmar:point(0,0,-1),dorsal:point(0,0,1)});
 export const PALM_CHECK=point(0,-1.875,-.055);

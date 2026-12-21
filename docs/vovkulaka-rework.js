@@ -5,9 +5,9 @@
 (function loadNativeVovkulaka25(){
  'use strict';
  if(document.readyState==='loading'&&document.currentScript){
-  const moduleUrl=new URL('./vovkulaka-r25/native.js?v=25.0.0',document.currentScript.src);
+  const moduleUrl=new URL('./vovkulaka-r25/native.js?forgeRev=bd9af39abb15efc4c88d&v=25.0.0',document.currentScript.src);
   if(moduleUrl.origin===location.origin)document.write('<script type="module" src="'+moduleUrl.href+'"><\/script>');
  }else{
-  void import('./vovkulaka-r25/native.js?v=25.0.0').catch(console.error);
+  void import('./vovkulaka-r25/native.js?forgeRev=bd9af39abb15efc4c88d&v=25.0.0').catch(console.error);
  }
 })();

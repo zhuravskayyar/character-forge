@@ -2,7 +2,7 @@
  * All visible takes start from the same pose. The two loaded pad contacts
  * stay fixed in world coordinates during breathing and eye focus; no old
  * idle animation or displayed-action lane is used here. */
-import {vovkulakaCellDefinitions} from './vovkulaka-model-r13.js';
+import {vovkulakaCellDefinitions} from './vovkulaka-model-r13.js?forgeRev=a0544773502cbdbaadc4';
 export const D=Math.PI/180, FULL_TURN=Math.PI*2;
 export const X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));

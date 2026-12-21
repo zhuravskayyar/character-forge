@@ -1,4 +1,4 @@
-import * as T from '../puss-v11/assets/three.module.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
 const pts=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
 const sides=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];
 const tone=[.72,1.04,.8,.93,.62,1.13];

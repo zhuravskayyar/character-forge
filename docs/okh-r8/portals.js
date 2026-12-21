@@ -1,8 +1,8 @@
 /* Okh's thresholds: visible depth and moving square cheek folds in the aperture,
    with a timed physical paper/leaf wake on the selected exit only. */
-import {CAST_EXIT_PHASE,CAST_RADIUS} from './cast-impact.js';
-import {createAperture} from './portal-aperture.js';
-import {createPortalMembrane} from './portal-membrane.js';
+import {CAST_EXIT_PHASE,CAST_RADIUS} from './cast-impact.js?forgeRev=d8527ee92f50a505c997';
+import {createAperture} from './portal-aperture.js?forgeRev=7b29bff3be46d2b3fd34';
+import {createPortalMembrane} from './portal-membrane.js?forgeRev=8ef175042eabae9cbe4a';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const rise=(x,a,b)=>smooth((x-a)/(b-a));

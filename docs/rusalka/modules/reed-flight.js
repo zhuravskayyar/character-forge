@@ -1,4 +1,4 @@
-import {createReedStem} from './reed-geometry.js';
+import {createReedStem} from './reed-geometry.js?forgeRev=1d0152fe06bcd3e373c5';
 
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const FLIGHT=.40, TINY=1e-8;

@@ -1,14 +1,14 @@
 /* Approved V11 playable pose transport, independent of the Forge renderer.
  * Source: private studio c4a692750a445a0514a5cee3900c70af7950d7e7.
  * Forge receives real joints and parts; the training opponent is not exported. */
-import * as T from './assets/three.module.js';
-import {model,data,getRig,sample,duration,point,clipEvents} from './native-rig.mjs?v=walk1';
-import {createTailCape} from './tail-physics.mjs?v=walk1';
-import {attackChainFrame,attackChainLayout,sampleAttackChain,chainedRapierAt} from './attack-chain.mjs';
-import {createRapierPath} from './rapier-path.mjs';
-import {createOpponentReaction,rivalReactionAt} from './opponent-motion.mjs';
-import {planDuel,RIVAL_FIRST} from './duel-rules.mjs';
-import {duelistAt} from './duel-vfx.mjs';
+import * as T from './assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {model,data,getRig,sample,duration,point,clipEvents} from './native-rig.mjs?forgeRev=58546303713905de7f5a&v=walk1';
+import {createTailCape} from './tail-physics.mjs?forgeRev=629eb6470296a2d1c14d&v=walk1';
+import {attackChainFrame,attackChainLayout,sampleAttackChain,chainedRapierAt} from './attack-chain.mjs?forgeRev=d2a3e9b66ee6ffe569ab';
+import {createRapierPath} from './rapier-path.mjs?forgeRev=dbb3d51781d7123b0e6d';
+import {createOpponentReaction,rivalReactionAt} from './opponent-motion.mjs?forgeRev=0c6642aa5d81e3ec4832';
+import {planDuel,RIVAL_FIRST} from './duel-rules.mjs?forgeRev=c77d6d6cafff93c833c3';
+import {duelistAt} from './duel-vfx.mjs?forgeRev=d94ba8064c5127d689ee';
 export const HERO='pussInBoots',NEAR=1.47;
 const recoveryDuration=.62,round=Math.round,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),mix=(a,b,k)=>a+(b-a)*k;
 const smooth=k=>{const x=clamp(k,0,1);return x*x*(3-2*x)};
@@ -31,7 +31,7 @@ export const forgeData={...data,as:.8,p:'—',pt:'',
  e2:'Розділений бірюзовий камзол і широкополий капелюх.',
  e3:'Бордовий двопільний плащ, золотий наплічник і подвійний плюмаж.',
  notes:'Рапіра, три окремі бойові рухи і нативна пластика тканини. Один удар на 1,25 с. У кузні обирається результат постановчої дуелі, не результат гри.',
- ref:'./puss-v11/reference.webp'};
+ ref:'./puss-v11/reference.webp?forgeRev=d46ec68325c01198890e'};
 export function previewDuration(clip,rank,outcome='win'){
  return clip==='attack'?attackChainLayout(rank).total:clip==='cast'?planDuel(rank,outcome).duration+recoveryDuration:duration(clip,rank);
 }

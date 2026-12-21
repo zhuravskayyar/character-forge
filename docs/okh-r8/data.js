@@ -10,7 +10,7 @@ export const data=Object.freeze({
   hp:Object.freeze([1275,2550,5100]),atk:Object.freeze([75,150,300]),attackRange,
   range:1,as:1,move:305,mana:100,armor:5,magicResistance:0,
   colors:Object.freeze(['#65473b','#678a60','#28544e','#74e8c0','#cdac70','#182b2e']),
-  ref:'./okh-r8/forms.webp',
+  ref:'./okh-r8/forms.webp?forgeRev=7420330f15c3ed0fb70f',
   q:'Прорив межі',
   qt:'Молиться, відкриває три квадратні портали і вистрибує з випадково обраного виходу серед ворогів. У демонстрації ближні цілі реагують у момент виходу. Референс Underlords: 200 / 300 / 400 магічної шкоди та −10 / −15 / −20 броні на 5 с, вороги в межах однієї клітинки.',
   p:'Пасивка на стенді відсутня',

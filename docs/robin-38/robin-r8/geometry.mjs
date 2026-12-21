@@ -1,15 +1,15 @@
 /* Robin Hood R8 anatomy: independent local voxel groups, existing skeletal motion,
  * verified Underlords rules, original wind effects. No smooth R5 body mesh. */
-import {sampleMotion as sampleRigMotion} from '../robin-r7/motion.mjs?v=r7-shot';
-import {applyWalkCarry} from '../robin-r7/walk-carry.mjs';
-import {createWindVFX} from '../robin-r5/wind-vfx.mjs?v=r7-shot';
-import {bodyParts} from '../robin-r7/body.mjs';
-import {headParts} from './head.mjs';
-import {limbParts} from './limbs.mjs';
-import {equipmentParts,voxelArrow} from '../robin-r7/equipment.mjs';
-import {partInfo} from '../robin-r6/voxel.mjs';
-export {stats,damage,windrun} from '../robin-r5/rules.mjs';
-export {targetFrame} from '../robin-r4/geometry.mjs';
+import {sampleMotion as sampleRigMotion} from '../robin-r7/motion.mjs?forgeRev=32d63a693e6361c7791f&v=r7-shot';
+import {applyWalkCarry} from '../robin-r7/walk-carry.mjs?forgeRev=64b7ff12e1ca0383716a';
+import {createWindVFX} from '../robin-r5/wind-vfx.mjs?forgeRev=fdf5340def3b15835b12&v=r7-shot';
+import {bodyParts} from '../robin-r7/body.mjs?forgeRev=7b78c295d85148c1a10d';
+import {headParts} from './head.mjs?forgeRev=15e12c6d9c96127126da';
+import {limbParts} from './limbs.mjs?forgeRev=eec3485b8b41e207911f';
+import {equipmentParts,voxelArrow} from '../robin-r7/equipment.mjs?forgeRev=ce30d5e8799c8629f612';
+import {partInfo} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
+export {stats,damage,windrun} from '../robin-r5/rules.mjs?forgeRev=138adc14272af0064def';
+export {targetFrame} from '../robin-r4/geometry.mjs?forgeRev=9cda23a2b57a7d3ab56a';
 export const artRevision='R8-voxel-face-and-articulated-arms';
 const effects=createWindVFX({boltMesh:voxelArrow});
 const identity=[[1,0,0],[0,1,0],[0,0,1]],zero=[0,0,0];

@@ -1,7 +1,7 @@
 /* V11 rendering for the native Forge viewport, not a second viewer or game integration.
    The host owns the clip clock, model, input, and UI. These layers are Cat-only. */
-import {createDuelVFX} from './puss-v11/duel-vfx.mjs';
-import {atelierProfile,makeAtelierMaterial,makeAtelierEnvironment} from './puss-v11/atelier-materials.mjs';
+import {createDuelVFX} from './puss-v11/duel-vfx.mjs?forgeRev=d94ba8064c5127d689ee';
+import {atelierProfile,makeAtelierMaterial,makeAtelierEnvironment} from './puss-v11/atelier-materials.mjs?forgeRev=e6d7acaf3f584a3b221e';
 
 const CAT='pussInBoots',NEAR=1.47;
 const finite=(x,f)=>Number.isFinite(x)?x:f;
@@ -9,7 +9,7 @@ const pt=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*
 const empty={active:0,planted:0,sections:0,marks:0};
 const cold={phase:'off',charge:0,impact:0,fragments:0};
 let localThreePromise;
-const localThree=()=>localThreePromise??=import('./puss-v11/assets/three.module.js').catch(()=>undefined);
+const localThree=()=>localThreePromise??=import('./puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847').catch(()=>undefined);
 
 export function createPussAtelierBatch(THREE,parent,model,{rival=false,lighting=true}={}){
  const group=new THREE.Group(),source=model.parts,byKey=new Map(),material=new Map();

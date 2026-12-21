@@ -16,7 +16,7 @@ import {makeHipThighPartR19,writeHipSkinnedR19,HIP_GROUP_R19} from './hip-thigh-
 import {connectedArmModelParts,writeArmSkinned} from './arm-skin-r16\.js?v=r16-arms-final';
 import {makeHandDeformer} from './finger-flex-r9\.js';
 import {writeHandSurface} from './hand-surface-r9\.js';
-import {drawBloodRiteInk} from './blood-rite-forge.js';
+import {drawBloodRiteInk} from './blood-rite-forge.js?forgeRev=84a5b8b28de894e3af2f';
 import {drawHuntBlade} from './combat-vfx-r24\.js?v=r24-combat';
 import {drawHuntEyes24,EYE_LOCAL_R24} from './eye-vfx-r24\.js?v=r24-combat';
 import {drawHuntAtmosphere} from './hunt-atmosphere-r23\.js?v=r23-embers';

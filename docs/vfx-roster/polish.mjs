@@ -1,12 +1,12 @@
 /* VFX review — preserve the authored contact and movement, refine visible traces.
    The renderer still consumes the same depth-aware ribbon commands in Three
    and Canvas; this pass introduces no mesh primitives or spell game state. */
-import early from './early.mjs';
-import village from './village.mjs';
-import woods from './woods.mjs';
-import road from './road.mjs';
-import elite from './elite.mjs';
-import native from './native.mjs';
+import early from './early.mjs?forgeRev=1604bd84893dfba4b596';
+import village from './village.mjs?forgeRev=3c27ec598953e973f210';
+import woods from './woods.mjs?forgeRev=3c81cfabe7c3fa989288';
+import road from './road.mjs?forgeRev=90e9480aa853dec4cc7f';
+import elite from './elite.mjs?forgeRev=211f9baed1198db23256';
+import native from './native.mjs?forgeRev=21622c7d5862593565d8';
 export const profiles=Object.freeze({...early,...village,...woods,...road,...elite,...native});
 const TAU=Math.PI*2, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)), valid=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
 const modes={

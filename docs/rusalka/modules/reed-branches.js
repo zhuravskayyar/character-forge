@@ -1,5 +1,5 @@
-import {sampleReed,reedTipFromGrip} from './reed-flight.js';
-import {createReedStem} from './reed-geometry.js';
+import {sampleReed,reedTipFromGrip} from './reed-flight.js?forgeRev=b96fd367186b31ff4d88';
+import {createReedStem} from './reed-geometry.js?forgeRev=1d0152fe06bcd3e373c5';
 
 // A split is made by the flying stalk shedding its outer fibres, not by the
 // caster making extra shots. No mesh exists along the route behind a sliver.

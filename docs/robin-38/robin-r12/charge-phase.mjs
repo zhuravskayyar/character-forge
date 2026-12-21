@@ -3,8 +3,8 @@
  * and projectile event. It does not author motion, geometry, release timing,
  * training contact, game damage, or AA state. All times are elapsed cast time.
  */
-import {RELOAD} from '../robin-r10/retrieve.mjs';
-import {stats,windrun} from '../robin-r5/rules.mjs';
+import {RELOAD} from '../robin-r10/retrieve.mjs?forgeRev=4f7bb985223c22c1c04b';
+import {stats,windrun} from '../robin-r5/rules.mjs?forgeRev=138adc14272af0064def';
 
 export const Q_PHASE=Object.freeze({
  nock:RELOAD.power.nock,

@@ -1,7 +1,7 @@
 /* CHEES and the native death/silhouette cache consume ordinary named joints
    and cuboids, not the live blended mesh. Source occupies the same R25 cells. */
-import {live,SCALE,modelFooting,referenceHeight,skinDefinitions} from './frame.js';
-import {fitBoxes} from './vovkulaka-model-r13.js';
+import {live,SCALE,modelFooting,referenceHeight,skinDefinitions} from './frame.js?forgeRev=374c0d67af5f18beab14';
+import {fitBoxes} from './vovkulaka-model-r13.js?forgeRev=a0544773502cbdbaadc4';
 export const BASE=live.SOURCE, APPROVED='a804a66cb5b1521bca2f4b1bc4753594016aaed5';
 export const LOCKED_KEYS=['no','price','role','class','origin','hp','atk','range','as','move','mana'];
 export const COLORS=[...live.stats.colors];

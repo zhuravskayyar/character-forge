@@ -1,4 +1,4 @@
-import {ease} from './rules.js';
+import {ease} from './rules.js?forgeRev=6811564c1045e3ac2532';
 
 // Directed channels: pelvis/chest lead, hands cradle low, then chest and paws
 // release through a short explosive extension. The chest recoils only afterwards.

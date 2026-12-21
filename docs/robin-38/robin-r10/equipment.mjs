@@ -2,9 +2,9 @@
  * once by face culling/greedy meshing. Only a drawn string is a flexed thread:
  * a sub-pixel-width voxel prism stretches from the exact bow tip to the nock.
  * Nothing is remeshed or allocated as dense occupancy during animation. */
-import { voxelPart } from '../robin-r6/voxel.mjs';
-import { bodyBases } from '../robin-r7/body.mjs';
-import { bowSockets, quiverSockets } from './rig-sockets.mjs';
+import { voxelPart } from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
+import { bodyBases } from '../robin-r7/body.mjs?forgeRev=7b78c295d85148c1a10d';
+import { bowSockets, quiverSockets } from './rig-sockets.mjs?forgeRev=c73fe541106880be6568';
 export { bowSockets,quiverSockets };
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],I=[X,Y,Z],V0=[0,0,0];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n);

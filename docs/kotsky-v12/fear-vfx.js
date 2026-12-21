@@ -1,4 +1,4 @@
-import {flameProfile,flameFork} from './flame-profile.js';
+import {flameProfile,flameFork} from './flame-profile.js?forgeRev=be86f8f8ebf26603f37d';
 // Pan Kotsky / living black fire. Stationary char and independently advancing curves,
 // without scene-wide scale, alpha pulses, rising billboards, or detached floor sprites.
 export const FEAR_REACH=2.56;

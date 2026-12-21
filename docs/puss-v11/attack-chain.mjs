@@ -1,10 +1,10 @@
 /* Private studio: continuous, random-access attack reel. Only the neutral bookends
    are shortened. The two sides of each splice remain in motion at native speed. */
-import * as THREE from './assets/three.module.js';
-import {getRig,sample,duration,point,clipEvents} from './native-rig.mjs';
-import {pinFencingAnkles} from './footwork.mjs';
-import {RAPIER_SAMPLE_HZ} from './rapier-path.mjs';
-import {ATTACK_PERIOD} from './duel-rules.mjs';
+import * as THREE from './assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {getRig,sample,duration,point,clipEvents} from './native-rig.mjs?forgeRev=58546303713905de7f5a';
+import {pinFencingAnkles} from './footwork.mjs?forgeRev=5db81197dc979ff9f0b4';
+import {RAPIER_SAMPLE_HZ} from './rapier-path.mjs?forgeRev=dbb3d51781d7123b0e6d';
+import {ATTACK_PERIOD} from './duel-rules.mjs?forgeRev=c77d6d6cafff93c833c3';
 const EARLY=[.153,.201,.122],OVERLAP=.067,EXIT_AFTER_HIT=.347;
 export const ATTACK_CONTACT_PERIOD=ATTACK_PERIOD;
 const LOOP=3*ATTACK_CONTACT_PERIOD,EXACT=.075,RAMP=.12;

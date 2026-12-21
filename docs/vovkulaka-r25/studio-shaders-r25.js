@@ -1,4 +1,4 @@
-import {huntVFXGLSL,huntVFXOpacity} from './combat-vfx-r24.js?v=r24-combat';
+import {huntVFXGLSL,huntVFXOpacity} from './combat-vfx-r24.js?forgeRev=19131085269d67633c62&v=r24-combat';
 export const studioVFXGLSL=huntVFXGLSL.replace('vec4 robinPower(', 'vec4 combatVFX24(')+`
 vec4 robinPower(vec3 rgb,vec3 p,vec3 n,float tag,float time,vec3 viewDir){
  if(tag<5.8)return combatVFX24(rgb,p,n,tag,time,viewDir);

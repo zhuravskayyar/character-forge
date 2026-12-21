@@ -3,7 +3,7 @@
  * thickness, unlike linear blending of complete bone matrices. The separated
  * wrist/hand portion starts beneath the proximal edge of the old aligned cloth binding and remains
  * exactly the authored high-resolution R13 articulated hand. */
-import {voxelPart} from './voxel.js?v=r9-claws';
+import {voxelPart} from './voxel.js?forgeRev=bc8eeb99b065d868dbed&v=r9-claws';
 const CEL=.076,B=28,K=56,STRIDE=12,LOW_CUT=-.559,UPPER_CUT=-.808;
 export const ARM_BIND_R16=Object.freeze({
  R:Object.freeze({shoulder:Object.freeze([-1.77,1.98,0]),elbow:Object.freeze([-1.77,1.14,0])}),

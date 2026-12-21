@@ -1,4 +1,4 @@
-import * as T from '../puss-v11/assets/three.module.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
 
 // Staged footwork only; keep control clock, BALANCE.interval and STAGE untouched.
 // Looking down on the tile, +z is toward the target and side is the throwing paw.

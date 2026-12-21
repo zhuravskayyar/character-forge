@@ -3,7 +3,7 @@
  * torso bind coordinates. No detached thigh caps. Only mesh changes: the
  * R18 rig, lower legs, feet, colors, pose/action and contact are untouched.
  */
-import {voxelPart} from './voxel.js?v=r9-claws';
+import {voxelPart} from './voxel.js?forgeRev=bc8eeb99b065d868dbed&v=r9-claws';
 
 export const HIP_GROUP_R19=Object.freeze(['LowerTorso','RUpperLeg','LUpperLeg']);
 export const HIP_BIND_R19=Object.freeze({R:Object.freeze([-.60,0,0]),L:Object.freeze([.60,0,0])});

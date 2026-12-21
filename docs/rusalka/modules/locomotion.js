@@ -1,5 +1,5 @@
-import {createReedGrip} from './reed-grip.js';
-import {sampleSongActing,applySongActing} from './song-acting.js?v=siren-acting';
+import {createReedGrip} from './reed-grip.js?forgeRev=3159050ae24472d28eb0';
+import {sampleSongActing,applySongActing} from './song-acting.js?forgeRev=e1914f73a11ae0ceb0e1&v=siren-acting';
 // Closed, distance-based drag crawl for Rusalka №40. +Z = her forward; Y=0 = mud.
 // A palm keeps its actual ground coordinate throughout support, even though the
 // pelvis surges nonlinearly past it. Parent/root placement is not assumed to be origin.

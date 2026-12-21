@@ -1,7 +1,7 @@
-import {polishMagpieHead} from './model-head.js';
-import {polishMagpieFeathers} from './model-feathers.js';
-import {polishMagpieBody} from './model-body.js';
-import {polishMagpieRegalia} from './model-regalia.js';
+import {polishMagpieHead} from './model-head.js?forgeRev=dd15f52a61c9628ee55b';
+import {polishMagpieFeathers} from './model-feathers.js?forgeRev=4b3d234b46c1c5e051b5';
+import {polishMagpieBody} from './model-body.js?forgeRev=c2120fc78450d9778ebb';
+import {polishMagpieRegalia} from './model-regalia.js?forgeRev=9f5d2bf1c9625fdea503';
 
 // Keep the production Magpie's limb pivots and playback. The art departments
 // replace only their own geometry, preserving rank gates and the left staff pose.

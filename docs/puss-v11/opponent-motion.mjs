@@ -1,6 +1,6 @@
 /* V6 private studio: deterministic reactions articulated on the existing FK puppet.
    No gameplay state. Opponent local +Z faces the hero. All impacts start at contact. */
-import * as THREE from './assets/three.module.js';
+import * as THREE from './assets/three.module.js?forgeRev=10cea56ae6e08b838847';
 
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 const smooth=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*u*(10+u*(-15+6*u));};

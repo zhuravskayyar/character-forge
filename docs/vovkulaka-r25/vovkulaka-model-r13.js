@@ -4,7 +4,7 @@
    their animation are unchanged; no static faceted skins, tubes, or images.
    Bone/cloth are model materials, not emissive pseudo-VFX or game changes.
  */
-import {voxelPart} from './voxel.js?v=r9-claws';
+import {voxelPart} from './voxel.js?forgeRev=bc8eeb99b065d868dbed&v=r9-claws';
 const m={
  skin:'#747174', skinLite:'#8b878a', skinLow:'#656164', skinShade:'#514e52',
  skinMid:'#807c7f', tendon:'#969294', skinWarm:'#827577', scar:'#968084',

@@ -1,10 +1,10 @@
 /* Native catalog #18. No embedded document, standalone camera, second timeline or game push. */
-import * as T from './puss-v11/assets/three.module.js';
-import {ID as H,SOURCE,data,createStudio,clipLength,eventList} from './kotsky-v12/studio.js';
-import {makeFX} from './kotsky-v12/fx.js';
-import {createSoft} from './kotsky-v12/software.js';
-import {attackPoint} from './kotsky-v12/attack-vfx.js';
-import {A,BALANCE as B,STAGE as S,auraOn,inAttack} from './kotsky-v12/rules.js';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {ID as H,SOURCE,data,createStudio,clipLength,eventList} from './kotsky-v12/studio.js?forgeRev=4b2d4dc4927528511c68';
+import {makeFX} from './kotsky-v12/fx.js?forgeRev=d53f0d71e75cda8c5b66';
+import {createSoft} from './kotsky-v12/software.js?forgeRev=03a47e99cc3e3ba09ee6';
+import {attackPoint} from './kotsky-v12/attack-vfx.js?forgeRev=841dcc8780efd3f7663d';
+import {A,BALANCE as B,STAGE as S,auraOn,inAttack} from './kotsky-v12/rules.js?forgeRev=6811564c1045e3ac2532';
 const studio=createStudio(),fx=makeFX(studio.scene),viewport=$('#viewport'),v=new T.Vector3(),y=new T.Vector3();
 const dist=()=>training.preset==='custom'?Math.max(.5,Math.min(4.5,+training.distance||2)):training.preset==='far'?3.5:training.preset==='near'?1.5:2;
 let current=null,last='',drawHost=null,fxStamp='',silent=false,overlay,ctx,camera;
@@ -50,7 +50,7 @@ if(option)option.textContent=data.name+' · '+data.price+' золота';
 const oldInfo=renderInfo;renderInfo=function(){
  oldInfo();if(id!==H)return;
  const r=B.attack[star-1],stats=$('#stats').querySelectorAll('strong');if(stats[1])stats[1].textContent=r.join('–');if(stats[3])stats[3].textContent='1 / 1,10 с';if(stats[4])stats[4].textContent=String(B.speed);
- $('#refnote').textContent='Три форми з однієї й тієї самої моделі у кузні.';$('#ref').src=$('#bigref').src='./kotsky-v12/forms.webp';
+ $('#refnote').textContent='Три форми з однієї й тієї самої моделі у кузні.';$('#ref').src=$('#bigref').src='./kotsky-v12/forms.webp?forgeRev=10b0973cf22e0b859ae8';
 };
 const oldSync=syncTraining;syncTraining=function(){
  const rv=oldSync();if(id!==H)return rv;

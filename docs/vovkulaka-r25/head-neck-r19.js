@@ -4,7 +4,7 @@
  * throughout and all exposed skull/mane joins use one continuous surface.
  * Coordinates are the original Head-local voxel lattice, not screen space.
  */
-import {voxelPart} from './voxel.js?v=r9-claws';
+import {voxelPart} from './voxel.js?forgeRev=bc8eeb99b065d868dbed&v=r9-claws';
 export const HEAD_BIND_R18=Object.freeze([0,2.34,.10]);
 const CELL=.061,STEPS=24,SIZE=12;
 const A=Math.abs,C=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));

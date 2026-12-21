@@ -1,15 +1,15 @@
 /* Approved Magpie atelier. All time, rank, camera and user input belong to Character Forge. */
-import * as T from '../puss-v11/assets/three.module.js';
-import {nativeMagpie} from './forge-native.js';
-import {polishMagpieModel} from './model-polish.js';
-import {createMagpieTargets} from './combat-targets.js';
-import {createCombatShot,shotWindow} from './combat-shot.js';
-import {createMagpieWaveVFX} from './combat-wave-vfx.js';
-import {createMagpieGraveVFX} from './combat-grave-vfx.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {nativeMagpie} from './forge-native.js?forgeRev=82014bc2326182651462';
+import {polishMagpieModel} from './model-polish.js?forgeRev=2cac4922cbc6d363e718';
+import {createMagpieTargets} from './combat-targets.js?forgeRev=ef1010c0f9629a7bf9d4';
+import {createCombatShot,shotWindow} from './combat-shot.js?forgeRev=90678418793d38a22c11';
+import {createMagpieWaveVFX} from './combat-wave-vfx.js?forgeRev=c77f7693674abfb477ae';
+import {createMagpieGraveVFX} from './combat-grave-vfx.js?forgeRev=a41b873b6495d5209b72';
 export const ID='magpie',SOURCE='f4c599b63022c6118c936c8dfccf971c26b39047',stature=1.19;
 export function createStudio(){
  const rig=polishMagpieModel(nativeMagpie({dazzleStance:true,showCombat:true})),data={...rig.data,
- colors:['#282635','#454053','#654770','#eee3d7','#9c75a9','#c781e1','#564047','#aa8998'],ref:'./magpie-clean/forms.webp',
+ colors:['#282635','#454053','#654770','#eee3d7','#9c75a9','#c781e1','#564047','#aa8998'],ref:'./magpie-clean/forms.webp?forgeRev=e76cc9f976533fc2cfc0',
  notes:'Три послідовні атаки з посоха. Тіньова хвиля перестрибує між союзниками, а Хрест життя захищає від смертельного удару.'};
  const times=Object.fromEntries(rig.meta.animations.map(c=>[c,rig.duration(c)])),dur=c=>(times[c]??1.2)*(c==='attack'?3:1);
  const meta={...rig.meta,version:'5.0.0',source:SOURCE,deathEffect:'voxel_fracture_v1'};

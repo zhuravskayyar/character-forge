@@ -1,7 +1,7 @@
 /* The cast rehearsal has real silhouettes for the enemies, rather than marker
    disks. Five small dusk wardens share the slate / violet faction livery. Meshes
    are baked once and use vertex colours so both renderers see the same scene. */
-import {castImpact} from './cast-impact.js';
+import {castImpact} from './cast-impact.js?forgeRev=d8527ee92f50a505c997';
 
 export function createCastEnemies(T,stage){
  const group=new T.Group();group.name='Загін нічних вартових';group.visible=false;stage.add(group);

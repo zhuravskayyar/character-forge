@@ -1,21 +1,21 @@
 // Scene assembly and deterministic VFX preview clocks; no live combat rules here.
-import {createRusalka} from './model.js?v=bog-water';
-import {createHairClearance} from './modules/hair-clearance.js?v=water-arrow';
-import {createMermaidTail} from './modules/mermaid-tail.js?v=water-arrow';
-import {createMarsh} from './modules/marsh.js?v=flowing-pool';
-import {createWetTrail} from './modules/marsh-wet-trail.js?v=flowing-pool';
-import {createLocomotion,throwTiming} from './modules/locomotion.js?v=reed-thorn';
-import {createReedStem} from './modules/reed-geometry.js?v=reed-thorn';
-import {createReedFlight} from './modules/reed-flight.js?v=reed-thorn';
-import {createReedBranches} from './modules/reed-branches.js?v=reed-thorn';
-import {createReedImpact} from './modules/reed-impact.js?v=reed-thorn';
-import {createUltBreath} from './modules/ult-breath.js?v=moonlit-tide';
-import {createUltBasin} from './modules/ult-basin.js?v=floating-song';
-import {createFloatingAura} from './modules/ult-floating-aura.js?v=floating-song';
-import {createUltCurrents} from './modules/ult-currents.js?v=moonlit-tide';
-import {createUltAfterglow} from './modules/ult-afterglow.js?v=moonlit-tide';
-import {createTargetVfx} from './modules/vfx-targets.js?v=moonlit-tide';
-import {createMaterialVfx} from './modules/vfx-materials.js?v=moonlit-tide';
+import {createRusalka} from './model.js?forgeRev=e0bf2aa8cafd1bdb896f&v=bog-water';
+import {createHairClearance} from './modules/hair-clearance.js?forgeRev=02d596878a4111f435f8&v=water-arrow';
+import {createMermaidTail} from './modules/mermaid-tail.js?forgeRev=af6961c70d441cee49be&v=water-arrow';
+import {createMarsh} from './modules/marsh.js?forgeRev=33df1e6cef72bedbab19&v=flowing-pool';
+import {createWetTrail} from './modules/marsh-wet-trail.js?forgeRev=32aa7157a8d84aafcdf9&v=flowing-pool';
+import {createLocomotion,throwTiming} from './modules/locomotion.js?forgeRev=52fd84303ba28af1b63e&v=reed-thorn';
+import {createReedStem} from './modules/reed-geometry.js?forgeRev=1d0152fe06bcd3e373c5&v=reed-thorn';
+import {createReedFlight} from './modules/reed-flight.js?forgeRev=b96fd367186b31ff4d88&v=reed-thorn';
+import {createReedBranches} from './modules/reed-branches.js?forgeRev=56a0d6aab9ffaaf48bb4&v=reed-thorn';
+import {createReedImpact} from './modules/reed-impact.js?forgeRev=fa3bad99032713950ec8&v=reed-thorn';
+import {createUltBreath} from './modules/ult-breath.js?forgeRev=d3ff9371d624e859069f&v=moonlit-tide';
+import {createUltBasin} from './modules/ult-basin.js?forgeRev=713757921c74343ddaf2&v=floating-song';
+import {createFloatingAura} from './modules/ult-floating-aura.js?forgeRev=e5fdc98f5e7b1ba49d87&v=floating-song';
+import {createUltCurrents} from './modules/ult-currents.js?forgeRev=61d4a88ccb2dbdc9a5e3&v=moonlit-tide';
+import {createUltAfterglow} from './modules/ult-afterglow.js?forgeRev=118dad47ef8bea3d2dff&v=moonlit-tide';
+import {createTargetVfx} from './modules/vfx-targets.js?forgeRev=57f72bc550e5dcc812b3&v=moonlit-tide';
+import {createMaterialVfx} from './modules/vfx-materials.js?forgeRev=1db274c5f676372038c2&v=moonlit-tide';
 
 const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};

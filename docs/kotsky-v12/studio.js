@@ -1,8 +1,8 @@
 /* Approved V12 rig drives the Forge renderer, silhouette, preview and exporter.
    Neither the training mannequin nor any spell mesh is part of the hero model. */
-import * as T from '../puss-v11/assets/three.module.js';
-import {createKotsky} from './model.js';
-import {BALANCE as B,STAGE as S,A,duration,inAttack,waveHit,auraOn} from './rules.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {createKotsky} from './model.js?forgeRev=6a55fa2f18ac32b38ad6';
+import {BALANCE as B,STAGE as S,A,duration,inAttack,waveHit,auraOn} from './rules.js?forgeRev=6811564c1045e3ac2532';
 export const ID='kotsky', SOURCE='60dc7def30ed4f432e733a9e86634645a76dff7e';
 const other={hit:.60,stun:1.55,knock:.95,jump:1.00,victory:2.60,death:1.90};
 export const clipLength=c=>other[c]??duration(c);

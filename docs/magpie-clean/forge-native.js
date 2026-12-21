@@ -1,6 +1,6 @@
 // Character Forge production Magpie #15, 9f5f5a718c4e699388ea537eb4e80fac97637391. Geometry and native pose/IK preserved.
-import {attackFire, attackMotion} from './combat-attack-motion.js';
-import {castMotion, guardMotion} from './combat-cast-motion.js';
+import {attackFire, attackMotion} from './combat-attack-motion.js?forgeRev=04bccf95ecf76304e9f1';
+import {castMotion, guardMotion} from './combat-cast-motion.js?forgeRev=6da55d3e9174087e3f8e';
 function mvMul(a, b) {
   var o = new Array(16);
   for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) o[c*4 + r] = a[r]*b[c*4] + a[4 + r]*b[c*4 + 1] + a[8 + r]*b[c*4 + 2] + a[12 + r]*b[c*4 + 3];

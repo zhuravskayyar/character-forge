@@ -201,7 +201,7 @@ export async function initialize(doc = document, root = CHARACTERS_ROOT) {
   status.textContent = 'Завантажую каталог…';
   content.replaceChildren();
   try {
-    const entries = recordsFor(await getJSON(new URL('catalog.json', root)));
+    const entries = recordsFor(await getJSON(new URL('catalog.json?forgeRev=92834c90c9d7410d17d1', root)));
     if (!entries.length) {
       status.textContent = 'Поки немає активних пакетів.';
       return;

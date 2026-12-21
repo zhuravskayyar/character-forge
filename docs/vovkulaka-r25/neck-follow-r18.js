@@ -3,7 +3,7 @@
    partly rather than perfectly cancelling the chest's whole rotation.
    Only Head and WolfJaw rotation inheritance changes. No topology, lookup
    on previous poses, remapped timing, or translated attachment point. */
-import {writeGuardR14,basisR14,compose,relative} from './guard-r14.js';
+import {writeGuardR14,basisR14,compose,relative} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
 const m3=m=>[[m[0],m[1],m[2]],[m[4],m[5],m[6]],[m[8],m[9],m[10]]];
 const mulQ=([x,y,z,w],[a,b,c,d])=>[
  w*a+x*d+y*c-z*b,w*b-x*c+y*d+z*a,w*c+x*b-y*a+z*d,w*d-x*a-y*b-z*c

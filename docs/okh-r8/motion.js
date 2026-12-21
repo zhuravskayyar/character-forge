@@ -1,7 +1,7 @@
 /* Okh 42 · hand-authored looping performance. +Z forward; anatomical R is -X.
    The cane and each ankle have absolute stage targets solved through the approved
    shoulder/elbow and hip/knee chains. This avoids feet/hand sliding while weight moves. */
-import {castLayout} from './cast-layout.js';
+import {castLayout} from './cast-layout.js?forgeRev=2daea88073544ce678d5';
 export const durations=Object.freeze({idle:3.60,walk:1.52,attack:1.84,cast:3.40});
 export const portalCenters=Object.freeze([[0,0],[-1.60,-.65],[1.50,-.45]]);
 const A=3.141592653589793,TAU=2*A, v=(x=0,y=0,z=0)=>[x,y,z], plus=(a,b)=>a.map((x,i)=>x+b[i]), minus=(a,b)=>a.map((x,i)=>x-b[i]), mul=(a,s)=>a.map(x=>x*s), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], norm=a=>Math.hypot(...a), unit=a=>mul(a,1/(norm(a)||1)), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], lim=(x,a,b)=>Math.max(a,Math.min(x,b)), mod=(a,b)=>(a%b+b)%b, smooth=x=>(x=lim(x,0,1))*x*(3-2*x), mix=(a,b,t)=>a+(b-a)*t;

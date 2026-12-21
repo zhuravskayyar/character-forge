@@ -2,8 +2,8 @@
    Each windup flows from the shared guarded pose, puts a real paw on the floor,
    and begins in the hips. Nail travel is a 3D rail for the active tips, not a
    blend with older poses. Generic hinge/foot solves are in action-rig-r14. */
-import {applyGuardR14} from './guard-r14.js';
-import {add,sub,mul,track,ease,lobe,rig,eul,bs,rel,seedAction,placePaws,reachNails} from './action-rig-r14.js';
+import {applyGuardR14} from './guard-r14.js?forgeRev=840c94e79c2e32e3efd1';
+import {add,sub,mul,track,ease,lobe,rig,eul,bs,rel,seedAction,placePaws,reachNails} from './action-rig-r14.js?forgeRev=18722b66da6ba0fe2666';
 export const ATTACK_END_R14=.96;
 export const ATTACK_CUES_R14=Object.freeze([
  [{hand:'R',time:.408,from:.348,to:.495}],

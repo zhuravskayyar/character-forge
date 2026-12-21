@@ -1,4 +1,4 @@
-import {voxelPart,partInfo} from '../robin-r6/voxel.mjs';
+import {voxelPart,partInfo} from '../robin-r6/voxel.mjs?forgeRev=6d8e86fd7bd195a8951f';
 
 /*
  * One actual occupied-cell arm, shoulder to wrist. The grid is authored in

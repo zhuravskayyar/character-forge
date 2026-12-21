@@ -1,4 +1,4 @@
-import {graveAt,graveHits} from './combat-spell.js';
+import {graveAt,graveHits} from './combat-spell.js?forgeRev=39537db831d9a57e8e12';
 
 // Private arena fixtures. Pure, deterministic state for loops, scrubbing and captured QA.
 const sat=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=sat(x);return x*x*(3-2*x)};

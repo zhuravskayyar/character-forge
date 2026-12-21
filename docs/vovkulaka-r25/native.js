@@ -1,8 +1,8 @@
 /* Approved Vovkulaka #40 R25 in the existing Forge renderer and roster. */
-import * as T from '../puss-v11/assets/three.module.js';
-import {live,SCALE,modelFooting,referenceHeight,frameVovkulaka,getContacts,studioVFXGLSL,studioVFXOpacity,surfaceMaterialGLSL,surfaceMaterialCpu} from './frame.js';
-import {buildModel,poseAt,matricesFor,attackPeriod,repeats,BASE,APPROVED} from './bridge.js';
-import {robinVertexGLSL,robinFragmentGLSL,createRobinRenderer} from './stage-render.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {live,SCALE,modelFooting,referenceHeight,frameVovkulaka,getContacts,studioVFXGLSL,studioVFXOpacity,surfaceMaterialGLSL,surfaceMaterialCpu} from './frame.js?forgeRev=374c0d67af5f18beab14';
+import {buildModel,poseAt,matricesFor,attackPeriod,repeats,BASE,APPROVED} from './bridge.js?forgeRev=32718c6a0ce17358dfd6';
+import {robinVertexGLSL,robinFragmentGLSL,createRobinRenderer} from './stage-render.js?forgeRev=b595c06706960a0e4662';
 
 const H='vovkulaka',viewport=$('#viewport'),legacyModel=MODELS[H],world=new T.Group();
 const selected=()=>id===H,owned=()=>selected()&&clip!=='death';
@@ -27,7 +27,7 @@ function registerBodyGate(){
 }
 window.addEventListener('load',registerBodyGate,{once:true});
 const descriptor=info[H];
-Object.assign(descriptor,{ref:'./vovkulaka-r25/forms.webp',q:live.stats.q,qt:live.stats.qt,p:live.stats.p,pt:live.stats.pt,e2:live.stats.e2,e3:live.stats.e3,
+Object.assign(descriptor,{ref:'./vovkulaka-r25/forms.webp?forgeRev=8f0543d69824bd004b94',q:live.stats.q,qt:live.stats.qt,p:live.stats.p,pt:live.stats.pt,e2:live.stats.e2,e3:live.stats.e3,
  notes:'R25 · Три форми, хода з опорою на лапи, три кігтьові атаки в циклі, мисливський рик, холодний видих і окрема демонстрація Жаги крові.'});
 const fixedVariant=()=>clip==='attack'&&paused&&viewer?._forgeAutoVariant===false&&typeof window.__gameMagpieArt==='function'?Math.max(0,attackIndex|0)%3:-1;
 function sample(c,t,r,view=viewer){
@@ -88,7 +88,7 @@ const oldSync=syncTraining;syncTraining=function(){
  status.hidden=!training.enabled||!battle(clip);status.textContent=thirst?'Демо · поранена ціль':clip==='attack'?'Манекен · торкання кігтями':'Криваве полювання';
  contact();
 };
-const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(!selected())return;const ref='./vovkulaka-r25/forms.webp';$('#ref').src=$('#bigref').src=ref;$('#refnote').textContent='Лісовий мисливець, Слідопит і Альфа: три форми R25.';};
+const oldInfo=renderInfo;renderInfo=function(){oldInfo();if(!selected())return;const ref='./vovkulaka-r25/forms.webp?forgeRev=8f0543d69824bd004b94';$('#ref').src=$('#bigref').src=ref;$('#refnote').textContent='Лісовий мисливець, Слідопит і Альфа: три форми R25.';};
 const oldCam=forgeCamera;forgeCamera=function(dt){
  if(selected()){
   const r=viewport.getBoundingClientRect(),ar=r.width/Math.max(1,r.height),combat=training.enabled&&battle(clip),z=combat?distance()*SCALE:0;

@@ -1,14 +1,14 @@
 /* Approved private Rusalka art, hosted by the shared Forge scene. */
-import * as T from '../puss-v11/assets/three.module.js';
-import {createCrawler,timings,reedReach} from './crawler.js';
-import {sculpt} from './model.js';
+import * as T from '../puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {createCrawler,timings,reedReach} from './crawler.js?forgeRev=001d4841a7ea91435ee0';
+import {sculpt} from './model.js?forgeRev=e0bf2aa8cafd1bdb896f';
 
 export const ID='rusalka';
 export const SOURCE='61c57e72573912211113e0e0d5884f0a462dc0d9';
 export const data={
  no:41,name:'Русалка',price:5,class:'Водяна істота / Чаклунка',origin:'Лісові',role:'ranged',
  hp:[1275,2550,5100],atk:[78,155,310],attackRange:[[75,80],[150,160],[300,320]],range:reedReach,as:1,move:2.75,mana:100,armor:5,magicResistance:10,
- colors:['#213f43','#44665d','#827850','#a3ac94','#639e99'],ref:'./rusalka/forms.webp',
+ colors:['#213f43','#44665d','#827850','#a3ac94','#639e99'],ref:'./rusalka/forms.webp?forgeRev=d58c16f790286f42d024',
  q:'Пісня заводі',qt:'Після секундного наспіву на 7 с присипляє ворогів поблизу та відновлює союзникам 1 / 2 / 3% здоров’я за секунду. Не завдає шкоди.',
  p:'Очеретяні відгалуження',pt:'Очеретяний постріл може вразити ще 1 / 2 / 3 сусідні цілі.',
  e2:'Вартова очерету: світлий гребінь і довше напівпрозоре плавце.',

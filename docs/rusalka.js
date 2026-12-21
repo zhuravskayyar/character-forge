@@ -1,7 +1,7 @@
 /* Native Character Forge catalog #41. Reuses all existing controls and view, no iframe. */
-import * as T from './puss-v11/assets/three.module.js';
-import {ID as H,data,sceneFrames,duration,release,land} from './rusalka/studio.js';
-import {softFrameFast} from './rusalka/soft.js';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {ID as H,data,sceneFrames,duration,release,land} from './rusalka/studio.js?forgeRev=f279be901edcb7b05ad8';
+import {softFrameFast} from './rusalka/soft.js?forgeRev=c6ffa91f0a4a4e9bfd04';
 const world=sceneFrames(), viewport=$('#viewport');
 const battle=()=>clip==='attack'||clip==='cast';
 const using=()=>id===H;

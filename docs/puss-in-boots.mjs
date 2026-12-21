@@ -1,11 +1,11 @@
 /* Native Character Forge catalog adapter for approved #39 V11.
  * No standalone HTML, iframe, gameplay state, or common renderer changes. */
-import * as T from './puss-v11/assets/three.module.js';
-import {HERO as H,NEAR,forgeData,exportModel,rawModel,createPussStudio,previewDuration,applyExportPose} from './puss-v11/studio.mjs?v=walk1';
-import {planDuel} from './puss-v11/duel-rules.mjs';
-import {attackChainLayout} from './puss-v11/attack-chain.mjs';
-import {createPussForgePresentation,createPussAtelierBatch} from './puss-v11-render.mjs';
-import {atelierProfile} from './puss-v11/atelier-materials.mjs';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {HERO as H,NEAR,forgeData,exportModel,rawModel,createPussStudio,previewDuration,applyExportPose} from './puss-v11/studio.mjs?forgeRev=1356a99aacd7fe0b6ce1&v=walk1';
+import {planDuel} from './puss-v11/duel-rules.mjs?forgeRev=c77d6d6cafff93c833c3';
+import {attackChainLayout} from './puss-v11/attack-chain.mjs?forgeRev=d2a3e9b66ee6ffe569ab';
+import {createPussForgePresentation,createPussAtelierBatch} from './puss-v11-render.mjs?forgeRev=7cda48cf773d620a5d11';
+import {atelierProfile} from './puss-v11/atelier-materials.mjs?forgeRev=e6d7acaf3f584a3b221e';
 
 const studio=createPussStudio(),viewport=$('#viewport');
 const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};

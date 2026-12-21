@@ -1,8 +1,8 @@
 /* ОХ • forest gatekeeper — authored three-dimensional voxel sculpt.
    Unit grid is shared across anatomical pieces and textile accessories. Only exterior
    voxels emit quads; skin creases, embroidery, moss strands and fingers are geometry. */
-import {applyRank2} from './rank2.js';
-import {applyRank3} from './rank3.js';
+import {applyRank2} from './rank2.js?forgeRev=3acc4a5854558dd56cbe';
+import {applyRank3} from './rank3.js?forgeRev=00e1b7683ee71d49d27b';
 export function makeOkh(T,rank=1) {
   rank=rank===3?3:rank===2?2:1;
   const N=98,H=108,D=68, X0=55,Y0=2,Z0=31, K=N*D, S=.0365;

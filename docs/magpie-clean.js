@@ -1,8 +1,8 @@
 /* Сорока-білобока №15: the existing artist-approved rig in the shared Forge viewport. */
-import * as T from './puss-v11/assets/three.module.js';
-import {createStudio,ID as H,SOURCE} from './magpie-clean/studio.js';
-import {softFrameMagpie} from './magpie-clean/soft.js';
-import {graveAt,shadowWaveAt} from './magpie-clean/combat-spell.js';
+import * as T from './puss-v11/assets/three.module.js?forgeRev=10cea56ae6e08b838847';
+import {createStudio,ID as H,SOURCE} from './magpie-clean/studio.js?forgeRev=6d560585a56f49496d69';
+import {softFrameMagpie} from './magpie-clean/soft.js?forgeRev=dd34c5163867b8bdf222';
+import {graveAt,shadowWaveAt} from './magpie-clean/combat-spell.js?forgeRev=39537db831d9a57e8e12';
 const world=createStudio(),{data,model,duration}=world,viewport=$('#viewport');
 const using=()=>id===H,owned=()=>using()&&clip!=='death',battle=c=>['attack','cast','hit'].includes(c);
 const dist=()=>training.preset==='custom'?Math.max(.5,Math.min(5,+training.distance||2.86)):training.preset==='far'?4.6:training.preset==='near'?1.8:2.86;

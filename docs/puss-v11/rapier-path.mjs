@@ -1,6 +1,6 @@
 /* Private studio: fixed-time samples of the actual native rapier. Never read or
    mutate the render skeleton, and never rely on the sequence of requested frames. */
-import {getRig,sample,duration,point} from './native-rig.mjs';
+import {getRig,sample,duration,point} from './native-rig.mjs?forgeRev=58546303713905de7f5a';
 export const RAPIER_SAMPLE_HZ=960;
 const CELLS=RAPIER_SAMPLE_HZ,MAX_PER_TRACK=1600,OFFSETS=[.16,.60,1.02];
 const clips=new Set(['cast','attack']);

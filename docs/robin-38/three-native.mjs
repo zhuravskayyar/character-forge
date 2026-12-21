@@ -2,10 +2,10 @@
  * No host hooks, timers, camera ownership, canvas or stand UI here.
  * The two meshes use the same local interleaved surfaces/GLSL as the approved
  * preview; the parent places them in the existing Three.js viewport. */
-import {robinFragmentGLSL} from './robin-r12/render.mjs';
-import {surfaceMaterialGLSL} from './robin-r11/materials.mjs';
-import {autoMaterialGLSL} from './robin-r11/auto-vfx.mjs';
-import {powershotMaterialGLSL} from './robin-r12/powershot-vfx.mjs';
+import {robinFragmentGLSL} from './robin-r12/render.mjs?forgeRev=61e6cf8658738ca28ee2';
+import {surfaceMaterialGLSL} from './robin-r11/materials.mjs?forgeRev=abab219675d6990e59eb';
+import {autoMaterialGLSL} from './robin-r11/auto-vfx.mjs?forgeRev=9f34e0bce03e86ec4563';
+import {powershotMaterialGLSL} from './robin-r12/powershot-vfx.mjs?forgeRev=6b4f539d956b2285f596';
 
 export const robinNativeVertexGLSL = `
 precision highp float;
